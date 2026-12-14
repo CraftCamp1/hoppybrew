@@ -1,0 +1,83 @@
+name: Dependency Audit
+
+# pip-audit over services/backend/requirements.txt: fails when a pinned (or
+# resolved transitive) package has a known vulnerability AND a fixed release
+# to move to. An advisory with no fix yet is a warning, since no PR could act
+# on it (scripts/security/pip_audit_gate.py decides).
+#
+# Runs when the requirements change, on main after they change, and weekly:
+# advisories are published against versions already pinned, so a file nobody
+# touched can become vulnerable. The frontend's npm tree is covered by
+# Dependabot; `yarn audit` is not run here (too noisy to gate on).
+#
+# Its own workflow, like license-check.yml, so the other gates neither wait
+# for it nor change meaning because of it. Runners from HB_RUNNER_PINNED /
+# HB_RUNNER, else GitHub-hosted; no GitHub cache service (see the header of
+# pr-validation.yml).
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - services/backend/requirements.txt
+      - scripts/security/**
+      - .github/workflows/dependency-audit.yml
+  push:
+    branches: [main]
+    paths:
+      - services/backend/requirements.txt
+      - scripts/security/**
+      - .github/workflows/dependency-audit.yml
+  schedule:
+    # Mondays 05:23 UTC.
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: dependency-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    name: Backend vulnerabilities (pip-audit)
+    # Pinned: setup-python (see the header of pr-validation.yml).
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # On a self-hosted runner the toolcache Python is shared by every job: a fresh
+      # virtualenv, so nothing another job left behind is audited or used.
+      - name: Use a fresh virtualenv
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
+
+      - name: Install pip-audit
+        run: python -m pip install --upgrade pip && pip install pip-audit==2.10.1
+
+      # pip-audit resolves the requirements in a throwaway environment of its
+      # own and exits 1 on any advisory, fixable or not: its exit code is
+      # ignored and the gate below reads the report instead.
+      #
+      # --cache-dir: left to itself pip-audit puts its cache under ~/.cache,
+      # and platformdirs refuses that on a runner inside a rootless
+      # container ("/home/runner, writable by another user").
+      - name: Audit requirements.txt
+        run: |
+          pip-audit -r services/backend/requirements.txt --progress-spinner off \
+            --cache-dir "$RUNNER_TEMP/pip-audit-cache" \
+            --format json --output "$RUNNER_TEMP/pip-audit.json" || true
+
+      - name: Fail on a vulnerability with a fix available
+        run: python scripts/security/pip_audit_gate.py "$RUNNER_TEMP/pip-audit.json"

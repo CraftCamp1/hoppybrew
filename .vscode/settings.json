@@ -1,0 +1,10 @@
+{
+  "python.testing.pytestArgs": [
+      "services/backend/tests"
+  ],
+  "python.testing.unittestEnabled": false,
+  "python.testing.nosetestsEnabled": false,
+  "python.testing.pytestEnabled": true,
+  "python.envFile": "${workspaceFolder}/.env",
+  "python.pythonPath": "${workspaceFolder}/services/backend/.venv/bin/python"
+}

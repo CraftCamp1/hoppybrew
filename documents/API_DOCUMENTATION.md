@@ -1,0 +1,839 @@
+# API Documentation
+
+Complete reference for the HoppyBrew REST API.
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Base URL](#base-url)
+- [Authentication](#authentication)
+- [API Explorer](#api-explorer)
+- [Common Patterns](#common-patterns)
+- [Error Handling](#error-handling)
+- [Endpoints by Domain](#endpoints-by-domain)
+- [Examples](#examples)
+- [Integration Guides](#integration-guides)
+
+---
+
+## Overview
+
+HoppyBrew exposes a comprehensive REST API built with FastAPI. The API provides programmatic access to all brewing management features including recipes, batches, inventory, and external integrations.
+
+**Key Features:**
+- 🔍 **OpenAPI/Swagger Documentation**: Interactive API explorer at `/docs`
+- ✅ **Type-Safe**: Pydantic models ensure data validation
+- 📊 **Well-Organized**: Endpoints grouped by logical domains
+- 🏠 **HomeAssistant Integration**: Dedicated endpoints for smart home monitoring
+- 🧮 **Brewing Calculators**: Helper endpoints for common brewing calculations
+
+---
+
+## Base URL
+
+**Local Development:**
+```
+http://localhost:8000/api
+```
+
+**Docker Deployment:**
+```
+http://your-host:8000/api
+```
+
+**Production (with Cloudflare Tunnel):**
+```
+https://your-domain.com
+```
+
+---
+
+## Authentication
+
+**Current Status:** The API is currently **open** (no authentication required).
+
+⚠️ **Security Note:** For production deployments:
+- Place behind VPN or Cloudflare Access policies
+- Restrict network access to trusted sources
+- Future versions will include JWT authentication
+
+**Planned Authentication:**
+```http
+Authorization: Bearer <jwt-token>
+```
+
+See [ROADMAP.md](ROADMAP.md) for authentication implementation timeline.
+
+---
+
+## API Explorer
+
+HoppyBrew includes an interactive API documentation interface powered by Swagger UI.
+
+**Access the API Explorer:**
+```
+http://localhost:8000/docs
+```
+
+**Features:**
+- ✅ Try endpoints directly from your browser
+- ✅ View request/response schemas
+- ✅ See example payloads
+- ✅ Generate code snippets
+
+**Alternative Documentation (ReDoc):**
+```
+http://localhost:8000/redoc
+```
+
+---
+
+## Common Patterns
+
+### Request Format
+
+All requests use JSON with UTF-8 encoding:
+
+```http
+POST /recipes HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{
+  "name": "Pale Ale",
+  "batch_size_l": 20,
+  "efficiency": 72
+}
+```
+
+### Response Format
+
+Successful responses return JSON with appropriate HTTP status codes:
+
+```json
+{
+  "id": "uuid-here",
+  "name": "Pale Ale",
+  "batch_size_l": 20.0,
+  "efficiency": 72.0,
+  "created_at": "2025-01-01T12:00:00Z"
+}
+```
+
+### Pagination
+
+For list endpoints, pagination is handled client-side. Future versions will add:
+```
+GET /recipes?page=1&per_page=20
+```
+
+### Filtering
+
+Many endpoints support query parameters for filtering:
+```
+GET /hops?alpha_acid_min=10&usage=boil
+GET /recipes?style=IPA
+GET /batches?status=fermenting
+```
+
+---
+
+## Error Handling
+
+The API uses standard HTTP status codes and returns detailed error messages.
+
+### Conventions (#233)
+
+Applied router by router; #233 lists the routers still to do.
+
+- A create answers `201 Created` with the created row.
+- A delete answers `204 No Content` with no body. A bulk delete that reports
+  what it did (such as `DELETE /beer-styles/bulk-delete`) answers 200 with
+  its counts.
+- An action that is not a create (scale, import, export, regenerate a token)
+  answers 200.
+- Resources are plural and kebab-case (`/equipment-profiles`,
+  `/style-guidelines`), with no trailing slash, and one path-parameter name
+  per resource (`{recipe_id}`, `{batch_id}`, `{profile_id}`).
+- A renamed path keeps answering for one release. It says
+  `Deprecation: true`, logs `deprecated path <METHOD> <old> called; use
+  <METHOD> <new>`, and is not in the OpenAPI document.
+
+### Status Codes
+
+| Code | Meaning | Description |
+|------|---------|-------------|
+| `200` | OK | Request successful |
+| `201` | Created | Resource created successfully |
+| `204` | No Content | Request successful, no body returned |
+| `400` | Bad Request | Invalid request data |
+| `404` | Not Found | Resource not found |
+| `409` | Conflict | Duplicate resource or business rule violation |
+| `422` | Unprocessable Entity | Validation error (Pydantic) |
+| `500` | Internal Server Error | Server-side error |
+
+### Error Response Format
+
+```json
+{
+  "detail": "Resource not found"
+}
+```
+
+**Validation Error (422):**
+```json
+{
+  "detail": [
+    {
+      "loc": ["body", "batch_size_l"],
+      "msg": "value must be greater than 0",
+      "type": "value_error.number.not_gt"
+    }
+  ]
+}
+```
+
+---
+
+## Endpoints by Domain
+
+### System & Health
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/` | GET | Service heartbeat |
+| `/health` | GET | Health check for monitoring |
+
+### Recipes
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/recipes` | GET | List all recipes |
+| `/recipes/{id}` | GET | Get recipe details |
+| `/recipes` | POST | Create new recipe (201) |
+| `/recipes/{id}` | PUT | Update recipe |
+| `/recipes/{id}` | DELETE | Delete recipe (204, no body) |
+| `/recipes/{id}/clone` | POST | Clone existing recipe (201) |
+| `/recipes/{id}/ingredients/{hops\|fermentables\|miscs\|yeasts}` | POST | Add an ingredient (201) |
+| `/recipes/{id}/ingredients/{hops\|fermentables\|miscs\|yeasts}/{ingredient_id}` | DELETE | Remove an ingredient (204, no body) |
+| `/recipes/{id}/ingredients/{type}/{ingredient_id}/link` | DELETE | Remove its stock item link (204, no body) |
+| `/recipes/{id}/attachments/{attachment_id}` | DELETE | Delete an attachment and its file (204, no body) |
+
+**Recipe Schema:**
+```typescript
+{
+  id: string;
+  name: string;
+  style_id?: string;
+  batch_size_l: number;
+  efficiency: number;
+  og?: number;  // Original gravity
+  fg?: number;  // Final gravity
+  abv?: number; // Alcohol by volume
+  ibu?: number; // International bitterness units
+  srm?: number; // Color (Standard Reference Method)
+  hops: Hop[];
+  fermentables: Fermentable[];
+  yeasts: Yeast[];
+  miscs?: Misc[];
+}
+```
+
+### Batches
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/batches` | GET | List all batches |
+| `/batches/{id}` | GET | Get batch details |
+| `/batches` | POST | Create new batch (201) |
+| `/batches/{id}` | PUT | Update batch |
+| `/batches/{id}` | DELETE | Delete batch (204, no body) |
+| `/batches/{id}/readings` | POST | Add fermentation reading |
+
+**Batch Lifecycle:**
+```
+planning → brew_day → fermenting → conditioning → packaged → archived
+```
+
+### Ingredients
+
+#### Hops
+```
+GET    /inventory/hops              List all hops
+GET    /inventory/hops/{id}         Get hop details
+POST   /inventory/hops              Add new hop (201)
+PUT    /inventory/hops/{id}         Update hop
+DELETE /inventory/hops/{id}         Delete hop (204, no body)
+```
+
+#### Fermentables
+```
+GET    /inventory/fermentables      List all fermentables
+GET    /inventory/fermentables/{id} Get fermentable details
+POST   /inventory/fermentables      Add new fermentable (201)
+PUT    /inventory/fermentables/{id} Update fermentable
+DELETE /inventory/fermentables/{id} Delete fermentable (204, no body)
+```
+
+#### Yeasts
+```
+GET    /inventory/yeasts            List all yeasts
+GET    /inventory/yeasts/{id}       Get yeast details
+POST   /inventory/yeasts            Add new yeast (201)
+PUT    /inventory/yeasts/{id}       Update yeast
+DELETE /inventory/yeasts/{id}       Delete yeast (204, no body)
+GET    /inventory/yeasts/{id}/viability Its viability now (read-only)
+```
+
+The viability was at `/yeasts/inventory/{id}/viability` until #233. The old
+path still answers for one release, with a `Deprecation: true` header and a
+warning in the log.
+
+#### Yeast strains and harvests
+```
+GET    /yeast-strains               List strains (skip, limit, laboratory, yeast_type)
+GET    /yeast-strains/{id}          Get a strain
+POST   /yeast-strains               Create a strain (201)
+PUT    /yeast-strains/{id}          Update a strain
+DELETE /yeast-strains/{id}          Delete a strain (204, no body)
+GET    /yeast-harvests              List harvests (skip, limit, yeast_strain_id, status)
+GET    /yeast-harvests/{id}         Get a harvest
+POST   /yeast-harvests              Record a harvest (201)
+PUT    /yeast-harvests/{id}         Update a harvest
+DELETE /yeast-harvests/{id}         Delete a harvest (204, no body)
+GET    /yeast-harvests/{id}/genealogy Its ancestors and descendants
+POST   /yeasts/calculate-viability  Calculate a viability (200; creates nothing)
+```
+
+#### Miscellaneous
+```
+GET    /inventory/miscs             List all misc ingredients
+GET    /inventory/miscs/{id}        Get misc details
+POST   /inventory/miscs             Add new misc (201)
+PUT    /inventory/miscs/{id}        Update misc
+DELETE /inventory/miscs/{id}        Delete misc (204, no body)
+```
+
+### Ingredient Library
+
+The master catalogue, under `/library`. A delete retires the row
+(`is_active` false) unless `?hard_delete=true` is given; a supplier is always
+retired. Either way it answers 204 with no body.
+
+```
+GET    /library/suppliers           List suppliers (active_only, search, skip, limit)
+GET    /library/suppliers/{id}      Get a supplier
+POST   /library/suppliers           Create a supplier (201)
+PUT    /library/suppliers/{id}      Update a supplier
+DELETE /library/suppliers/{id}      Retire a supplier (204, no body)
+GET    /library/price-history       Price records (ingredient_type, ingredient_id, supplier_id)
+POST   /library/price-history       Record a price (201)
+GET    /library/{kind}              List (kind: fermentables, hops, yeasts, miscs)
+GET    /library/{kind}/{id}         Get one
+POST   /library/{kind}              Create one (201)
+PUT    /library/{kind}/{id}         Update one
+DELETE /library/{kind}/{id}         Retire one, or remove it with ?hard_delete=true (204, no body)
+GET    /library/search?q=           Search all four kinds
+```
+
+### Ingredient Substitutes
+
+```
+GET    /substitutes/groups               List groups (ingredient_type, search)
+GET    /substitutes/groups/{id}          Get a group
+POST   /substitutes/groups               Create a group, entries included (201)
+PUT    /substitutes/groups/{id}          Update a group
+DELETE /substitutes/groups/{id}          Delete a group and its entries (204, no body)
+GET    /substitutes/groups/{id}/entries  The group's entries
+POST   /substitutes/groups/{id}/entries  Add an entry (201)
+PUT    /substitutes/entries/{id}         Update an entry
+DELETE /substitutes/entries/{id}         Remove an entry (204, no body)
+GET    /substitutes/search?query=        Search groups
+GET    /substitutes/manufacturers        Every manufacturer named
+POST   /substitutes/bulk-import          Import groups with entries (200, with the counts)
+```
+
+### Profiles
+
+#### Equipment Profiles
+```
+GET    /equipment-profiles      List equipment profiles
+GET    /equipment-profiles/{id} Get profile details
+POST   /equipment-profiles      Create profile (201)
+PUT    /equipment-profiles/{id} Update profile
+PATCH  /equipment-profiles/{id}/owner Reassign the owner (admin)
+DELETE /equipment-profiles/{id} Delete profile (204, no body)
+```
+
+Until #233 these were at `/equipment`. The old paths still answer for one
+release, with a `Deprecation: true` header and a warning in the log.
+
+#### Mash Profiles
+```
+GET    /mash-profiles      List mash profiles
+GET    /mash-profiles/{id} Get profile details
+POST   /mash-profiles      Create profile
+PUT    /mash-profiles/{id} Update profile
+DELETE /mash-profiles/{id} Delete profile
+```
+
+#### Water Profiles
+```
+GET    /water-profiles      List water profiles
+GET    /water-profiles/{id} Get profile details
+POST   /water-profiles      Create profile
+PUT    /water-profiles/{id} Update profile
+DELETE /water-profiles/{id} Delete profile (204, no body)
+```
+
+#### Fermentation Profiles
+```
+GET    /fermentation-profiles      List profiles
+GET    /fermentation-profiles/{id} Get profile details
+POST   /fermentation-profiles      Create profile
+PUT    /fermentation-profiles/{id} Update profile
+DELETE /fermentation-profiles/{id} Delete profile
+```
+
+### Beer Styles
+
+```
+GET    /beer-styles                 List all styles
+GET    /beer-styles/{id}            Get style details
+POST   /beer-styles                 Create a custom style (201)
+DELETE /beer-styles/{id}            Delete a custom style (204, no body)
+DELETE /beer-styles/bulk-delete     Delete a source's unused standard styles (200, with the counts)
+GET    /style-categories            List style categories
+POST   /style-categories            Create a category (201)
+DELETE /style-categories/{id}       Delete a category (204, no body)
+GET    /style-guideline-sources     List style sources (BJCP)
+POST   /style-guideline-sources     Create a source (201)
+DELETE /style-guideline-sources/{id} Delete a source (204, no body)
+GET    /style-guidelines            The older guideline rows (was /style_guidelines until #233)
+POST /refresh-beer-styles           Trigger style database refresh
+```
+
+### Calculators
+
+```
+POST /calculators/strike-water      Calculate strike water temperature
+POST /calculators/abv               Calculate alcohol by volume
+POST /calculators/priming-sugar     Calculate priming sugar amounts
+POST /calculators/yeast-starter     Calculate yeast starter size
+POST /calculators/dilution          Calculate dilution for target gravity
+POST /calculators/hop-schedule      Calculate hop schedule with IBU contributions
+POST /calculators/hop-substitutions Get hop substitution suggestions
+```
+
+All calculators take and return litres, kilograms, grams and degrees Celsius.
+Release 16 (T12, #401) renamed the last US-unit fields -- `weight_oz`,
+`batch_size_gal`, `grain_weight_lbs`, `mash_temp_f`, `grain_temp_f`,
+`volume_gal`, `current_volume_gal`, `grain_bill_lbs`, `amount_oz` -- rather than
+redefining them, so a request in the old shape is a 422. See
+`services/backend/docs/CALCULATORS.md` for the full field table.
+
+### HomeAssistant Integration
+
+```
+GET /homeassistant/batches          List batches for HA sensors
+GET /homeassistant/batches/{id}     Get batch sensor data
+GET /homeassistant/summary          Get brewery summary
+```
+
+**HomeAssistant Response Format:**
+```json
+{
+  "batch_id": "uuid",
+  "batch_name": "Pale Ale #3",
+  "status": "fermenting",
+  "status_icon": "mdi:fermentation",
+  "days_in_fermenter": 5,
+  "current_gravity": 1.015,
+  "target_gravity": 1.012,
+  "gravity_delta": 0.003,
+  "temperature_c": 19.5,
+  "temperature_alerts": []
+}
+```
+
+### Devices
+
+```
+GET    /devices           List connected devices
+GET    /devices/{id}      Get device details
+POST   /devices           Register new device
+PUT    /devices/{id}      Update device
+DELETE /devices/{id}      Remove device (204, no body)
+```
+
+### Batch notes
+
+The notes on a batch's fermentation timeline.
+
+```
+GET    /batches/{id}/annotations                  Every note, oldest first
+POST   /batches/{id}/annotations                  Add a note (201)
+PUT    /batches/{id}/annotations/{annotation_id}  Change a note
+DELETE /batches/{id}/annotations/{annotation_id}  Delete a note; one of HoppyBrew's own is hidden instead (204, no body)
+```
+
+### Logs
+
+```
+GET /logs                  The application log file, as {"log_content": "..."} (admin only)
+```
+
+---
+
+## Examples
+
+### Creating a Recipe
+
+```bash
+curl -X POST http://localhost:8000/api/recipes \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Citra Pale Ale",
+    "style_id": "18B",
+    "batch_size_l": 20,
+    "efficiency": 72,
+    "fermentables": [
+      {
+        "fermentable_id": "pale-malt-2-row",
+        "amount_kg": 4.5,
+        "lovibond": 2
+      },
+      {
+        "fermentable_id": "caramel-20",
+        "amount_kg": 0.5,
+        "lovibond": 20
+      }
+    ],
+    "hops": [
+      {
+        "hop_id": "citra",
+        "amount_g": 25,
+        "alpha_acid": 12.5,
+        "time_min": 60,
+        "usage": "boil"
+      },
+      {
+        "hop_id": "citra",
+        "amount_g": 50,
+        "alpha_acid": 12.5,
+        "time_min": 0,
+        "usage": "whirlpool"
+      }
+    ],
+    "yeasts": [
+      {
+        "yeast_id": "us-05",
+        "attenuation": 77,
+        "temperature_min": 15,
+        "temperature_max": 22
+      }
+    ]
+  }'
+```
+
+### Starting a Batch
+
+```bash
+curl -X POST http://localhost:8000/api/batches \
+  -H "Content-Type: application/json" \
+  -d '{
+    "recipe_id": "recipe-uuid-here",
+    "batch_number": "2025-001",
+    "brew_date": "2025-01-15",
+    "status": "planning"
+  }'
+```
+
+### Recording Fermentation Reading
+
+```bash
+curl -X POST http://localhost:8000/api/batches/{batch_id}/readings \
+  -H "Content-Type: application/json" \
+  -d '{
+    "gravity": 1.015,
+    "temperature_c": 19.5,
+    "ph": 4.2,
+    "notes": "Fermentation progressing well"
+  }'
+```
+
+### Calculating ABV
+
+```bash
+curl -X POST http://localhost:8000/api/calculators/abv \
+  -H "Content-Type: application/json" \
+  -d '{
+    "og": 1.052,
+    "fg": 1.012
+  }'
+```
+
+**Response:**
+```json
+{
+  "abv": 5.25,
+  "attenuation": 76.92
+}
+```
+
+### Hop Schedule Optimizer
+
+Calculate IBU contributions and utilization for each hop addition in a recipe.
+
+**Request:**
+```bash
+curl -X POST http://localhost:8000/api/calculators/hop-schedule \
+  -H "Content-Type: application/json" \
+  -d '{
+    "hops": [
+      {
+        "name": "Magnum",
+        "alpha_acid": 12.0,
+        "amount_g": 28.0,
+        "time_min": 60.0,
+        "type": "Bittering",
+        "form": "Pellet"
+      },
+      {
+        "name": "Cascade",
+        "alpha_acid": 5.5,
+        "amount_g": 28.0,
+        "time_min": 15.0,
+        "type": "Aroma",
+        "form": "Pellet"
+      }
+    ],
+    "batch_size_l": 20.0,
+    "boil_gravity": 1.050
+  }'
+```
+
+**Response:**
+```json
+{
+  "total_ibu": 47.6,
+  "hop_contributions": [
+    {
+      "name": "Magnum",
+      "time_min": 60.0,
+      "amount_g": 28.0,
+      "ibu": 38.8,
+      "utilization": 23.1,
+      "type": "Bittering",
+      "form": "Pellet"
+    },
+    {
+      "name": "Cascade",
+      "time_min": 15.0,
+      "amount_g": 28.0,
+      "ibu": 8.8,
+      "utilization": 11.4,
+      "type": "Aroma",
+      "form": "Pellet"
+    }
+  ]
+}
+```
+
+### Hop Substitutions
+
+Get suggestions for alternative hop varieties with similarity scores.
+
+**Request:**
+```bash
+curl -X POST http://localhost:8000/api/calculators/hop-substitutions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "hop_name": "Cascade",
+    "alpha_acid": 5.5
+  }'
+```
+
+**Response:**
+```json
+{
+  "original_hop": "Cascade",
+  "substitutes": [
+    {
+      "name": "Centennial",
+      "alpha_acid_range": "9-12%",
+      "similarity_score": 85.0,
+      "characteristics": "Citrus, floral, pine",
+      "origin": "USA"
+    },
+    {
+      "name": "Amarillo",
+      "alpha_acid_range": "8-11%",
+      "similarity_score": 78.0,
+      "characteristics": "Orange, grapefruit, floral",
+      "origin": "USA"
+    },
+    {
+      "name": "Citra",
+      "alpha_acid_range": "11-13%",
+      "similarity_score": 72.0,
+      "characteristics": "Tropical fruit, citrus, passion fruit",
+      "origin": "USA"
+    }
+  ]
+}
+```
+
+**Features:**
+- Uses Tinseth formula for IBU calculation
+- Provides individual hop utilization percentages
+- Comprehensive hop database with 16 varieties
+- Similarity scoring based on flavor profiles and characteristics
+- Case-insensitive hop name matching
+
+---
+
+## Integration Guides
+
+### HomeAssistant REST Sensors
+
+Add these sensors to your `configuration.yaml`:
+
+```yaml
+sensor:
+  # Brewery Summary
+  - platform: rest
+    name: "Brewery Summary"
+    resource: http://your-hoppybrew-host:8000/api/homeassistant/summary
+    value_template: "{{ value_json.active_batches }}"
+    json_attributes:
+      - total_recipes
+      - batches_fermenting
+      - batches_conditioning
+      - inventory_items
+    
+  # Active Batch Monitoring
+  - platform: rest
+    name: "Current Batch"
+    resource: http://your-hoppybrew-host:8000/api/homeassistant/batches/{batch_id}
+    value_template: "{{ value_json.status }}"
+    json_attributes:
+      - batch_name
+      - days_in_fermenter
+      - current_gravity
+      - target_gravity
+      - temperature_c
+    scan_interval: 300  # Update every 5 minutes
+```
+
+### Python Client Example
+
+```python
+import requests
+
+class HoppyBrewClient:
+    def __init__(self, base_url="http://localhost:8000/api"):
+        self.base_url = base_url
+        
+    def get_recipes(self):
+        response = requests.get(f"{self.base_url}/recipes")
+        response.raise_for_status()
+        return response.json()
+        
+    def create_batch(self, recipe_id, batch_data):
+        response = requests.post(
+            f"{self.base_url}/batches",
+            json={"recipe_id": recipe_id, **batch_data}
+        )
+        response.raise_for_status()
+        return response.json()
+        
+# Usage
+client = HoppyBrewClient()
+recipes = client.get_recipes()
+print(f"Found {len(recipes)} recipes")
+```
+
+### JavaScript/TypeScript Client
+
+```typescript
+class HoppyBrewAPI {
+  constructor(private baseURL = 'http://localhost:8000') {}
+  
+  async getRecipes() {
+    const response = await fetch(`${this.baseURL}/recipes`);
+    if (!response.ok) throw new Error('Failed to fetch recipes');
+    return response.json();
+  }
+  
+  async createBatch(recipeId: string, batchData: any) {
+    const response = await fetch(`${this.baseURL}/batches`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recipe_id: recipeId, ...batchData })
+    });
+    if (!response.ok) throw new Error('Failed to create batch');
+    return response.json();
+  }
+}
+
+// Usage
+const api = new HoppyBrewAPI();
+const recipes = await api.getRecipes();
+console.log(`Found ${recipes.length} recipes`);
+```
+
+---
+
+## Rate Limiting
+
+**Current Status:** No rate limiting implemented.
+
+**Planned:** Rate limiting will be added in future versions for public deployments.
+
+---
+
+## Versioning
+
+**Current Version:** 1.0.0
+
+The API version is included in the `/` endpoint response:
+
+```json
+{
+  "message": "Welcome to the HoppyBrew API",
+  "status": "online",
+  "version": "1.0.0"
+}
+```
+
+**Versioning Strategy:**
+- Breaking changes will be communicated via CHANGELOG
+- Major version increments for breaking API changes
+- Backwards compatibility maintained within major versions
+
+---
+
+## Additional Resources
+
+- 📚 [Interactive API Docs](http://localhost:8000/docs) - Try endpoints in your browser
+- 📖 [Wiki](wiki/Home.md) - Architecture and guides
+- 🏠 [HomeAssistant Config Example](homeassistant_config_example.yaml)
+- 🐛 [Report API Issues](https://github.com/hoppybrew/hoppybrew/issues)
+- 💬 [Discussions](https://github.com/hoppybrew/hoppybrew/discussions)
+
+---
+
+## Support
+
+Having trouble with the API?
+
+1. Check the [interactive documentation](http://localhost:8000/docs)
+2. Review [common issues](wiki/Development-Guide.md#troubleshooting)
+3. Search [existing issues](https://github.com/hoppybrew/hoppybrew/issues)
+4. Open a [new issue](https://github.com/hoppybrew/hoppybrew/issues/new)
+
+---
+
+**Last Updated:** 2025-01-15  
+**API Version:** 1.0.0

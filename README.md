@@ -1,0 +1,242 @@
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="documents/images/logo-dark.png">
+    <img src="documents/images/logo.png" alt="HoppyBrew logo" width="260">
+  </picture>
+
+  <h1>HoppyBrew</h1>
+
+  <p>A free, self-hosted home-brewing app: recipes, brew days, fermentation and stock, on your own server.</p>
+
+  <p>
+    <a href="LICENSE.txt"><img src="https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue" alt="Licence: AGPL-3.0-or-later"></a>
+    <a href="https://liberapay.com/asbjorn"><img src="https://img.shields.io/badge/Liberapay-support-F6C915?logo=liberapay&logoColor=black" alt="Support HoppyBrew on Liberapay"></a>
+  </p>
+</div>
+
+HoppyBrew runs as one Docker container next to a PostgreSQL database. You open
+it in a browser on your computer or phone, and your brewing data stays on your
+own machine. There is no account to create anywhere else and no subscription.
+
+## Screenshots
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="documents/images/screenshots/dashboard-dark.webp">
+    <img src="documents/images/screenshots/dashboard.webp" alt="Dashboard with the fermenting batch, its gravity and temperature, and the batches in progress" width="100%">
+  </picture>
+  <br><em>The dashboard: what is fermenting now, what is next, and how your batches compare with the plan.</em>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="documents/images/screenshots/recipe-dark.webp"><img src="documents/images/screenshots/recipe.webp" alt="A recipe with its brew parameters, vital statistics and style match"></picture><br><em>A recipe, with calculated OG, FG, ABV, IBU and colour, and how well it fits its style.</em></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="documents/images/screenshots/fermentation-dark.webp"><img src="documents/images/screenshots/fermentation.webp" alt="A fermenting batch with the gravity and temperature curve from an iSpindel"></picture><br><em>A batch in fermentation, with readings from an iSpindel and the fermentation plan.</em></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="documents/images/screenshots/inventory.webp" alt="Inventory with total stock value, low-stock and expiry warnings, and recent purchases"><br><em>Inventory: stock value, low-stock and expiry warnings, and recent purchases.</em></td>
+    <td width="50%" align="center"><img src="documents/images/screenshots/phone-dashboard.webp" alt="The dashboard on a phone" width="45%"><br><em>On a phone. HoppyBrew can be installed as an app from the browser.</em></td>
+  </tr>
+</table>
+
+The screenshots show the built-in demo data (see [Try it with demo data](#try-it-with-demo-data)).
+
+## What it does
+
+- **Recipes**: fermentables, hops, yeast, extras, mash, water and fermentation,
+  with OG, FG, ABV, IBU and colour calculated as you edit. Scale a recipe to a
+  new batch size, and see how well it matches a beer style.
+- **Batches**: follow each batch from planning through brew day, fermentation,
+  conditioning and packaging to tasting notes.
+- **Brew day**: a guided checklist with a brew timer for the mash, boil
+  additions and chilling, and a brew log.
+- **Fermentation**: log gravity, temperature and pH by hand or from a
+  hydrometer, follow a fermentation plan, and see it all on one chart.
+- **Inventory**: stock kept as a ledger of purchases and use, stock counts,
+  low-stock warnings, a shopping list, orders and a spending overview.
+- **Products and suppliers**: your own product catalogue with prices and price
+  history, CSV import and export, and matching of products to ingredients.
+- **Profiles**: equipment, mash, fermentation and water profiles to reuse.
+- **Beer styles**: browse styles and their typical ranges.
+- **Calculators**: ABV, IBU, colour, strike water, priming sugar, yeast
+  pitching, dilution, water adjustment, hop schedule and hop decay.
+- **Calendar and timeline** of your batches.
+- **Users and roles**: admin, brewer and viewer accounts, so others in the
+  house can look without changing anything.
+- **Light and dark mode**, and a layout that works on a phone.
+
+## Quick start
+
+You need a machine with Docker and Docker Compose, for example a home server
+or a NAS.
+
+1. Get the compose file and the settings template:
+
+   ```bash
+   mkdir hoppybrew && cd hoppybrew
+   curl -O https://raw.githubusercontent.com/hoppybrew/hoppybrew/main/docker-compose.example.yml
+   curl -o .env https://raw.githubusercontent.com/hoppybrew/hoppybrew/main/.env.example
+   ```
+
+2. Open `.env` and fill in the two required values, `SECRET_KEY` and
+   `DATABASE_PASSWORD`. Any long random string works; this prints one:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+3. Start HoppyBrew. This pulls the image, `ghcr.io/hoppybrew/hoppybrew`:
+
+   ```bash
+   docker compose -f docker-compose.example.yml up -d
+   ```
+
+4. Find the admin password. On the first start HoppyBrew creates an `admin`
+   account with a random password and prints it **once** in the container log:
+
+   ```bash
+   docker compose -f docker-compose.example.yml logs app
+   ```
+
+   Look for the box that starts with "HoppyBrew first run". The password is
+   not shown again, so sign in and change it under **My Account**. If you
+   would rather choose it yourself, set `HOPPYBREW_ADMIN_PASSWORD` (at least 8
+   characters) in `.env` before the first start.
+
+5. Open <http://localhost:3010/> and sign in as `admin`.
+
+By default the app only listens on the machine itself (`127.0.0.1`). To reach
+it from other devices, put a reverse proxy with HTTPS in front of it, as
+[Running HoppyBrew behind a reverse proxy](docs/deployment/reverse-proxy.md)
+explains, or change the `ports:` line in the compose file as its comment
+says. HoppyBrew's own sign-in protects every page.
+
+### First steps in the app
+
+- Change the admin password under **My Account**.
+- Under **Users**, add an account for yourself (role brewer) and for anyone who
+  should only look (role viewer).
+- Add your equipment under **Profiles > Equipment**, so recipes use your
+  volumes and efficiency.
+- Create a recipe, or import your recipes from Brewfather or BeerXML (see
+  [Optional integrations](#optional-integrations)).
+- Start a batch from the recipe and follow it through brew day.
+
+### Try it with demo data
+
+To look around first, start a fresh install with `HOPPYBREW_DEMO_DATA=true` in
+`.env`. On an empty database HoppyBrew then adds a made-up brewery: ten
+recipes, six batches (one in each phase), a fermenting batch with iSpindel
+readings, an example shop with products and orders, and some stock. It also
+creates the users `demo-brewer` and `demo-viewer`, whose passwords are printed
+once in the log, like the admin's.
+
+All demo names start with `[Demo]`. To remove the demo data and keep anything
+you added yourself:
+
+```bash
+docker compose -f docker-compose.example.yml exec app python -m seeds demo --remove
+```
+
+## Configuration
+
+Every setting is listed in [`.env.example`](.env.example), with a short
+description and its default. Most people only need these:
+
+| Setting | What it does |
+|---|---|
+| `SECRET_KEY` | Required. Signs sign-ins. At least 32 characters. |
+| `DATABASE_PASSWORD` | Required. Password of the PostgreSQL user. |
+| `HOPPYBREW_TAG` | The release to run. Leave it unset for the version the compose file came with. |
+| `HOPPYBREW_PORT` | Port on the host, default `3010`. |
+| `HOPPYBREW_ADMIN_PASSWORD` | Choose the first admin's password (at least 8 characters) instead of getting a random one. Only used on the very first start. |
+| `HOPPYBREW_DEMO_DATA` | `true` adds the demo brewery to an empty database. |
+| `LOG_LEVEL` | `INFO` by default; `DEBUG` when you are chasing a problem. |
+
+Uploaded pictures and attachments are kept in the `uploads` volume, and the
+database in the `postgres_data` volume. Back up both.
+
+## Upgrading
+
+The compose file pins HoppyBrew to a release, so nothing changes until you set
+a new `HOPPYBREW_TAG`. Database changes are applied when the app starts.
+[Upgrade and roll back](documents/guides/UPGRADE_AND_ROLLBACK.md) explains how
+to back up first, upgrade, check the result and go back if needed. Read the
+[changelog](CHANGELOG.md) for what each release changes.
+
+## Optional integrations
+
+- **iSpindel hydrometers**: add the device under **Settings > External
+  Devices**. HoppyBrew shows a token once; set the iSpindel's HTTP service to
+  post to `/api/ingest/ispindel` on your HoppyBrew address with that token.
+  Readings go to the batch the device is assigned to. You can calibrate the
+  device in HoppyBrew and, if you like, also forward each reading to
+  Brewfather. The device must be able to reach HoppyBrew over your network.
+- **Brewfather import**: upload Brewfather's "Export all" JSON under **Tools >
+  Brewfather Import** to bring in recipes, batches, inventory, profiles and
+  stock.
+- **BeerXML**: import recipes from a BeerXML file on the `/ImportXML` page.
+  Export to BeerXML is available through the API
+  (`/api/recipes/{id}/export/beerxml`).
+- **ntfy notifications**: under **Settings > Notifications**, point HoppyBrew at
+  an [ntfy](https://ntfy.sh) server and topic to get brew-day alarms on your
+  phone (mash done, sparge water, boil additions, boil done) and a message when
+  a hydrometer stops reporting.
+- **Video library**: an admin can add a YouTube API key and brewing channels to
+  browse their videos inside HoppyBrew.
+- **Home Assistant** (experimental): set `HOPPYBREW_HOME_ASSISTANT=true` to turn
+  on read-only REST endpoints under `/api/homeassistant/` with batch status.
+  They are off by default, and they need a signed-in user's token.
+
+## Development
+
+The backend is FastAPI with SQLAlchemy and Alembic on PostgreSQL. The frontend
+is a Nuxt 4 single-page app with shadcn-vue, built into the same image and
+served by the backend on one port. `docker-compose.yml` builds the image from
+source.
+
+- [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md): local setup, running the
+  backend and the frontend with hot reload, and tests.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to propose a change.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) applies to everyone taking part.
+
+Questions and bug reports go to the
+[issue tracker](https://github.com/hoppybrew/hoppybrew/issues); see
+[SUPPORT.md](SUPPORT.md) first.
+
+## Security
+
+Please report security problems privately, as described in
+[SECURITY.md](SECURITY.md), and not in a public issue.
+
+## Licence
+
+Copyright (C) 2026 Asbjorn Bordoy. Licensed under the GNU AGPL v3.0.
+
+HoppyBrew is free software under the GNU Affero General Public License v3.0 or
+later (`AGPL-3.0-or-later`); the full text is in [LICENSE.txt](LICENSE.txt).
+If you run a modified version on a server that other people use, the AGPL
+requires you to offer them the source of your modified version.
+
+Third-party components keep their own licences; see [NOTICE](NOTICE). Each
+GitHub Release lists every dependency in CycloneDX SBOMs.
+
+## Support
+
+HoppyBrew is free and keeps your brewing data on your own server. Donations
+help keep it maintained.
+
+[![Support HoppyBrew on Liberapay](https://img.shields.io/badge/Liberapay-Support%20HoppyBrew-F6C915?style=for-the-badge&logo=liberapay&logoColor=black)](https://liberapay.com/asbjorn)
+
+You can give once or regularly: Liberapay lets you pay a single amount in
+advance with manual renewal (nothing more is charged unless you renew), or set
+up weekly, monthly or yearly support.
+
+## Acknowledgements
+
+HoppyBrew started as a software engineering course project at IU International
+University of Applied Sciences, and Brewfather was the inspiration for it.
+
+It is built on FastAPI, SQLAlchemy, Alembic, PostgreSQL, Nuxt, Vue, shadcn-vue
+and many other open-source projects; [NOTICE](NOTICE) lists them with their
+licences.

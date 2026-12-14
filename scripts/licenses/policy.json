@@ -1,0 +1,11 @@
+{
+  "_doc": "Dependency license policy (#359). The project is AGPL-3.0-or-later (LICENSE.txt; relicensed from MIT on 13 Dec 2026), so a dependency must be compatible with it. A shipped dependency must carry one of these licenses; for an SPDX expression, OR passes when one side passes and AND needs every side. Checked by scripts/licenses/check_frontend.mjs and check_backend.py in .github/workflows/license-check.yml. An exception is a named package with a reason and the issue that decides it -- never a pattern.",
+  "allowed": [
+    "MIT", "MIT-0", "MIT-CMU", "ISC", "0BSD", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0",
+    "BlueOak-1.0.0", "CC0-1.0", "CC-BY-4.0", "Unlicense", "Python-2.0", "PSF-2.0",
+    "MPL-2.0", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later",
+    "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later", "AGPL-3.0-only", "AGPL-3.0-or-later"
+  ],
+  "_allowed_note": "MPL-2.0 (certifi) and LGPL (psycopg) are weak copyleft: allowed for libraries used unmodified, which is how both are used. GPL-3.0, GPL-2.0-or-later and AGPL-3.0 are compatible with the project's AGPL-3.0-or-later; GPL-2.0-only, SSPL, the Commons Clause and anything proprietary are not, and need an exception. MIT-CMU (Pillow, product pictures, #690) is a permissive MIT-style licence; the owner allowed it on 13 Dec 2026.",
+  "exceptions": {}
+}

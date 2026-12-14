@@ -1,0 +1,11 @@
+@startuml
+class "MashProfile" as MashProfile {
+    + id : uuid
+    --
+    name : string
+    mash_steps : List[MashStep]             /' Mash Step id '/
+}
+
+
+
+@enduml

@@ -1,0 +1,185 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 98%;
+    --foreground: 0 0% 13%;
+
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 40%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 13%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 13%;
+
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+
+    --primary: 199 89% 48%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 13%;
+
+    /* A hover/focus surface, not a brand colour (#405). It used to equal
+       --primary, so a hovered outline or ghost button was pixel-identical to
+       a primary one -- and on a touch screen the hover sticks to the last
+       thing tapped. A pale tint of the primary hue: unlike --primary (solid,
+       white text) and unlike --secondary (plain grey). Text on it is the
+       normal foreground; --muted-foreground still passes 4.5:1. */
+    --accent: 199 40% 91%;
+    --accent-foreground: 0 0% 13%;
+
+    /* The fill of a destructive button or badge, under a white label (#719):
+       red-700. It was red-500 (0 84% 60%), and the white label 3.8:1. Now
+       6.4:1 at rest, and at least 4.6:1 in the hover states laid over any
+       light surface (`hover:bg-destructive/90` on a button, `/80` on a
+       badge). */
+    --destructive: 0 74% 42%;
+    --destructive-foreground: 0 0% 100%;
+    /* The colour of destructive text: tailwind.config.js points
+       `text-destructive` here instead of at --destructive.
+
+       The old red-500 fill was too pale as text on a light surface: 3.8:1
+       on a card, 3.6:1 on --background, 3.4:1 on --muted, 3.1:1 on --accent
+       and 2.6-3.3:1 on the red-tinted boxes (`bg-destructive/10`, `/15`),
+       where WCAG AA asks for 4.5:1. So text has its own darker red of the
+       same hue: 7.4:1 on a card, 7.1:1 on --background, 6.6:1 on --muted,
+       6.1:1 on --accent and never below 4.7:1 on a tinted box (the darker
+       fill since #719 makes the tints a touch darker too). The fill,
+       borders and rings keep --destructive. (.dark needs the opposite: a
+       lighter red than its fill.) */
+    --destructive-text: 0 75% 38%;
+
+    --ring: 199 89% 48%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222 16% 9%;
+    --foreground: 0 0% 95%;
+
+    --muted: 222 16% 15%;
+    --muted-foreground: 0 0% 60%;
+
+    --popover: 222 16% 12%;
+    --popover-foreground: 0 0% 95%;
+
+    --card: 222 16% 12%;
+    --card-foreground: 0 0% 95%;
+
+    --border: 222 16% 20%;
+    --input: 222 16% 20%;
+
+    /* The theme blue, with a dark label (#694). A white label on it was
+       2.9:1 -- every primary button, the active menu entry, default badges
+       and Sign in. White would need a fill so dark it stops looking like the
+       theme blue, so the dark theme keeps the blue (same hue and saturation
+       as light mode, a touch lighter) and writes on it in the page's own
+       near-black: 7.2:1 at rest, 6.0:1 on a hovered button (bg-primary/90),
+       5.1:1 on a hovered badge (/80). Blue text on the dark surfaces gains
+       too: 5.1:1 even on the hovered row (--accent). */
+    --primary: 199 89% 52%;
+    --primary-foreground: 222 16% 9%;
+
+    --secondary: 222 16% 15%;
+    --secondary-foreground: 0 0% 95%;
+
+    /* Hover/focus surface (#405, see :root): one step lighter than the
+       cards and a little bluer than --secondary. */
+    --accent: 212 24% 20%;
+    --accent-foreground: 0 0% 95%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 100%;
+    /* --destructive is the fill of a destructive button, under a white label,
+       so it has to be a dark red (white on it is 9.9:1). Used as text on
+       these dark surfaces that same red was 1.3-1.8:1. No single value does
+       both jobs -- text needs a luminance above 0.31 to reach 4.5:1 on
+       --accent, a white label needs the fill below 0.18 -- so destructive
+       text has its own, lighter red: 6.6:1 on --background, 6.2:1 on a card,
+       5.7:1 on --muted and 4.7:1 on --accent (the hovered menu row). */
+    --destructive-text: 0 91% 71%;
+
+    --ring: 199 89% 48%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Ensure all inputs, textareas, and selects have proper styling in dark mode */
+  .dark input,
+  .dark textarea,
+  .dark select {
+    background-color: hsl(var(--muted));
+    color: hsl(var(--foreground));
+    border-color: hsl(var(--border));
+  }
+
+  /* Ensure placeholder text is visible */
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: hsl(var(--muted-foreground));
+    opacity: 0.7;
+  }
+
+  /* Focus state for inputs */
+  .dark input:focus,
+  .dark textarea:focus,
+  .dark select:focus {
+    outline: none;
+    ring: 2px;
+    ring-color: hsl(var(--ring));
+    border-color: hsl(var(--ring));
+  }
+}
+
+/*
+ * Tap targets on a touch screen (#180). A finger needs about 40px; a mouse is
+ * fine with less, so this is keyed on the pointer, not the width, and a desktop
+ * with a mouse renders exactly as before. The shadcn components carry the same
+ * rule as `pointer-coarse:` classes (Button, Input, SelectTrigger, TabsTrigger,
+ * Checkbox, Switch); this covers the native fields pages still write by hand.
+ * It sets min-height, so a page's own `h-6` cannot shrink the field below it.
+ * The 1px native <select>/<input> that radix's Select, Switch and Checkbox
+ * keep for form submission are aria-hidden and not tap targets, so they keep
+ * their 1px box.
+ */
+@layer base {
+  @media (pointer: coarse) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']):not([type='color']):not([aria-hidden='true']),
+    select:not([aria-hidden='true']) {
+      min-height: 2.5rem;
+    }
+  }
+}
+
+/*
+ * The sticky bars over a batch page (#695, #716), for the charts that fit
+ * themselves into the screen under them: the phone's app bar (48px, `h-12`)
+ * and the folded batch header (49px). On a short screen (at most 500px tall,
+ * a phone held sideways) the batch header is not sticky
+ * (components/batch/BatchHeader.vue), so only the app bar is left.
+ */
+@layer base {
+  :root {
+    --batch-sticky-bars: 6.125rem;
+  }
+
+  @media (max-height: 500px) {
+    :root {
+      --batch-sticky-bars: 3rem;
+    }
+  }
+}

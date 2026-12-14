@@ -1,0 +1,408 @@
+{
+  "_about": "Requests the frontend sends to the calculator endpoints, with the answers the backend gives. tests/test_endpoints/test_calculator_contract.py replays every request against the real endpoint and holds the answer to these numbers; the frontend's fake API in test/utils/calculatorContract.ts serves the same answers to the real pages. One file, so the two sides cannot drift (#428).",
+  "cases": [
+    {
+      "name": "abv-default",
+      "page": "pages/tools.vue",
+      "path": "/calculators/abv",
+      "request": {
+        "original_gravity": 1.05,
+        "final_gravity": 1.01
+      },
+      "response": {
+        "abv": 5.25
+      }
+    },
+    {
+      "name": "abv-strong",
+      "page": "pages/tools.vue",
+      "path": "/calculators/abv",
+      "request": {
+        "original_gravity": 1.08,
+        "final_gravity": 1.012
+      },
+      "response": {
+        "abv": 8.925
+      }
+    },
+    {
+      "name": "ibu-default",
+      "page": "pages/tools.vue",
+      "path": "/calculators/ibu",
+      "request": {
+        "alpha_acid": 12,
+        "weight_g": 28,
+        "boil_time_min": 60,
+        "batch_size_l": 20,
+        "gravity": 1.05
+      },
+      "response": {
+        "ibu": 38.751565
+      }
+    },
+    {
+      "name": "ibu-half-the-volume",
+      "page": "pages/tools.vue",
+      "path": "/calculators/ibu",
+      "request": {
+        "alpha_acid": 12,
+        "weight_g": 28,
+        "boil_time_min": 60,
+        "batch_size_l": 10,
+        "gravity": 1.05
+      },
+      "response": {
+        "ibu": 77.50313
+      }
+    },
+    {
+      "name": "ibu-no-hops",
+      "page": "pages/tools.vue",
+      "path": "/calculators/ibu",
+      "request": {
+        "alpha_acid": 12,
+        "weight_g": 0,
+        "boil_time_min": 60,
+        "batch_size_l": 20,
+        "gravity": 1.05
+      },
+      "response": {
+        "ibu": 0.0
+      }
+    },
+    {
+      "name": "colour-default",
+      "page": "pages/tools.vue",
+      "path": "/calculators/srm",
+      "request": {
+        "grain_color": 6,
+        "color_unit": "ebc",
+        "grain_weight_kg": 4.5,
+        "batch_size_l": 20
+      },
+      "response": {
+        "srm": 4.668953,
+        "ebc": 9.197837
+      }
+    },
+    {
+      "name": "colour-lovibond",
+      "page": "pages/tools.vue",
+      "path": "/calculators/srm",
+      "request": {
+        "grain_color": 3,
+        "color_unit": "lovibond",
+        "grain_weight_kg": 4.5,
+        "batch_size_l": 20
+      },
+      "response": {
+        "srm": 4.883906,
+        "ebc": 9.621294
+      }
+    },
+    {
+      "name": "colour-srm",
+      "page": "pages/tools.vue",
+      "path": "/calculators/srm",
+      "request": {
+        "grain_color": 3,
+        "color_unit": "srm",
+        "grain_weight_kg": 4.5,
+        "batch_size_l": 20
+      },
+      "response": {
+        "srm": 4.630436,
+        "ebc": 9.12196
+      }
+    },
+    {
+      "name": "strike-default",
+      "page": "pages/tools.vue",
+      "path": "/calculators/strike-water",
+      "request": {
+        "grain_weight_kg": 5,
+        "mash_temp_c": 67,
+        "grain_temp_c": 20,
+        "water_to_grain_ratio": 3
+      },
+      "response": {
+        "volume_l": 15.0,
+        "temperature_c": 73.423333
+      }
+    },
+    {
+      "name": "dilution-default",
+      "page": "pages/tools.vue",
+      "path": "/calculators/dilution",
+      "request": {
+        "current_og": 1.06,
+        "current_volume_l": 20,
+        "target_og": 1.05
+      },
+      "response": {
+        "water_to_add_l": 4.0,
+        "final_volume_l": 24.0
+      }
+    },
+    {
+      "name": "yeast-ale",
+      "page": "pages/tools.vue",
+      "path": "/calculators/yeast-starter",
+      "request": {
+        "og": 1.05,
+        "volume_l": 20,
+        "yeast_age_months": 0,
+        "pitch_rate": 0.75
+      },
+      "response": {
+        "cells_needed_billions": 185.779859,
+        "packages": 2,
+        "starter_size_ml": 1000,
+        "gravity_plato": 12.385324
+      }
+    },
+    {
+      "name": "yeast-lager",
+      "page": "pages/tools.vue",
+      "path": "/calculators/yeast-starter",
+      "request": {
+        "og": 1.05,
+        "volume_l": 20,
+        "yeast_age_months": 0,
+        "pitch_rate": 1.5
+      },
+      "response": {
+        "cells_needed_billions": 371.559719,
+        "packages": 4,
+        "starter_size_ml": 2716,
+        "gravity_plato": 12.385324
+      }
+    },
+    {
+      "name": "yeast-recipe-dialog",
+      "page": "components/recipe/YeastPitchCalculator.vue",
+      "path": "/calculators/yeast-starter",
+      "request": {
+        "og": 1.05,
+        "volume_l": 20,
+        "yeast_age_months": 0,
+        "pitch_rate": 0.75,
+        "cells_per_package_billions": 100
+      },
+      "response": {
+        "cells_needed_billions": 185.779859,
+        "packages": 2,
+        "starter_size_ml": 1000,
+        "gravity_plato": 12.385324
+      }
+    },
+    {
+      "name": "yeast-recipe-dialog-lager",
+      "page": "components/recipe/YeastPitchCalculator.vue",
+      "path": "/calculators/yeast-starter",
+      "request": {
+        "og": 1.048,
+        "volume_l": 23,
+        "yeast_age_months": 0,
+        "pitch_rate": 1.0,
+        "cells_per_package_billions": 100
+      },
+      "response": {
+        "cells_needed_billions": 273.929524,
+        "packages": 3,
+        "starter_size_ml": 1740,
+        "gravity_plato": 11.909979
+      }
+    },
+    {
+      "name": "yeast-recipe-dialog-200b",
+      "page": "components/recipe/YeastPitchCalculator.vue",
+      "path": "/calculators/yeast-starter",
+      "request": {
+        "og": 1.05,
+        "volume_l": 20,
+        "yeast_age_months": 0,
+        "pitch_rate": 1.5,
+        "cells_per_package_billions": 200
+      },
+      "response": {
+        "cells_needed_billions": 371.559719,
+        "packages": 2,
+        "starter_size_ml": 1716,
+        "gravity_plato": 12.385324
+      }
+    },
+    {
+      "name": "yeast-recipe-dialog-200b-one-pack",
+      "page": "components/recipe/YeastPitchCalculator.vue",
+      "path": "/calculators/yeast-starter",
+      "request": {
+        "og": 1.05,
+        "volume_l": 20,
+        "yeast_age_months": 0,
+        "pitch_rate": 0.75,
+        "cells_per_package_billions": 200
+      },
+      "response": {
+        "cells_needed_billions": 185.779859,
+        "packages": 1,
+        "starter_size_ml": 0,
+        "gravity_plato": 12.385324
+      }
+    },
+    {
+      "name": "hop-decay-default",
+      "page": "pages/tools.vue",
+      "path": "/calculators/hop-decay",
+      "request": {
+        "original_alpha": 12,
+        "hsi_pct": 30,
+        "days_stored": 182,
+        "storage_temp_c": 20,
+        "recipe_weight": 28,
+        "recipe_ref_alpha": 12
+      },
+      "response": {
+        "current_alpha": 8.41,
+        "decay_factor": 0.701,
+        "compensated_weight": 39.95,
+        "compensation_factor": 1.427
+      }
+    },
+    {
+      "name": "hop-decay-no-dose",
+      "page": "pages/tools.vue",
+      "path": "/calculators/hop-decay",
+      "request": {
+        "original_alpha": 12,
+        "hsi_pct": 30,
+        "days_stored": 182,
+        "storage_temp_c": 20
+      },
+      "response": {
+        "current_alpha": 8.41,
+        "decay_factor": 0.701,
+        "compensated_weight": null,
+        "compensation_factor": null
+      }
+    },
+    {
+      "name": "mash-ph-tools-default",
+      "page": "pages/tools.vue",
+      "path": "/calculators/water-chemistry",
+      "request": {
+        "water_profile": {
+          "calcium": 100.0,
+          "magnesium": 15,
+          "sodium": 20,
+          "chloride": 96.90063677874559,
+          "sulfate": 219.6969696969697,
+          "bicarbonate": 80
+        },
+        "grist": [
+          {
+            "name": "Pilsner malt",
+            "weight_kg": 5,
+            "color": 3.5
+          }
+        ],
+        "color_unit": "ebc",
+        "mash_water_l": 20,
+        "target_ph": 5.4
+      },
+      "response": {
+        "residual_alkalinity": -14.562168,
+        "residual_alkalinity_meq_l": -0.29099,
+        "grist_ph": 5.75,
+        "mash_thickness_l_per_kg": 4.0,
+        "estimated_ph": 5.731086,
+        "ph_target": 5.4,
+        "ph_difference": 0.331086,
+        "uncertainty_ph": 0.15,
+        "malts": [
+          {
+            "name": "Pilsner malt",
+            "weight_kg": 5.0,
+            "kind": "base",
+            "colour_lovibond": 1.872619,
+            "distilled_water_ph": 5.75
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "name": "mash-ph-brew-day",
+      "page": "composables/useBrewDayMashPh.ts",
+      "path": "/calculators/water-chemistry",
+      "request": {
+        "water_profile": {
+          "calcium": 80,
+          "magnesium": 5,
+          "sodium": 10,
+          "chloride": 60,
+          "sulfate": 150,
+          "bicarbonate": 40
+        },
+        "grist": [
+          {
+            "name": "Pale Ale",
+            "weight_kg": 5.0,
+            "color": 3,
+            "type": "Grain"
+          },
+          {
+            "name": "Caramel 150",
+            "weight_kg": 0.4,
+            "color": 76,
+            "type": "Grain"
+          },
+          {
+            "name": "Dextrose",
+            "weight_kg": 0.3,
+            "color": 0,
+            "type": "Sugar"
+          }
+        ],
+        "color_unit": "srm",
+        "target_ph": 5.4
+      },
+      "response": {
+        "residual_alkalinity": -27.215858,
+        "residual_alkalinity_meq_l": -0.543844,
+        "grist_ph": 5.643289,
+        "mash_thickness_l_per_kg": 3.0,
+        "estimated_ph": 5.615009,
+        "ph_target": 5.4,
+        "ph_difference": 0.215009,
+        "uncertainty_ph": 0.15,
+        "malts": [
+          {
+            "name": "Pale Ale",
+            "weight_kg": 5.0,
+            "kind": "base",
+            "colour_lovibond": 2.775727,
+            "distilled_water_ph": 5.7
+          },
+          {
+            "name": "Caramel 150",
+            "weight_kg": 0.4,
+            "kind": "crystal",
+            "colour_lovibond": 56.666175,
+            "distilled_water_ph": 4.934402
+          },
+          {
+            "name": "Dextrose",
+            "weight_kg": 0.3,
+            "kind": "non_malt",
+            "colour_lovibond": 0.0,
+            "distilled_water_ph": null
+          }
+        ],
+        "notes": [
+          "No mash water volume given: a mash thickness of 3 L/kg is assumed."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+#!/bin/bash
+# Thin wrapper so tooling can call PlantUML as if it were installed system-wide.
+#
+# The jar is not committed. On first use it is downloaded from PlantUML's own
+# GitHub release, pinned to one version, and refused unless its SHA-256 matches.
+# Set PLANTUML_JAR to use a jar you already have (it is used as-is, unchecked).
+set -euo pipefail
+
+PLANTUML_VERSION="1.2025.10"
+PLANTUML_SHA256="4a01ea09b317180fb8e7eef712dfdca725409d2ee1919e4b5adfe9d8362b6fe5"
+PLANTUML_URL="https://github.com/plantuml/plantuml/releases/download/v${PLANTUML_VERSION}/plantuml-${PLANTUML_VERSION}.jar"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+sha256_of() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | cut -d' ' -f1
+    else
+        shasum -a 256 "$1" | cut -d' ' -f1
+    fi
+}
+
+ensure_jar() {
+    local jar="$1"
+    if [[ -f "$jar" ]] && [[ "$(sha256_of "$jar")" == "$PLANTUML_SHA256" ]]; then
+        return 0
+    fi
+    mkdir -p "$(dirname "$jar")"
+    local tmp="${jar}.download"
+    echo "Downloading PlantUML ${PLANTUML_VERSION} ..." >&2
+    curl -fsSL -o "$tmp" "$PLANTUML_URL"
+    local got
+    got="$(sha256_of "$tmp")"
+    if [[ "$got" != "$PLANTUML_SHA256" ]]; then
+        rm -f "$tmp"
+        echo "PlantUML jar checksum mismatch: expected $PLANTUML_SHA256, got $got" >&2
+        exit 1
+    fi
+    mv "$tmp" "$jar"
+}
+
+if [[ -n "${PLANTUML_JAR:-}" ]]; then
+    JAR="$PLANTUML_JAR"
+else
+    JAR="$SCRIPT_DIR/.cache/plantuml-${PLANTUML_VERSION}.jar"
+    ensure_jar "$JAR"
+fi
+
+exec java -jar "$JAR" "$@"

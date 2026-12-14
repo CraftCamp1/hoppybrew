@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  HoppyBrew sample data, written for this project (made-up recipes, no real
+  brewers or shops). BeerXML 1.0: amounts in kg, volumes in litres, times in
+  minutes (dry hop: days x 1440), fermentable colour in degrees Lovibond,
+  style colour in SRM. Free to reuse.
+-->
+<FERMENTABLES>
+  <FERMENTABLE>
+    <NAME>Pale Ale Malt</NAME>
+    <VERSION>1</VERSION>
+    <TYPE>Grain</TYPE>
+    <AMOUNT>1.0</AMOUNT>
+    <YIELD>80.0</YIELD>
+    <COLOR>3.5</COLOR>
+    <NOTES>Base malt for most ales.</NOTES>
+  </FERMENTABLE>
+  <FERMENTABLE>
+    <NAME>Pilsner Malt</NAME>
+    <VERSION>1</VERSION>
+    <TYPE>Grain</TYPE>
+    <AMOUNT>1.0</AMOUNT>
+    <YIELD>81.0</YIELD>
+    <COLOR>2.0</COLOR>
+    <NOTES>Very pale base malt for lagers and light ales.</NOTES>
+  </FERMENTABLE>
+  <FERMENTABLE>
+    <NAME>Crystal 40</NAME>
+    <VERSION>1</VERSION>
+    <TYPE>Grain</TYPE>
+    <AMOUNT>1.0</AMOUNT>
+    <YIELD>74.0</YIELD>
+    <COLOR>40.0</COLOR>
+    <NOTES>Caramel sweetness and amber colour.</NOTES>
+  </FERMENTABLE>
+  <FERMENTABLE>
+    <NAME>Roasted Barley</NAME>
+    <VERSION>1</VERSION>
+    <TYPE>Grain</TYPE>
+    <AMOUNT>1.0</AMOUNT>
+    <YIELD>55.0</YIELD>
+    <COLOR>300.0</COLOR>
+    <NOTES>Dry, coffee-like roast for stouts.</NOTES>
+  </FERMENTABLE>
+  <FERMENTABLE>
+    <NAME>Flaked Oats</NAME>
+    <VERSION>1</VERSION>
+    <TYPE>Adjunct</TYPE>
+    <AMOUNT>1.0</AMOUNT>
+    <YIELD>70.0</YIELD>
+    <COLOR>1.0</COLOR>
+    <NOTES>Body and a silky mouthfeel.</NOTES>
+  </FERMENTABLE>
+</FERMENTABLES>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  HoppyBrew sample data, written for this project (made-up recipes, no real
+  brewers or shops). BeerXML 1.0: amounts in kg, volumes in litres, times in
+  minutes (dry hop: days x 1440), fermentable colour in degrees Lovibond,
+  style colour in SRM. Free to reuse.
+-->
+<HOPS>
+  <HOP>
+    <NAME>Cascade</NAME>
+    <VERSION>1</VERSION>
+    <ALPHA>6.0</ALPHA>
+    <AMOUNT>0.1</AMOUNT>
+    <USE>Boil</USE>
+    <TIME>60.0</TIME>
+    <TYPE>Both</TYPE>
+    <FORM>Pellet</FORM>
+    <ORIGIN>United States</ORIGIN>
+    <NOTES>Floral and citrus; a common American aroma hop.</NOTES>
+  </HOP>
+  <HOP>
+    <NAME>East Kent Goldings</NAME>
+    <VERSION>1</VERSION>
+    <ALPHA>5.0</ALPHA>
+    <AMOUNT>0.1</AMOUNT>
+    <USE>Boil</USE>
+    <TIME>60.0</TIME>
+    <TYPE>Aroma</TYPE>
+    <FORM>Pellet</FORM>
+    <ORIGIN>United Kingdom</ORIGIN>
+    <NOTES>Earthy and gently spicy; classic in English ales.</NOTES>
+  </HOP>
+  <HOP>
+    <NAME>Hallertau Mittelfrueh</NAME>
+    <VERSION>1</VERSION>
+    <ALPHA>4.0</ALPHA>
+    <AMOUNT>0.1</AMOUNT>
+    <USE>Boil</USE>
+    <TIME>60.0</TIME>
+    <TYPE>Aroma</TYPE>
+    <FORM>Pellet</FORM>
+    <ORIGIN>Germany</ORIGIN>
+    <NOTES>Mild, floral noble hop for lagers and wheat beers.</NOTES>
+  </HOP>
+  <HOP>
+    <NAME>Centennial</NAME>
+    <VERSION>1</VERSION>
+    <ALPHA>9.5</ALPHA>
+    <AMOUNT>0.1</AMOUNT>
+    <USE>Boil</USE>
+    <TIME>60.0</TIME>
+    <TYPE>Both</TYPE>
+    <FORM>Pellet</FORM>
+    <ORIGIN>United States</ORIGIN>
+    <NOTES>Citrus and pine; bittering or late additions.</NOTES>
+  </HOP>
+</HOPS>

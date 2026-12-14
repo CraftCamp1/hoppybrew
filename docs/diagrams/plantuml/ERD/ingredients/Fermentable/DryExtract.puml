@@ -1,0 +1,10 @@
+@startuml
+class "DryExtract" as DryExtract {
+    + id : uuid
+    --
+    ..Relation..
+    {static} Fermentable : uuid
+}
+
+
+@enduml

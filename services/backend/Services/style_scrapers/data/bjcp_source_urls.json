@@ -1,0 +1,542 @@
+[
+ {
+  "name": "American Light Lager",
+  "style_code": "1A",
+  "url": "https://www.bjcp.org/style/2021/1/1A/american-light-lager/"
+ },
+ {
+  "name": "American Lager",
+  "style_code": "1B",
+  "url": "https://www.bjcp.org/style/2021/1/1B/american-lager/"
+ },
+ {
+  "name": "Cream Ale",
+  "style_code": "1C",
+  "url": "https://www.bjcp.org/style/2021/1/1C/cream-ale/"
+ },
+ {
+  "name": "American Wheat Beer",
+  "style_code": "1D",
+  "url": "https://www.bjcp.org/style/2021/1/1D/american-wheat-beer/"
+ },
+ {
+  "name": "International Pale Lager",
+  "style_code": "2A",
+  "url": "https://www.bjcp.org/style/2021/2/2A/international-pale-lager/"
+ },
+ {
+  "name": "International Amber Lager",
+  "style_code": "2B",
+  "url": "https://www.bjcp.org/style/2021/2/2B/international-amber-lager/"
+ },
+ {
+  "name": "International Dark Lager",
+  "style_code": "2C",
+  "url": "https://www.bjcp.org/style/2021/2/2C/international-dark-lager/"
+ },
+ {
+  "name": "Czech Pale Lager",
+  "style_code": "3A",
+  "url": "https://www.bjcp.org/style/2021/3/3A/czech-pale-lager/"
+ },
+ {
+  "name": "Czech Premium Pale Lager",
+  "style_code": "3B",
+  "url": "https://www.bjcp.org/style/2021/3/3B/czech-premium-pale-lager/"
+ },
+ {
+  "name": "Czech Amber Lager",
+  "style_code": "3C",
+  "url": "https://www.bjcp.org/style/2021/3/3C/czech-amber-lager/"
+ },
+ {
+  "name": "Czech Dark Lager",
+  "style_code": "3D",
+  "url": "https://www.bjcp.org/style/2021/3/3D/czech-dark-lager/"
+ },
+ {
+  "name": "Munich Helles",
+  "style_code": "4A",
+  "url": "https://www.bjcp.org/style/2021/4/4A/munich-helles/"
+ },
+ {
+  "name": "Festbier",
+  "style_code": "4B",
+  "url": "https://www.bjcp.org/style/2021/4/4B/festbier/"
+ },
+ {
+  "name": "Helles Bock",
+  "style_code": "4C",
+  "url": "https://www.bjcp.org/style/2021/4/4C/helles-bock/"
+ },
+ {
+  "name": "German Leichtbier",
+  "style_code": "5A",
+  "url": "https://www.bjcp.org/style/2021/5/5A/german-leichtbier/"
+ },
+ {
+  "name": "Kölsch",
+  "style_code": "5B",
+  "url": "https://www.bjcp.org/style/2021/5/5B/kolsch/"
+ },
+ {
+  "name": "German Helles Exportbier",
+  "style_code": "5C",
+  "url": "https://www.bjcp.org/style/2021/5/5C/german-helles-exportbier/"
+ },
+ {
+  "name": "German Pils",
+  "style_code": "5D",
+  "url": "https://www.bjcp.org/style/2021/5/5D/german-pils/"
+ },
+ {
+  "name": "Märzen",
+  "style_code": "6A",
+  "url": "https://www.bjcp.org/style/2021/6/6A/marzen/"
+ },
+ {
+  "name": "Rauchbier",
+  "style_code": "6B",
+  "url": "https://www.bjcp.org/style/2021/6/6B/rauchbier/"
+ },
+ {
+  "name": "Dunkles Bock",
+  "style_code": "6C",
+  "url": "https://www.bjcp.org/style/2021/6/6C/dunkles-bock/"
+ },
+ {
+  "name": "Vienna Lager",
+  "style_code": "7A",
+  "url": "https://www.bjcp.org/style/2021/7/7A/vienna-lager/"
+ },
+ {
+  "name": "Altbier",
+  "style_code": "7B",
+  "url": "https://www.bjcp.org/style/2021/7/7B/altbier/"
+ },
+ {
+  "name": "Munich Dunkel",
+  "style_code": "8A",
+  "url": "https://www.bjcp.org/style/2021/8/8A/munich-dunkel/"
+ },
+ {
+  "name": "Schwarzbier",
+  "style_code": "8B",
+  "url": "https://www.bjcp.org/style/2021/8/8B/schwarzbier/"
+ },
+ {
+  "name": "Doppelbock",
+  "style_code": "9A",
+  "url": "https://www.bjcp.org/style/2021/9/9A/doppelbock/"
+ },
+ {
+  "name": "Eisbock",
+  "style_code": "9B",
+  "url": "https://www.bjcp.org/style/2021/9/9B/eisbock/"
+ },
+ {
+  "name": "Baltic Porter",
+  "style_code": "9C",
+  "url": "https://www.bjcp.org/style/2021/9/9C/baltic-porter/"
+ },
+ {
+  "name": "Weissbier",
+  "style_code": "10A",
+  "url": "https://www.bjcp.org/style/2021/10/10A/weissbier/"
+ },
+ {
+  "name": "Dunkles Weissbier",
+  "style_code": "10B",
+  "url": "https://www.bjcp.org/style/2021/10/10B/dunkles-weissbier/"
+ },
+ {
+  "name": "Weizenbock",
+  "style_code": "10C",
+  "url": "https://www.bjcp.org/style/2021/10/10C/weizenbock/"
+ },
+ {
+  "name": "Ordinary Bitter",
+  "style_code": "11A",
+  "url": "https://www.bjcp.org/style/2021/11/11A/ordinary-bitter/"
+ },
+ {
+  "name": "Best Bitter",
+  "style_code": "11B",
+  "url": "https://www.bjcp.org/style/2021/11/11B/best-bitter/"
+ },
+ {
+  "name": "Strong Bitter",
+  "style_code": "11C",
+  "url": "https://www.bjcp.org/style/2021/11/11C/strong-bitter/"
+ },
+ {
+  "name": "British Golden Ale",
+  "style_code": "12A",
+  "url": "https://www.bjcp.org/style/2021/12/12A/british-golden-ale/"
+ },
+ {
+  "name": "Australian Sparkling Ale",
+  "style_code": "12B",
+  "url": "https://www.bjcp.org/style/2021/12/12B/australian-sparkling-ale/"
+ },
+ {
+  "name": "English IPA",
+  "style_code": "12C",
+  "url": "https://www.bjcp.org/style/2021/12/12C/english-ipa/"
+ },
+ {
+  "name": "Dark Mild",
+  "style_code": "13A",
+  "url": "https://www.bjcp.org/style/2021/13/13A/dark-mild/"
+ },
+ {
+  "name": "British Brown Ale",
+  "style_code": "13B",
+  "url": "https://www.bjcp.org/style/2021/13/13B/british-brown-ale/"
+ },
+ {
+  "name": "English Porter",
+  "style_code": "13C",
+  "url": "https://www.bjcp.org/style/2021/13/13C/english-porter/"
+ },
+ {
+  "name": "Scottish Light",
+  "style_code": "14A",
+  "url": "https://www.bjcp.org/style/2021/14/14A/scottish-light/"
+ },
+ {
+  "name": "Scottish Heavy",
+  "style_code": "14B",
+  "url": "https://www.bjcp.org/style/2021/14/14B/scottish-heavy/"
+ },
+ {
+  "name": "Scottish Export",
+  "style_code": "14C",
+  "url": "https://www.bjcp.org/style/2021/14/14C/scottish-export/"
+ },
+ {
+  "name": "Irish Red Ale",
+  "style_code": "15A",
+  "url": "https://www.bjcp.org/style/2021/15/15A/irish-red-ale/"
+ },
+ {
+  "name": "Irish Stout",
+  "style_code": "15B",
+  "url": "https://www.bjcp.org/style/2021/15/15B/irish-stout/"
+ },
+ {
+  "name": "Irish Extra Stout",
+  "style_code": "15C",
+  "url": "https://www.bjcp.org/style/2021/15/15C/irish-extra-stout/"
+ },
+ {
+  "name": "Sweet Stout",
+  "style_code": "16A",
+  "url": "https://www.bjcp.org/style/2021/16/16A/sweet-stout/"
+ },
+ {
+  "name": "Oatmeal Stout",
+  "style_code": "16B",
+  "url": "https://www.bjcp.org/style/2021/16/16B/oatmeal-stout/"
+ },
+ {
+  "name": "Tropical Stout",
+  "style_code": "16C",
+  "url": "https://www.bjcp.org/style/2021/16/16C/tropical-stout/"
+ },
+ {
+  "name": "Foreign Extra Stout",
+  "style_code": "16D",
+  "url": "https://www.bjcp.org/style/2021/16/16D/foreign-extra-stout/"
+ },
+ {
+  "name": "British Strong Ale",
+  "style_code": "17A",
+  "url": "https://www.bjcp.org/style/2021/17/17A/british-strong-ale/"
+ },
+ {
+  "name": "Old Ale",
+  "style_code": "17B",
+  "url": "https://www.bjcp.org/style/2021/17/17B/old-ale/"
+ },
+ {
+  "name": "Wee Heavy",
+  "style_code": "17C",
+  "url": "https://www.bjcp.org/style/2021/17/17C/wee-heavy/"
+ },
+ {
+  "name": "English Barleywine",
+  "style_code": "17D",
+  "url": "https://www.bjcp.org/style/2021/17/17D/english-barleywine/"
+ },
+ {
+  "name": "Blonde Ale",
+  "style_code": "18A",
+  "url": "https://www.bjcp.org/style/2021/18/18A/blonde-ale/"
+ },
+ {
+  "name": "American Pale Ale",
+  "style_code": "18B",
+  "url": "https://www.bjcp.org/style/2021/18/18B/american-pale-ale/"
+ },
+ {
+  "name": "American Amber Ale",
+  "style_code": "19A",
+  "url": "https://www.bjcp.org/style/2021/19/19A/american-amber-ale/"
+ },
+ {
+  "name": "California Common",
+  "style_code": "19B",
+  "url": "https://www.bjcp.org/style/2021/19/19B/california-common/"
+ },
+ {
+  "name": "American Brown Ale",
+  "style_code": "19C",
+  "url": "https://www.bjcp.org/style/2021/19/19C/american-brown-ale/"
+ },
+ {
+  "name": "American Porter",
+  "style_code": "20A",
+  "url": "https://www.bjcp.org/style/2021/20/20A/american-porter/"
+ },
+ {
+  "name": "American Stout",
+  "style_code": "20B",
+  "url": "https://www.bjcp.org/style/2021/20/20B/american-stout/"
+ },
+ {
+  "name": "Imperial Stout",
+  "style_code": "20C",
+  "url": "https://www.bjcp.org/style/2021/20/20C/imperial-stout/"
+ },
+ {
+  "name": "American IPA",
+  "style_code": "21A",
+  "url": "https://www.bjcp.org/style/2021/21/21A/american-ipa/"
+ },
+ {
+  "name": "Specialty IPA",
+  "style_code": "21B",
+  "url": "https://www.bjcp.org/style/2021/21/21B/specialty-ipa/"
+ },
+ {
+  "name": "Hazy IPA",
+  "style_code": "21C",
+  "url": "https://www.bjcp.org/style/2021/21/21C/hazy-ipa/"
+ },
+ {
+  "name": "Double IPA",
+  "style_code": "22A",
+  "url": "https://www.bjcp.org/style/2021/22/22A/double-ipa/"
+ },
+ {
+  "name": "American Strong Ale",
+  "style_code": "22B",
+  "url": "https://www.bjcp.org/style/2021/22/22B/american-strong-ale/"
+ },
+ {
+  "name": "American Barleywine",
+  "style_code": "22C",
+  "url": "https://www.bjcp.org/style/2021/22/22C/american-barleywine/"
+ },
+ {
+  "name": "Wheatwine",
+  "style_code": "22D",
+  "url": "https://www.bjcp.org/style/2021/22/22D/wheatwine/"
+ },
+ {
+  "name": "Berliner Weisse",
+  "style_code": "23A",
+  "url": "https://www.bjcp.org/style/2021/23/23A/berliner-weisse/"
+ },
+ {
+  "name": "Flanders Red Ale",
+  "style_code": "23B",
+  "url": "https://www.bjcp.org/style/2021/23/23B/flanders-red-ale/"
+ },
+ {
+  "name": "Oud Bruin",
+  "style_code": "23C",
+  "url": "https://www.bjcp.org/style/2021/23/23C/oud-bruin/"
+ },
+ {
+  "name": "Lambic",
+  "style_code": "23D",
+  "url": "https://www.bjcp.org/style/2021/23/23D/lambic/"
+ },
+ {
+  "name": "Gueuze",
+  "style_code": "23E",
+  "url": "https://www.bjcp.org/style/2021/23/23E/gueuze/"
+ },
+ {
+  "name": "Fruit Lambic",
+  "style_code": "23F",
+  "url": "https://www.bjcp.org/style/2021/23/23F/fruit-lambic/"
+ },
+ {
+  "name": "Gose",
+  "style_code": "23G",
+  "url": "https://www.bjcp.org/style/2021/23/23G/gose/"
+ },
+ {
+  "name": "Witbier",
+  "style_code": "24A",
+  "url": "https://www.bjcp.org/style/2021/24/24A/witbier/"
+ },
+ {
+  "name": "Belgian Pale Ale",
+  "style_code": "24B",
+  "url": "https://www.bjcp.org/style/2021/24/24B/belgian-pale-ale/"
+ },
+ {
+  "name": "Bière de Garde",
+  "style_code": "24C",
+  "url": "https://www.bjcp.org/style/2021/24/24C/biere-de-garde/"
+ },
+ {
+  "name": "Belgian Blond Ale",
+  "style_code": "25A",
+  "url": "https://www.bjcp.org/style/2021/25/25A/belgian-blond-ale/"
+ },
+ {
+  "name": "Saison",
+  "style_code": "25B",
+  "url": "https://www.bjcp.org/style/2021/25/25B/saison/"
+ },
+ {
+  "name": "Belgian Golden Strong Ale",
+  "style_code": "25C",
+  "url": "https://www.bjcp.org/style/2021/25/25C/belgian-golden-strong-ale/"
+ },
+ {
+  "name": "Belgian Single",
+  "style_code": "26A",
+  "url": "https://www.bjcp.org/style/2021/26/26A/belgian-single/"
+ },
+ {
+  "name": "Belgian Dubbel",
+  "style_code": "26B",
+  "url": "https://www.bjcp.org/style/2021/26/26B/belgian-dubbel/"
+ },
+ {
+  "name": "Belgian Tripel",
+  "style_code": "26C",
+  "url": "https://www.bjcp.org/style/2021/26/26C/belgian-tripel/"
+ },
+ {
+  "name": "Belgian Dark Strong Ale",
+  "style_code": "26D",
+  "url": "https://www.bjcp.org/style/2021/26/26D/belgian-dark-strong-ale/"
+ },
+ {
+  "name": "Historical Beer: Kellerbier",
+  "style_code": "27A",
+  "url": "https://www.bjcp.org/style/2021/27/27A/historical-beer-kellerbier/"
+ },
+ {
+  "name": "Brett Beer",
+  "style_code": "28A",
+  "url": "https://www.bjcp.org/style/2021/28/28A/brett-beer/"
+ },
+ {
+  "name": "Mixed-Fermentation Sour Beer",
+  "style_code": "28B",
+  "url": "https://www.bjcp.org/style/2021/28/28B/mixed-fermentation-sour-beer/"
+ },
+ {
+  "name": "Wild Specialty Beer",
+  "style_code": "28C",
+  "url": "https://www.bjcp.org/style/2021/28/28C/wild-specialty-beer/"
+ },
+ {
+  "name": "Straight Sour Beer",
+  "style_code": "28D",
+  "url": "https://www.bjcp.org/style/2021/28/28D/straight-sour-beer/"
+ },
+ {
+  "name": "Fruit Beer",
+  "style_code": "29A",
+  "url": "https://www.bjcp.org/style/2021/29/29A/fruit-beer/"
+ },
+ {
+  "name": "Fruit and Spice Beer",
+  "style_code": "29B",
+  "url": "https://www.bjcp.org/style/2021/29/29B/fruit-and-spice-beer/"
+ },
+ {
+  "name": "Specialty Fruit Beer",
+  "style_code": "29C",
+  "url": "https://www.bjcp.org/style/2021/29/29C/specialty-fruit-beer/"
+ },
+ {
+  "name": "Grape Ale",
+  "style_code": "29D",
+  "url": "https://www.bjcp.org/style/2021/29/29D/grape-ale/"
+ },
+ {
+  "name": "Spice, Herb, or Vegetable Beer",
+  "style_code": "30A",
+  "url": "https://www.bjcp.org/style/2021/30/30A/spice-herb-or-vegetable-beer/"
+ },
+ {
+  "name": "Autumn Seasonal Beer",
+  "style_code": "30B",
+  "url": "https://www.bjcp.org/style/2021/30/30B/autumn-seasonal-beer/"
+ },
+ {
+  "name": "Winter Seasonal Beer",
+  "style_code": "30C",
+  "url": "https://www.bjcp.org/style/2021/30/30C/winter-seasonal-beer/"
+ },
+ {
+  "name": "Specialty Spice Beer",
+  "style_code": "30D",
+  "url": "https://www.bjcp.org/style/2021/30/30D/specialty-spice-beer/"
+ },
+ {
+  "name": "Alternative Grain Beer",
+  "style_code": "31A",
+  "url": "https://www.bjcp.org/style/2021/31/31A/alternative-grain-beer/"
+ },
+ {
+  "name": "Alternative Sugar Beer",
+  "style_code": "31B",
+  "url": "https://www.bjcp.org/style/2021/31/31B/alternative-sugar-beer/"
+ },
+ {
+  "name": "Classic Style Smoked Beer",
+  "style_code": "32A",
+  "url": "https://www.bjcp.org/style/2021/32/32A/classic-style-smoked-beer/"
+ },
+ {
+  "name": "Specialty Smoked Beer",
+  "style_code": "32B",
+  "url": "https://www.bjcp.org/style/2021/32/32B/specialty-smoked-beer/"
+ },
+ {
+  "name": "Wood-Aged Beer",
+  "style_code": "33A",
+  "url": "https://www.bjcp.org/style/2021/33/33A/wood-aged-beer/"
+ },
+ {
+  "name": "Specialty Wood-Aged Beer",
+  "style_code": "33B",
+  "url": "https://www.bjcp.org/style/2021/33/33B/specialty-wood-aged-beer/"
+ },
+ {
+  "name": "Commercial Specialty Beer",
+  "style_code": "34A",
+  "url": "https://www.bjcp.org/style/2021/34/34A/commercial-specialty-beer/"
+ },
+ {
+  "name": "Mixed-Style Beer",
+  "style_code": "34B",
+  "url": "https://www.bjcp.org/style/2021/34/34B/mixed-style-beer/"
+ },
+ {
+  "name": "Experimental Beer",
+  "style_code": "34C",
+  "url": "https://www.bjcp.org/style/2021/34/34C/experimental-beer/"
+ }
+]

@@ -1,0 +1,372 @@
+name: Docker Build and Push
+
+# Runners: GitHub-hosted `ubuntu-latest` unless the repository variables
+# HB_RUNNER / HB_RUNNER_PINNED name others (see the header of
+# pr-validation.yml). Every job here is pinned. It runs only on pushes and
+# by hand, never for a pull request.
+#
+# Where the image goes ("Choose the registries" in build-app). The same build
+# and the same tags go to every registry that applies:
+#   - ghcr.io/<owner>/<repo> (lowercased), with GITHUB_TOKEN, when the
+#     repository's owner is the account named by the repository variable
+#     HB_GHCR_OWNER, default `hoppybrew`: the public repo hoppybrew/hoppybrew
+#     publishes ghcr.io/hoppybrew/hoppybrew. A fork has another owner, so it
+#     pushes nothing there.
+#   - Docker Hub, as the image named by the repository variable
+#     HB_DOCKERHUB_IMAGE (no default), when that variable and the
+#     DOCKERHUB_USERNAME and DOCKERHUB_TOKEN secrets are all set. The
+#     private development repository has them; the public one and forks don't.
+# With neither, the job still builds and smoke-tests the image and says that
+# nothing was pushed. release.yml makes the same ghcr.io decision to find the
+# image it waits for.
+
+on:
+  push:
+    branches: [main, develop]
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One build per ref at a time, so concurrent merges don't race on :latest.
+# On a branch (main/develop) a newer push cancels the build in progress: only
+# the newest commit should become :latest, and three quick merges used to cost
+# three full builds (7 Dec 2026). A cancelled commit simply gets no sha- tag.
+# Tag builds (`v*`) are never cancelled. The release workflow (release.yml)
+# has a group of its own: on a tag push it waits for this workflow's run for
+# the tag and publishes the GitHub Release only once "Build and Push App"
+# succeeded (#463), so renaming that job breaks the release.
+concurrency:
+  group: docker-publish-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/heads/') }}
+
+jobs:
+  # Test gate: a commit that has not passed the tests must never be published.
+  #
+  # Most commits on main are the squash-merge of a PR that PR Validation has
+  # already tested, and re-running the same suites here doubled the time from
+  # merge to image (~8 min). So this job asks GitHub first: if the pushed
+  # commit is the merge commit of a merged PR, and that PR's head has the SAME
+  # tree (the branch was up to date with main, so the merge changed nothing),
+  # and every check in REQUIRED succeeded on that head, the checks are skipped
+  # here. Anything else -- a direct push, a PR merged while behind main, a
+  # failed, missing or still-running check, a tag, an API error -- runs them
+  # in this workflow before anything is pushed. The answer errs towards
+  # testing, never towards skipping.
+  #
+  # REQUIRED is four checks, by the name of the job that reports them:
+  #   PR Validation (pr-validation.yml): "Backend Tests", "Frontend Build
+  #     Check", "App Image Build + Smoke";
+  #   Route Smoke (route-smoke.yml): "Built app route smoke".
+  # The last two were added for #381: they are the checks that load the built
+  # app in a browser and start the built image, they only ever ran on a pull
+  # request, and a tree no PR had tested was published without either. Each
+  # has its counterpart below for the commits this job cannot vouch for:
+  # test-backend, test-frontend, smoke-routes, and the smoke-test steps in
+  # build-app. Renaming one of those four jobs in its own workflow does not
+  # break the publish, it only makes it slower: the name no longer matches,
+  # so everything runs here.
+  already-tested:
+    name: Already tested?
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    outputs:
+      tested: ${{ steps.check.outputs.tested }}
+    steps:
+      - name: Look for a passing PR Validation on the same tree
+        id: check
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const REQUIRED = [
+              'Backend Tests',
+              'Frontend Build Check',
+              'App Image Build + Smoke',
+              'Built app route smoke',
+            ];
+            const { owner, repo } = context.repo;
+            const sha = context.sha;
+            const say = (tested, why) => {
+              core.info(`${tested ? 'Skip' : 'Run'} the tests and smoke checks: ${why}`);
+              core.setOutput('tested', tested ? 'true' : 'false');
+            };
+            if (!context.ref.startsWith('refs/heads/')) return say(false, `not a branch push (${context.ref})`);
+            try {
+              const { data: pulls } = await github.rest.repos.listPullRequestsAssociatedWithCommit({ owner, repo, commit_sha: sha });
+              const pr = pulls.find((p) => p.merged_at && p.merge_commit_sha === sha);
+              if (!pr) return say(false, 'no merged PR has this commit as its merge commit');
+              const tree = async (ref) => (await github.rest.git.getCommit({ owner, repo, commit_sha: ref })).data.tree.sha;
+              const [mergedTree, headTree] = await Promise.all([tree(sha), tree(pr.head.sha)]);
+              if (mergedTree !== headTree) return say(false, `#${pr.number} was merged while behind main (trees differ)`);
+              const runs = await github.paginate(github.rest.checks.listForRef, { owner, repo, ref: pr.head.sha, per_page: 100 });
+              const missing = REQUIRED.filter((name) => !runs.some((r) => r.name === name && r.conclusion === 'success'));
+              if (missing.length) return say(false, `#${pr.number} head lacks a successful ${missing.join(', ')}`);
+              return say(true, `#${pr.number} head ${pr.head.sha.slice(0, 8)} has the same tree and passed ${REQUIRED.join(' + ')}`);
+            } catch (err) {
+              return say(false, `could not ask GitHub (${err.message})`);
+            }
+
+  # The suites and the route sweep, for every commit the job above could not
+  # vouch for. They mirror the pytest + yarn test:unit steps in
+  # pr-validation.yml and the whole of route-smoke.yml.
+  test-backend:
+    name: Backend Tests
+    needs: already-tested
+    if: needs.already-tested.outputs.tested != 'true'
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    defaults:
+      run:
+        working-directory: services/backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        id: setup-python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"  # same as PR Validation and the image (python:3.12.8-slim)
+
+      # A fresh virtualenv per job. On a self-hosted runner setup-python's
+      # interpreter lives in a tool cache that every run reuses, so packages
+      # installed by earlier runs stay in its site-packages: on 9 Dec 2026 an
+      # old psycopg binary build there broke Postgres connections on one
+      # runner only ("connect() takes no keyword arguments"). Costs nothing
+      # on a GitHub-hosted runner.
+      - name: Use a fresh virtualenv
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Run pytest
+        env:
+          PYTHONPATH: ${{ github.workspace }}/services/backend
+          TESTING: "1"
+          TEST_DATABASE_URL: sqlite:///./tmp_test.db
+        run: pytest -q --cov=. --cov-report=term-missing --cov-fail-under=70
+
+  test-frontend:
+    name: Frontend Tests
+    needs: already-tested
+    if: needs.already-tested.outputs.tested != 'true'
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    defaults:
+      run:
+        working-directory: services/nuxt3-shadcn
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Run unit tests
+        run: yarn run test:unit
+
+  # route-smoke.yml, step for step (#364, #381): build the frontend and load
+  # every route of the built app in a browser. A page that throws at runtime
+  # passes the unit tests and `yarn build`; this is the check that sees it.
+  smoke-routes:
+    name: Route Smoke
+    needs: already-tested
+    if: needs.already-tested.outputs.tested != 'true'
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    defaults:
+      run:
+        working-directory: services/nuxt3-shadcn
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build application
+        run: yarn run build
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      # Self-hosted runners on one host can run this job for two PRs at once;
+      # a fixed port would make the second one fail to start its server.
+      - name: Pick a free port
+        run: echo "SMOKE_PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')" >> "$GITHUB_ENV"
+
+      - name: Sweep every route of the built app
+        run: yarn run test:smoke
+
+      - name: Upload failure artefacts
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: route-smoke-artifacts
+          path: services/nuxt3-shadcn/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The image the app ships as from #377 onwards: FastAPI serving /api and the
+  # built SPA on one port. Needs everything checked: either the jobs above
+  # passed here, or they were skipped because the same tree passed them on its
+  # pull request. `always()` is what lets it run after skipped jobs; the
+  # conditions after it are the actual gate. A red route sweep blocks the
+  # publish (#381): a green one after the fact does not un-publish :latest.
+  build-app:
+    name: Build and Push App
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    needs: [already-tested, test-backend, test-frontend, smoke-routes]
+    if: >-
+      always() &&
+      needs.already-tested.result == 'success' &&
+      (needs.test-backend.result == 'success' || (needs.test-backend.result == 'skipped' && needs.already-tested.outputs.tested == 'true')) &&
+      (needs.test-frontend.result == 'success' || (needs.test-frontend.result == 'skipped' && needs.already-tested.outputs.tested == 'true')) &&
+      (needs.smoke-routes.result == 'success' || (needs.smoke-routes.result == 'skipped' && needs.already-tested.outputs.tested == 'true'))
+    permissions:
+      contents: read
+      # The push to ghcr.io with GITHUB_TOKEN. Unused where ghcr.io is off.
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+        with:
+          # The daemon's own builder, not a fresh BuildKit container per job:
+          # on a self-hosted runner its layer cache persists between runs.
+          driver: docker
+
+      # The counterpart of PR Validation's "App Image Build + Smoke" for a
+      # commit no pull request vouches for (#381): build the image into the
+      # local daemon and smoke-test it BEFORE the registry login, so an image
+      # that does not start, serve the SPA or log in is never pushed. Same
+      # build arguments as the push below, so that step rebuilds nothing: it
+      # finds every layer in this job's builder and only pushes.
+      - name: Build the image for the smoke test
+        if: needs.already-tested.outputs.tested != 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          tags: hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+            BUILD_DATE=${{ github.event.head_commit.timestamp }}
+
+      # Per-run image tag and container names: runners may share one daemon.
+      - name: Smoke test the image
+        if: needs.already-tested.outputs.tested != 'true'
+        env:
+          SMOKE_NAME_PREFIX: hb-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+        run: scripts/smoke-app-image.sh hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # See the header. A secret cannot be tested in a step `if:` (GitHub
+      # rejects the whole file; release.yml before #486), so whether the Docker
+      # Hub secrets are set is read here, as a true/false env value, and the
+      # steps below test this step's outputs.
+      - name: Choose the registries
+        id: target
+        env:
+          GHCR_OWNER: ${{ vars.HB_GHCR_OWNER || 'hoppybrew' }}
+          HAS_DOCKERHUB: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+          DOCKERHUB_IMAGE: ${{ vars.HB_DOCKERHUB_IMAGE }}
+        run: |
+          ghcr=false
+          dockerhub=false
+          if [ "${GITHUB_REPOSITORY_OWNER,,}" = "${GHCR_OWNER,,}" ]; then ghcr=true; fi
+          if [ "$HAS_DOCKERHUB" = "true" ] && [ -n "$DOCKERHUB_IMAGE" ]; then dockerhub=true; fi
+          {
+            echo "ghcr=$ghcr"
+            echo "ghcr-image=ghcr.io/${GITHUB_REPOSITORY,,}"
+            echo "dockerhub=$dockerhub"
+            echo "dockerhub-image=$DOCKERHUB_IMAGE"
+          } >> "$GITHUB_OUTPUT"
+          echo "ghcr.io (ghcr.io/${GITHUB_REPOSITORY,,}): $ghcr; Docker Hub (${DOCKERHUB_IMAGE:-not configured}): $dockerhub" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$ghcr" != "true" ] && [ "$dockerhub" != "true" ]; then
+            echo "::notice::No registry for ${GITHUB_REPOSITORY}: it is not owned by '${GHCR_OWNER}' and has no Docker Hub image and secrets. The image is built and tested, not pushed."
+          fi
+
+      - name: Extract metadata (tags, labels)
+        id: meta-app
+        if: steps.target.outputs.ghcr == 'true' || steps.target.outputs.dockerhub == 'true'
+        uses: docker/metadata-action@v6
+        with:
+          images: |
+            name=${{ steps.target.outputs.ghcr-image }},enable=${{ steps.target.outputs.ghcr }}
+            name=${{ steps.target.outputs.dockerhub-image || 'docker.io/unset/unset' }},enable=${{ steps.target.outputs.dockerhub }}
+          # ghcr.io links the package to the repository through `source`.
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+            org.opencontainers.image.description=A free, self-hosted home-brewing app: recipes, brew days, fermentation and stock, on your own server.
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+            type=raw,value=latest,enable={{is_default_branch}}
+            # One immutable tag per commit (sha-655502a), so a deploy can pin
+            # an exact build and a rollback is "deploy the previous sha- tag"
+            # (documents/guides/UPGRADE_AND_ROLLBACK.md).
+            type=sha,format=short,prefix=sha-
+
+      - name: Log in to ghcr.io
+        if: steps.target.outputs.ghcr == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to Docker Hub
+        if: steps.target.outputs.dockerhub == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push the image
+        if: steps.target.outputs.ghcr == 'true' || steps.target.outputs.dockerhub == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: ${{ steps.meta-app.outputs.tags }}
+          labels: ${{ steps.meta-app.outputs.labels }}
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+            BUILD_DATE=${{ github.event.head_commit.timestamp }}
+
+      # The per-run tag would otherwise pile up on a self-hosted runner's
+      # daemon.
+      - name: Remove the CI image
+        if: always()
+        run: docker image rm -f "hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}" >/dev/null 2>&1 || true
+
+  # The old two-container images (hoppybrew-backend, hoppybrew-frontend) are no
+  # longer built: the app has shipped as the one image above since release 1
+  # (2026-10-20, #377). Their Dockerfiles stay in services/*/ for now; the last
+  # published :latest of each remains on Docker Hub.
+
+  # No deploy job: a deployment pulls the image named by its own tag setting
+  # (default :latest); see documents/guides/UPGRADE_AND_ROLLBACK.md.

@@ -1,0 +1,327 @@
+# Changelog
+
+All notable changes to HoppyBrew will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Numbers in parentheses, such as (#771), refer to issues and pull requests in
+HoppyBrew's earlier private development history. They are kept as a record
+and do not link to issues in this repository.
+
+## [Unreleased]
+
+### Changed
+
+- The app image is published as `ghcr.io/hoppybrew/hoppybrew`, and
+  `docker-compose.example.yml` and the guides now name it.
+
+## [2.0.0] - 2026-12-14
+
+The first public release of HoppyBrew, and the first release since 1.1.1. It
+covers a year of work. Read **Upgrading from 1.1.x** before you move an
+existing install: a 1.1.x database is not upgraded in place, which is why
+this is a new major version.
+
+**Licence:** HoppyBrew is now licensed under the **GNU AGPL-3.0-or-later**
+(it was MIT). You can still run, change and share it freely. If you run a
+changed copy as a service for other people, you must offer them your source.
+You can support the project on Liberapay (link in the README and under
+Settings → About). (#771)
+
+### Added
+
+- **Guided brew day**: phases from setup through mashing, boil and chilling,
+  a live session timer, mash and boil graphs with timers, ramp-to-boil,
+  a whirlpool/hop-stand step, a sparge-water heating alarm, and a heat profile
+  of your kettle that it learns from earlier brews (#66, #192, #196, #199,
+  #201, #204, #205, #206, #207, #213, #465)
+- **Volumes and efficiency**: record the volume at each brew-day step, see
+  where the wort went, plan water from the losses your brews actually had, and
+  get a measured brewhouse efficiency with the OG it predicts in planning
+  (#495, #506, #525, #534, #543)
+- Brew day: spills, liquid left in the kettle, pre-boil gravity and OG, and
+  the time of each reading, broken down part by part, with a button to copy
+  measured figures into the equipment profile (#728)
+- **Water chemistry**: ion radar chart with style-based target ranges, a
+  default RO source water on first run, and a mash pH you can predict, measure
+  and correct, taking the grist into account (#37, #135, #145, #203, #493)
+- **The whole batch lifecycle**: conditioning, a packaging sheet for bottles
+  and kegs (priming sugar, CO₂), complete and archive, plus "Back to
+  conditioning" from packaging. The calendar uses the real dates (#404, #406,
+  #408, #410, #666)
+- **Hydrometers**: iSpindel readings are received over your LAN with a token
+  per device, calibrated in HoppyBrew from the tilt angle, and can be passed
+  on to Brewfather (#394, #395, #466, #469, #470)
+- **Fermentation page**: one chart with a colour per fermenter, plan vs
+  actual, timeline notes, a readings table, points you can hide, zoom and pan
+  that work on a phone, attenuation per fermenter and per batch, and a wort
+  card with as-brewed ABV, IBU and colour (#467, #471, #473, #476, #477, #501,
+  #513, #703)
+- **Dashboard** as a brewery control room: what needs attention, live
+  vessels with sparklines, what's next, and colour-coded stat cards (#130,
+  #472, #474, #496)
+- Optional **push notifications** through your own ntfy server (or ntfy.sh),
+  set per user: mash done, heat sparge water, boil additions, boil done,
+  hydrometer gone quiet (#468)
+- **Several users**: an admin Users page, admin / brewer / viewer roles, and
+  recipes, batches and profiles that belong to someone. Existing rows can be
+  handed to a user in one step. Settings are stored per user on the server
+  (#65, #437, #445, #569, #677)
+- Recipes: scale to another batch size, clone, status filters. Batch planning:
+  add misc ingredients from the library, correct a batch already in progress,
+  and "Start Brew Day". Batch cards show the recipe, style and beer colour
+  (#66, #98, #208, #210, #350, #424, #455, #778)
+- **Orders and spending**: record past orders from invoices with VAT and
+  currency per line, a Spending page, order pages, and a page per supplier
+  with its orders and what you spent there (#700, #713, #765, #769, #783)
+- **Inventory and shopping**: count the whole stock on a phone and save it in
+  one go, jump from a stock item to its batches and orders, table or card
+  view on the shopping and supplier lists, and order suggestions in the
+  supplier's real pack sizes, with recipe ingredients matched to shop products
+  (#128, #342, #343, #490, #526, #533)
+- **Product catalogue**: products matched across suppliers, size variants,
+  server-side paging, filters and sort, and pictures stored locally (#36, #48,
+  #123, #134, #141, #176, #721)
+- Products: a category tree, tag filters (fittings, keg systems and so on),
+  a grouped view, "goes with" suggestions and the same product at other shops
+  (#729, #730, #788)
+- **Beer styles**: where each guideline came from, fact-check status, refresh
+  from the app, a confidence rating for style matches, and a link to the
+  source guideline (#45, #46, #47, #352, #361, #442, #508)
+- **Video library**: brewing videos from YouTube with sections, search and
+  watch tracking. An admin adds a YouTube Data API key in the app (#571)
+- **Brewfather import**: recipes and batches, including packaging, notes and
+  tasting, reusing profiles you already have. Also orders, a calendar, batch
+  schedule, Gantt timeline and a task list per batch (#38, #50, #137, #151,
+  #597, #601, #678)
+- Calculators: hop alpha-acid decay, corrected carbonation and priming, yeast
+  starter size. The Tools page works in litres, °C, psi and bar (#42, #402,
+  #432, #546, #556, #648)
+- **Installable app (PWA)** with a sidebar that folds to icons, toast
+  messages when something fails, and dark mode throughout (#292, #329, #502,
+  #693, #707, #714, #755)
+- **Demo data**: `python -m seeds demo` (or `HOPPYBREW_DEMO_DATA=true` on an
+  empty database) adds made-up recipes, a batch in each phase and a simulated
+  hydrometer. `--remove` takes it all out again (#764)
+- **Add-ons**: a plugin folder (`HOPPYBREW_PLUGINS_DIR`) where add-ons can add
+  supplier importers, seed data, API routes and background jobs. A broken
+  add-on is skipped and never stops the app. Price import for particular shops
+  is no longer built in: the app keeps a generic importer for any shop whose
+  sitemap lists its product pages, and `examples/plugins` shows how to write
+  an add-on for a shop (#753, #780)
+- The running version and build are shown in the app and on `/health`
+  (`version`, `revision`) (#131, #148, #165, #475)
+
+### Changed
+
+- **One container instead of two**: the app image now serves both the web
+  app and the API on one port, next to Postgres. A reverse proxy needs no
+  separate `/api` rule (#379)
+- **Database migrations** were rebuilt on a fresh baseline and run by
+  themselves at startup. A migration that fails now stops the app, with the
+  reason in the log. The old automatic schema patching at startup is gone
+  (#115, #387, #388, #390, #392)
+- The API is served under `/api` only. Request bodies with unknown fields
+  are refused, creates answer 201, deletes answer 204, some paths are now
+  kebab-case, and lists take `skip`/`limit` (#10, #488, #517, #532, #544,
+  #631, #691, #717)
+- A sign-in lasts 7 days instead of 30 minutes, and the browser keeps it in
+  an HttpOnly cookie instead of local storage (#485, #671)
+- On first start with no users, an admin is created with a random password
+  that is printed once in the container log. No example password works any
+  more (#763)
+- Home Assistant endpoints are off unless you set
+  `HOPPYBREW_HOME_ASSISTANT=true`. Sign-in and device messages no longer
+  assume one particular setup (#754)
+- Charts use Apache ECharts and show times in your browser's time zone (they
+  showed UTC before) (#773)
+- New logo and app icon (#757)
+- Colour is stored on one scale and shown in EBC or SRM as you choose, money
+  is stored as exact decimals, and every timestamp is time-zone aware (#348,
+  #487, #512, #557, #621, #658, #720)
+- An equipment profile now describes the kettle, not the batch, and can have
+  a picture (#43, #456)
+- Phone and tablet pass over every page: nothing scrolls sideways, larger tap
+  targets, dialogs that fit in landscape, readable contrast, simpler
+  navigation (#122, #328, #338, #340, #353, #529, #633, #641, #674, #696,
+  #718, #765, #782)
+- Product pages refresh politely (they obey the shop's robots.txt and crawl
+  delay), and a shop that is down is reported as unavailable instead of
+  failed (#726)
+- A new README for people running HoppyBrew at home: screenshots, quick
+  start, configuration and upgrading (#775)
+- Release images are tagged per version and per commit (`sha-…`), built on
+  Debian 13, and ship with an SBOM (#475, #725, #761)
+
+### Fixed
+
+- Deleting a recipe no longer deletes the brew history of its batches.
+  Deleting a batch no longer fails on tasks, schedules or yeast harvests.
+  Running the seed script no longer wipes a database that has data (#278,
+  #332, #334, #500)
+- Nothing you type is silently dropped, and bad input gets a clear message
+  instead of an error page (#369, #415, #418, #551)
+- Recipe pages no longer show values that aren't true, and the New Recipe
+  form saves again (#420, #507)
+- Hop amounts in grams instead of a ~1000× value, BeerXML units normalised,
+  and IBU actually computed, per hop use the way Brewfather does it (#113,
+  #116, #121, #160, #570)
+- Stock: Record Purchase and Record Usage work again, brewing writes the
+  stock ledger, and line costs follow pack sizes (#330, #539, #575, #584,
+  #594, #599, #606, #612, #623, #679)
+- Planning: saving the batch name no longer moves the brew date a day
+  earlier, and malt and hop amounts save (#484, #627)
+- The calendar no longer locks up the server, and big lists load faster
+  (#337, #339, #347)
+- Behind Cloudflare Access: an expired sign-in says so and offers a way back
+  in, and phones no longer land on a 404 after signing in (#435, #481, #494)
+- Attachments upload to a fresh Docker volume (they failed with a server
+  error) (#761)
+- A viewer can read the suppliers, so products no longer show their shop as
+  "Unknown", and the Products page no longer offers a viewer buttons that
+  change something (#781, #789)
+- Many smaller fixes across recipes, batches, products, inventory, shopping
+  list, suppliers, water, logging and settings (#44, #85, #88, #120, #154, #190,
+  #191, #209, #373, #376, #480, #482, #483, #489, #530, #540, #549, #564,
+  #565, #572, #573, #578, #588, #592, #603, #605, #617, #651, #652, #655,
+  #683, #686, #687, #779)
+
+### Security
+
+- Sign-in is required by default, sign-in and the API are rate-limited, and a
+  lost admin password can be reset with `HOPPYBREW_ADMIN_RESET` (#9, #90,
+  #102, #106)
+- Every endpoint checks the user's role: viewers can only read, and a
+  brewer can no longer make itself admin (#282, #437)
+- The app refuses to start with the built-in or an example `SECRET_KEY` or
+  `DATABASE_PASSWORD`, or an example or too-short `HOPPYBREW_ADMIN_PASSWORD`
+  (#257, #759)
+- The database is no longer published on your network, and the app port
+  listens on 127.0.0.1 by default (#257, #725)
+- Cross-site scripting fixed in the Activity Log viewer, only `http(s)`
+  addresses become links, and SVG attachments are blocked (#263, #331, #760)
+- Supplier URL fetches can't reach your internal network, including through
+  DNS rebinding (#268, #553)
+- Error responses no longer leak internal details; uploads and request
+  bodies have size limits (#275, #335, #531, #576, #583)
+- Security headers, a report-only Content Security Policy, and sign-in
+  brute-force protection that only trusts proxy headers from
+  `TRUSTED_PROXIES` (#582)
+- Dependencies updated (Nuxt 4 among them), and CI checks dependencies,
+  secrets and licences on every change (#503, #504, #515, #520, #524)
+- New guide for running behind a reverse proxy with HTTPS (Caddy, nginx),
+  and a current SECURITY.md (#762, #774)
+
+### Removed
+
+- The separate backend and frontend images, and the LibreTranslate container
+  from the compose file (translation still works with your own server via
+  `LIBRETRANSLATE_URL`) (#379, #475)
+- Highcharts (#773)
+- The placeholder Library recipe and article pages; `/library` opens Videos
+  (#754)
+- Settings nothing used: `API_HOST`, `API_PORT`, `API_RELOAD`,
+  `HOMEBREWING_API_KEY`, `WEATHER_API_KEY`, `SSL_REDIRECT`, `SMTP_*`,
+  `BACKUP_*`, `ALEMBIC_DATABASE_URL`, `SQLALCHEMY_DATABASE_URL` (#763)
+- The built-in price importers for particular shops, the four old page
+  scrapers and the supplier seed that set them up (#780)
+- Old scripts, sample data and documents that no longer applied (#725, #758)
+
+### Upgrading from 1.1.x
+
+- **Back up first**: dump the database and copy your uploads folder.
+  `documents/guides/UPGRADE_AND_ROLLBACK.md` has the commands
+- **A 1.1.x database is not upgraded in place.** The migration history was
+  rebuilt (#387, #388), and 2.0.0 stops at startup on a database it can't
+  place. It does not change that database. To bring your recipes over, export
+  them as BeerXML from 1.1.x (or use a Brewfather "Export all" file), start
+  2.0.0 on a new, empty database, and import them
+- **Docker**: run the single app image with Postgres 16, using
+  `docker-compose.example.yml` and a copy of `.env.example`. `HOPPYBREW_TAG`
+  picks the release and `HOPPYBREW_PORT` the host port (default 3010, on
+  127.0.0.1). Uploads live in a volume at `/home/app/uploads`. The app runs
+  as uid/gid 1000, so a host folder must be `chown 1000:1000`. `API_URL`,
+  `FRONTEND_PUBLIC_API_URL` and `BACKEND_INTERNAL_URL` are no longer needed:
+  the browser calls `/api` on the app's own address
+- **Required settings**: `SECRET_KEY` (at least 32 characters, e.g.
+  `openssl rand -hex 32`) and `DATABASE_PASSWORD`. Without them, or with an
+  example value, compose or the app refuses to start
+- **First admin**: leave `HOPPYBREW_ADMIN_PASSWORD` blank and read the
+  generated password once with `docker compose logs app`, or set your own of
+  at least 8 characters
+- **New optional settings**: `AUTH_COOKIE_SECURE` (auto/true/false),
+  `ACCESS_TOKEN_EXPIRE_MINUTES` (default now 7 days), `PRODUCTION=true` to
+  hide the API docs, `LOG_LEVEL`, the `MAX_*` upload limits,
+  `REDIS_ENABLED` / `REDIS_URL` for an optional shared cache (#140),
+  `HOPPYBREW_HOME_ASSISTANT`, `DEVICE_INGEST_BASE_URL` (the address
+  hydrometers should post to), `HOPPYBREW_DEMO_DATA`, `HOPPYBREW_PLUGINS_DIR`,
+  and `TRUSTED_PROXIES` / `CSP_MODE` / `LOGIN_THROTTLE_ENABLED`. All are
+  listed with their defaults in `.env.example`
+- **Scripts and integrations** must call `/api/...` (the old root paths are
+  gone), send only the fields an endpoint declares, and expect 201/204 from
+  creates and deletes. Home Assistant needs `HOPPYBREW_HOME_ASSISTANT=true`
+- **Behind a reverse proxy**: point it at the one app port and set
+  `AUTH_COOKIE_SECURE=true` and `PRODUCTION=true` for an install reachable
+  from the internet. See `docs/deployment/reverse-proxy.md`
+
+## [1.1.1] - 2025-12-18
+
+### Added
+- Semantic-version tagging support for Docker images in CI
+
+### Fixed
+- Prioritize DockerHub and make GHCR optional in the image publish flow
+- Corrected the inventory API endpoint in `IngredientLinkDialog`
+- Fixed unterminated string literals in `products/index.vue`
+
+## [1.1.0] - 2024-12-17
+
+### Added
+- **Ledger-based inventory system** with full transaction tracking
+  - Stock items with computed balances from transactions
+  - Purchase, usage, and adjustment recording
+  - Shopping list with wanted→ordered→shipped→received workflow
+  - Dashboard with low stock alerts and expiring soon items
+  - Cost analytics per item and category
+- Backend: SQLAlchemy models for stock_items, stock_transactions, wanted_items
+- Backend: Pydantic schemas for all stock ledger entities
+- Backend: API endpoints for stock CRUD, transactions, shopping list workflow
+- Backend: Alembic migration 0014_add_stock_ledger
+- Frontend: `useStockLedger` composable with full API integration
+- Frontend: Shopping List page (`/inventory/shopping-list`) with order workflow
+- Frontend: Stock Management page (`/inventory/stock`) with dashboard, items, transactions
+- Frontend: Navigation buttons to inventory index
+- Frontend: "Add to Shopping List" button on product detail page
+- `VERSION` file for centralized version tracking
+- `VERSIONING.md` documenting SemVer strategy
+
+### Fixed
+- Frontend: `useStockLedger` API calls now use `fetch` pattern instead of non-existent `$api` plugin
+
+### Changed
+- Reorganized repository structure for better clarity and maintainability
+- Moved all CODEX_AGENT_* instruction files to `.agents/` directory
+- Archived 40+ historical documentation files to `documents/archive/`
+- Enhanced `.gitignore` with better patterns for build artifacts and temporary files
+- Updated README with Project Structure section
+- Updated SUMMARY.md to reflect cleaner documentation structure
+
+### Removed
+- Removed `scripts/` directory (moved outdated orchestration scripts to archive)
+- Removed `documents/issues/` directory (moved templates to archive)
+- Cleaned up 23+ redundant markdown files from root directory
+
+## [1.0.0] - Initial Release
+
+### Added or Changed
+- Added this changelog :)
+- Fixed typos in both templates
+- Back to top links
+- Added more "Built With" frameworks/libraries
+- Changed table of contents to start collapsed
+- Added checkboxes for major features on roadmap
+
+### Removed
+
+- Some packages/libraries from acknowledgements I no longer use

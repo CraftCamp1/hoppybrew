@@ -1,0 +1,37 @@
+{
+  "_about": "Reference values for colour conversion (GitHub #427). Read by the backend (tests/test_modules/test_colour.py, against modules/colour.py) and by the frontend (test/lib/colour.spec.ts, against lib/colour.ts), so the two implementations are held to the same numbers. Each list is [input, expected output].",
+  "stored_malt_colour_unit": "srm",
+  "srm_to_ebc": {
+    "_source": "EBC = 1.97 x SRM. Both scales are an absorbance at 430 nm: SRM is 12.7 x A in a 1/2 inch cell (ASBC Beer-10), EBC is 25 x A in a 1 cm cell (Analytica-EBC 9.6), and 25 / 12.7 = 1.9685.",
+    "tolerance": 0.005,
+    "values": [[1, 1.97], [2, 3.94], [10, 19.7], [20, 39.4], [40, 78.8]]
+  },
+  "lovibond_to_srm": {
+    "_source": "SRM = 1.3546 x degL - 0.76, the ASBC relation as reproduced in Palmer, How to Brew. Values worked from the formula.",
+    "tolerance": 0.005,
+    "values": [[1, 0.5946], [2, 1.9492], [10, 12.786], [60, 80.516], [500, 676.54]]
+  },
+  "srm_to_lovibond": {
+    "_source": "The same relation inverted, checked against an independent implementation: a Brewfather malt export carries each malt's colour in SRM and its Lovibond rating side by side (the Lovibond rounded to one decimal). A 200 EBC caramel malt is 101.52 SRM and 75.5 degL there.",
+    "tolerance": 0.05,
+    "values": [[101.522843, 75.5], [20.0, 15.3], [8.121827, 6.6], [3.045685, 2.8], [2.538071, 2.4], [1.522843, 1.7]]
+  },
+  "ebc_to_lovibond": {
+    "_source": "Through SRM: degL = (EBC / 1.97 + 0.76) / 1.3546. 10 EBC is the example in GitHub #427 (4.31 degL, against 5.46 and 10 from the two conversions it replaces). 200 EBC is the caramel malt above.",
+    "tolerance": 0.005,
+    "values": [[10, 4.3084], [200, 75.508], [3.5, 1.8726], [1000, 375.295]]
+  },
+  "morey": {
+    "_source": "SRM = 1.4922 x MCU^0.6859 (Dan Morey, Approximating SRM Beer Color, 1992). At MCU = 1 the answer is the coefficient itself.",
+    "tolerance": 0.005,
+    "values": [[1, 1.4922], [10, 7.2398], [50, 21.8349]]
+  },
+  "grist": {
+    "_source": "The grist in GitHub #427: 5 kg of 10 EBC malt in 20 L is 13.3 EBC by the standard relation (the two old code paths gave 23.6 and 15.6). The second is Morey's equation in its own units: 4.5 kg of 3 degL malt in 20 L is MCU 5.633, 4.88 SRM.",
+    "tolerance": 0.05,
+    "values": [
+      {"weight_kg": 5, "colour": 10, "unit": "ebc", "litres": 20, "srm": 6.729, "ebc": 13.26},
+      {"weight_kg": 4.5, "colour": 3, "unit": "lovibond", "litres": 20, "srm": 4.884, "ebc": 9.62}
+    ]
+  }
+}

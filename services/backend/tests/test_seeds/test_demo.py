@@ -1,0 +1,302 @@
+"""The demo data seed (release phase 3, plan section 3 point 8).
+
+Seed into the test database, check every page's main API call has something
+to show, remove it, check the database is exactly as before. Plus the startup
+hook: off by default, only on a database without recipes.
+"""
+
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+from sqlalchemy import inspect, text
+
+import Database.Models as models
+from conftest import engine
+from seeds import demo
+from seeds.__main__ import main as seeds_main
+
+BACKEND = Path(__file__).resolve().parents[2]
+NOW = datetime(2026, 6, 15, 12, 0, tzinfo=timezone.utc)
+
+
+def _row_counts():
+    with engine.connect() as connection:
+        return {
+            table: connection.execute(text(f'SELECT COUNT(*) FROM "{table}"')).scalar()
+            for table in inspect(connection).get_table_names()
+        }
+
+
+def _seed(db_session, capsys=None):
+    made = demo.seed_demo(db_session, now=NOW, announce=lambda _text: None)
+    return made
+
+
+# Each page's main read, and what it must hold after the seed.
+PAGE_READS = [
+    "/recipes",
+    "/batches",
+    "/devices",
+    "/suppliers",
+    "/supplier-products",
+    "/beer-styles",
+    "/style-guideline-sources",
+    "/equipment-profiles",
+    "/water-profiles",
+    "/fermentation-profiles",
+    "/inventory/items",
+    "/inventory/transactions",
+    "/inventory/wanted",
+    "/inventory/wanted?status=received",
+]
+
+
+def _non_empty(body):
+    if isinstance(body, list):
+        return len(body) > 0
+    if isinstance(body, dict):
+        for key in ("items", "results", "data", "products", "recipes", "batches"):
+            if isinstance(body.get(key), list):
+                return len(body[key]) > 0
+        return bool(body)
+    return bool(body)
+
+
+def test_seed_fills_every_page_and_remove_puts_the_database_back(client, db_session):
+    before = _row_counts()
+
+    made = _seed(db_session)
+    assert made["recipes"] == 10
+    assert made["batches"] == 6
+    assert made["readings"] > 100
+    assert made["products"] == 15
+    assert made["orders"] == 2
+
+    for path in PAGE_READS:
+        response = client.get(path)
+        assert response.status_code == 200, (path, response.text[:200])
+        assert _non_empty(response.json()), f"{path} is empty after the demo seed"
+
+    # /users needs a signed-in admin even in the suite; the rows are enough.
+    assert db_session.query(models.Users).count() == 2
+
+    spending = client.get("/inventory/spending").json()
+    assert spending, "Spending has nothing to show"
+
+    # The products page's category tree (#787): every demo product is in
+    # it, so "All products" and the categories add up to the 15 listed.
+    taxonomy = client.get("/supplier-products/stats").json()["taxonomy"]
+    assert taxonomy["total"] == 15
+    assert sum(c["count"] for c in taxonomy["categories"]) == 15
+
+    fermenting = (
+        db_session.query(models.Batches)
+        .filter(models.Batches.status == "fermenting")
+        .one()
+    )
+    readings = client.get(f"/batches/{fermenting.id}/fermentation/readings")
+    assert readings.status_code == 200
+    assert _non_empty(readings.json())
+
+    removed = demo.remove_demo(db_session)
+    assert removed["recipes"] == 10 and removed["batches"] == 6
+    assert _row_counts() == before
+
+
+def test_every_phase_has_a_batch_and_dates_follow_today(db_session):
+    _seed(db_session)
+    batches = (
+        db_session.query(models.Batches)
+        .filter(models.Batches.batch_name.startswith(demo.DEMO_PREFIX))
+        .all()
+    )
+    assert {b.status for b in batches} == {
+        "planning", "brewing", "fermenting", "conditioning", "packaging", "complete",
+    }
+    complete = next(b for b in batches if b.status == "complete")
+    assert complete.taste_rating and complete.taste_notes
+    brewing = next(b for b in batches if b.status == "brewing")
+    brew_date = brewing.brew_date
+    if brew_date.tzinfo is None:
+        brew_date = brew_date.replace(tzinfo=timezone.utc)
+    assert abs((brew_date - NOW).total_seconds()) < 60
+
+
+# The batch page's workflow strip dates each phase like
+# composables/useBatchPhase.ts phaseStartDate: the column where one exists,
+# else the latest history row into the phase, else (planning only) created_at.
+_PHASE_COLUMN = {
+    "brewing": "brew_date",
+    "conditioning": "conditioning_start_date",
+    "packaging": "packaging_date",
+}
+_PHASES = ["planning", "brewing", "fermenting", "conditioning", "packaging", "complete"]
+
+
+def _calendar_day(value):
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc).date()
+    return value
+
+
+def _phase_start(batch, phase, history):
+    column = _PHASE_COLUMN.get(phase)
+    if column and getattr(batch, column) is not None:
+        return _calendar_day(getattr(batch, column))
+    rows = [h.changed_at for h in history if h.to_status == phase]
+    if rows:
+        return _calendar_day(max(rows))
+    if phase == "planning":
+        return _calendar_day(batch.created_at)
+    return None
+
+
+def test_every_batch_shows_its_phases_in_date_order(db_session):
+    """Planning before brewing before fermenting...: the owner's look at the
+    first version showed "Planning 13/12" after "Brewing 09/12"."""
+    _seed(db_session)
+    batches = (
+        db_session.query(models.Batches)
+        .filter(models.Batches.batch_name.startswith(demo.DEMO_PREFIX))
+        .all()
+    )
+    today = NOW.date()
+    for batch in batches:
+        history = (
+            db_session.query(models.BatchWorkflowHistory)
+            .filter(models.BatchWorkflowHistory.batch_id == batch.id)
+            .order_by(models.BatchWorkflowHistory.changed_at)
+            .all()
+        )
+        reached = _PHASES[: _PHASES.index(batch.status) + 1]
+        dates = [_phase_start(batch, phase, history) for phase in reached]
+        assert None not in dates, (batch.batch_name, dates)
+        assert dates == sorted(dates), (batch.batch_name, list(zip(reached, dates)))
+        # Nothing it has reached lies in the future; the planning batch's brew
+        # day (not reached yet) does.
+        assert all(d <= today for d in dates), (batch.batch_name, dates)
+        # The history walks the same path, one phase after the other.
+        assert [h.to_status for h in history] == reached, batch.batch_name
+        assert [h.from_status for h in history] == [None] + reached[:-1]
+    planning = next(b for b in batches if b.status == "planning")
+    assert _calendar_day(planning.brew_date) > today
+
+
+def test_the_ispindel_curve_goes_through_the_ingest_code(db_session):
+    _seed(db_session)
+    device = db_session.query(models.Device).filter(models.Device.name == demo.DEVICE_NAME).one()
+    readings = (
+        db_session.query(models.FermentationReadings)
+        .filter(models.FermentationReadings.device_id == device.id)
+        .order_by(models.FermentationReadings.timestamp)
+        .all()
+    )
+    assert readings[0].source == "device"
+    # The calibration corrected the device's own (high) gravity.
+    assert readings[0].raw.get("calibrated") is True
+    assert readings[0].raw["gravity_received"] > readings[0].gravity
+    # A fermentation: gravity falls, and ends near the finishing gravity.
+    assert readings[0].gravity > readings[-1].gravity + 0.03
+    # Reporting recently, so the "device quiet" rule has nothing to say.
+    last_seen = device.last_seen_at
+    if last_seen.tzinfo is None:
+        last_seen = last_seen.replace(tzinfo=timezone.utc)
+    assert (NOW - last_seen).total_seconds() < 3600
+
+
+def test_demo_users_get_passwords_from_env_or_printed_once(db_session, monkeypatch):
+    from auth import verify_password
+
+    monkeypatch.setenv("HOPPYBREW_DEMO_BREWER_PASSWORD", "brewer-from-env-123")
+    monkeypatch.delenv("HOPPYBREW_DEMO_VIEWER_PASSWORD", raising=False)
+    said = []
+    demo.seed_demo(db_session, now=NOW, announce=said.append)
+
+    brewer = db_session.query(models.Users).filter(models.Users.username == "demo-brewer").one()
+    viewer = db_session.query(models.Users).filter(models.Users.username == "demo-viewer").one()
+    assert verify_password("brewer-from-env-123", brewer.hashed_password)
+    assert len(said) == 1
+    banner = said[0]
+    assert "brewer-from-env-123" not in banner  # an env password is never echoed
+    generated = re.search(r"demo-viewer\s+\(viewer\)\s+password: (\S+)", banner).group(1)
+    assert verify_password(generated, viewer.hashed_password)
+    assert brewer.role.value == "brewer" and viewer.role.value == "viewer"
+
+
+def test_remove_leaves_the_brewers_own_data_alone(db_session):
+    own = models.Recipes(name="My own pale ale", version=1, type="All Grain", batch_size=20)
+    db_session.add(own)
+    db_session.commit()
+    _seed(db_session)
+    demo_style = db_session.query(models.BeerStyle).first()
+    own.style_id = demo_style.id
+    db_session.commit()
+
+    demo.remove_demo(db_session)
+
+    db_session.expire_all()
+    kept = db_session.query(models.Recipes).one()
+    assert kept.name == "My own pale ale"
+    assert kept.style_id is None
+    assert db_session.query(models.BeerStyle).count() == 0
+
+
+def test_the_cli_seeds_refuses_twice_and_removes(db_session, capsys):
+    from conftest import SessionLocal
+
+    assert seeds_main(["demo"], session_factory=SessionLocal) == 0
+    assert "seeded" in capsys.readouterr().out
+    assert seeds_main(["demo"], session_factory=SessionLocal) == 0
+    assert "already there" in capsys.readouterr().out
+    assert seeds_main(["demo", "--remove"], session_factory=SessionLocal) == 0
+    assert "removed" in capsys.readouterr().out
+    assert db_session.query(models.Recipes).count() == 0
+
+
+# ---------------------------------------------------------------------------
+# first boot
+# ---------------------------------------------------------------------------
+
+
+def test_first_boot_does_nothing_without_the_flag(db_session, monkeypatch):
+    monkeypatch.delenv(demo.DEMO_FLAG_ENV, raising=False)
+    assert demo.seed_on_first_boot(db_session) is None
+    assert db_session.query(models.Recipes).count() == 0
+
+
+def test_first_boot_seeds_an_empty_database_with_the_flag(db_session, monkeypatch, capsys):
+    monkeypatch.setenv(demo.DEMO_FLAG_ENV, "true")
+    made = demo.seed_on_first_boot(db_session)
+    assert made and made["recipes"] == 10
+    assert "demo-brewer" in capsys.readouterr().err  # container output, not the log file
+
+
+def test_first_boot_never_touches_a_database_with_recipes(db_session, monkeypatch):
+    db_session.add(models.Recipes(name="Somebody's real recipe", version=1, batch_size=20))
+    db_session.commit()
+    monkeypatch.setenv(demo.DEMO_FLAG_ENV, "true")
+    assert demo.seed_on_first_boot(db_session) is None
+    assert db_session.query(models.Recipes).count() == 1
+    assert db_session.query(models.Users).count() == 0
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["seeds/demo.py", "seeds/demo_styles.py"],
+)
+def test_demo_files_hold_no_personal_data(path):
+    source = (BACKEND / path).read_text(encoding="utf-8")
+    assert not re.search(
+        r"bordoy|asbj|asbo\b|192\.168\.|\.ts\.net|mimir|brouwland|maroma|farm[aá]rik",
+        source,
+        re.IGNORECASE,
+    )
+    # Web addresses only on the reserved example.com domain.
+    for host in re.findall(r"https?://([^/\s\"']+)", source):
+        assert host.endswith("example.com"), host

@@ -1,0 +1,69 @@
+# =============================================================================
+# Build context for the one-app image (./Dockerfile, context = repo root).
+# =============================================================================
+# Patterns are NOT recursive unless they start with `**/`, which is why
+# `**/node_modules` matters here: the frontend's node_modules alone is ~750 MB
+# of context that the build would ship to the daemon and then throw away.
+
+# Dependencies and build output (rebuilt inside the image)
+**/node_modules
+**/.output
+**/.nuxt
+**/dist
+**/build
+**/*.egg-info
+
+# Python cache and test artefacts
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.pytest_cache
+**/.coverage
+**/htmlcov
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+
+# Secrets must never enter a build context
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Version control and editor state
+.git
+.gitignore
+.gitattributes
+.github
+.idea
+.vscode
+**/*.swp
+
+# Logs, uploads and local data: runtime state, not build input
+**/logs
+**/*.log
+**/uploads
+data
+
+# Backups and database dumps: may hold user data and secrets. The two legacy
+# hand-written migration scripts are source and stay in.
+**/backups
+**/dumps
+**/*.sql
+!services/backend/migrations/*.sql
+**/*.sql.gz
+**/*.dump
+**/*.pgdump
+
+# Test coverage output
+**/coverage
+**/lcov.info
+**/coverage.xml
+
+# Documentation and notebooks (not needed to run the app)
+docs
+documents
+wiki
+notebooks
+*.ipynb

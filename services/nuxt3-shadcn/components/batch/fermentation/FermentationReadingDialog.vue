@@ -1,0 +1,175 @@
+<script setup lang="ts">
+/**
+ * The tracker's Add/Edit Reading dialog.
+ *
+ * Extracted from FermentationTracker.vue (#66). The open state and the form
+ * belong to `useFermentationReadingForm` in the tracker and come in as
+ * `v-model:open` and `v-model:form`; the boxes edit the form in place, as
+ * before. Save and Delete are events.
+ */
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import PressureInput from '@/components/PressureInput.vue'
+import { Textarea } from '@/components/ui/textarea'
+import type { EditableReading, ReadingForm } from '@/composables/fermentationTracker'
+import type { FermentationReading } from '@/composables/useFermentationReadings'
+import type { Device } from '@/composables/useDevices'
+
+defineProps<{
+  /** The reading being edited, or null for a new one. */
+  editingReading: (EditableReading & Pick<FermentationReading, 'raw'>) | null
+  /** A new reading has to name its fermenter. */
+  fermenterRequired: boolean
+  feedingDevices: Device[]
+}>()
+
+const open = defineModel<boolean>('open', { required: true })
+const formData = defineModel<ReadingForm>('form', { required: true })
+
+const emit = defineEmits<{
+  save: []
+  delete: [readingId: number]
+}>()
+</script>
+
+<template>
+  <Dialog v-model:open="open">
+    <DialogContent class="max-w-md">
+      <DialogHeader>
+        <DialogTitle
+          >{{ editingReading ? 'Edit' : 'Add' }} Reading</DialogTitle
+        >
+        <DialogDescription
+          >Record fermentation measurements</DialogDescription
+        >
+      </DialogHeader>
+
+      <div class="space-y-4">
+        <!-- With a device in each fermenter, a hand reading (pH, a hydrometer
+             check) has to say which vessel it came from, or it lands on a
+             "Manual" line belonging to neither. The device stands in for the
+             vessel until there is a proper fermenter model. -->
+        <div v-if="fermenterRequired">
+          <label for="reading-fermenter" class="text-sm font-medium">Fermenter</label>
+          <select
+            id="reading-fermenter"
+            v-model="formData.device_id"
+            required
+            class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <option value="" disabled>Choose the fermenter</option>
+            <option
+              v-for="device in feedingDevices"
+              :key="device.id"
+              :value="String(device.id)"
+            >
+              {{ device.name }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm font-medium">Reading Date & Time</label>
+          <Input v-model="formData.timestamp" type="datetime-local" />
+        </div>
+        <div>
+          <label class="text-sm font-medium">Gravity (SG)</label>
+          <Input
+            v-model="formData.gravity"
+            type="number"
+            step="0.001"
+            placeholder="1.020"
+          />
+        </div>
+        <div>
+          <label class="text-sm font-medium">Temperature (°C)</label>
+          <Input
+            v-model="formData.temperature"
+            type="number"
+            step="0.1"
+            placeholder="20.5"
+          />
+        </div>
+        <div>
+          <label class="text-sm font-medium">pH (optional)</label>
+          <Input
+            v-model="formData.ph"
+            type="number"
+            step="0.1"
+            placeholder="5.4"
+          />
+        </div>
+        <!-- The spunding valve's gauge, read by hand (0074). Stored in bar,
+             like the FermZilla gauge; typed in psi or bar, whichever the
+             gauge in hand reads, with the other unit shown under the box. -->
+        <div>
+          <label for="reading-pressure" class="text-sm font-medium"
+            >Pressure (optional)</label
+          >
+          <PressureInput
+            id="reading-pressure"
+            :model-value="formData.pressure_bar"
+            stored-unit="bar"
+            data-testid="reading-pressure"
+            :placeholder="0.7"
+            @update:model-value="(v) => (formData.pressure_bar = v == null ? '' : String(v))"
+          />
+        </div>
+        <div>
+          <label class="text-sm font-medium">Notes (optional)</label>
+          <Textarea
+            v-model="formData.notes"
+            placeholder="Additional notes about this reading..."
+          />
+        </div>
+        <!-- The reversible fix for a reading taken while the iSpindel was
+             being handled (0075): it stays here and in All readings. -->
+        <label v-if="editingReading" class="flex items-center gap-2 text-sm">
+          <input
+            v-model="formData.excluded"
+            type="checkbox"
+            data-testid="reading-excluded"
+          />
+          Hide from the chart (kept, can be shown again)
+        </label>
+        <p
+          v-if="editingReading?.raw?.angle != null"
+          class="text-xs text-muted-foreground"
+        >
+          Sent by the device: tilt {{ Number(editingReading.raw.angle).toFixed(1) }}°<span
+            v-if="editingReading.raw.gravity_received != null"
+          >, gravity {{ editingReading.raw.gravity_received }}
+            {{ editingReading.raw.gravity_unit || '' }}</span
+          >.
+        </p>
+      </div>
+
+      <DialogFooter class="gap-2 sm:justify-between">
+        <Button
+          v-if="editingReading"
+          variant="destructive"
+          data-testid="reading-delete"
+          @click="emit('delete', editingReading.id)"
+        >
+          <Icon name="mdi:delete" class="mr-2 h-4 w-4" />
+          Delete
+        </Button>
+        <div class="flex gap-2">
+          <Button variant="outline" @click="open = false"
+            >Cancel</Button
+          >
+          <Button data-testid="reading-save" @click="emit('save')">{{
+            editingReading ? 'Update' : 'Save'
+          }}</Button>
+        </div>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
+</template>

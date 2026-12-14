@@ -1,0 +1,109 @@
+<template>
+  <Card>
+    <CardHeader class="px-4 pt-4 pb-1">
+      <div class="flex items-center gap-2">
+        <div class="yellow-400">
+          <Icon size=" 20" :name="card.icon" :inline="true" />
+        </div>
+        <p>{{ card.name }}</p>
+      </div>
+      <div class="text-xs flex items-center">
+        <p>{{ card.brewer }}</p>
+      </div>
+      <div class="flex items-center">
+        <p>{{ card.type }}</p>
+      </div>
+    </CardHeader>
+
+    <CardContent class="px-4 pt-4 pb-1">
+      <p><strong>Batch Size:</strong> {{ formatVolume(card.batchSize) }}</p>
+      <div>
+        <div class="flex items-center gap-2">
+          <strong>Hop:</strong>
+          {{ Array.from(new Set(card.hop.map((hop) => hop.name))).join(', ') }}
+        </div>
+        <div class="flex items-center gap-2">
+          <strong>Fermentable:</strong>
+          {{
+            Array.from(
+              new Set(card.fermentable.map((fermentable) => fermentable.name))
+            ).join(', ')
+          }}
+        </div>
+        <div class="flex items-center gap-2">
+          <strong>Misc:</strong>
+          {{
+            Array.from(new Set(card.misc.map((misc) => misc.name))).join(', ')
+          }}
+        </div>
+        <div class="flex items-center gap-2">
+          <strong>Yeast:</strong>
+          {{
+            Array.from(new Set(card.yeasts.map((yeast) => yeast.name))).join(
+              ', '
+            )
+          }}
+        </div>
+        <div v-if="card.mashSteps?.length" class="flex items-center gap-2">
+          <strong>Mash:</strong>
+          {{ card.mashSteps.map((step) => step.name).join(', ') }}
+        </div>
+        <div v-if="card.waters?.length" class="flex items-center gap-2">
+          <strong>Water:</strong>
+          {{
+            Array.from(new Set(card.waters.map((water) => water.name))).join(
+              ', '
+            )
+          }}
+        </div>
+        <div class="flex items-center gap-2">
+          <strong>styles:</strong>
+          {{
+            Array.from(new Set(card.styles.map((style) => style.name))).join(
+              ', '
+            )
+          }}
+        </div>
+        <div class="flex items-center gap-2">
+          <strong>Notes:</strong>
+          {{
+            Array.from(new Set(card.styles.map((style) => style.notes))).join(
+              ', '
+            )
+          }}
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <Badge
+          v-for="(tag, index) in card.tags"
+          :key="index"
+          class="bg-green-400"
+          >{{ tag }}</Badge
+        >
+      </div>
+    </CardContent>
+    <CardFooter class="flex gap-2 py-2 px-2 items-center justify-between">
+    </CardFooter>
+  </Card>
+</template>
+
+<script setup lang="ts">
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
+import type { PreviewRecipe } from '@/components/BeerXML/beerxmlPreview'
+
+/**
+ * One recipe from `parseBeerXmlPreview`. The template also reads `icon` and
+ * `tags`, which the parser never sets, so the icon and the badges stay empty.
+ */
+type PreviewCard = PreviewRecipe & { icon?: string; tags?: string[] }
+
+defineProps<{ card: PreviewCard }>()
+
+// BATCH_SIZE is required by BeerXML, but a file without it is still listed
+// (#499) -- say nothing rather than "NaN L".
+const formatVolume = (value: string) => {
+  const litres = parseFloat(value)
+  return Number.isFinite(litres) ? `${litres.toFixed(2)} L` : '-'
+}
+</script>

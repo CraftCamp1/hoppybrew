@@ -1,0 +1,3524 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`packageSuggestion: cheapestCombination > finds the same combinations 1`] = `
+[
+  [
+    {
+      "cost": 0,
+      "counts": [],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [],
+      "packages": 0,
+      "total": 0,
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+  ],
+  [
+    {
+      "cost": 0,
+      "counts": [
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+  ],
+  [
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 9.5,
+      "counts": [
+        1,
+        0,
+        0,
+      ],
+      "packages": 1,
+      "total": 100,
+    },
+    {
+      "cost": 9.5,
+      "counts": [
+        1,
+        0,
+        0,
+      ],
+      "packages": 1,
+      "total": 100,
+    },
+    {
+      "cost": 9.5,
+      "counts": [
+        1,
+        0,
+        0,
+      ],
+      "packages": 1,
+      "total": 100,
+    },
+    {
+      "cost": 9.5,
+      "counts": [
+        1,
+        0,
+        0,
+      ],
+      "packages": 1,
+      "total": 100,
+    },
+    {
+      "cost": 9.5,
+      "counts": [
+        1,
+        0,
+        0,
+      ],
+      "packages": 1,
+      "total": 100,
+    },
+    {
+      "cost": 28.5,
+      "counts": [
+        3,
+        0,
+        0,
+      ],
+      "packages": 3,
+      "total": 300,
+    },
+    {
+      "cost": 98.5,
+      "counts": [
+        3,
+        0,
+        1,
+      ],
+      "packages": 4,
+      "total": 1300,
+    },
+  ],
+  [
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": null,
+      "counts": [
+        1,
+        0,
+      ],
+      "packages": 1,
+      "total": 100,
+    },
+    {
+      "cost": null,
+      "counts": [
+        1,
+        0,
+      ],
+      "packages": 1,
+      "total": 100,
+    },
+    {
+      "cost": null,
+      "counts": [
+        1,
+        0,
+      ],
+      "packages": 1,
+      "total": 100,
+    },
+    {
+      "cost": null,
+      "counts": [
+        1,
+        0,
+      ],
+      "packages": 1,
+      "total": 100,
+    },
+    {
+      "cost": null,
+      "counts": [
+        1,
+        0,
+      ],
+      "packages": 1,
+      "total": 100,
+    },
+    {
+      "cost": null,
+      "counts": [
+        0,
+        1,
+      ],
+      "packages": 1,
+      "total": 500,
+    },
+    {
+      "cost": null,
+      "counts": [
+        0,
+        3,
+      ],
+      "packages": 3,
+      "total": 1500,
+    },
+  ],
+  [
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 2,
+      "counts": [
+        1,
+        0,
+        0,
+      ],
+      "packages": 1,
+      "total": 1,
+    },
+    {
+      "cost": 2,
+      "counts": [
+        1,
+        0,
+        0,
+      ],
+      "packages": 1,
+      "total": 1,
+    },
+    {
+      "cost": 6,
+      "counts": [
+        3,
+        0,
+        0,
+      ],
+      "packages": 3,
+      "total": 3,
+    },
+    {
+      "cost": 12,
+      "counts": [
+        2,
+        1,
+        0,
+      ],
+      "packages": 3,
+      "total": 7,
+    },
+    {
+      "cost": 120,
+      "counts": [
+        0,
+        0,
+        4,
+      ],
+      "packages": 4,
+      "total": 100,
+    },
+    {
+      "cost": 316,
+      "counts": [
+        0,
+        2,
+        10,
+      ],
+      "packages": 12,
+      "total": 260,
+    },
+    {
+      "cost": 1486,
+      "counts": [
+        0,
+        2,
+        49,
+      ],
+      "packages": 51,
+      "total": 1235,
+    },
+  ],
+  [
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 1,
+      "counts": [
+        1,
+        0,
+        0,
+      ],
+      "packages": 1,
+      "total": 1,
+    },
+    {
+      "cost": 1,
+      "counts": [
+        1,
+        0,
+        0,
+      ],
+      "packages": 1,
+      "total": 1,
+    },
+    {
+      "cost": 3,
+      "counts": [
+        0,
+        0,
+        1,
+      ],
+      "packages": 1,
+      "total": 3,
+    },
+    {
+      "cost": 7,
+      "counts": [
+        1,
+        0,
+        2,
+      ],
+      "packages": 3,
+      "total": 7,
+    },
+    {
+      "cost": 99,
+      "counts": [
+        0,
+        0,
+        33,
+      ],
+      "packages": 33,
+      "total": 99,
+    },
+    {
+      "cost": 260,
+      "counts": [
+        2,
+        0,
+        86,
+      ],
+      "packages": 88,
+      "total": 260,
+    },
+    {
+      "cost": 1234,
+      "counts": [
+        1,
+        0,
+        411,
+      ],
+      "packages": 412,
+      "total": 1234,
+    },
+  ],
+  [
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 4,
+      "counts": [
+        0,
+        1,
+      ],
+      "packages": 1,
+      "total": 2,
+    },
+    {
+      "cost": 4,
+      "counts": [
+        0,
+        1,
+      ],
+      "packages": 1,
+      "total": 2,
+    },
+    {
+      "cost": 8,
+      "counts": [
+        0,
+        2,
+      ],
+      "packages": 2,
+      "total": 4,
+    },
+    {
+      "cost": 16,
+      "counts": [
+        0,
+        4,
+      ],
+      "packages": 4,
+      "total": 8,
+    },
+    {
+      "cost": 200,
+      "counts": [
+        0,
+        50,
+      ],
+      "packages": 50,
+      "total": 100,
+    },
+    {
+      "cost": 520,
+      "counts": [
+        0,
+        130,
+      ],
+      "packages": 130,
+      "total": 260,
+    },
+    {
+      "cost": 2468,
+      "counts": [
+        0,
+        617,
+      ],
+      "packages": 617,
+      "total": 1234,
+    },
+  ],
+  [
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 3.001,
+      "counts": [
+        0,
+        1,
+      ],
+      "packages": 1,
+      "total": 3,
+    },
+    {
+      "cost": 3.001,
+      "counts": [
+        0,
+        1,
+      ],
+      "packages": 1,
+      "total": 3,
+    },
+    {
+      "cost": 3.001,
+      "counts": [
+        0,
+        1,
+      ],
+      "packages": 1,
+      "total": 3,
+    },
+    {
+      "cost": 7.004,
+      "counts": [
+        1,
+        0,
+      ],
+      "packages": 1,
+      "total": 7,
+    },
+    {
+      "cost": 99.033,
+      "counts": [
+        0,
+        33,
+      ],
+      "packages": 33,
+      "total": 99,
+    },
+    {
+      "cost": 260.09499999999997,
+      "counts": [
+        5,
+        75,
+      ],
+      "packages": 80,
+      "total": 260,
+    },
+    {
+      "cost": 1234.4129999999998,
+      "counts": [
+        1,
+        409,
+      ],
+      "packages": 410,
+      "total": 1234,
+    },
+  ],
+  [
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": 0,
+      "counts": [
+        0,
+        0,
+        0,
+      ],
+      "packages": 0,
+      "total": 0,
+    },
+    {
+      "cost": null,
+      "counts": [
+        0,
+        0,
+        1,
+      ],
+      "packages": 1,
+      "total": 2,
+    },
+    {
+      "cost": null,
+      "counts": [
+        0,
+        0,
+        1,
+      ],
+      "packages": 1,
+      "total": 2,
+    },
+    {
+      "cost": null,
+      "counts": [
+        0,
+        0,
+        2,
+      ],
+      "packages": 2,
+      "total": 4,
+    },
+    {
+      "cost": null,
+      "counts": [
+        0,
+        0,
+        4,
+      ],
+      "packages": 4,
+      "total": 8,
+    },
+    {
+      "cost": null,
+      "counts": [
+        0,
+        0,
+        50,
+      ],
+      "packages": 50,
+      "total": 100,
+    },
+    {
+      "cost": null,
+      "counts": [
+        0,
+        0,
+        130,
+      ],
+      "packages": 130,
+      "total": 260,
+    },
+    {
+      "cost": null,
+      "counts": [
+        0,
+        0,
+        617,
+      ],
+      "packages": 617,
+      "total": 1234,
+    },
+  ],
+]
+`;
+
+exports[`packageSuggestion: cheapestCombination > keeps the best found when the step limit runs out 1`] = `
+[
+  {
+    "cost": 102,
+    "counts": [
+      0,
+      0,
+      15,
+    ],
+    "packages": 15,
+    "total": 105,
+  },
+  {
+    "cost": 98.2,
+    "counts": [
+      1,
+      0,
+      14,
+    ],
+    "packages": 15,
+    "total": 101,
+  },
+  {
+    "cost": 98.2,
+    "counts": [
+      1,
+      0,
+      14,
+    ],
+    "packages": 15,
+    "total": 101,
+  },
+  {
+    "cost": 98.2,
+    "counts": [
+      1,
+      0,
+      14,
+    ],
+    "packages": 15,
+    "total": 101,
+  },
+]
+`;
+
+exports[`packageSuggestion: exports > exports the same constants 1`] = `
+{
+  "FERMENTABLE_FALLBACK_rule": "rounded up to 0.5 kg",
+  "HOP_FALLBACK_rule": "standard hop sizes (50/100/250/500/1000 g)",
+  "HOP_PACKAGE_SIZES": [
+    50,
+    100,
+    250,
+    500,
+    1000,
+  ],
+  "MAX_COMBINATION_STEPS": 20000,
+  "misc_rule": "the shortfall as it is",
+}
+`;
+
+exports[`packageSuggestion: exports > exports the same names 1`] = `
+[
+  "FERMENTABLE_FALLBACK",
+  "HOP_FALLBACK",
+  "HOP_PACKAGE_SIZES",
+  "MAX_COMBINATION_STEPS",
+  "cheapestCombination",
+  "describePackages",
+  "describeSource",
+  "formatPackageAmount",
+  "isSuggestedAmount",
+  "miscFallback",
+  "normalizeBaseName",
+  "packagePrice",
+  "packageSizeOf",
+  "singlePackagePrice",
+  "sizeFromName",
+  "sizeVariantsOf",
+  "suggestPackages",
+]
+`;
+
+exports[`packageSuggestion: names and sizes > normalizeBaseName 1`] = `
+[
+  [
+    "Pilsner Malt 1 kg",
+    null,
+    "pilsner malt",
+  ],
+  [
+    "Pilsner Malt 500 g",
+    undefined,
+    "pilsner malt",
+  ],
+  [
+    "BEST SLAD PŠENIČNÝ 1KG",
+    null,
+    "best slad pšeničný",
+  ],
+  [
+    "Simcoe pelety 2023 – 100G",
+    null,
+    "simcoe pelety 2023",
+  ],
+  [
+    "Malt š200g",
+    null,
+    "malt š200g",
+  ],
+  [
+    "Wheat malt - big bag",
+    "big bag",
+    "wheat malt",
+  ],
+  [
+    "US-05 3 x 11,5g",
+    null,
+    "us 05",
+  ],
+  [
+    null,
+    null,
+    "",
+  ],
+  [
+    undefined,
+    "1 kg",
+    "",
+  ],
+  [
+    "  Cascade:   Leaf, 1,5 kg ",
+    "1,5 kg",
+    "cascade leaf",
+  ],
+]
+`;
+
+exports[`packageSuggestion: names and sizes > packageSizeOf and packagePrice 1`] = `
+[
+  [
+    1,
+    [
+      [
+        "g",
+        {
+          "size": 100,
+          "source": "name",
+        },
+        9.5,
+      ],
+      [
+        "kg",
+        {
+          "size": 0.1,
+          "source": "name",
+        },
+        9.5,
+      ],
+      [
+        "ml",
+        null,
+        9.5,
+      ],
+      [
+        "l",
+        null,
+        9.5,
+      ],
+      [
+        "pcs",
+        null,
+        9.5,
+      ],
+      [
+        "tsp",
+        null,
+        9.5,
+      ],
+    ],
+  ],
+  [
+    2,
+    [
+      [
+        "g",
+        {
+          "size": 500,
+          "source": "name",
+        },
+        38,
+      ],
+      [
+        "kg",
+        {
+          "size": 0.5,
+          "source": "name",
+        },
+        38,
+      ],
+      [
+        "ml",
+        null,
+        38,
+      ],
+      [
+        "l",
+        null,
+        38,
+      ],
+      [
+        "pcs",
+        null,
+        38,
+      ],
+      [
+        "tsp",
+        null,
+        38,
+      ],
+    ],
+  ],
+  [
+    3,
+    [
+      [
+        "g",
+        {
+          "size": 1000,
+          "source": "name",
+        },
+        70,
+      ],
+      [
+        "kg",
+        {
+          "size": 1,
+          "source": "name",
+        },
+        70,
+      ],
+      [
+        "ml",
+        null,
+        70,
+      ],
+      [
+        "l",
+        null,
+        70,
+      ],
+      [
+        "pcs",
+        null,
+        70,
+      ],
+      [
+        "tsp",
+        null,
+        70,
+      ],
+    ],
+  ],
+  [
+    4,
+    [
+      [
+        "g",
+        {
+          "size": 250,
+          "source": "name",
+        },
+        20,
+      ],
+      [
+        "kg",
+        {
+          "size": 0.25,
+          "source": "name",
+        },
+        20,
+      ],
+      [
+        "ml",
+        null,
+        20,
+      ],
+      [
+        "l",
+        null,
+        20,
+      ],
+      [
+        "pcs",
+        null,
+        20,
+      ],
+      [
+        "tsp",
+        null,
+        20,
+      ],
+    ],
+  ],
+  [
+    10,
+    [
+      [
+        "g",
+        {
+          "size": 25000,
+          "source": "catalog",
+        },
+        30,
+      ],
+      [
+        "kg",
+        {
+          "size": 25,
+          "source": "catalog",
+        },
+        30,
+      ],
+      [
+        "ml",
+        null,
+        30,
+      ],
+      [
+        "l",
+        null,
+        30,
+      ],
+      [
+        "pcs",
+        null,
+        30,
+      ],
+      [
+        "tsp",
+        null,
+        30,
+      ],
+    ],
+  ],
+  [
+    11,
+    [
+      [
+        "g",
+        {
+          "size": 5000,
+          "source": "catalog",
+        },
+        8,
+      ],
+      [
+        "kg",
+        {
+          "size": 5,
+          "source": "catalog",
+        },
+        8,
+      ],
+      [
+        "ml",
+        null,
+        8,
+      ],
+      [
+        "l",
+        null,
+        8,
+      ],
+      [
+        "pcs",
+        null,
+        8,
+      ],
+      [
+        "tsp",
+        null,
+        8,
+      ],
+    ],
+  ],
+  [
+    12,
+    [
+      [
+        "g",
+        {
+          "size": 1000,
+          "source": "catalog",
+        },
+        2.1,
+      ],
+      [
+        "kg",
+        {
+          "size": 1,
+          "source": "catalog",
+        },
+        2.1,
+      ],
+      [
+        "ml",
+        null,
+        null,
+      ],
+      [
+        "l",
+        null,
+        null,
+      ],
+      [
+        "pcs",
+        null,
+        null,
+      ],
+      [
+        "tsp",
+        null,
+        null,
+      ],
+    ],
+  ],
+  [
+    13,
+    [
+      [
+        "g",
+        {
+          "size": 1000,
+          "source": "name",
+        },
+        1.9,
+      ],
+      [
+        "kg",
+        {
+          "size": 1,
+          "source": "name",
+        },
+        1.9,
+      ],
+      [
+        "ml",
+        null,
+        1.9,
+      ],
+      [
+        "l",
+        null,
+        1.9,
+      ],
+      [
+        "pcs",
+        null,
+        1.9,
+      ],
+      [
+        "tsp",
+        null,
+        1.9,
+      ],
+    ],
+  ],
+  [
+    20,
+    [
+      [
+        "g",
+        null,
+        3,
+      ],
+      [
+        "kg",
+        null,
+        3,
+      ],
+      [
+        "ml",
+        null,
+        3,
+      ],
+      [
+        "l",
+        null,
+        3,
+      ],
+      [
+        "pcs",
+        null,
+        3,
+      ],
+      [
+        "tsp",
+        null,
+        3,
+      ],
+    ],
+  ],
+  [
+    21,
+    [
+      [
+        "g",
+        null,
+        4,
+      ],
+      [
+        "kg",
+        null,
+        4,
+      ],
+      [
+        "ml",
+        {
+          "size": 100,
+          "source": "name",
+        },
+        4,
+      ],
+      [
+        "l",
+        {
+          "size": 0.1,
+          "source": "name",
+        },
+        4,
+      ],
+      [
+        "pcs",
+        null,
+        4,
+      ],
+      [
+        "tsp",
+        null,
+        4,
+      ],
+    ],
+  ],
+  [
+    22,
+    [
+      [
+        "g",
+        null,
+        9,
+      ],
+      [
+        "kg",
+        null,
+        9,
+      ],
+      [
+        "ml",
+        null,
+        9,
+      ],
+      [
+        "l",
+        null,
+        9,
+      ],
+      [
+        "pcs",
+        null,
+        9,
+      ],
+      [
+        "tsp",
+        null,
+        9,
+      ],
+    ],
+  ],
+  [
+    23,
+    [
+      [
+        "g",
+        null,
+        12,
+      ],
+      [
+        "kg",
+        null,
+        12,
+      ],
+      [
+        "ml",
+        null,
+        12,
+      ],
+      [
+        "l",
+        null,
+        12,
+      ],
+      [
+        "pcs",
+        null,
+        12,
+      ],
+      [
+        "tsp",
+        null,
+        12,
+      ],
+    ],
+  ],
+  [
+    24,
+    [
+      [
+        "g",
+        null,
+        null,
+      ],
+      [
+        "kg",
+        null,
+        null,
+      ],
+      [
+        "ml",
+        null,
+        null,
+      ],
+      [
+        "l",
+        null,
+        null,
+      ],
+      [
+        "pcs",
+        {
+          "size": 200,
+          "source": "name",
+        },
+        null,
+      ],
+      [
+        "tsp",
+        null,
+        null,
+      ],
+    ],
+  ],
+  [
+    25,
+    [
+      [
+        "g",
+        null,
+        null,
+      ],
+      [
+        "kg",
+        null,
+        null,
+      ],
+      [
+        "ml",
+        null,
+        null,
+      ],
+      [
+        "l",
+        null,
+        null,
+      ],
+      [
+        "pcs",
+        {
+          "size": 1000,
+          "source": "name",
+        },
+        null,
+      ],
+      [
+        "tsp",
+        null,
+        null,
+      ],
+    ],
+  ],
+]
+`;
+
+exports[`packageSuggestion: names and sizes > sizeFromName 1`] = `
+[
+  [
+    "Simcoe pelety 2023 – 100G",
+    {
+      "unit": "g",
+      "value": 100,
+    },
+  ],
+  [
+    "100G/0,40€ – 500G",
+    null,
+  ],
+  [
+    "3 x 100g",
+    null,
+  ],
+  [
+    "Lager 1 kg / 1000 g",
+    {
+      "unit": "kg",
+      "value": 1,
+    },
+  ],
+  [
+    "Kvasnice 11,5 g",
+    {
+      "unit": "g",
+      "value": 11.5,
+    },
+  ],
+  [
+    "Caps 200 ks",
+    {
+      "unit": "pcs",
+      "value": 200,
+    },
+  ],
+  [
+    "Juice 75 cl",
+    {
+      "unit": "ml",
+      "value": 750,
+    },
+  ],
+  [
+    "Thing 0 g",
+    null,
+  ],
+  [
+    "Plain name",
+    null,
+  ],
+  [
+    null,
+    null,
+  ],
+  [
+    "Acid 1 l",
+    {
+      "unit": "l",
+      "value": 1,
+    },
+  ],
+  [
+    "Yeast 10 pcs",
+    {
+      "unit": "pcs",
+      "value": 10,
+    },
+  ],
+  [
+    "Yeast 2 pieces",
+    {
+      "unit": "pcs",
+      "value": 2,
+    },
+  ],
+  [
+    "Lot 5 szt",
+    {
+      "unit": "pcs",
+      "value": 5,
+    },
+  ],
+  [
+    "Box 12 ct",
+    {
+      "unit": "pcs",
+      "value": 12,
+    },
+  ],
+  [
+    "Tiny 500 mg",
+    {
+      "unit": "mg",
+      "value": 500,
+    },
+  ],
+]
+`;
+
+exports[`packageSuggestion: names and sizes > sizeVariantsOf 1`] = `
+[
+  [
+    1,
+    [
+      1,
+      2,
+      3,
+    ],
+  ],
+  [
+    4,
+    [
+      4,
+    ],
+  ],
+  [
+    10,
+    [
+      10,
+      11,
+      12,
+      13,
+    ],
+  ],
+  [
+    13,
+    [
+      10,
+      11,
+      12,
+      13,
+    ],
+  ],
+  [
+    20,
+    [
+      20,
+    ],
+  ],
+  [
+    24,
+    [
+      24,
+      25,
+    ],
+  ],
+]
+`;
+
+exports[`packageSuggestion: names and sizes > sizeVariantsOf 2`] = `
+[
+  99,
+  1,
+  2,
+  3,
+]
+`;
+
+exports[`packageSuggestion: suggestions and how they read > formatPackageAmount 1`] = `
+[
+  [
+    500,
+    "g",
+    "500 g",
+  ],
+  [
+    1000,
+    "g",
+    "1 kg",
+  ],
+  [
+    1500,
+    "g",
+    "1.5 kg",
+  ],
+  [
+    0.25,
+    "kg",
+    "250 g",
+  ],
+  [
+    1,
+    "kg",
+    "1 kg",
+  ],
+  [
+    1.23456,
+    "kg",
+    "1.235 kg",
+  ],
+  [
+    250,
+    "ml",
+    "250 ml",
+  ],
+  [
+    1000,
+    "ml",
+    "1 l",
+  ],
+  [
+    2,
+    "l",
+    "2 l",
+  ],
+  [
+    0.5,
+    "l",
+    "500 ml",
+  ],
+  [
+    2,
+    "pcs",
+    "2 pcs",
+  ],
+  [
+    3,
+    "",
+    "3",
+  ],
+  [
+    1,
+    "tsp",
+    "1 tsp",
+  ],
+  [
+    100,
+    "G",
+    "100 g",
+  ],
+  [
+    2,
+    "KG",
+    "2 kg",
+  ],
+  [
+    0.30000000000000004,
+    "g",
+    "0.3 g",
+  ],
+]
+`;
+
+exports[`packageSuggestion: suggestions and how they read > suggestPackages, describeSource, describePackages, singlePackagePrice, isSuggestedAmount 1`] = `
+[
+  {
+    "input": [
+      1,
+      0,
+      "g",
+    ],
+    "packages": null,
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "Stock covers the batch",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    "suggestion": {
+      "kind": "covered",
+      "shortfall": 0,
+      "unit": "g",
+    },
+  },
+  {
+    "input": [
+      1,
+      -5,
+      "g",
+    ],
+    "packages": null,
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "Stock covers the batch",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    "suggestion": {
+      "kind": "covered",
+      "shortfall": 0,
+      "unit": "g",
+    },
+  },
+  {
+    "input": [
+      1,
+      80,
+      "g",
+    ],
+    "packages": "1 × 100 g",
+    "single": [
+      null,
+      null,
+      9.5,
+      38,
+      null,
+      null,
+      null,
+      9.5,
+    ],
+    "source": "From package sizes read from the product names: 100 g, 500 g, 1 kg",
+    "suggested": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+    ],
+    "suggestion": {
+      "cost": 9.5,
+      "currency": "EUR",
+      "kind": "supplier",
+      "lines": [
+        {
+          "count": 1,
+          "name": "Citra pelety 2025 – 100G",
+          "price": 9.5,
+          "productId": 1,
+          "size": 100,
+          "sizeSource": "name",
+        },
+      ],
+      "prices": [
+        9.5,
+        38,
+        70,
+      ],
+      "shortfall": 80,
+      "sizeSource": "name",
+      "sizes": [
+        100,
+        500,
+        1000,
+      ],
+      "total": 100,
+      "unit": "g",
+    },
+  },
+  {
+    "input": [
+      1,
+      650,
+      "g",
+    ],
+    "packages": "1 × 500 g + 2 × 100 g",
+    "single": [
+      null,
+      null,
+      9.5,
+      38,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "From package sizes read from the product names: 100 g, 500 g, 1 kg",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+    ],
+    "suggestion": {
+      "cost": 57,
+      "currency": "EUR",
+      "kind": "supplier",
+      "lines": [
+        {
+          "count": 1,
+          "name": "Citra pelety 2025 – 500G",
+          "price": 38,
+          "productId": 2,
+          "size": 500,
+          "sizeSource": "name",
+        },
+        {
+          "count": 2,
+          "name": "Citra pelety 2025 – 100G",
+          "price": 9.5,
+          "productId": 1,
+          "size": 100,
+          "sizeSource": "name",
+        },
+      ],
+      "prices": [
+        9.5,
+        38,
+        70,
+      ],
+      "shortfall": 650,
+      "sizeSource": "name",
+      "sizes": [
+        100,
+        500,
+        1000,
+      ],
+      "total": 700,
+      "unit": "g",
+    },
+  },
+  {
+    "input": [
+      2,
+      1.6,
+      "kg",
+    ],
+    "packages": "1 × 1 kg + 1 × 500 g + 1 × 100 g",
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      70,
+      null,
+      null,
+      null,
+    ],
+    "source": "From package sizes read from the product names: 100 g, 500 g, 1 kg",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+    ],
+    "suggestion": {
+      "cost": 117.5,
+      "currency": "EUR",
+      "kind": "supplier",
+      "lines": [
+        {
+          "count": 1,
+          "name": "Citra pelety 2025 – 1 kg",
+          "price": 70,
+          "productId": 3,
+          "size": 1,
+          "sizeSource": "name",
+        },
+        {
+          "count": 1,
+          "name": "Citra pelety 2025 – 500G",
+          "price": 38,
+          "productId": 2,
+          "size": 0.5,
+          "sizeSource": "name",
+        },
+        {
+          "count": 1,
+          "name": "Citra pelety 2025 – 100G",
+          "price": 9.5,
+          "productId": 1,
+          "size": 0.1,
+          "sizeSource": "name",
+        },
+      ],
+      "prices": [
+        9.5,
+        38,
+        70,
+      ],
+      "shortfall": 1.6,
+      "sizeSource": "name",
+      "sizes": [
+        0.1,
+        0.5,
+        1,
+      ],
+      "total": 1.6,
+      "unit": "kg",
+    },
+  },
+  {
+    "input": [
+      null,
+      120,
+      "g",
+    ],
+    "packages": null,
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "Fallback: standard hop sizes (50/100/250/500/1000 g) — no supplier product picked",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    "suggestion": {
+      "kind": "fallback",
+      "reason": "no supplier product picked",
+      "rule": "standard hop sizes (50/100/250/500/1000 g)",
+      "shortfall": 120,
+      "total": 250,
+      "unit": "g",
+    },
+  },
+  {
+    "input": [
+      null,
+      1300,
+      "g",
+    ],
+    "packages": null,
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "Fallback: standard hop sizes (50/100/250/500/1000 g) — no supplier product picked",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    "suggestion": {
+      "kind": "fallback",
+      "reason": "no supplier product picked",
+      "rule": "standard hop sizes (50/100/250/500/1000 g)",
+      "shortfall": 1300,
+      "total": 2000,
+      "unit": "g",
+    },
+  },
+  {
+    "input": [
+      10,
+      31,
+      "kg",
+    ],
+    "packages": "1 × 25 kg + 1 × 5 kg + 1 × 1 kg",
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      1.9,
+      8,
+      30,
+      null,
+    ],
+    "source": "From the supplier's package sizes (some read from the product names): 1 kg, 5 kg, 25 kg",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+    ],
+    "suggestion": {
+      "cost": 39.9,
+      "currency": "EUR",
+      "kind": "supplier",
+      "lines": [
+        {
+          "count": 1,
+          "name": "Pilsner Malt 25 kg",
+          "price": 30,
+          "productId": 10,
+          "size": 25,
+          "sizeSource": "catalog",
+        },
+        {
+          "count": 1,
+          "name": "Pilsner Malt 5 kg",
+          "price": 8,
+          "productId": 11,
+          "size": 5,
+          "sizeSource": "catalog",
+        },
+        {
+          "count": 1,
+          "name": "Pilsner Malt 1KG",
+          "price": 1.9,
+          "productId": 13,
+          "size": 1,
+          "sizeSource": "name",
+        },
+      ],
+      "prices": [
+        1.9,
+        8,
+        30,
+      ],
+      "shortfall": 31,
+      "sizeSource": "mixed",
+      "sizes": [
+        1,
+        5,
+        25,
+      ],
+      "total": 31,
+      "unit": "kg",
+    },
+  },
+  {
+    "input": [
+      12,
+      3.2,
+      "kg",
+    ],
+    "packages": "4 × 1 kg",
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      1.9,
+      8,
+      30,
+      null,
+    ],
+    "source": "From package sizes read from the product names: 1 kg, 5 kg, 25 kg",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+    ],
+    "suggestion": {
+      "cost": 7.6,
+      "currency": "EUR",
+      "kind": "supplier",
+      "lines": [
+        {
+          "count": 4,
+          "name": "Pilsner Malt 1KG",
+          "price": 1.9,
+          "productId": 13,
+          "size": 1,
+          "sizeSource": "name",
+        },
+      ],
+      "prices": [
+        1.9,
+        8,
+        30,
+      ],
+      "shortfall": 3.2,
+      "sizeSource": "name",
+      "sizes": [
+        1,
+        5,
+        25,
+      ],
+      "total": 4,
+      "unit": "kg",
+    },
+  },
+  {
+    "input": [
+      11,
+      4500,
+      "g",
+    ],
+    "packages": "1 × 5 kg",
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      8,
+    ],
+    "source": "From the supplier's package sizes: 1 kg, 5 kg, 25 kg",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+    ],
+    "suggestion": {
+      "cost": 8,
+      "currency": "EUR",
+      "kind": "supplier",
+      "lines": [
+        {
+          "count": 1,
+          "name": "Pilsner Malt 5 kg",
+          "price": 8,
+          "productId": 11,
+          "size": 5000,
+          "sizeSource": "catalog",
+        },
+      ],
+      "prices": [
+        1.9,
+        8,
+        30,
+      ],
+      "shortfall": 4500,
+      "sizeSource": "catalog",
+      "sizes": [
+        1000,
+        5000,
+        25000,
+      ],
+      "total": 5000,
+      "unit": "g",
+    },
+  },
+  {
+    "input": [
+      20,
+      0.3,
+      "kg",
+    ],
+    "packages": null,
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "Fallback: rounded up to 0.5 kg — the supplier lists no package size for Irish Moss",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    "suggestion": {
+      "kind": "fallback",
+      "reason": "the supplier lists no package size for Irish Moss",
+      "rule": "rounded up to 0.5 kg",
+      "shortfall": 0.3,
+      "total": 0.5,
+      "unit": "kg",
+    },
+  },
+  {
+    "input": [
+      21,
+      2,
+      "tsp",
+    ],
+    "packages": null,
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "Fallback: the shortfall as it is — the supplier lists no package size for Lactic acid 100 ml",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    "suggestion": {
+      "kind": "fallback",
+      "reason": "the supplier lists no package size for Lactic acid 100 ml",
+      "rule": "the shortfall as it is",
+      "shortfall": 2,
+      "total": 2,
+      "unit": "tsp",
+    },
+  },
+  {
+    "input": [
+      21,
+      250,
+      "ml",
+    ],
+    "packages": "3 × 100 ml",
+    "single": [
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "From package sizes read from the product names: 100 ml",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+    ],
+    "suggestion": {
+      "cost": 12,
+      "currency": "EUR",
+      "kind": "supplier",
+      "lines": [
+        {
+          "count": 3,
+          "name": "Lactic acid 100 ml",
+          "price": 4,
+          "productId": 21,
+          "size": 100,
+          "sizeSource": "name",
+        },
+      ],
+      "prices": [
+        4,
+      ],
+      "shortfall": 250,
+      "sizeSource": "name",
+      "sizes": [
+        100,
+      ],
+      "total": 300,
+      "unit": "ml",
+    },
+  },
+  {
+    "input": [
+      22,
+      20,
+      "g",
+    ],
+    "packages": null,
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "Fallback: the shortfall as it is — the supplier lists no package size for US-05 3 x 11,5g",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    "suggestion": {
+      "kind": "fallback",
+      "reason": "the supplier lists no package size for US-05 3 x 11,5g",
+      "rule": "the shortfall as it is",
+      "shortfall": 20,
+      "total": 20,
+      "unit": "g",
+    },
+  },
+  {
+    "input": [
+      23,
+      300,
+      "g",
+    ],
+    "packages": null,
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "Fallback: standard hop sizes (50/100/250/500/1000 g) — the supplier lists no package size for Saaz 100G/0,40€ – 500G",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    "suggestion": {
+      "kind": "fallback",
+      "reason": "the supplier lists no package size for Saaz 100G/0,40€ – 500G",
+      "rule": "standard hop sizes (50/100/250/500/1000 g)",
+      "shortfall": 300,
+      "total": 500,
+      "unit": "g",
+    },
+  },
+  {
+    "input": [
+      24,
+      450,
+      "pcs",
+    ],
+    "packages": "1 × 1000 pcs",
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "From package sizes read from the product names: 200 pcs, 1000 pcs",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+    ],
+    "suggestion": {
+      "cost": null,
+      "currency": "EUR",
+      "kind": "supplier",
+      "lines": [
+        {
+          "count": 1,
+          "name": "Crown caps 1000 ks",
+          "price": null,
+          "productId": 25,
+          "size": 1000,
+          "sizeSource": "name",
+        },
+      ],
+      "prices": [
+        null,
+        null,
+      ],
+      "shortfall": 450,
+      "sizeSource": "name",
+      "sizes": [
+        200,
+        1000,
+      ],
+      "total": 1000,
+      "unit": "pcs",
+    },
+  },
+  {
+    "input": [
+      null,
+      0,
+      "pcs",
+    ],
+    "packages": null,
+    "single": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "source": "Stock covers the batch",
+    "suggested": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    "suggestion": {
+      "kind": "covered",
+      "shortfall": 0,
+      "unit": "pcs",
+    },
+  },
+]
+`;
+
+exports[`packageSuggestion: suggestions and how they read > the fallback amounts 1`] = `
+{
+  "fermentable": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1,
+    49,
+    50,
+    51,
+    999,
+    1000,
+    1001,
+    2500,
+  ],
+  "hop": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50,
+    50,
+    100,
+    1000,
+    1000,
+    2000,
+    3000,
+  ],
+  "misc0": [
+    1,
+    1,
+    0.1,
+    0.5,
+    0.51,
+    49,
+    50,
+    51,
+    999,
+    1000,
+    1001,
+    2500,
+  ],
+  "misc7": [
+    7,
+    7,
+    0.1,
+    0.5,
+    0.51,
+    49,
+    50,
+    51,
+    999,
+    1000,
+    1001,
+    2500,
+  ],
+}
+`;
+
+exports[`stockCount: exports > exports the same constants 1`] = `
+{
+  "STOCK_COUNT_CATEGORIES": [
+    {
+      "label": "Fermentables",
+      "value": "fermentable",
+    },
+    {
+      "label": "Hops",
+      "value": "hop",
+    },
+    {
+      "label": "Yeast",
+      "value": "yeast",
+    },
+    {
+      "label": "Misc",
+      "value": "misc",
+    },
+    {
+      "label": "Equipment",
+      "value": "equipment",
+    },
+    {
+      "label": "Consumables",
+      "value": "consumable",
+    },
+    {
+      "label": "Other",
+      "value": "other",
+    },
+  ],
+  "STOCK_COUNT_DECIMALS": 6,
+  "STOCK_COUNT_DRAFT_KEY": "hoppybrew.stock-count.draft.v1",
+  "STOCK_COUNT_MAX": 1000000000,
+}
+`;
+
+exports[`stockCount: exports > exports the same names 1`] = `
+[
+  "STOCK_COUNT_CATEGORIES",
+  "STOCK_COUNT_DECIMALS",
+  "STOCK_COUNT_DRAFT_KEY",
+  "STOCK_COUNT_MAX",
+  "buildStockCountPayload",
+  "buildStockCountRow",
+  "buildStockCountRows",
+  "changedStockCountRows",
+  "clearStockCountDraft",
+  "countDifference",
+  "filterStockCountRows",
+  "formatCountDifference",
+  "formatCountNumber",
+  "groupStockCountRows",
+  "isCountedRow",
+  "loadStockCountDraft",
+  "localDateInput",
+  "parseCountInput",
+  "parseStockCountDraft",
+  "reconcileStockCountEntries",
+  "sameAsAppInput",
+  "saveStockCountDraft",
+  "stockCountCategoryLabel",
+  "stockCountCategoryOptions",
+  "stockCountProgress",
+  "stockCountProgressLabel",
+]
+`;
+
+exports[`stockCount: numbers > parse, format, differences, same-as-app 1`] = `
+[
+  [
+    null,
+    {
+      "state": "empty",
+    },
+  ],
+  [
+    undefined,
+    {
+      "state": "empty",
+    },
+  ],
+  [
+    "",
+    {
+      "state": "empty",
+    },
+  ],
+  [
+    " ",
+    {
+      "state": "empty",
+    },
+  ],
+  [
+    "12",
+    {
+      "state": "valid",
+      "value": 12,
+    },
+  ],
+  [
+    "1.5",
+    {
+      "state": "valid",
+      "value": 1.5,
+    },
+  ],
+  [
+    "1,5",
+    {
+      "state": "valid",
+      "value": 1.5,
+    },
+  ],
+  [
+    "1,200",
+    {
+      "state": "valid",
+      "value": 1.2,
+    },
+  ],
+  [
+    "1.200,5",
+    {
+      "reason": "Type a plain number, like 1.5 or 1,5.",
+      "state": "invalid",
+    },
+  ],
+  [
+    "1..2",
+    {
+      "reason": "Type a plain number, like 1.5 or 1,5.",
+      "state": "invalid",
+    },
+  ],
+  [
+    ".5",
+    {
+      "state": "valid",
+      "value": 0.5,
+    },
+  ],
+  [
+    ",5",
+    {
+      "state": "valid",
+      "value": 0.5,
+    },
+  ],
+  [
+    "5.",
+    {
+      "state": "valid",
+      "value": 5,
+    },
+  ],
+  [
+    "-1",
+    {
+      "reason": "A count cannot be below zero.",
+      "state": "invalid",
+    },
+  ],
+  [
+    "−1",
+    {
+      "reason": "A count cannot be below zero.",
+      "state": "invalid",
+    },
+  ],
+  [
+    "abc",
+    {
+      "reason": "Type a plain number, like 1.5 or 1,5.",
+      "state": "invalid",
+    },
+  ],
+  [
+    "1e3",
+    {
+      "reason": "Type a plain number, like 1.5 or 1,5.",
+      "state": "invalid",
+    },
+  ],
+  [
+    "1 200",
+    {
+      "state": "valid",
+      "value": 1200,
+    },
+  ],
+  [
+    "1 200",
+    {
+      "state": "valid",
+      "value": 1200,
+    },
+  ],
+  [
+    "1000000000",
+    {
+      "state": "valid",
+      "value": 1000000000,
+    },
+  ],
+  [
+    "1000000001",
+    {
+      "reason": "That number is too large.",
+      "state": "invalid",
+    },
+  ],
+  [
+    7,
+    {
+      "state": "valid",
+      "value": 7,
+    },
+  ],
+  [
+    0.30000000000000004,
+    {
+      "state": "valid",
+      "value": 0.3,
+    },
+  ],
+  [
+    "0.0000001",
+    {
+      "state": "valid",
+      "value": 0,
+    },
+  ],
+  [
+    "Infinity",
+    {
+      "reason": "Type a plain number, like 1.5 or 1,5.",
+      "state": "invalid",
+    },
+  ],
+]
+`;
+
+exports[`stockCount: numbers > parse, format, differences, same-as-app 2`] = `
+[
+  [
+    "null",
+    "",
+    "0",
+  ],
+  [
+    "undefined",
+    "",
+    "0",
+  ],
+  [
+    "NaN",
+    "",
+    null,
+  ],
+  [
+    "Infinity",
+    "",
+    null,
+  ],
+  [
+    "0",
+    "0",
+    "0",
+  ],
+  [
+    "0",
+    "0",
+    "0",
+  ],
+  [
+    "12",
+    "12",
+    "12",
+  ],
+  [
+    "1.2000000000000002",
+    "1.2",
+    "1.2",
+  ],
+  [
+    "59.400000000000006",
+    "59.4",
+    "59.4",
+  ],
+  [
+    "-3.5",
+    "-3.5",
+    null,
+  ],
+]
+`;
+
+exports[`stockCount: numbers > parse, format, differences, same-as-app 3`] = `
+[
+  [
+    1,
+    1,
+    0,
+    "0",
+  ],
+  [
+    59.4,
+    59.400000000000006,
+    0,
+    "0",
+  ],
+  [
+    2,
+    0.5,
+    1.5,
+    "+1.5",
+  ],
+  [
+    0.5,
+    2,
+    -1.5,
+    "−1.5",
+  ],
+  [
+    0,
+    1e-7,
+    0,
+    "0",
+  ],
+]
+`;
+
+exports[`stockCount: rows, progress, filters and groups > builds the same rows 1`] = `
+[
+  {
+    "category": "fermentable",
+    "counted": 59.4,
+    "difference": 0,
+    "error": null,
+    "id": 1,
+    "name": "Pilsner Malt",
+    "onHand": 59.4,
+    "raw": "59,4",
+    "status": "same",
+    "storageLocation": "Shelf A",
+    "subcategory": "base",
+    "unit": "kg",
+  },
+  {
+    "category": "hop",
+    "counted": 300,
+    "difference": 50,
+    "error": null,
+    "id": 2,
+    "name": "Žatec Saaz",
+    "onHand": 250,
+    "raw": "300",
+    "status": "up",
+    "storageLocation": "",
+    "subcategory": "",
+    "unit": "g",
+  },
+  {
+    "category": "yeast",
+    "counted": null,
+    "difference": null,
+    "error": "Type a plain number, like 1.5 or 1,5.",
+    "id": 3,
+    "name": "US-05",
+    "onHand": 3,
+    "raw": "abc",
+    "status": "invalid",
+    "storageLocation": "",
+    "subcategory": "",
+    "unit": "pkg",
+  },
+  {
+    "category": "misc",
+    "counted": 0,
+    "difference": 2,
+    "error": null,
+    "id": 4,
+    "name": "Irish Moss",
+    "onHand": -2,
+    "raw": "0",
+    "status": "up",
+    "storageLocation": "",
+    "subcategory": "",
+    "unit": "g",
+  },
+  {
+    "category": "fermentable",
+    "counted": null,
+    "difference": null,
+    "error": null,
+    "id": 5,
+    "name": "carapils",
+    "onHand": 0,
+    "raw": "",
+    "status": "uncounted",
+    "storageLocation": "",
+    "subcategory": "",
+    "unit": "kg",
+  },
+  {
+    "category": "packaging",
+    "counted": 48,
+    "difference": 0,
+    "error": null,
+    "id": 6,
+    "name": "Bottles",
+    "onHand": 48,
+    "raw": " 4 8 ",
+    "status": "same",
+    "storageLocation": "",
+    "subcategory": "",
+    "unit": "pcs",
+  },
+  {
+    "category": "other",
+    "counted": null,
+    "difference": null,
+    "error": null,
+    "id": 7,
+    "name": "Item 7",
+    "onHand": 0,
+    "raw": "",
+    "status": "uncounted",
+    "storageLocation": "",
+    "subcategory": "",
+    "unit": "",
+  },
+  {
+    "category": "hop",
+    "counted": null,
+    "difference": null,
+    "error": "A count cannot be below zero.",
+    "id": 8,
+    "name": "Cascade",
+    "onHand": 100.5,
+    "raw": "-1",
+    "status": "invalid",
+    "storageLocation": "Freezer",
+    "subcategory": "",
+    "unit": "g",
+  },
+  {
+    "category": "consumable",
+    "counted": null,
+    "difference": null,
+    "error": "Type a plain number, like 1.5 or 1,5.",
+    "id": 9,
+    "name": "Caps",
+    "onHand": 0,
+    "raw": "1.000.000",
+    "status": "invalid",
+    "storageLocation": "",
+    "subcategory": "",
+    "unit": "pcs",
+  },
+]
+`;
+
+exports[`stockCount: rows, progress, filters and groups > builds the same rows 2`] = `
+{
+  "category": "fermentable",
+  "counted": null,
+  "difference": null,
+  "error": null,
+  "id": 1,
+  "name": "Pilsner Malt",
+  "onHand": 59.4,
+  "raw": "",
+  "status": "uncounted",
+  "storageLocation": "Shelf A",
+  "subcategory": "base",
+  "unit": "kg",
+}
+`;
+
+exports[`stockCount: rows, progress, filters and groups > counts and labels progress the same 1`] = `
+{
+  "changed": [
+    2,
+    4,
+  ],
+  "counted": [
+    1,
+    2,
+    4,
+    6,
+  ],
+  "empty": {
+    "changed": 0,
+    "counted": 0,
+    "invalid": 0,
+    "same": 0,
+    "total": 0,
+    "uncounted": 0,
+  },
+  "label": "4 of 9 counted",
+  "progress": {
+    "changed": 2,
+    "counted": 4,
+    "invalid": 3,
+    "same": 2,
+    "total": 9,
+    "uncounted": 5,
+  },
+}
+`;
+
+exports[`stockCount: rows, progress, filters and groups > filters and groups the same 1`] = `
+[
+  [
+    {},
+    [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+    ],
+  ],
+  [
+    {
+      "search": "zatec",
+    },
+    [
+      2,
+    ],
+  ],
+  [
+    {
+      "search": "shelf malt",
+    },
+    [
+      1,
+    ],
+  ],
+  [
+    {
+      "search": "HOPS",
+    },
+    [
+      2,
+      8,
+    ],
+  ],
+  [
+    {
+      "category": "hop",
+    },
+    [
+      2,
+      8,
+    ],
+  ],
+  [
+    {
+      "category": "all",
+      "onlyUncounted": true,
+    },
+    [
+      3,
+      5,
+      7,
+      8,
+      9,
+    ],
+  ],
+  [
+    {
+      "keepIds": [
+        1,
+        2,
+      ],
+      "onlyUncounted": true,
+    },
+    [
+      1,
+      2,
+      3,
+      5,
+      7,
+      8,
+      9,
+    ],
+  ],
+  [
+    {
+      "category": "",
+      "search": "  ",
+    },
+    [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+    ],
+  ],
+  [
+    {
+      "search": "nothing-like-this",
+    },
+    [],
+  ],
+]
+`;
+
+exports[`stockCount: rows, progress, filters and groups > filters and groups the same 2`] = `
+[
+  [
+    "fermentable",
+    "Fermentables",
+    [
+      5,
+      1,
+    ],
+  ],
+  [
+    "hop",
+    "Hops",
+    [
+      8,
+      2,
+    ],
+  ],
+  [
+    "yeast",
+    "Yeast",
+    [
+      3,
+    ],
+  ],
+  [
+    "misc",
+    "Misc",
+    [
+      4,
+    ],
+  ],
+  [
+    "consumable",
+    "Consumables",
+    [
+      9,
+    ],
+  ],
+  [
+    "other",
+    "Other",
+    [
+      7,
+    ],
+  ],
+  [
+    "packaging",
+    "Packaging",
+    [
+      6,
+    ],
+  ],
+]
+`;
+
+exports[`stockCount: rows, progress, filters and groups > filters and groups the same 3`] = `
+[
+  {
+    "label": "Fermentables",
+    "total": 2,
+    "value": "fermentable",
+  },
+  {
+    "label": "Hops",
+    "total": 2,
+    "value": "hop",
+  },
+  {
+    "label": "Yeast",
+    "total": 1,
+    "value": "yeast",
+  },
+  {
+    "label": "Misc",
+    "total": 1,
+    "value": "misc",
+  },
+  {
+    "label": "Consumables",
+    "total": 1,
+    "value": "consumable",
+  },
+  {
+    "label": "Other",
+    "total": 1,
+    "value": "other",
+  },
+  {
+    "label": "Packaging",
+    "total": 1,
+    "value": "packaging",
+  },
+]
+`;
+
+exports[`stockCount: rows, progress, filters and groups > filters and groups the same 4`] = `
+[
+  "Fermentables",
+  "Hops",
+  "Packaging",
+  "Other",
+  "X",
+]
+`;
+
+exports[`stockCount: the draft > parses stored drafts the same 1`] = `
+[
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  {
+    "entries": {
+      "1": "2",
+      "6": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    },
+    "startedAt": "2026-12-12T12:00:00.000Z",
+    "updatedAt": "2026-12-12T12:00:00.000Z",
+    "version": 1,
+  },
+  {
+    "entries": {
+      "3": "1",
+    },
+    "note": "  n  ",
+    "startedAt": "2026-12-01T08:00:00Z",
+    "updatedAt": "2026-12-12T12:00:00.000Z",
+    "version": 1,
+  },
+  {
+    "entries": {
+      "3": "1",
+    },
+    "note": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "startedAt": "2026-12-12T12:00:00.000Z",
+    "updatedAt": "2026-12-12T12:00:00.000Z",
+    "version": 1,
+  },
+  {
+    "entries": {
+      "3": "1",
+    },
+    "startedAt": "2026-12-12T12:00:00.000Z",
+    "updatedAt": "2026-12-12T12:00:00.000Z",
+    "version": 1,
+  },
+]
+`;
+
+exports[`stockCount: the draft > saves, loads, clears and reconciles the same 1`] = `
+[
+  null,
+  true,
+  [
+    [
+      "hoppybrew.stock-count.draft.v1",
+      "{"version":1,"startedAt":"2026-12-12T12:00:00.000Z","updatedAt":"2026-12-12T12:00:00.000Z","entries":{"1":"2"},"note":"hello"}",
+    ],
+  ],
+  {
+    "entries": {
+      "1": "2",
+    },
+    "note": "hello",
+    "startedAt": "2026-12-12T12:00:00.000Z",
+    "updatedAt": "2026-12-12T12:00:00.000Z",
+    "version": 1,
+  },
+  true,
+  [
+    [
+      "hoppybrew.stock-count.draft.v1",
+      "{"version":1,"startedAt":"2026-12-10T10:00:00Z","updatedAt":"2026-12-12T13:00:00.000Z","entries":{"1":"3"},"note":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}",
+    ],
+  ],
+  true,
+  [],
+  true,
+  [],
+  false,
+  false,
+  false,
+  false,
+  null,
+  null,
+  {
+    "dropped": 1,
+    "entries": {
+      "1": "2",
+      "2": "3",
+    },
+  },
+  {
+    "dropped": 0,
+    "entries": {},
+  },
+]
+`;
+
+exports[`stockCount: the request > builds the same body 1`] = `
+[
+  {
+    "items": [
+      {
+        "counted_quantity": 59.4,
+        "stock_item_id": 1,
+      },
+      {
+        "counted_quantity": 300,
+        "stock_item_id": 2,
+      },
+      {
+        "counted_quantity": 0,
+        "stock_item_id": 4,
+      },
+      {
+        "counted_quantity": 48,
+        "stock_item_id": 6,
+      },
+    ],
+  },
+  {
+    "items": [
+      {
+        "counted_quantity": 59.4,
+        "stock_item_id": 1,
+      },
+      {
+        "counted_quantity": 300,
+        "stock_item_id": 2,
+      },
+      {
+        "counted_quantity": 0,
+        "stock_item_id": 4,
+      },
+      {
+        "counted_quantity": 48,
+        "stock_item_id": 6,
+      },
+    ],
+  },
+  {
+    "count_date": "2026-12-12",
+    "items": [
+      {
+        "counted_quantity": 59.4,
+        "stock_item_id": 1,
+      },
+      {
+        "counted_quantity": 300,
+        "stock_item_id": 2,
+      },
+      {
+        "counted_quantity": 0,
+        "stock_item_id": 4,
+      },
+      {
+        "counted_quantity": 48,
+        "stock_item_id": 6,
+      },
+    ],
+    "note": "shelf count",
+  },
+  {
+    "items": [
+      {
+        "counted_quantity": 59.4,
+        "stock_item_id": 1,
+      },
+      {
+        "counted_quantity": 300,
+        "stock_item_id": 2,
+      },
+      {
+        "counted_quantity": 0,
+        "stock_item_id": 4,
+      },
+      {
+        "counted_quantity": 48,
+        "stock_item_id": 6,
+      },
+    ],
+  },
+  {
+    "items": [
+      {
+        "counted_quantity": 59.4,
+        "stock_item_id": 1,
+      },
+      {
+        "counted_quantity": 300,
+        "stock_item_id": 2,
+      },
+      {
+        "counted_quantity": 0,
+        "stock_item_id": 4,
+      },
+      {
+        "counted_quantity": 48,
+        "stock_item_id": 6,
+      },
+    ],
+  },
+]
+`;
+
+exports[`stockCount: the request > localDateInput 1`] = `
+[
+  "",
+  "",
+  "",
+  "",
+  "2026-12-12",
+  "2026-01-05",
+  "",
+]
+`;

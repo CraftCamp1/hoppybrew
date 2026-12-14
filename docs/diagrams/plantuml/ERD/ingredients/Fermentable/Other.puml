@@ -1,0 +1,11 @@
+@startuml
+class "Other" as Other {
+    + id : uuid
+    --
+    total_IBU_per_kg : decimal
+    ..Relation..
+    {static} Fermentable : uuid
+}
+
+
+@enduml

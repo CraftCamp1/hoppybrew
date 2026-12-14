@@ -1,0 +1,184 @@
+<script setup lang="ts">
+/**
+ * One fermenter, live: the beer, where it is in its plan, and whether it is on plan.
+ *
+ * Batch 34 (7 Dec 2026) runs in two FermZillas with an iSpindel in each, so the
+ * dashboard shows one tile per hydrometer, not per batch. Presentational: the
+ * numbers arrive computed from `GET /dashboard/summary`.
+ */
+import { computed } from 'vue'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import Sparkline from '@/components/dashboard/Sparkline.vue'
+import type { DashboardVessel } from '@/composables/useDashboardSummary'
+import { usePressureUnit } from '@/composables/usePressureUnit'
+import { formatPressureFromBar } from '~/lib/pressure'
+
+const props = defineProps<{ vessel: DashboardVessel; now?: number; colorIndex?: number }>()
+
+// The fermentation chart's per-fermenter colours (SOURCE_COLORS in
+// useFermentationSeries), spelled out as literal classes so Tailwind keeps them.
+// Both sparklines take the vessel's colour: the tile is one fermenter, and its
+// labels say which line is gravity and which is temperature.
+const SLOT_CLASSES = [
+  'text-[#f47230] dark:text-[#e76624]',
+  'text-[#257de0] dark:text-[#338ced]',
+  'text-[#00b894] dark:text-[#00a888]',
+]
+const lineClass = computed(
+  () => SLOT_CLASSES[Math.min(props.colorIndex ?? 0, SLOT_CLASSES.length - 1)]
+)
+
+const v = computed(() => props.vessel)
+// The last gauge reading in psi and bar, the preferred unit first.
+const pressureFirst = usePressureUnit()
+const nowMs = computed(() => props.now ?? Date.now())
+
+const stepLine = computed(() => {
+  const step = v.value.step
+  if (step) {
+    const day = step.day && step.days ? ` · day ${step.day} of ${step.days}` : ''
+    const ramp = step.phase === 'ramp' ? ' (ramping)' : ''
+    return `${step.name ?? 'Step'}${day}${ramp}`
+  }
+  if (v.value.plan_status === 'not_started') return 'Plan not started — set the pitch time'
+  if (v.value.plan_status === 'complete') return 'Plan complete'
+  return 'No fermentation plan'
+})
+
+const deltaClass = computed(() => {
+  const d = v.value.temperature_delta_c
+  if (d == null) return 'text-muted-foreground'
+  const a = Math.abs(d)
+  if (a > 3) return 'text-[#dc3c3d]'
+  if (a > 1) return 'text-amber-600 dark:text-[#fbb315]'
+  return 'text-[#006c10] dark:text-[#53c556]'
+})
+
+const deltaText = computed(() => {
+  const d = v.value.temperature_delta_c
+  if (d == null) return null
+  if (Math.abs(d) <= 1) return 'on plan'
+  return `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} °C vs plan`
+})
+
+const gravityPoints = computed(() =>
+  v.value.series.map((p) => ({ time: Date.parse(p.time), value: p.gravity }))
+)
+const temperaturePoints = computed(() =>
+  v.value.series.map((p) => ({
+    time: Date.parse(p.time),
+    value: p.temperature,
+    target: p.target_temperature_c,
+  }))
+)
+
+function ago(iso: string | null): string {
+  if (!iso) return 'never'
+  const minutes = Math.max(0, Math.round((nowMs.value - Date.parse(iso)) / 60000))
+  if (minutes < 120) return `${minutes} min ago`
+  const hours = Math.round(minutes / 60)
+  return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} days ago`
+}
+
+const fmt = (value: number | null, digits: number, unit = '') =>
+  value == null ? '—' : `${value.toFixed(digits)}${unit}`
+
+/**
+ * "N% of the sugar gone". A reading at or a hair above the OG (sensor noise,
+ * or a hydrometer that reads high) gave "-0%"; nothing can have gone below
+ * zero, so it reads "No drop yet" until the gravity is really below the OG.
+ */
+const attenuationText = computed(() => {
+  const pct = v.value.attenuation_pct
+  if (pct == null) return null
+  const whole = Math.round(pct)
+  return whole <= 0 ? 'No drop yet' : `${whole}% of the sugar gone`
+})
+
+/** "Next: Free rise / clean-up · 11 Dec". */
+const nextStepText = computed(() => {
+  const step = v.value.next_step
+  if (!step?.name) return null
+  if (!step.starts_at) return `Next: ${step.name}`
+  const day = new Date(step.starts_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+  return `Next: ${step.name} · ${day}`
+})
+</script>
+
+<template>
+  <Card data-testid="vessel-tile">
+    <CardHeader class="pb-2">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <CardTitle class="truncate text-ha-base">
+            <NuxtLink :to="`/batches/${v.batch_id}`" class="hover:underline">
+              {{ v.batch_name }}
+            </NuxtLink>
+          </CardTitle>
+          <p class="truncate text-xs text-muted-foreground">{{ v.device_name }}</p>
+        </div>
+        <span
+          v-if="v.quiet"
+          class="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/50 px-2 py-0.5 text-xs text-amber-700 dark:text-[#fbb315]"
+        >
+          <Icon name="mdi:alert" class="h-3 w-3" /> Not reporting
+        </span>
+      </div>
+      <p class="text-sm" data-testid="vessel-step">{{ stepLine }}</p>
+    </CardHeader>
+    <CardContent class="grid gap-3">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <p class="text-xs text-muted-foreground">Gravity</p>
+          <p class="text-2xl font-semibold tabular-nums" data-testid="vessel-gravity">
+            {{ fmt(v.gravity, 3) }}
+          </p>
+          <p class="text-xs text-muted-foreground">
+            <template v-if="v.attenuation_pct != null">
+              {{ attenuationText }} · {{ fmt(v.abv_pct, 1, '%') }} ABV
+            </template>
+            <template v-else-if="v.og == null">No OG recorded</template>
+            <template v-else>OG {{ v.og.toFixed(3) }}</template>
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-muted-foreground">Temperature</p>
+          <p class="text-2xl font-semibold tabular-nums" data-testid="vessel-temperature">
+            {{ fmt(v.temperature_c, 1, ' °C') }}
+          </p>
+          <p class="text-xs" :class="deltaClass" data-testid="vessel-delta">
+            <template v-if="v.target_temperature_c != null">
+              target {{ v.target_temperature_c.toFixed(1) }} °C<template v-if="deltaText"> · {{ deltaText }}</template>
+            </template>
+            <template v-else>no target</template>
+          </p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <Sparkline
+          :points="gravityPoints"
+          label="Gravity, last 48 hours"
+          :decimals="3"
+          :color-class="lineClass"
+        />
+        <Sparkline
+          :points="temperaturePoints"
+          label="Temperature, last 48 hours"
+          :decimals="1"
+          unit=" °C"
+          :color-class="lineClass"
+        />
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <span v-if="nextStepText" data-testid="vessel-next">{{ nextStepText }}</span>
+        <span class="inline-flex items-center gap-2">
+          <span v-if="v.pressure_bar != null" data-testid="vessel-pressure">{{ formatPressureFromBar(v.pressure_bar, pressureFirst) }}</span>
+          <span v-if="v.battery_v != null" :class="v.battery_low ? 'text-amber-700 dark:text-[#fbb315]' : ''">
+            Battery {{ v.battery_v.toFixed(2) }} V
+          </span>
+          <span>Seen {{ ago(v.last_seen_at) }}</span>
+        </span>
+      </div>
+    </CardContent>
+  </Card>
+</template>

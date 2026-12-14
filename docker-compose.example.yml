@@ -1,0 +1,72 @@
+# =============================================================================
+# HoppyBrew - run your own copy from the published image
+# =============================================================================
+# Two containers: the app (FastAPI serving /api/** and the built SPA on one
+# port, #377) and Postgres 16. Nothing to build and nothing host-specific:
+#
+#   cp .env.example .env        # then set SECRET_KEY and DATABASE_PASSWORD
+#                               # (HOPPYBREW_ADMIN_PASSWORD is optional)
+#   docker compose -f docker-compose.example.yml up -d
+#   docker compose -f docker-compose.example.yml logs app   # the first-run
+#                               # admin password, if you did not set one
+#   curl -s localhost:3010/health
+#   open http://localhost:3010/   (sign in as HOPPYBREW_ADMIN_USERNAME, default admin)
+#
+# docker-compose.yml next to this file is the one to use when you work on the
+# code: it builds the image from source instead of pulling it.
+#
+# The image tag is pinned to a release, never `latest`, so an upgrade happens
+# when you change HOPPYBREW_TAG and not whenever the image is pulled. Pick a
+# version from the GitHub Releases page; the default below is the version this
+# file was released with (scripts/bump-version.sh keeps it in step with
+# VERSION, and the release workflow checks that it does). How to upgrade and
+# roll back safely: documents/guides/UPGRADE_AND_ROLLBACK.md.
+# =============================================================================
+
+services:
+  app:
+    image: ghcr.io/hoppybrew/hoppybrew:${HOPPYBREW_TAG:-2.0.0}
+    depends_on:
+      db:
+        condition: service_healthy
+    # Loopback only by default: put a reverse proxy (with TLS) in front of it.
+    # To reach it from other machines on your network, change this to
+    # "${HOPPYBREW_PORT:-3010}:8000" - the app's own sign-in then guards it.
+    ports:
+      - 127.0.0.1:${HOPPYBREW_PORT:-3010}:8000
+    env_file:
+      - .env
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_PORT=5432
+    volumes:
+      # Uploaded pictures and attachments: user data, kept outside the image.
+      - uploads:/home/app/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=${DATABASE_USER:-postgres}
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD:?DATABASE_PASSWORD must be set in .env}
+      - POSTGRES_DB=${DATABASE_NAME:-hoppybrew_db}
+    # No host port: the app reaches Postgres by service name. For admin work
+    # use `docker compose -f docker-compose.example.yml exec db psql -U postgres`.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  uploads:

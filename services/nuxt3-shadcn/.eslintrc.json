@@ -1,0 +1,129 @@
+{
+  "env": {
+    "browser": true,
+    "es2021": true,
+    "node": true
+  },
+  "extends": [
+    "@nuxtjs/eslint-config-typescript",
+    "plugin:vue/vue3-essential",
+    "eslint:recommended",
+    "plugin:@typescript-eslint/recommended",
+    "prettier"
+  ],
+  "parser": "vue-eslint-parser",
+  "parserOptions": {
+    "ecmaVersion": "latest",
+    "parser": "@typescript-eslint/parser",
+    "sourceType": "module"
+  },
+  "plugins": ["@typescript-eslint", "vue"],
+  "rules": {
+    "no-undef": "off",
+    "vue/multi-word-component-names": "off",
+    // #239: a warning until the last few are gone (the ratchet counts them),
+    // then an error. `_` marks a name kept on purpose (a rest sibling, a
+    // mock's signature).
+    "@typescript-eslint/no-unused-vars": [
+      "warn",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "ignoreRestSiblings": true,
+        "caughtErrors": "none"
+      }
+    ],
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "no-debugger": "error",
+    "vue/no-mutating-props": "off",
+    "@typescript-eslint/no-explicit-any": "off",
+    "require-await": "off",
+    "camelcase": "off",
+    "vue/require-prop-types": "off",
+    "vue/require-default-prop": "off",
+    "vue/no-use-before-define": "off",
+    "no-use-before-define": "off",
+    "import/order": "off",
+    "import/no-named-as-default-member": "off",
+    "vue/no-unused-vars": "error",
+    "@typescript-eslint/no-var-requires": "off",
+    "vue/require-explicit-emits": "error"
+  },
+  "overrides": [
+    {
+      // #239: no new `any` in lib/, types/ or composables/. A new file there is
+      // covered from the start. The files below still carry some and are the
+      // backlog: when one is clean, take it off this list (the lint ratchet
+      // then keeps it clean). Never add a file to it.
+      "files": ["lib/**/*.ts", "types/**/*.ts", "composables/**/*.ts"],
+      "excludedFiles": [
+        "composables/batchAnnotations.ts",
+        "composables/useFermentationSeries.ts",
+        "composables/useSupplierScraper.ts"
+      ],
+      "rules": {
+        "@typescript-eslint/no-explicit-any": "error"
+      }
+    },
+    {
+      // #239: the same for components, pages, layouts, plugins and
+      // middleware. The files below are the backlog; never add one.
+      "files": [
+        "components/**/*.{vue,ts}",
+        "pages/**/*.{vue,ts}",
+        "layouts/**/*.{vue,ts}",
+        "plugins/**/*.ts",
+        "middleware/**/*.ts"
+      ],
+      "excludedFiles": [
+        "components/batch/FermentationTracker.vue",
+        "components/mash/MashStepDesigner.vue",
+        "components/mash/MashTemplateSelector.vue",
+        "components/products/ProductGroupedView.vue",
+        "pages/profiles/mash/\\[id\\].vue",
+        "pages/profiles/mash/index.vue",
+        "pages/profiles/mash/newMash.vue"
+      ],
+      "rules": {
+        "@typescript-eslint/no-explicit-any": "error"
+      }
+    },
+    {
+      // #5: components, pages and layouts reach the API through composables
+      // (composables/use*.ts on top of useApi.ts), never with fetch/$fetch.
+      // No exceptions: a new call goes into a composable.
+      "files": [
+        "components/**/*.{vue,ts,js}",
+        "pages/**/*.{vue,ts,js}",
+        "layouts/**/*.{vue,ts,js}"
+      ],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Call the API through a composable in composables/ (see useApi.ts), not fetch() in a component or page (#5)."
+          },
+          {
+            "name": "$fetch",
+            "message": "Call the API through a composable in composables/ (see useApi.ts), not $fetch() in a component or page (#5)."
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "window",
+            "property": "fetch",
+            "message": "Call the API through a composable in composables/ (#5)."
+          },
+          {
+            "object": "globalThis",
+            "property": "fetch",
+            "message": "Call the API through a composable in composables/ (#5)."
+          }
+        ]
+      }
+    }
+  ],
+  "ignorePatterns": ["dist", "node_modules", ".nuxt", ".output", "*.d.ts", "unraid-archive"]
+}

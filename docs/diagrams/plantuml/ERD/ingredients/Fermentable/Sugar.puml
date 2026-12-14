@@ -1,0 +1,10 @@
+@startuml
+class "Sugar" as Sugar {
+    + id : uuid
+    --
+    ..Relation..
+    {static} Fermentable : uuid
+}
+
+
+@enduml

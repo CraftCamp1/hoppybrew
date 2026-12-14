@@ -1,0 +1,34 @@
+# Getting help with HoppyBrew
+
+HoppyBrew is a self-hosted hobby project maintained in spare time. There is no
+paid support and no guaranteed response time, but questions and reports are
+welcome.
+
+## Before you ask
+
+- **Setting it up**: the [Quick Start](README.md#quick-start) runs the app from
+  source; [`docker-compose.example.yml`](docker-compose.example.yml) runs a
+  released image with nothing to build. Configuration is documented in
+  [`.env.example`](.env.example).
+- **Development**: [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md), including its
+  Troubleshooting section.
+- **Known problems and plans**: search the
+  [open and closed issues](https://github.com/hoppybrew/hoppybrew/issues?q=is%3Aissue)
+  first; your question may already have an answer.
+
+## Asking a question or reporting a bug
+
+Open an [issue](https://github.com/hoppybrew/hoppybrew/issues/new/choose) and pick
+the template that fits. For a bug, say which version you run (shown on the
+`/health` endpoint and in the release you deployed), how you deployed it, what
+you did, what you expected and what happened instead. Leave out passwords,
+tokens and anything else private: issues are public.
+
+## Security problems
+
+Do **not** open a public issue. Follow [SECURITY.md](SECURITY.md).
+
+## Conduct
+
+Everyone taking part is expected to follow the
+[Code of Conduct](CODE_OF_CONDUCT.md).

@@ -1,0 +1,93 @@
+name: Route Smoke
+
+# Loads every page of the BUILT frontend in a browser and fails if a page does
+# not render (issue #364: /products was dead for three months because nothing
+# ever loaded the built app -- unit tests do not mount pages and `yarn build`
+# happily compiles a page that throws at runtime).
+#
+# Deliberately its own workflow rather than a job in pr-validation.yml: it is
+# the only check that needs a browser, and keeping it separate means its
+# install/build steps cannot slow down or break the existing gates.
+#
+# No backend and no database: the sweep seeds a localStorage token and answers
+# every outbound request in the browser (services/nuxt3-shadcn/tests/smoke/).
+
+# Runners: GitHub-hosted `ubuntu-latest` unless the repository variable
+# HB_RUNNER names others (see the header of pr-validation.yml). Runners on
+# one host may share one Docker daemon and network, so the server below
+# picks a free port.
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+      - "release/**"
+    # Prose-only changes start no run, as in pr-validation.yml (see there).
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "documents/**"
+      - "wiki/**"
+  workflow_dispatch:
+
+concurrency:
+  group: route-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Node's default heap is about 2 GB on runners with less detected memory
+  # (a self-hosted runner ran out of heap in vue-tsc on #648); the frontend jobs need more.
+  NODE_OPTIONS: "--max-old-space-size=4096"
+
+jobs:
+  route-smoke:
+    name: Built app route smoke
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER || '"ubuntu-latest"') }}
+    defaults:
+      run:
+        working-directory: services/nuxt3-shadcn
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          # Matches the runtime the image ships (node:22-alpine).
+          node-version: "22"
+
+      - name: Install dependencies
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn@1.22.22
+          yarn install --frozen-lockfile
+
+      - name: Build application
+        run: yarn run build
+
+      # Only chromium: one browser is enough to answer "does the page render",
+      # and three would triple the install and run time of this gate.
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      # Self-hosted runners on one host can run this job for two PRs at once;
+      # a fixed port would make the second one fail to start its server.
+      - name: Pick a free port
+        # With node, which setup-node provides, not the system python3 a
+        # runner image may not have.
+        run: echo "SMOKE_PORT=$(node -e 'const s = require("net").createServer(); s.listen(0, "127.0.0.1", () => { console.log(s.address().port); s.close(); })')" >> "$GITHUB_ENV"
+
+      - name: Sweep every route of the built app
+        run: yarn run test:smoke
+
+      - name: Upload failure artefacts
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: route-smoke-artifacts
+          path: services/nuxt3-shadcn/test-results
+          if-no-files-found: ignore
+          retention-days: 7

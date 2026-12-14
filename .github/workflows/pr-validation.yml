@@ -1,0 +1,623 @@
+name: PR Validation
+
+# Where the jobs run. Every `runs-on:` in these workflows is one of two
+# expressions, held in place by scripts/ci/check_workflow_runners.py (run by
+# Backend Tests):
+#   - GitHub-hosted `ubuntu-latest` by default;
+#   - the labels in the repository variable HB_RUNNER when it is set, a JSON
+#     list such as ["self-hosted","hoppybrew"];
+#   - for the jobs marked "pinned" (setup-python, the image builds), the
+#     labels in HB_RUNNER_PINNED, falling back to HB_RUNNER;
+#   - and a pull request from a fork ALWAYS on `ubuntu-latest`, whatever the
+#     variables say: code from outside the repository never runs on a runner
+#     the owner hosts. (A fork can edit this file in its own pull request, so
+#     the real guarantee is that a public repository has no self-hosted runner
+#     registered at all; this is the second line.)
+# A repository that sets neither variable -- a fork, or the public repo --
+# needs nothing else: everything below works on GitHub-hosted runners.
+#
+# What a self-hosted runner for these jobs must have: git, curl, the docker
+# CLI, and root or passwordless `sudo apt-get` for `playwright install
+# --with-deps`. Pinned jobs also need a CPU that runs actions/setup-python's
+# CPython builds (x86-64-v2: on an older CPU they exit 127 with "CPU ISA level
+# is lower than required"), and the image builds want a daemon that keeps its
+# layer cache between runs. The Node jobs bring their own Node (setup-node)
+# and install yarn 1.22.22 when the runner has none.
+#
+# Self-hosted runners may share one Docker daemon and its network, so nothing
+# a job starts uses a fixed host port or a fixed container name: Postgres
+# services take a random port (read back from job.services.postgres.ports),
+# the Playwright servers pick a free port, and the image smoke names its
+# containers per run. pytest-xdist gets a fixed `-n 4`, never `-n auto`: a
+# GitHub-hosted runner has 2 to 4 cores, and a runner in a CPU-limited
+# container reports all of the host's cores, not its share.
+#
+# No GitHub cache service (`cache: yarn`, actions/cache, `type=gha`): over a
+# slow uplink a self-hosted runner spent longer restoring the yarn cache than
+# on the work, and uploading image layers made one build take 40 minutes.
+# Self-hosted runners keep yarn's and pip's caches in their home directories
+# and build images on the daemon's own builder (`driver: docker`); on a
+# GitHub-hosted runner the same steps simply download and build from scratch.
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+      - "release/**"
+    # A change that is ONLY prose starts no run at all (a PR that also touches
+    # anything else runs everything). Nothing in the app, its build or its
+    # tests reads these files. GitHub cannot make a check required on this
+    # private repo's plan, so a run that never starts blocks no merge; the one
+    # consumer of these checks, docker-publish.yml's "Already tested?", sees
+    # no passing "Backend Tests" on such a PR and runs the suites itself after
+    # the merge -- it errs towards testing, as it should. If checks are ever
+    # made required, replace this with a no-op job of the same name.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "documents/**"
+      - "wiki/**"
+  workflow_dispatch:
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Read-only: the write scopes were for the summary job's PR comment, which
+# is gone (see the end of this file).
+permissions:
+  contents: read
+
+env:
+  # Match the runtimes the images actually ship (python:3.12.8-slim / node:22-alpine).
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+  # Node's default heap is about 2 GB on runners with less detected memory
+  # (a self-hosted runner ran out of heap in vue-tsc on #648); the frontend jobs need more.
+  NODE_OPTIONS: "--max-old-space-size=4096"
+
+jobs:
+  backend-lint:
+    name: Backend Lint
+    # Pinned: setup-python (see the header of pr-validation.yml).
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    defaults:
+      run:
+        working-directory: services/backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        id: setup-python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # A fresh virtualenv per job. On a self-hosted runner setup-python's
+      # interpreter lives in a tool cache that every run reuses, so packages
+      # installed by earlier runs stay in its site-packages: on 9 Dec 2026 an
+      # old psycopg binary build there broke Postgres connections on one
+      # runner only ("connect() takes no keyword arguments"). Costs nothing
+      # on a GitHub-hosted runner.
+      - name: Use a fresh virtualenv
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Run flake8
+        run: python -m flake8 .
+
+  backend-tests:
+    name: Backend Tests
+    # Pinned: setup-python (see the header of pr-validation.yml).
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    # No `needs: backend-lint` any more. With it this job was only created
+    # once lint had finished, and then queued again behind every job other
+    # PRs had queued meanwhile: a median 21 minutes, up to 91, of waiting
+    # behind a lint that takes 20 seconds (11 Dec 2026, #616). A lint failure
+    # still fails the run.
+    defaults:
+      run:
+        working-directory: services/backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        id: setup-python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # A fresh virtualenv per job. On a self-hosted runner setup-python's
+      # interpreter lives in a tool cache that every run reuses, so packages
+      # installed by earlier runs stay in its site-packages: on 9 Dec 2026 an
+      # old psycopg binary build there broke Postgres connections on one
+      # runner only ("connect() takes no keyword arguments"). Costs nothing
+      # on a GitHub-hosted runner.
+      - name: Use a fresh virtualenv
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
+
+      # requirements-ci.txt is what CI needs on top of the app's own pins
+      # (pytest-xdist); it is not in the image.
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt -r requirements-ci.txt
+
+      - name: Run pytest
+        env:
+          PYTHONPATH: ${{ github.workspace }}/services/backend
+          TESTING: "1"
+          TEST_DATABASE_URL: sqlite:///./tmp_test.db
+        # Coverage report + a conservative floor. Current coverage is ~73%; the
+        # 70% floor catches significant regressions without blocking normal PRs.
+        # Raise it over time as coverage improves (issue #13 targets 80%).
+        #
+        # Four pytest-xdist workers (#616): each is its own process with its
+        # own in-memory SQLite (conftest.py pins it), and the tests that write
+        # files point UPLOAD_DIR at their own tmp_path. `--dist loadfile`
+        # keeps each test file on one worker, so a module-scoped resource is
+        # never shared between two processes: test_yeast_management.py, for
+        # one, builds and drops its own ./test_yeast_management.db around the
+        # whole module. pytest-cov combines the workers' coverage before the
+        # floor is checked. `-n 4`, not `auto`: see the header.
+        run: pytest -q -n 4 --dist loadfile --cov=. --cov-report=term-missing --cov-fail-under=70
+
+      - name: Upload pytest cache (failure artefact)
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: backend-pytest-artifacts
+          path: |
+            services/backend/.pytest_cache
+            services/backend/test_*.log
+          if-no-files-found: ignore
+
+  frontend-build:
+    name: Frontend Build Check
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER || '"ubuntu-latest"') }}
+    defaults:
+      run:
+        working-directory: services/nuxt3-shadcn
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn@1.22.22
+          yarn install --frozen-lockfile
+
+      - name: Run unit tests with coverage
+        # Enforces the coverage thresholds declared in vitest.config.ts so a
+        # drop in frontend coverage fails the PR (parallels the backend's
+        # pytest --cov-fail-under gate).
+        run: yarn run test:coverage
+
+      - name: Validate type generation
+        run: yarn run generate
+
+      - name: Build application
+        run: yarn run build
+
+  # ESLint as a ratchet, not a gate (#247). `yarn lint` fails on main with a
+  # backlog of several hundred problems, so it cannot be required yet; this
+  # fails only when a PR has MORE problems than the number committed in
+  # services/nuxt3-shadcn/eslint-baseline.json. A job of its own on purpose:
+  # "Frontend Build Check" is one of the checks docker-publish.yml asks for
+  # before it skips its own tests, and a lint finding must not change that
+  # answer.
+  frontend-lint:
+    name: Frontend Lint Ratchet
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER || '"ubuntu-latest"') }}
+    defaults:
+      run:
+        working-directory: services/nuxt3-shadcn
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn@1.22.22
+          yarn install --frozen-lockfile
+
+      - name: ESLint problem count must not exceed the baseline
+        run: yarn run lint:ratchet
+
+  # `vue-tsc --noEmit` over the whole frontend (#247). It was defined in
+  # package.json and run by nothing, and in that time it had collected nine
+  # errors -- three of them a handler that threw on every keystroke in the brew
+  # day's whirlpool boxes. A job of its own for the same reason as the lint
+  # ratchet above: "Frontend Build Check" must keep meaning what it meant.
+  frontend-typecheck:
+    name: Frontend Typecheck
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER || '"ubuntu-latest"') }}
+    defaults:
+      run:
+        working-directory: services/nuxt3-shadcn
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # The postinstall step (`nuxt prepare`) writes .nuxt/tsconfig.json and
+      # the auto-import types the typecheck reads.
+      - name: Install dependencies
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn@1.22.22
+          yarn install --frozen-lockfile
+
+      - name: Typecheck (vue-tsc)
+        run: yarn run typecheck
+
+  # The Playwright user journeys (#247), against the app as it is deployed:
+  # one origin, FastAPI serving both /api and the generated SPA, on a fresh
+  # PostgreSQL. playwright.config.ts starts that backend itself; the suite
+  # signs in once through the login form and every spec starts from that
+  # session (services/nuxt3-shadcn/tests/e2e/README.md).
+  #
+  # continue-on-error: a red run here shows up on the pull request but does not
+  # fail the workflow, so it cannot block a merge. It is deliberately NOT in
+  # docker-publish.yml's list of checks that let a publish skip its own
+  # tests. Promote it once it has earned trust.
+  frontend-e2e:
+    name: Frontend E2E
+    # Pinned: setup-python (see the header of pr-validation.yml).
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    continue-on-error: true
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: pg
+          POSTGRES_DB: hoppybrew_e2e
+        ports:
+          - "5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: services/nuxt3-shadcn
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        id: setup-python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # A fresh virtualenv per job. On a self-hosted runner setup-python's
+      # interpreter lives in a tool cache that every run reuses, so packages
+      # installed by earlier runs stay in its site-packages: on 9 Dec 2026 an
+      # old psycopg binary build there broke Postgres connections on one
+      # runner only ("connect() takes no keyword arguments"). Costs nothing
+      # on a GitHub-hosted runner.
+      - name: Use a fresh virtualenv
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
+
+      - name: Install backend dependencies
+        working-directory: services/backend
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install frontend dependencies
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn@1.22.22
+          yarn install --frozen-lockfile
+
+      # The static SPA the image ships (.output/public), which the backend
+      # started by Playwright serves next to the API.
+      - name: Generate the SPA
+        run: yarn run generate
+
+      # Only chromium, as in the route smoke workflow.
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      # Self-hosted runners on one host can run this job for two PRs at once;
+      # a fixed port would make the second one fail to start its server.
+      - name: Pick a free port
+        run: echo "E2E_PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')" >> "$GITHUB_ENV"
+
+      - name: Run the e2e suite
+        env:
+          # The postgres service above; the suite's backend creates its schema
+          # in the empty hoppybrew_e2e database when it starts.
+          E2E_DATABASE_PASSWORD: pg
+          E2E_DATABASE_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: yarn run test:e2e --project=chromium
+
+      - name: Upload failure artefacts
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: frontend-e2e-artifacts
+          path: |
+            services/nuxt3-shadcn/test-results
+            services/nuxt3-shadcn/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+  app-image:
+    name: App Image Build + Smoke
+    # Pinned: the build reuses the layer cache of the runner's own Docker
+    # daemon (below), which on a self-hosted runner makes it take 30 seconds
+    # instead of a full Nuxt + pip build from scratch -- the same cache
+    # docker-publish.yml's build uses, so the image tested here is built the
+    # way the shipped one is. A GitHub-hosted runner builds from scratch.
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+        with:
+          # The daemon's own builder, not a fresh BuildKit container per job:
+          # on a self-hosted runner its layer cache persists between runs.
+          driver: docker
+
+      # The image is what ships, so a PR that breaks the Dockerfile, the SPA
+      # build or the static layout has to fail here rather than on main (#326).
+      - name: Build the app image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          tags: hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Routing contract of the single container, checked against the built
+      # artefact: the SPA on page routes, JSON under /api, a working login.
+      # Per-run image tag and container names: runners may share one daemon.
+      - name: Smoke test the image
+        env:
+          SMOKE_NAME_PREFIX: hb-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+        run: scripts/smoke-app-image.sh hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # The per-run tag would otherwise pile up on a self-hosted runner's
+      # daemon.
+      - name: Remove the CI image
+        if: always()
+        run: docker image rm -f "hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}" >/dev/null 2>&1 || true
+
+  version-consistency:
+    name: Version Consistency
+    # Pinned: setup-python (see the header of pr-validation.yml).
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # A fresh virtualenv per job. On a self-hosted runner setup-python's
+      # interpreter lives in a tool cache that every run reuses, so packages
+      # installed by earlier runs stay in its site-packages: on 9 Dec 2026 an
+      # old psycopg binary build there broke Postgres connections on one
+      # runner only ("connect() takes no keyword arguments"). Costs nothing
+      # on a GitHub-hosted runner.
+      - name: Use a fresh virtualenv
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
+
+      - name: Check version sources agree
+        run: python scripts/check_versions.py
+
+  # The longest job by far: 15-25 minutes a run in December 2026, almost all
+  # of it the tests/test_migrations/ step, which builds the chain from an
+  # empty database a few hundred times (#616). Three things keep it short
+  # without checking any less:
+  #   - a pull request that changes nothing under services/backend/ (nor this
+  #     file) cannot change what this job proves, so after checkout the job
+  #     says so and stops, green, under the same name;
+  #   - the throwaway Postgres runs with fsync, full_page_writes and
+  #     synchronous_commit off: the tests create and drop a database each, and
+  #     waiting for the disk on every commit was most of their time. Crash
+  #     safety is worthless for a container that lives as long as the job;
+  #     what SQL does is the same;
+  #   - the tests run in four pytest-xdist workers. Each test already makes and
+  #     drops its own uniquely named database, so they share nothing.
+  migrations:
+    name: Migrations apply cleanly
+    # Pinned: setup-python (see the header of pr-validation.yml).
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: pg
+          POSTGRES_DB: hbtest
+        ports:
+          - "5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: services/backend
+    steps:
+      # Depth 2: a pull_request run checks out GitHub's merge of the PR into
+      # its base, so HEAD^1 is the base and HEAD^1..HEAD is exactly what the
+      # PR changes.
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      # Errs towards running: anything but a pull request, or a diff git
+      # cannot produce, counts as a backend change.
+      - name: Does this change touch the backend?
+        id: scope
+        working-directory: .
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          backend=true
+          if [ "$EVENT" = pull_request ] && changed=$(git diff --name-only HEAD^1 HEAD); then
+            if ! printf '%s\n' "$changed" | grep -qE '^(services/backend/|\.github/workflows/pr-validation\.yml$)'; then
+              backend=false
+            fi
+          fi
+          echo "backend=$backend" >> "$GITHUB_OUTPUT"
+          if [ "$backend" = false ]; then
+            echo "Nothing under services/backend/ changed, so the chain and the models are the base branch's: skipping the remaining steps." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Set up Python
+        if: steps.scope.outputs.backend == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # A fresh virtualenv per job. On a self-hosted runner setup-python's
+      # interpreter lives in a tool cache that every run reuses, so packages
+      # installed by earlier runs stay in its site-packages: on 9 Dec 2026 an
+      # old psycopg binary build there broke Postgres connections on one
+      # runner only ("connect() takes no keyword arguments"). Costs nothing
+      # on a GitHub-hosted runner.
+      - name: Use a fresh virtualenv
+        if: steps.scope.outputs.backend == 'true'
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        if: steps.scope.outputs.backend == 'true'
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt -r requirements-ci.txt
+
+      # fsync, full_page_writes and synchronous_commit all take effect on a
+      # reload, so no restart is needed (a service container cannot be given
+      # a command line). The check at the end fails the step if they did not.
+      - name: Throwaway Postgres without durability
+        if: steps.scope.outputs.backend == 'true'
+        env:
+          PG_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: |
+          python - <<'PY'
+          import os
+          import psycopg
+          url = "postgresql://postgres:pg@localhost:%s/hbtest" % os.environ["PG_PORT"]
+          names = ("fsync", "full_page_writes", "synchronous_commit")
+          with psycopg.connect(url, autocommit=True) as conn:
+              for name in names:
+                  conn.execute("ALTER SYSTEM SET %s = off" % name)
+              conn.execute("SELECT pg_reload_conf()")
+          with psycopg.connect(url, autocommit=True) as conn:
+              values = {n: conn.execute("SHOW %s" % n).fetchone()[0] for n in names}
+          print(values)
+          assert set(values.values()) == {"off"}, values
+          PY
+
+      # Guard: the Alembic chain must build a fresh database from scratch (#115).
+      - name: alembic upgrade head (clean Postgres)
+        if: steps.scope.outputs.backend == 'true'
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:pg@localhost:${{ job.services.postgres.ports['5432'] }}/hbtest
+          # Alembic's env.py imports app config, which now fail-fasts on the
+          # built-in default SECRET_KEY and on an unset DATABASE_PASSWORD
+          # (#214/#257). Supply CI-only non-default values so config loads —
+          # they sign/protect nothing here, they only let the migration chain
+          # run. DATABASE_PASSWORD matches the postgres service (POSTGRES_PASSWORD:
+          # pg). Prod supplies its own real SECRET_KEY + DATABASE_PASSWORD.
+          SECRET_KEY: ci-migrations-nondefault-secret-key-32chars-min
+          DATABASE_PASSWORD: pg
+        run: python -m alembic upgrade head
+
+      # Guard: the models and the migration chain must not drift apart (#219).
+      # Autogenerate against the database the step above just built has to
+      # produce nothing. This is the check that makes Alembic authoritative -
+      # before the 0040_baseline cutover it failed with 59 operations, which is
+      # how the live schema came to be 124 structural differences away from
+      # what the chain builds.
+      #
+      # compare_server_default is deliberately left off (env.py sets only
+      # compare_type=True): 25 of those 124 differences were now() versus
+      # CURRENT_TIMESTAMP, which PostgreSQL renders differently for the same
+      # function, and gating on that noise would make this check untrustworthy.
+      #
+      # If this fails, the fix is to generate a revision for the model change
+      # (`alembic revision --autogenerate`), not to adjust the check.
+      - name: alembic check (no model/migration drift)
+        if: steps.scope.outputs.backend == 'true'
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:pg@localhost:${{ job.services.postgres.ports['5432'] }}/hbtest
+          SECRET_KEY: ci-migrations-nondefault-secret-key-32chars-min
+          DATABASE_PASSWORD: pg
+        run: python -m alembic check
+
+      # What startup does to a PostgreSQL schema, proven rather than asserted.
+      # These skip in the Backend Tests job (no PostgreSQL there) and need a
+      # real server for reasons that are the point: the bug being fixed is a
+      # PostgreSQL-only schema SQLite cannot have, and 0041 widens a VARCHAR
+      # length SQLite ignores. Each test creates and drops its own database on
+      # the service above, so TEST_POSTGRES_URL only needs to reach the server.
+      # (Was test_adoption_postgres.py; T2's one-release adoption and the cases
+      # that only described it were deleted in #219 T3.)
+      #
+      # The whole tests/test_migrations/ directory runs here, not one named
+      # file: anything PostgreSQL-only added later is then covered without
+      # anybody remembering to edit this step. #219 T4's schema tests were
+      # written before this was a directory and would have skipped silently.
+      - name: Startup and schema paths on PostgreSQL (#219)
+        if: steps.scope.outputs.backend == 'true'
+        env:
+          TEST_POSTGRES_URL: postgresql+psycopg://postgres:pg@localhost:${{ job.services.postgres.ports['5432'] }}/hbtest
+          # conftest.py pins the shared test engine to SQLite in-memory; these
+          # tests build their own PostgreSQL engines explicitly.
+          PYTHONPATH: ${{ github.workspace }}/services/backend
+          TESTING: "1"
+          TEST_DATABASE_URL: sqlite:///./tmp_startup_test.db
+          SECRET_KEY: ci-migrations-nondefault-secret-key-32chars-min
+          DATABASE_PASSWORD: pg
+        run: python -m pytest -q -n 4 --no-cov tests/test_migrations/
+
+  # There is no summary job any more (#616). "MCP PR Intelligence" needed
+  # most of the gates above, so it was created only when the last of them
+  # finished and then queued behind every job other PRs had queued meanwhile:
+  # 20-73 minutes of a run showing "queued" after its last real check had
+  # passed (11 Dec 2026). With `if: always()` it also ran in a run that had been
+  # cancelled, so a superseded or closed PR's run still waited for a runner just
+  # to post a red summary. What it did is done elsewhere: a failed job already
+  # fails the run, the PR's checks list is the summary, and its MCP analytics
+  # step never sent anything (no MCP_SERVER_URL secret is set).

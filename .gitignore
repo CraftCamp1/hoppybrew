@@ -1,0 +1,203 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+#
+# Anchored to the repo root with a leading slash on purpose (#434). These are
+# what packaging a Python project, or a virtualenv made in place, leaves
+# behind. Without the slash git matches the name at ANY depth: a bare `lib/`
+# silently ignored every new file under every directory called lib, so a spec
+# in services/nuxt3-shadcn/test/lib/ passed locally and was never committed,
+# and a services/backend/lib/ would have gone the same way. Do not add a bare
+# directory name here that could also be the name of a source directory.
+.Python
+/env/
+/build/
+/develop-eggs/
+/dist/
+/downloads/
+/eggs/
+/.eggs/
+/lib/
+/lib64/
+/parts/
+/sdist/
+/var/
+*.egg-info/
+.installed.cfg
+*.egg
+# Local databases (SQLite dev/test files)
+*.db
+*.sqlite
+*.sqlite3
+
+# PyInstaller
+#  Usually these files are written by a python script from a template
+#  before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+coverage/
+lcov.info
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*,cover
+.hypothesis/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+# Rotated logs (e.g. logs.log.1) dodge the *.log glob
+logs.log.*
+nohup.out
+local_settings.py
+
+# Flask stuff:
+/instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+/target/
+
+# IPython Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# celery beat schedule file
+celerybeat-schedule
+
+# dotenv: every local env file, at any depth, except the documented examples
+# (.env.example, .env.production.example). Release
+# phase 3; the bare `.env` at the end of this file predates it.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# virtualenv
+.venv/
+venv/
+ENV/
+
+# Spyder project settings
+.spyderproject
+
+# Rope project settings
+.ropeproject
+.Rproj.user
+
+# Node modules and frontend
+node_modules/
+package-lock.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Nuxt build output (dist/ is anchored in services/nuxt3-shadcn/.gitignore)
+.nuxt/
+.output/
+# Ignored since the first commit; the rest of services/nuxt3-shadcn/lib is source
+/services/nuxt3-shadcn/lib/ast-kit-shim.ts
+# Playwright artifacts
+playwright-report/
+test-results/
+blob-report/
+*.trace.zip
+playwright/.cache/
+services/nuxt3-shadcn/playwright/.cache/
+# The e2e suite's saved sign-in (a bearer token for a throwaway backend)
+services/nuxt3-shadcn/tests/e2e/.auth/
+
+# IDE
+.idea/
+# Ignore .vscode by default, but keep the shared project config we track on purpose
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/snippets.code-snippets
+*.swp
+*.swo
+
+# git filter-branch / rewrite leftovers (must never be committed)
+.git-rewrite/
+
+# Bulk data exports (e.g. Brewfather "Export all") — too large to track
+Brewfather_EXPORT_*.json
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*-notes.txt
+*_temp.*
+
+# Build artifacts
+*.tar
+*.zip
+.pytest_cache/
+.worktrees/
+
+# Backup/temporary files
+*.backup
+*.bak
+*.old
+*~
+*.orig
+*.swp
+*.swo
+
+# Database dumps / backups (never track — may contain user data & secrets)
+# Migration scripts under services/backend/migrations are legitimate and kept.
+*.sql
+!services/backend/migrations/*.sql
+*.sql.gz
+*.dump
+*.pgdump
+data/backups/
+backups/
+dumps/
+
+# Runtime state of a local run: logs and uploaded files (release phase 3).
+# No source directory has these names; check before adding one that might.
+logs/
+uploads/
+
+# Local environment file (never track secrets)
+.env
+
+# Local AI-agent orchestration state (locks, logs, runner scripts with absolute
+# paths). Local tooling, not part of the product (#355).
+/.agents/
+
+# PlantUML jar downloaded on demand by tools/plantuml
+tools/.cache/

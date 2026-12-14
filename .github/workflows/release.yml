@@ -1,0 +1,534 @@
+name: Release Automation
+
+# Cuts the GitHub Release for a `v*` tag: checks that CHANGELOG.md has a
+# section for the version and that docker-compose.example.yml pins it, waits
+# for the image of that tag, packages the two source archives and three
+# CycloneDX SBOMs (frontend, backend, image; #359), generates the notes and
+# publishes the release.
+#
+# It does NOT build, test or push the image and it does NOT deploy. The image
+# is published by docker-publish.yml (on every merge to main, and with the
+# semver tags on a `v*` tag); production follows `latest`, i.e. main, not tags.
+# On a tag, docker-publish.yml always runs the full suites, the route sweep and
+# the image smoke before it pushes (its "Already tested?" gate only vouches for
+# branch pushes). This workflow reuses that run instead of repeating it: the
+# release is published only once that run has pushed the image for the tag,
+# so the notes never name an image that does not exist (#463). Until then it
+# ran its own copy of the backend and frontend suites, about 12 minutes of
+# work done twice for the same commit.
+#
+# Three ways in (issue #463):
+#   - push of a `v*` tag: the release, for real.
+#   - workflow_dispatch: run from a TAG to (re)publish that tag's release; run
+#     from a branch to rehearse the next one. `dry-run` is on by default, and a
+#     run from a branch is always a rehearsal - this workflow never creates a
+#     tag.
+#   - pull_request that changes this file: a rehearsal, so the workflow is
+#     proven on the PR that edits it instead of on the next tag. Until #486 it
+#     had never completed a run: every one of its runs was a "workflow file
+#     issue" failure on a plain push (a `secrets` context in a step `if:`,
+#     which GitHub rejects on every push to every branch, whatever the
+#     triggers), and once the file parsed again nothing triggered it.
+#
+# Which registry: ghcr.io/<owner>/<repo> when the repository's owner is the
+# account named by the repository variable HB_GHCR_OWNER (default
+# `hoppybrew`), the same rule docker-publish.yml pushes by; otherwise Docker
+# Hub, as the image named by the repository variable HB_DOCKERHUB_IMAGE (set
+# only in the private development repository). The wait,
+# the image SBOM and the notes all use the image chosen in validate-artifacts.
+# The documented image (docker-compose.example.yml, the guides) is
+# ghcr.io/hoppybrew/hoppybrew either way.
+#
+# A rehearsal does everything except the publish step. It uses the version in
+# the VERSION file as the tag it pretends to release, and checks the image of
+# the newest successful publish of the default branch (its sha- tag) in place
+# of the tag's image, which does not exist yet.
+#
+# Runners: GitHub-hosted `ubuntu-latest` unless the repository variables
+# HB_RUNNER / HB_RUNNER_PINNED name others (see the header of
+# pr-validation.yml). Every job here is pinned, and a pull request from a
+# fork runs none of them (validate-artifacts below).
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Rehearse only: run every step except publishing the GitHub Release"
+        type: boolean
+        default: true
+      release-notes:
+        description: "Optional release notes, used instead of the generated ones"
+        required: false
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+
+permissions:
+  contents: read
+
+# Its own group, one per ref. It must NOT share docker-publish.yml's group: on a
+# tag push the "Wait for the Image" job waits for that workflow's run, and with
+# one group between them the run it waits for could be the one left pending.
+concurrency:
+  group: release-${{ github.event_name == 'pull_request' && 'rehearsal-' || '' }}${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate-artifacts:
+    name: Check Version and Changelog
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    # A pull request from a fork gets a read-only token, and the notes job
+    # below needs to write; there is nothing to rehearse with there.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+      publish: ${{ steps.release.outputs.publish }}
+      image: ${{ steps.registry.outputs.image }}
+      registry: ${{ steps.registry.outputs.registry }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Which tag this run is about, and whether it may publish. The tag is
+      # the ref the workflow runs on; only a rehearsal (a branch or a pull
+      # request) falls back to the VERSION file.
+      - name: Resolve the release
+        id: release
+        env:
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            tag="$GITHUB_REF_NAME"
+            if [ "$GITHUB_EVENT_NAME" = "push" ] || [ "$DRY_RUN" = "false" ]; then
+              publish=true
+            else
+              publish=false
+            fi
+          else
+            tag="v$(tr -d '[:space:]' < VERSION)"
+            publish=false
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" = "false" ]; then
+              echo "::error::A release is cut from a tag. Run this workflow from the tag (\"Use workflow from\" > Tags), or push the tag. From a branch it can only rehearse."
+              exit 1
+            fi
+          fi
+          if ! printf '%s' "$tag" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'; then
+            echo "::error::'$tag' is not a version tag (expected vMAJOR.MINOR.PATCH)."
+            exit 1
+          fi
+          {
+            echo "tag=$tag"
+            echo "version=${tag#v}"
+            echo "publish=$publish"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$publish" = "true" ]; then
+            echo "Releasing $tag." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Rehearsal for $tag: every step runs except the publish." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The registry docker-publish.yml pushed this run's image to (see the
+      # header).
+      - name: Choose the registry
+        id: registry
+        env:
+          GHCR_OWNER: ${{ vars.HB_GHCR_OWNER || 'hoppybrew' }}
+          DOCKERHUB_IMAGE: ${{ vars.HB_DOCKERHUB_IMAGE }}
+        run: |
+          if [ "${GITHUB_REPOSITORY_OWNER,,}" = "${GHCR_OWNER,,}" ]; then
+            registry=ghcr
+            image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          else
+            if [ -z "$DOCKERHUB_IMAGE" ]; then
+              echo "::error::Not the ${GHCR_OWNER} repository and no HB_DOCKERHUB_IMAGE variable: no registry to find the image in."
+              exit 1
+            fi
+            registry=dockerhub
+            image="$DOCKERHUB_IMAGE"
+          fi
+          {
+            echo "registry=$registry"
+            echo "image=$image"
+          } >> "$GITHUB_OUTPUT"
+          echo "Image: $image ($registry)." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Guard against release drift (issue #254): a version must have a
+      # matching CHANGELOG.md section, so VERSION / tag / changelog stay aligned.
+      - name: Verify CHANGELOG has a section for this version
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if ! grep -qE "^## \[${VERSION//./\\.}\]" CHANGELOG.md; then
+            echo "::error::No '## [${VERSION}]' section found in CHANGELOG.md."
+            echo "Add a dated '## [${VERSION}] - YYYY-MM-DD' entry before tagging (see VERSIONING.md)."
+            exit 1
+          fi
+          echo "CHANGELOG.md has a section for ${VERSION}."
+
+      # The self-hosting example pins the image to a release (#355). It must
+      # pin THIS release, or a fresh `docker compose -f
+      # docker-compose.example.yml up` would start an older (or missing)
+      # version. scripts/bump-version.sh writes it. The image it names is the
+      # public one, ghcr.io/hoppybrew/hoppybrew, whichever registry this run
+      # checks below.
+      - name: Verify docker-compose.example.yml pins this version
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if ! grep -qF "ghcr.io/hoppybrew/hoppybrew:\${HOPPYBREW_TAG:-${VERSION}}" docker-compose.example.yml; then
+            echo "::error::docker-compose.example.yml does not pin ghcr.io/hoppybrew/hoppybrew:${VERSION}; it has: $(grep -o '[^ ]*hoppybrew:[^ ]*' docker-compose.example.yml)."
+            echo "Run scripts/bump-version.sh (it updates the example), or set the default tag to ${VERSION} by hand."
+            exit 1
+          fi
+          echo "docker-compose.example.yml pins ${VERSION}."
+
+  build-release-artifacts:
+    name: Build Release Artifacts
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    needs: validate-artifacts
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Archive backend and frontend sources
+        run: |
+          tar czf "backend-${GITHUB_SHA}.tar.gz" -C services/backend .
+          tar czf "frontend-${GITHUB_SHA}.tar.gz" -C services/nuxt3-shadcn .
+          ls -l ./*.tar.gz
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-packages
+          if-no-files-found: error
+          path: |
+            backend-${{ github.sha }}.tar.gz
+            frontend-${{ github.sha }}.tar.gz
+
+  # The image for the tag, published by docker-publish.yml for the same push.
+  # Waits for that run (it builds, tests and smoke-tests the image, which takes
+  # longer than everything above), then requires that its "Build and Push App"
+  # job succeeded and that the registry (ghcr.io or Docker Hub, as chosen in
+  # validate-artifacts) has the tag. A rehearsal does the same checks against
+  # the newest successful publish of the default branch. Holds one runner
+  # while it waits; the polling itself costs nothing.
+  image:
+    name: Wait for the Image
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    needs: validate-artifacts
+    timeout-minutes: 75
+    permissions:
+      actions: read
+      # Reading the tag from ghcr.io, which works before the package is public.
+      packages: read
+    outputs:
+      tag: ${{ steps.wait.outputs.tag }}
+      run-url: ${{ steps.wait.outputs.run-url }}
+    steps:
+      - name: Wait for docker-publish.yml to push the image
+        id: wait
+        uses: actions/github-script@v8
+        env:
+          VERSION: ${{ needs.validate-artifacts.outputs.version }}
+          IMAGE: ${{ needs.validate-artifacts.outputs.image }}
+          REGISTRY: ${{ needs.validate-artifacts.outputs.registry }}
+          REGISTRY_TOKEN: ${{ github.token }}
+        with:
+          script: |
+            const { IMAGE, REGISTRY } = process.env;
+            const WHERE = REGISTRY === 'ghcr' ? 'ghcr.io' : 'Docker Hub';
+            const WORKFLOW = 'docker-publish.yml';
+            const JOB = 'Build and Push App';
+            const POLL_MS = 30 * 1000;
+            const DEADLINE = Date.now() + 60 * 60 * 1000;
+            const { owner, repo } = context.repo;
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+            // Which publish to look for, and which image tag it must have pushed.
+            let ref, sha, tag;
+            if (process.env.GITHUB_REF_TYPE === 'tag') {
+              // A tag push starts docker-publish.yml too; that run has the tag
+              // as its head_branch. The same commit's run on main (a tag on a
+              // merge commit) pushed no semver tags, so it does not count.
+              ref = process.env.GITHUB_REF_NAME;
+              sha = context.sha;
+              tag = process.env.VERSION;
+            } else {
+              const branch = context.payload.repository.default_branch;
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                owner, repo, workflow_id: WORKFLOW, branch, event: 'push', status: 'success', per_page: 1,
+              });
+              const latest = data.workflow_runs[0];
+              if (!latest) return core.setFailed(`Rehearsal: no successful ${WORKFLOW} run on ${branch} to check against.`);
+              ref = branch;
+              sha = latest.head_sha;
+              tag = `sha-${sha.slice(0, 7)}`;
+              core.info(`Rehearsal: checking the newest successful publish of ${branch} (${sha.slice(0, 8)}) instead of a tag's.`);
+            }
+
+            // The newest docker-publish.yml run for this ref and commit, once it has finished.
+            let run;
+            for (;;) {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+                owner, repo, workflow_id: WORKFLOW, head_sha: sha, per_page: 100,
+              });
+              run = runs.filter((r) => r.head_branch === ref).sort((a, b) => b.run_number - a.run_number)[0];
+              if (run && run.status === 'completed') break;
+              if (Date.now() > DEADLINE) {
+                const seen = runs.map((r) => `${r.html_url} (${r.head_branch}, ${r.status})`).join('; ') || 'none';
+                return core.setFailed(`No finished ${WORKFLOW} run for ${ref} at ${sha.slice(0, 8)} after 60 minutes. Runs for this commit: ${seen}.`);
+              }
+              core.info(run ? `${run.html_url} is ${run.status}; waiting.` : `No ${WORKFLOW} run for ${ref} yet; waiting.`);
+              await sleep(POLL_MS);
+            }
+
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              owner, repo, run_id: run.id, filter: 'latest', per_page: 100,
+            });
+            const build = jobs.find((j) => j.name === JOB);
+            if (!build || build.conclusion !== 'success') {
+              return core.setFailed(
+                `${run.html_url} did not push the image: "${JOB}" is ${build ? build.conclusion : 'missing'}. ` +
+                `Fix it and re-run that workflow, then run Release Automation from ${ref} with dry-run unticked.`,
+              );
+            }
+
+            // The registry's own answer: HTTP 200 if it has the tag.
+            const status = async () => {
+              if (REGISTRY === 'ghcr') {
+                // The registry API with a pull token for this job's GITHUB_TOKEN
+                // (packages: read), so a package that is still private counts.
+                const name = IMAGE.replace(/^ghcr\.io\//, '');
+                const basic = Buffer.from(`${context.actor}:${process.env.REGISTRY_TOKEN}`).toString('base64');
+                const auth = await fetch(`https://ghcr.io/token?service=ghcr.io&scope=repository:${name}:pull`, {
+                  headers: { Authorization: `Basic ${basic}` },
+                });
+                if (auth.status !== 200) return auth.status;
+                const { token } = await auth.json();
+                const res = await fetch(`https://ghcr.io/v2/${name}/manifests/${encodeURIComponent(tag)}`, {
+                  method: 'HEAD',
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    Accept: [
+                      'application/vnd.oci.image.index.v1+json',
+                      'application/vnd.oci.image.manifest.v1+json',
+                      'application/vnd.docker.distribution.manifest.list.v2+json',
+                      'application/vnd.docker.distribution.manifest.v2+json',
+                    ].join(', '),
+                  },
+                });
+                return res.status;
+              }
+              // Docker Hub, asked anonymously (the repository is public).
+              const res = await fetch(`https://hub.docker.com/v2/repositories/${IMAGE}/tags/${encodeURIComponent(tag)}`);
+              return res.status;
+            };
+            const code = await status();
+            if (code !== 200) {
+              return core.setFailed(`${run.html_url} succeeded, but ${WHERE} answers ${code} for ${IMAGE}:${tag}.`);
+            }
+
+            core.info(`${IMAGE}:${tag} is on ${WHERE}, pushed by ${run.html_url}.`);
+            core.setOutput('tag', tag);
+            core.setOutput('run-url', run.html_url);
+            await core.summary.addRaw(`Image ${IMAGE}:${tag} is on ${WHERE}, pushed by ${run.html_url}.\n`).write();
+
+  # The SBOMs published with the release (#359), in CycloneDX JSON:
+  #   - sbom-frontend.cdx.json / sbom-backend.cdx.json: the app's dependencies,
+  #     written by the same scripts as the license gate (license-check.yml),
+  #     so a release with a dependency the policy refuses fails here too;
+  #   - sbom-image.cdx.json: everything in the released image (OS packages
+  #     included), read by syft straight from the registry it was pushed to.
+  sbom:
+    name: Software Bill of Materials
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    needs: [validate-artifacts, image]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # syft pulls the image from ghcr.io with GITHUB_TOKEN (see Image SBOM).
+      packages: read
+    env:
+      NODE_OPTIONS: "--max-old-space-size=4096"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      # Production dependencies only, as in license-check.yml.
+      - name: Frontend SBOM
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn@1.22.22
+          (cd services/nuxt3-shadcn && yarn install --frozen-lockfile --production --ignore-scripts)
+          node scripts/licenses/check_frontend.mjs sbom-frontend.cdx.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # A fresh virtualenv, so the SBOM lists exactly requirements.txt.
+      - name: Backend SBOM
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q -r services/backend/requirements.txt
+          "$RUNNER_TEMP/venv/bin/python" scripts/licenses/check_backend.py sbom-backend.cdx.json
+
+      # `registry:` makes syft read the image from the registry instead of
+      # asking the runners' shared Docker daemon for it. For ghcr.io the
+      # action is given GITHUB_TOKEN as credentials (the package may still be
+      # private) and then adds the `registry:` prefix itself, so it is left
+      # out here; Docker Hub is read anonymously.
+      - name: Image SBOM
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          image: ${{ needs.validate-artifacts.outputs.registry != 'ghcr' && 'registry:' || '' }}${{ needs.validate-artifacts.outputs.image }}:${{ needs.image.outputs.tag }}
+          registry-username: ${{ needs.validate-artifacts.outputs.registry == 'ghcr' && github.actor || '' }}
+          registry-password: ${{ needs.validate-artifacts.outputs.registry == 'ghcr' && github.token || '' }}
+          format: cyclonedx-json
+          output-file: sbom-image.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Upload the SBOMs
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-sbom
+          if-no-files-found: error
+          path: |
+            sbom-frontend.cdx.json
+            sbom-backend.cdx.json
+            sbom-image.cdx.json
+
+  generate-notes:
+    name: Generate Release Notes
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    needs:
+      - validate-artifacts
+      - build-release-artifacts
+    permissions:
+      # The generate-notes endpoint wants write access even though it only
+      # returns text; it creates nothing.
+      contents: write
+    steps:
+      - name: Write the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.validate-artifacts.outputs.tag }}
+          VERSION: ${{ needs.validate-artifacts.outputs.version }}
+          CUSTOM_NOTES: ${{ inputs.release-notes }}
+          PUBLISH: ${{ needs.validate-artifacts.outputs.publish }}
+          IMAGE: ${{ needs.validate-artifacts.outputs.image }}
+        run: |
+          if [ -n "$CUSTOM_NOTES" ]; then
+            printf '%s\n' "$CUSTOM_NOTES" > notes.md
+          # For a tag that does not exist yet (a rehearsal of the next
+          # version) GitHub writes the notes against the default branch.
+          # curl, not `gh api`: a self-hosted runner may have no gh CLI.
+          elif ! curl -fsS -X POST \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+              -d "$(jq -n --arg t "$TAG" '{tag_name: $t}')" \
+              | jq -er .body > notes.md; then
+            # Dependabot's token is read-only whatever this job asks for, so
+            # its rehearsal (an action bump in this file) cannot make the call.
+            # Everything else it rehearses is still worth having.
+            if [ "$PUBLISH" != "true" ] && [ "$GITHUB_ACTOR" = "dependabot[bot]" ]; then
+              echo "::warning::Could not generate release notes with Dependabot's read-only token; the rehearsal continues with a placeholder."
+              echo "_Release notes were not generated in this rehearsal._" > notes.md
+            else
+              echo "::error::GitHub did not generate release notes for ${TAG}."
+              exit 1
+            fi
+          fi
+          # The image tags docker-publish.yml gives this build
+          # (docker/metadata-action: type=semver and type=sha,format=short),
+          # on the registry chosen in validate-artifacts.
+          {
+            echo
+            echo "### Docker image"
+            echo
+            echo "Published by the \"Docker Build and Push\" workflow (one app image: API + SPA, #377):"
+            echo
+            echo "- \`${IMAGE}:${VERSION}\`"
+            echo "- \`${IMAGE}:sha-${GITHUB_SHA::7}\`"
+          } >> notes.md
+          {
+            echo "### Release notes for ${TAG}"
+            echo
+            cat notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the notes
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-notes
+          if-no-files-found: error
+          path: notes.md
+
+  create-release:
+    name: Create GitHub Release
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    needs:
+      - validate-artifacts
+      - build-release-artifacts
+      - generate-notes
+      - image
+      - sbom
+    permissions:
+      contents: write
+    steps:
+      - name: Download artefacts
+        uses: actions/download-artifact@v7
+        with:
+          merge-multiple: true
+
+      # Everything the publish step is about to use, checked in a rehearsal
+      # too: both archives, the three SBOMs and a non-empty notes file.
+      - name: Check what will be published
+        run: |
+          ls -l
+          test -s "backend-${GITHUB_SHA}.tar.gz"
+          test -s "frontend-${GITHUB_SHA}.tar.gz"
+          for sbom in sbom-frontend.cdx.json sbom-backend.cdx.json sbom-image.cdx.json; do
+            jq -e '.bomFormat == "CycloneDX" and (.components | length) > 0' "$sbom" >/dev/null \
+              || { echo "::error::$sbom is not a CycloneDX SBOM with components."; exit 1; }
+            echo "$sbom: $(jq '.components | length' "$sbom") components"
+          done
+          test -s notes.md
+
+      - name: Publish release
+        if: needs.validate-artifacts.outputs.publish == 'true'
+        # actions/create-release@v1 is archived and never supported `files`;
+        # softprops/action-gh-release creates the release AND attaches assets,
+        # so tags actually produce GitHub Releases now (issue #131).
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.validate-artifacts.outputs.tag }}
+          name: ${{ needs.validate-artifacts.outputs.tag }}
+          body_path: notes.md
+          draft: false
+          prerelease: ${{ contains(needs.validate-artifacts.outputs.version, '-') }}
+          fail_on_unmatched_files: true
+          files: |
+            backend-${{ github.sha }}.tar.gz
+            frontend-${{ github.sha }}.tar.gz
+            sbom-frontend.cdx.json
+            sbom-backend.cdx.json
+            sbom-image.cdx.json
+
+      - name: Rehearsal - nothing published
+        if: needs.validate-artifacts.outputs.publish != 'true'
+        env:
+          TAG: ${{ needs.validate-artifacts.outputs.tag }}
+        run: |
+          echo "Rehearsal: the release for ${TAG} was NOT published. Both archives, the SBOMs and the notes are ready; the publish step was skipped." | tee -a "$GITHUB_STEP_SUMMARY"

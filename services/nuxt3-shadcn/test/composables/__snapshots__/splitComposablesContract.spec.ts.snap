@@ -1,0 +1,2942 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`useBatches > handles a refusal the same way 1`] = `
+{
+  "amount": {
+    "batch": null,
+    "error": "No such row",
+  },
+  "error": "Invalid status transition",
+  "form": {
+    "rejected": "No recipe",
+    "status": 400,
+  },
+  "loading": false,
+  "package": {
+    "data": null,
+    "error": "Not conditioning",
+  },
+  "scale": {
+    "batch": null,
+    "error": "Too big",
+  },
+  "sent": [
+    {
+      "body": {
+        "notes": "n",
+      },
+      "method": "PUT",
+      "url": "/batches/7",
+    },
+    {
+      "body": {
+        "amount": 30,
+      },
+      "method": "PATCH",
+      "url": "/batches/7/ingredients/hops/12",
+    },
+    {
+      "body": {
+        "target_batch_size": 900,
+      },
+      "method": "POST",
+      "url": "/batches/7/scale",
+    },
+    {
+      "body": {
+        "status": "packaging",
+        "today": "2026-12-12",
+      },
+      "method": "PUT",
+      "url": "/batches/7/status",
+    },
+    {
+      "body": {},
+      "method": "POST",
+      "url": "/batches/7/package",
+    },
+    {
+      "body": {},
+      "method": "POST",
+      "url": "/batches",
+    },
+  ],
+  "status": {
+    "data": null,
+    "error": "Invalid status transition",
+  },
+  "toasts": [
+    "error: Bad name",
+  ],
+  "update": {
+    "batch": null,
+    "error": "Bad name",
+  },
+}
+`;
+
+exports[`useBatches > sends the same request from every function and leaves the same state 1`] = `
+{
+  "create": {
+    "result": {
+      "data": {
+        "id": 7,
+        "path": "/batches",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+    },
+    "sent": [
+      {
+        "body": {
+          "batch_name": "Pale",
+          "batch_number": 1,
+          "batch_size": 20,
+          "brew_date": "2026-12-12",
+          "brewer": "x",
+          "recipe_id": "1",
+        },
+        "method": "POST",
+        "url": "/batches",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": null,
+      "error": null,
+      "loading": false,
+    },
+  },
+  "createBatchFromForm": {
+    "result": {
+      "id": 7,
+      "path": "/batches",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "recipe_id": 2,
+        },
+        "method": "POST",
+        "url": "/batches",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "createTask": {
+    "result": {
+      "id": 7,
+      "path": "/batches/7/tasks",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "title": "Dry hop",
+        },
+        "method": "POST",
+        "url": "/batches/7/tasks",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "deleteTask": {
+    "result": "<undefined>",
+    "sent": [
+      {
+        "body": null,
+        "method": "DELETE",
+        "url": "/batches/7/tasks/3",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "fetchAll": {
+    "result": {
+      "data": [],
+      "error": null,
+      "loading": false,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/batches",
+      },
+    ],
+    "state": {
+      "batches": [],
+      "currentBatch": null,
+      "error": null,
+      "loading": false,
+    },
+  },
+  "fetchAllTasks": {
+    "result": {
+      "id": 7,
+      "path": "/batch-tasks",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/batch-tasks",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "fetchOne": {
+    "result": {
+      "data": {
+        "id": 7,
+        "path": "/batches/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/batches/7",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": 7,
+        "path": "/batches/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "fetchPackageDefaults": {
+    "result": {
+      "id": 7,
+      "path": "/batches/package-defaults",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/batches/package-defaults",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "fetchSchedule": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/batches/7/schedule",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "fetchTasks": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/batches/7/tasks",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "fetchValidTransitions": {
+    "result": {
+      "data": {
+        "id": 7,
+        "path": "/batches/7/status/transitions",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/batches/7/status/transitions",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "fetchWorkflowHistory": {
+    "result": {
+      "data": {
+        "id": 7,
+        "path": "/batches/7/workflow",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/batches/7/workflow",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "getActiveBatches": {
+    "result": [],
+    "sent": [],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "getBatchesByStatus": {
+    "result": [],
+    "sent": [],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "packageBatch": {
+    "result": {
+      "data": {
+        "batch": {
+          "id": "7",
+          "status": "packaging",
+        },
+      },
+      "error": null,
+    },
+    "sent": [
+      {
+        "body": {
+          "packaging_date": "2026-12-12",
+        },
+        "method": "POST",
+        "url": "/batches/7/package",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "refresh": {
+    "result": {
+      "data": [],
+      "error": null,
+      "loading": false,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/batches",
+      },
+    ],
+    "state": {
+      "batches": [],
+      "currentBatch": null,
+      "error": null,
+      "loading": false,
+    },
+  },
+  "reloadOne": {
+    "result": true,
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/batches/7",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": 7,
+        "path": "/batches/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "remove": {
+    "result": {
+      "error": null,
+      "success": true,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "DELETE",
+        "url": "/batches/7",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": null,
+      "error": null,
+      "loading": false,
+    },
+  },
+  "reorderTasks": {
+    "result": {
+      "id": 7,
+      "path": "/batches/7/tasks/reorder",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "ordered_ids": [
+            3,
+            1,
+            2,
+          ],
+        },
+        "method": "PUT",
+        "url": "/batches/7/tasks/reorder",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "saveBrewDayState": {
+    "result": "<undefined>",
+    "sent": [
+      {
+        "body": {
+          "brew_day_state": {
+            "step": 3,
+          },
+        },
+        "method": "PUT",
+        "url": "/batches/7",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "saveIngredientAmount": {
+    "result": {
+      "batch": {
+        "id": 7,
+        "path": "/batches/7/ingredients/hops/12",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+    },
+    "sent": [
+      {
+        "body": {
+          "amount": 30,
+        },
+        "method": "PATCH",
+        "url": "/batches/7/ingredients/hops/12",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/ingredients/hops/12",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": 7,
+        "path": "/batches/7/ingredients/hops/12",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "saveSchedule": {
+    "result": {
+      "id": 7,
+      "path": "/batches/7/schedule",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": [
+          {
+            "id": 1,
+          },
+        ],
+        "method": "PUT",
+        "url": "/batches/7/schedule",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "scale": {
+    "result": {
+      "batch": {
+        "id": 7,
+        "path": "/batches/7/scale",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+    },
+    "sent": [
+      {
+        "body": {
+          "target_batch_size": 25,
+        },
+        "method": "POST",
+        "url": "/batches/7/scale",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": 7,
+        "path": "/batches/7/scale",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "startBatch": {
+    "result": {
+      "id": 99,
+    },
+    "sent": [
+      {
+        "body": {
+          "recipe_id": 1,
+        },
+        "method": "$fetch POST",
+        "url": "/batches",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "update": {
+    "result": {
+      "batch": {
+        "id": 7,
+        "path": "/batches/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+    },
+    "sent": [
+      {
+        "body": {
+          "notes": "n",
+        },
+        "method": "PUT",
+        "url": "/batches/7",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": 7,
+        "path": "/batches/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "updateBrewVolumes": {
+    "result": {
+      "data": {
+        "id": 7,
+        "path": "/batches/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+    },
+    "sent": [
+      {
+        "body": {
+          "mash_volume": 30,
+        },
+        "method": "PUT",
+        "url": "/batches/7",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": 7,
+        "path": "/batches/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "updateConditioning": {
+    "result": {
+      "data": {
+        "id": 7,
+        "path": "/batches/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+    },
+    "sent": [
+      {
+        "body": {
+          "conditioning_method": "forced",
+        },
+        "method": "PUT",
+        "url": "/batches/7",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": 7,
+        "path": "/batches/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "updateStatus": {
+    "result": {
+      "data": {
+        "id": 7,
+        "path": "/batches/7/status",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+    },
+    "sent": [
+      {
+        "body": {
+          "status": "brewing",
+          "today": "2026-12-12",
+        },
+        "method": "PUT",
+        "url": "/batches/7/status",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": 7,
+        "path": "/batches/7/status",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "updateTask": {
+    "result": {
+      "id": 7,
+      "path": "/batches/7/tasks/3",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "completed": true,
+        },
+        "method": "PATCH",
+        "url": "/batches/7/tasks/3",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7/scale",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": "7",
+        "status": "packaging",
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+  "updateTaste": {
+    "result": {
+      "data": {
+        "id": 7,
+        "path": "/batches/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+    },
+    "sent": [
+      {
+        "body": {
+          "taste_rating": 4,
+        },
+        "method": "PUT",
+        "url": "/batches/7",
+      },
+    ],
+    "state": {
+      "batches": [
+        {
+          "id": 7,
+          "path": "/batches/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "currentBatch": {
+        "id": 7,
+        "path": "/batches/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "error": null,
+      "loading": false,
+    },
+  },
+}
+`;
+
+exports[`useInventoryLedger > loads the reactive lists the same way 1`] = `
+{
+  "sent": [
+    {
+      "body": null,
+      "method": "GET",
+      "url": "/api/inventory/items?category=hop&low_stock_only=true&today=2026-12-12",
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "url": "/api/inventory/wanted?status=wanted",
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "url": "/api/inventory/items?category=hop&search=cit&low_stock_only=true&today=2026-12-12",
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "url": "/api/inventory/wanted?status=wanted",
+    },
+  ],
+  "shopping": {
+    "error": "down",
+    "items": [],
+    "loading": false,
+  },
+  "stock": {
+    "error": null,
+    "items": [],
+    "loading": false,
+  },
+}
+`;
+
+exports[`useInventoryLedger > sends the same request from every function 1`] = `
+{
+  "addProductToShoppingList": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/wanted/from-product/5",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "POST",
+        "url": "/api/inventory/wanted/from-product/5?quantity=1&priority=normal",
+      },
+    ],
+  },
+  "addProductToShoppingList(all)": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/wanted/from-product/5",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "POST",
+        "url": "/api/inventory/wanted/from-product/5?quantity=3&priority=urgent&reason=brew+day",
+      },
+    ],
+  },
+  "addToShoppingList": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/wanted",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "custom_name": "Oats",
+          "estimated_cost": null,
+          "notes": null,
+          "quantity": 2,
+          "recipe_id": null,
+          "unit": "kg",
+        },
+        "method": "POST",
+        "url": "/api/inventory/wanted",
+      },
+    ],
+  },
+  "createStockItem": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/items",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "category": "hop",
+          "default_unit": "g",
+          "name": "Citra",
+        },
+        "method": "POST",
+        "url": "/api/inventory/items",
+      },
+    ],
+  },
+  "createStockItemFromProduct": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/items/from-product/4",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "POST",
+        "url": "/api/inventory/items/from-product/4",
+      },
+    ],
+  },
+  "deleteOrderAttachment": {
+    "result": "<undefined>",
+    "sent": [
+      {
+        "body": null,
+        "method": "DELETE",
+        "url": "/api/inventory/orders/PO%201%2F2/attachments/6",
+      },
+    ],
+  },
+  "deleteStockItem": {
+    "result": "<undefined>",
+    "sent": [
+      {
+        "body": null,
+        "method": "DELETE",
+        "url": "/api/inventory/items/3",
+      },
+    ],
+  },
+  "deleteWantedItem": {
+    "result": "<undefined>",
+    "sent": [
+      {
+        "body": null,
+        "method": "DELETE",
+        "url": "/api/inventory/wanted/8",
+      },
+    ],
+  },
+  "fetchCostAnalysis()": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/analytics/costs",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/analytics/costs",
+      },
+    ],
+  },
+  "fetchCostAnalysis(all)": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/analytics/costs",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/analytics/costs?from_date=2026-01-01&to_date=2026-06-30",
+      },
+    ],
+  },
+  "fetchDashboard": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/dashboard",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/dashboard?today=2026-12-12",
+      },
+    ],
+  },
+  "fetchItemCostHistory": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/analytics/item/3/history",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/analytics/item/3/history",
+      },
+    ],
+  },
+  "fetchOrderAttachments": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/orders/PO%201%2F2/attachments",
+      },
+    ],
+  },
+  "fetchOrderItems": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/wanted",
+      },
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/wanted?status=received",
+      },
+    ],
+  },
+  "fetchStockItem": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/items/3",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/items/3?today=2026-12-12",
+      },
+    ],
+  },
+  "fetchStockItem(tx)": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/items/3",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/items/3?include_transactions=true&today=2026-12-12",
+      },
+    ],
+  },
+  "fetchStockItems()": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/items?today=2026-12-12",
+      },
+    ],
+  },
+  "fetchStockItems(all)": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/items?category=hop&product_id=0&search=cit&low_stock_only=true&active_only=false&limit=5&offset=10&today=2026-12-12",
+      },
+    ],
+  },
+  "fetchTransactions()": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/transactions",
+      },
+    ],
+  },
+  "fetchTransactions(all)": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/transactions?stock_item_id=3&transaction_type=use&batch_id=2&from_date=2026-01-01&to_date=2026-12-31&limit=5&offset=5",
+      },
+    ],
+  },
+  "fetchWantedItem": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/wanted/8",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/wanted/8",
+      },
+    ],
+  },
+  "fetchWantedItems()": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/wanted",
+      },
+    ],
+  },
+  "fetchWantedItems(all)": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/inventory/wanted?status=ordered&category=hop&priority=high",
+      },
+    ],
+  },
+  "markAsOrdered": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/wanted/8/order",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "notes": null,
+          "order_cost": null,
+          "order_reference": "PO-1",
+          "supplier_id": 2,
+        },
+        "method": "POST",
+        "url": "/api/inventory/wanted/8/order",
+      },
+    ],
+  },
+  "markAsShipped": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/wanted/8/ship",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "expected_delivery": null,
+          "notes": null,
+          "tracking_number": "T1",
+        },
+        "method": "POST",
+        "url": "/api/inventory/wanted/8/ship",
+      },
+    ],
+  },
+  "receiveOrder": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/wanted/8/receive",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "create_stock_item": false,
+          "expiry_date": null,
+          "lot_number": null,
+          "manufacture_date": null,
+          "notes": null,
+          "received_quantity": 2,
+          "stock_item_name": null,
+          "storage_location": null,
+          "unit": "kg",
+          "unit_cost": 1.5,
+        },
+        "method": "POST",
+        "url": "/api/inventory/wanted/8/receive",
+      },
+    ],
+  },
+  "recordAdjustment": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/transactions/adjust",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "location": null,
+          "new_quantity": 5,
+          "notes": null,
+          "reason": "count",
+          "stock_item_id": 3,
+          "unit": "g",
+        },
+        "method": "POST",
+        "url": "/api/inventory/transactions/adjust",
+      },
+    ],
+  },
+  "recordPurchase": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/transactions/purchase",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "expiry_date": null,
+          "lot_number": null,
+          "manufacture_date": null,
+          "notes": "x",
+          "order_id": null,
+          "order_reference": null,
+          "quantity": 100,
+          "stock_item_id": 3,
+          "supplier_id": null,
+          "supplier_name": null,
+          "transaction_date": null,
+          "unit": "g",
+          "unit_cost": 0.05,
+        },
+        "method": "POST",
+        "url": "/api/inventory/transactions/purchase",
+      },
+    ],
+  },
+  "recordStockCount": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/stock-count",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "count_date": "2026-12-12",
+          "items": [
+            {
+              "counted_quantity": 4,
+              "stock_item_id": 3,
+            },
+          ],
+        },
+        "method": "POST",
+        "url": "/api/inventory/stock-count",
+      },
+    ],
+  },
+  "recordUsage": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/transactions/use",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "batch_id": null,
+          "lot_number": null,
+          "notes": null,
+          "quantity": 10,
+          "stock_item_id": 3,
+          "unit": "g",
+        },
+        "method": "POST",
+        "url": "/api/inventory/transactions/use",
+      },
+    ],
+  },
+  "renameOrder": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/orders/rename",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "new_reference": "PO 2/3",
+          "reference": "PO 1/2",
+          "supplier_id": 3,
+        },
+        "method": "POST",
+        "url": "/api/inventory/orders/rename",
+      },
+    ],
+  },
+  "updateStockItem": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/items/3",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "notes": "cold",
+        },
+        "method": "PUT",
+        "url": "/api/inventory/items/3",
+      },
+    ],
+  },
+  "updateWantedItem": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/wanted/8",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "order_cost": null,
+          "quantity": 3,
+          "status": "ordered",
+        },
+        "method": "PUT",
+        "url": "/api/inventory/wanted/8",
+      },
+    ],
+  },
+  "uploadOrderAttachment": {
+    "result": {
+      "id": 7,
+      "path": "/api/inventory/orders/PO%201%2F2/attachments",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "category": "receipt",
+          "description": "paid",
+          "file": "<file invoice.pdf>",
+        },
+        "method": "POST",
+        "url": "/api/inventory/orders/PO%201%2F2/attachments",
+      },
+    ],
+  },
+}
+`;
+
+exports[`useInventoryLedger > words a refusal the same way 1`] = `
+{
+  "add": {
+    "rejected": "Field required",
+    "status": 422,
+  },
+  "dashboard": {
+    "rejected": "HTTP 503",
+    "status": 503,
+  },
+  "item": {
+    "rejected": "Stock item not found",
+    "status": 404,
+  },
+  "order": {
+    "rejected": "[{"loc":["x"]}]",
+    "status": 409,
+  },
+  "remove": {
+    "rejected": "Database down",
+    "status": 500,
+  },
+  "update": {
+    "rejected": "{"code":"bad"}",
+    "status": 400,
+  },
+  "upload": {
+    "rejected": "The file is too large for the server to accept. Try a smaller file.",
+    "status": null,
+  },
+}
+`;
+
+exports[`useSupplierScraper > handles a refusal the same way 1`] = `
+{
+  "config": null,
+  "create": {
+    "rejected": "Supplier exists",
+    "status": 409,
+  },
+  "createConfig": null,
+  "createConfigError": "Bad selectors",
+  "csv": {
+    "rejected": "The file is too large for the server to accept. Try a smaller file.",
+    "status": null,
+  },
+  "link": null,
+  "linkError": "Failed to link product",
+  "list": [],
+  "listError": "Failed to fetch suppliers",
+  "logged": [
+    "Error fetching product stats:",
+    "Error fetching suppliers:",
+    "Error fetching supplier:",
+    "Error creating scraper config:",
+    "Error saving scraper config:",
+    "Error importing CSV:",
+    "Error linking product:",
+  ],
+  "one": null,
+  "product": null,
+  "remove": {
+    "rejected": "In use",
+    "status": 409,
+  },
+  "saveConfig": null,
+  "scrape": {
+    "rejected": "No active scraper configuration found",
+    "status": 400,
+  },
+  "sent": [
+    {
+      "body": null,
+      "method": "GET",
+      "url": "/api/supplier-products?limit=1",
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "url": "/api/suppliers",
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "url": "/api/suppliers/7",
+    },
+    {
+      "body": {
+        "name": "Maroma",
+      },
+      "method": "POST",
+      "url": "/api/suppliers",
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "url": "/api/suppliers/7/scraper-config",
+    },
+    {
+      "body": {
+        "supplier_id": 7,
+      },
+      "method": "POST",
+      "url": "/api/suppliers/7/scraper-config",
+    },
+    {
+      "body": {},
+      "method": "PUT",
+      "url": "/api/suppliers/7/scraper-config",
+    },
+    {
+      "body": {
+        "fetch_details": false,
+        "max_pages": 1,
+      },
+      "method": "POST",
+      "url": "/api/suppliers/7/scrape",
+    },
+    {
+      "body": {
+        "file": "<file big.csv>",
+      },
+      "method": "POST",
+      "url": "/api/suppliers/7/import-csv",
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "url": "/api/supplier-products/9",
+    },
+    {
+      "body": {
+        "item_id": 1,
+        "item_type": "misc",
+        "manually_reviewed": false,
+      },
+      "method": "POST",
+      "url": "/api/suppliers/7/products/9/link",
+    },
+    {
+      "body": null,
+      "method": "DELETE",
+      "url": "/api/supplier-products/9",
+    },
+  ],
+  "state": {
+    "error": "Failed to link product",
+    "loading": false,
+    "stats": {
+      "activeSuppliers": 0,
+      "pendingReview": null,
+      "totalProducts": null,
+      "totalSuppliers": 0,
+      "unmatchedProducts": null,
+    },
+  },
+  "stats": "<undefined>",
+}
+`;
+
+exports[`useSupplierScraper > sends the same request from every function and leaves the same state 1`] = `
+{
+  "createProduct": {
+    "result": {
+      "id": 7,
+      "path": "/api/supplier-products",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "name": "Citra",
+          "supplier_id": 7,
+        },
+        "method": "POST",
+        "url": "/api/supplier-products",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [
+        {
+          "id": 7,
+          "path": "/api/supplier-products",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "createScraperConfig": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers/7/scraper-config",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "scraper_type": "html",
+          "selectors": {},
+          "supplier_id": 7,
+        },
+        "method": "POST",
+        "url": "/api/suppliers/7/scraper-config",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 1,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [
+        {
+          "id": 7,
+          "path": "/api/suppliers/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+    },
+  },
+  "createSupplier": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "is_active": true,
+          "name": "Maroma",
+          "website_url": "https://m.example",
+        },
+        "method": "POST",
+        "url": "/api/suppliers",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 1,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [
+        {
+          "id": 7,
+          "path": "/api/suppliers",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+    },
+  },
+  "deleteProduct": {
+    "result": "<undefined>",
+    "sent": [
+      {
+        "body": null,
+        "method": "DELETE",
+        "url": "/api/supplier-products/7",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "deleteSupplier": {
+    "result": "<undefined>",
+    "sent": [
+      {
+        "body": null,
+        "method": "DELETE",
+        "url": "/api/suppliers/7",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": null,
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "display": {
+    "result": {
+      "colors": [
+        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+        "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+        "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
+        "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
+        "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+      ],
+      "flags": [
+        "🇸🇰",
+        "🇩🇰",
+      ],
+      "labels": [
+        "Pending",
+        "Matched",
+        "No Match",
+        "Low Confidence",
+        "Manually Linked",
+        "other",
+      ],
+      "prices": [
+        "-",
+        "€3.50",
+        "CZK 3.50",
+      ],
+    },
+    "sent": [],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": null,
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "fetchProductPriceHistory": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/supplier-products/9/price-history",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [
+        {
+          "id": 7,
+          "path": "/api/supplier-products",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "fetchProductStats": {
+    "result": "<undefined>",
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/supplier-products?limit=1",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": null,
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "fetchProducts()": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/supplier-products?",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "fetchProducts(all)": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/supplier-products?supplier_id=7&category=hop&match_status=pending&in_stock=false&needs_review=true&limit=20",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "fetchScraperLogs": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/suppliers/7/logs?limit=5",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 1,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [
+        {
+          "id": 7,
+          "path": "/api/suppliers/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+    },
+  },
+  "fetchSuppliers": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/suppliers",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": null,
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "fetchSuppliers(active)": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/suppliers?is_active=true",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": null,
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "fetchUnmatchedProducts": {
+    "result": [],
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/suppliers/7/products/unmatched",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "findMatches": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers/7/products/9/match",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "POST",
+        "url": "/api/suppliers/7/products/9/match",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [
+        {
+          "id": 7,
+          "path": "/api/supplier-products",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "getProduct": {
+    "result": {
+      "id": 7,
+      "path": "/api/supplier-products/9",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/supplier-products/9",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "getScraperConfig": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers/7/scraper-config",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/suppliers/7/scraper-config",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 1,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [
+        {
+          "id": 7,
+          "path": "/api/suppliers/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+    },
+  },
+  "getSupplier": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers/7",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/suppliers/7",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "importCsv": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers/7/import-csv",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "file": "<file p.csv>",
+        },
+        "method": "POST",
+        "url": "/api/suppliers/7/import-csv",
+      },
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/suppliers",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "linkProduct": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers/7/products/9/link",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "item_id": 3,
+          "item_type": "hop",
+          "manually_reviewed": true,
+        },
+        "method": "POST",
+        "url": "/api/suppliers/7/products/9/link",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [
+        {
+          "id": 7,
+          "path": "/api/supplier-products",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "matchAllProducts": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers/7/match-all",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "POST",
+        "url": "/api/suppliers/7/match-all",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [
+        {
+          "id": 7,
+          "path": "/api/supplier-products",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "refreshProductDetails": {
+    "result": {
+      "id": 7,
+      "path": "/api/supplier-products/9/refresh-details",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "POST",
+        "url": "/api/supplier-products/9/refresh-details",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [
+        {
+          "id": 7,
+          "path": "/api/supplier-products",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "saveScraperConfig": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers/7/scraper-config",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "selectors": {
+            "a": "b",
+          },
+        },
+        "method": "PUT",
+        "url": "/api/suppliers/7/scraper-config",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 1,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [
+        {
+          "id": 7,
+          "path": "/api/suppliers/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+    },
+  },
+  "triggerScrape": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers/7/scrape",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "fetch_details": false,
+          "max_pages": 1,
+        },
+        "method": "POST",
+        "url": "/api/suppliers/7/scrape",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 1,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [
+        {
+          "id": 7,
+          "path": "/api/suppliers/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+    },
+  },
+  "triggerScrape(full)": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers/7/scrape",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "categories": [
+            "hops",
+          ],
+          "fetch_details": true,
+          "max_pages": null,
+        },
+        "method": "POST",
+        "url": "/api/suppliers/7/scrape",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 1,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [
+        {
+          "id": 7,
+          "path": "/api/suppliers/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+    },
+  },
+  "updateProduct": {
+    "result": {
+      "id": 7,
+      "path": "/api/supplier-products/9",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "name": "Citra 2",
+        },
+        "method": "PUT",
+        "url": "/api/supplier-products/9",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [
+        {
+          "id": 7,
+          "path": "/api/supplier-products",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 0,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [],
+    },
+  },
+  "updateSupplier": {
+    "result": {
+      "id": 7,
+      "path": "/api/suppliers/7",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": {
+          "name": "Maroma 2",
+        },
+        "method": "PUT",
+        "url": "/api/suppliers/7",
+      },
+    ],
+    "state": {
+      "error": null,
+      "loading": false,
+      "products": [],
+      "scraperLogs": [],
+      "selectedSupplier": {
+        "id": 7,
+        "path": "/api/suppliers/7",
+        "pending_review_count": 1,
+        "total": 12,
+        "unmatched_count": 3,
+      },
+      "stats": {
+        "activeSuppliers": 0,
+        "pendingReview": 1,
+        "totalProducts": 12,
+        "totalSuppliers": 1,
+        "unmatchedProducts": 3,
+      },
+      "suppliers": [
+        {
+          "id": 7,
+          "path": "/api/suppliers/7",
+          "pending_review_count": 1,
+          "total": 12,
+          "unmatched_count": 3,
+        },
+      ],
+    },
+  },
+}
+`;

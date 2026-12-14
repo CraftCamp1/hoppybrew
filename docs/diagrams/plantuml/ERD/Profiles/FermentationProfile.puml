@@ -1,0 +1,10 @@
+@startuml
+class "FermentationProfile" as FermentationProfile {
+    + id : uuid
+    --
+    name : string
+    fermentation_steps : List[FermentationStep] /' Fermentation Step id '/
+}
+
+
+@enduml

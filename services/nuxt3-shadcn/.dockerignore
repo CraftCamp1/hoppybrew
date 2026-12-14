@@ -1,0 +1,65 @@
+# =============================================================================
+# HoppyBrew Frontend .dockerignore
+# =============================================================================
+
+# Dependencies (installed fresh in container)
+node_modules/
+
+# Build output (rebuilt in container)
+.output/
+.nuxt/
+dist/
+
+# Environment files
+.env
+*.env
+.env.*
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# IDE and editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs.log.*
+logs/
+nohup.out
+
+# Test and coverage
+coverage/
+.nyc_output/
+*.test.ts
+*.spec.ts
+__tests__/
+tests/
+
+# Documentation (not needed in production)
+*.md
+!README.md
+
+# Backup files
+*.backup
+*.bak
+*.old
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local databases, backups and dumps never belong in a build context
+*.db
+*.sqlite
+*.sqlite3
+backups/
+dumps/
+*.sql
+*.sql.gz
+*.dump

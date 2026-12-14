@@ -1,0 +1,126 @@
+HoppyBrew
+=========
+
+HoppyBrew is licensed under the GNU Affero General Public License, version 3
+or (at your option) any later version (AGPL-3.0-or-later). See LICENSE.txt for
+the license text and the copyright notice.
+
+HoppyBrew is distributed as source code (this repository) and as one container
+image (the API and the built web app together). Both include, or are built
+from, third-party software under its own license. This file names the
+components whose licenses ask for a notice or are not permissive, and the
+material in this repository whose status is still open. It does not list every
+dependency: the complete, versioned list is in the CycloneDX SBOMs attached to
+each GitHub Release (sbom-frontend.cdx.json, sbom-backend.cdx.json and
+sbom-image.cdx.json), written by scripts/licenses/ and checked against
+scripts/licenses/policy.json on every dependency change and every release.
+
+Last reviewed: 13 December 2026, against VERSION 1.1.1 (529 frontend packages,
+61 backend distributions; no dependency outside the policy).
+
+
+1. Bundled into the web app (frontend)
+--------------------------------------
+
+The web app is built with Vue, Nuxt, radix-vue, shadcn-vue components,
+Tailwind CSS, VueUse, TanStack Table, axios and others, almost all under the
+MIT License. Components with other terms:
+
+Apache ECharts (npm "echarts")
+  Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+  Draws the fermentation chart and the fermentation profile's temperature
+  chart; the parts used are compiled into the web app. Its NOTICE reads:
+
+    Apache ECharts
+    Copyright 2017-2026 The Apache Software Foundation
+
+    This product includes software developed at
+    The Apache Software Foundation (https://www.apache.org/).
+
+  ECharts embeds code from d3.js (Copyright 2010-2016 Mike Bostock),
+  BSD 3-Clause License, https://github.com/d3/d3/blob/main/LICENSE
+
+ZRender (npm "zrender", the renderer under ECharts)
+  Copyright (c) 2017, Baidu Inc. BSD 3-Clause License,
+  https://github.com/ecomfe/zrender/blob/master/LICENSE
+
+tslib (npm "tslib", helpers used by ECharts and ZRender)
+  Copyright (c) Microsoft Corporation. 0BSD License,
+  https://github.com/microsoft/tslib/blob/main/LICENSE.txt
+
+Material Design Icons (npm "@iconify-json/mdi")
+  Copyright Pictogrammers. Apache License 2.0,
+  https://github.com/Templarian/MaterialDesign/blob/master/LICENSE
+  Some of its icons are compiled into the web app.
+
+Lucide icons (npm "@iconify-json/lucide")
+  Copyright Lucide Contributors (icons derived from Feather, copyright
+  Cole Bemis). ISC License, https://lucide.dev/license
+  Some of its icons are compiled into the web app.
+
+Build-time only (part of the Nuxt build and dev-server toolchain, not served
+to browsers):
+  caniuse-lite (browser support data from caniuse.com, by Alexis Deveria;
+  CC-BY-4.0), lightningcss (MPL-2.0, used unmodified), node-forge
+  (BSD-3-Clause OR GPL-2.0, used under BSD-3-Clause), and glob, minimatch,
+  lru-cache, minipass, path-scurry, graceful-fs, sax, tar and
+  @isaacs/nonrecursive-glob-match (Blue Oak Model License 1.0.0).
+
+
+2. Shipped in the container image (backend)
+-------------------------------------------
+
+The API is built with FastAPI, Starlette, SQLAlchemy, Alembic, Pydantic,
+Uvicorn and others, almost all under the MIT, BSD or Apache-2.0 licenses.
+Components with other terms:
+
+psycopg (PostgreSQL driver)
+  Copyright The Psycopg Team. GNU Lesser General Public License v3.0.
+  Used unmodified, as a separately installed library; its source code is at
+  https://github.com/psycopg/psycopg. You may replace it with a modified
+  version in your own image.
+
+certifi (CA certificate bundle)
+  Mozilla Public License 2.0, used unmodified.
+  Source: https://github.com/certifi/python-certifi
+
+Pillow (image handling)
+  Copyright 1997-2011 Secret Labs AB, 1995-2011 Fredrik Lundh and
+  contributors, 2010 Jeffrey A. Clark and contributors.
+  MIT-CMU License, https://github.com/python-pillow/Pillow/blob/main/LICENSE
+
+typing_extensions, defusedxml
+  Python Software Foundation License 2.0.
+
+greenlet
+  MIT AND PSF-2.0.
+
+email-validator
+  The Unlicense (public domain dedication).
+
+Base operating system
+  The image is based on the official python:3.12.8-slim image (Debian). Its
+  operating-system packages are under their own licenses, several of them
+  GPL or LGPL. They are unmodified Debian packages; sbom-image.cdx.json lists
+  each one with its version, and the corresponding source code is available
+  from Debian (https://sources.debian.org, https://snapshot.debian.org).
+
+
+3. Content in this repository
+-----------------------------
+
+None of the following is copied into the container image; it is in the
+source tree.
+
+Contributor Covenant (CODE_OF_CONDUCT.md)
+  Adapted from the Contributor Covenant, version 2.1, by the Organization for
+  Ethical Source, licensed under CC-BY-4.0,
+  https://www.contributor-covenant.org/version/2/1/code_of_conduct.html
+
+
+4. Names
+--------
+
+Brewfather, BeerXML, BJCP and other product and organisation names
+are used only to describe compatibility or sources. They belong to their
+owners, and HoppyBrew is not affiliated with or endorsed by them.

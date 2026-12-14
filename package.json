@@ -1,0 +1,13 @@
+{
+  "name": "hoppybrew",
+  "version": "2.0.0",
+  "license": "AGPL-3.0-or-later",
+  "description": "Homebrewing recipe management and brewing assistant",
+  "private": true,
+  "devDependencies": {
+    "@nuxt/kit": "^3.11.2",
+    "@nuxt/types": "^2.17.3",
+    "@nuxt/typescript-build": "^3.0.2",
+    "typescript": "^5.4.5"
+  }
+}

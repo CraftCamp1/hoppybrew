@@ -1,0 +1,9 @@
+# Links shown on the "New issue" page next to the templates (#358).
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/hoppybrew/hoppybrew/security/advisories/new
+    about: Exploitable problems go here, not in a public issue. See SECURITY.md.
+  - name: Getting help
+    url: https://github.com/hoppybrew/hoppybrew/blob/main/SUPPORT.md
+    about: Where to look first, and what to include when you ask.

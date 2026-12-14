@@ -1,0 +1,398 @@
+{
+  "_type": "Brewfather_Export_User_1",
+  "_version": "3.0.0",
+  "_timestamp": 1765000000000,
+  "data": {
+    "inventory": {
+      "fermentables": [
+        {
+          "_id": "fx0000000000000000000001",
+          "_rev": "f1rev",
+          "_timestamp_ms": 1760000000000,
+          "name": "Pilsner Malt",
+          "type": "Grain",
+          "grainCategory": "Base",
+          "supplier": "Weyermann",
+          "origin": "Germany",
+          "color": 3.5,
+          "lovibond": 1.8,
+          "potential": 1.037,
+          "potentialPercentage": 80.5,
+          "moisture": 4.5,
+          "protein": 10.5,
+          "diastaticPower": 250,
+          "maxInBatch": 100,
+          "notFermentable": false,
+          "inventory": 12.5,
+          "costPerAmount": 1.9,
+          "unit": "kg",
+          "bestBeforeDate": 1790000000000,
+          "manufacturingDate": 1755000000000,
+          "userNotes": "Sack 1"
+        },
+        {
+          "_id": "fx0000000000000000000002",
+          "_rev": "f2rev",
+          "name": "Pilsner Malt",
+          "type": "Grain",
+          "grainCategory": "Base",
+          "supplier": "Viking Malt",
+          "origin": "Finland",
+          "color": 3.8,
+          "potential": 1.037,
+          "potentialPercentage": 80,
+          "inventory": 4,
+          "costPerAmount": 1.6,
+          "unit": "kg",
+          "userNotes": "Second lot, different maltster"
+        },
+        {
+          "_id": "fx0000000000000000000003",
+          "_rev": "f3rev",
+          "name": "Carapils",
+          "type": "Grain",
+          "grainCategory": "Crystal/Caramel",
+          "supplier": "Weyermann",
+          "color": 4,
+          "potential": 1.033,
+          "potentialPercentage": 72,
+          "inventory": 0,
+          "costPerAmount": 2.4,
+          "unit": "kg"
+        }
+      ],
+      "hops": [
+        {
+          "_id": "hx0000000000000000000001",
+          "_rev": "h1rev",
+          "name": "Saaz",
+          "type": "Pellet",
+          "usage": "Aroma",
+          "origin": "Czech Republic",
+          "alpha": 3.5,
+          "beta": 4,
+          "oil": 0.6,
+          "hsi": 0.45,
+          "year": 2025,
+          "inventory": 250,
+          "costPerAmount": 0.05,
+          "unit": "g"
+        },
+        {
+          "_id": "hx0000000000000000000002",
+          "_rev": "h2rev",
+          "name": "Magnum",
+          "type": "Pellet",
+          "usage": "Bittering",
+          "origin": "Germany",
+          "alpha": 12.5,
+          "inventory": 80,
+          "costPerAmount": 0.04,
+          "unit": "g"
+        }
+      ],
+      "yeasts": [
+        {
+          "_id": "yx0000000000000000000001",
+          "_rev": "y1rev",
+          "name": "SafLager W-34/70",
+          "productId": "W-34/70",
+          "laboratory": "Fermentis",
+          "type": "Lager",
+          "form": "Dry",
+          "attenuation": 83,
+          "minAttenuation": 80,
+          "maxAttenuation": 84,
+          "minTemp": 9,
+          "maxTemp": 22,
+          "flocculation": "High",
+          "maxAbv": 11,
+          "inventory": 3,
+          "costPerAmount": 5.2,
+          "unit": "pkg"
+        }
+      ],
+      "miscs": [
+        {
+          "_id": "mx0000000000000000000001",
+          "_rev": "m1rev",
+          "name": "Calcium Chloride",
+          "type": "Water Agent",
+          "use": "Mash",
+          "unit": "g",
+          "amount": 4,
+          "inventory": 450,
+          "costPerAmount": 0.01
+        },
+        {
+          "_id": "mx0000000000000000000002",
+          "_rev": "m2rev",
+          "name": "Whirlfloc",
+          "type": "Fining",
+          "use": "Boil",
+          "unit": "items",
+          "inventory": 0
+        }
+      ]
+    },
+    "profiles": {},
+    "recipes": [
+      {
+        "_id": "rx0000000000000000000001",
+        "_rev": "r1rev",
+        "_type": "recipe",
+        "_versionNumber": 3,
+        "name": "Bohemian Pils",
+        "type": "All Grain",
+        "author": "Brewer",
+        "batchSize": 23,
+        "boilSize": 29.5,
+        "boilTime": 90,
+        "efficiency": 72,
+        "og": 1.048,
+        "fg": 1.011,
+        "fgEstimated": 1.011,
+        "color": 7.2,
+        "ibu": 38,
+        "ibuFormula": "tinseth",
+        "abv": 4.9,
+        "primaryTemp": 10,
+        "img": "users/u000/images/recipes/rx0000000000000000000001/i000.jpeg",
+        "equipment": {
+          "name": "Brewster Beacon 70L",
+          "batchSize": 23,
+          "boilSize": 29.5,
+          "boilTime": 90,
+          "mashTunVolume": 70,
+          "mashTunDeadSpace": 1.5,
+          "trubChillerLoss": 2,
+          "evaporationRate": 12,
+          "hopUtilization": 1,
+          "calcBoilVolume": true,
+          "brewhouseEfficiency": 72,
+          "mashEfficiency": 80
+        },
+        "mash": {
+          "name": "Pils Step Mash",
+          "steps": [
+            {"name": "Protein rest", "type": "Temperature", "stepTime": 15, "stepTemp": 52, "rampTime": 0},
+            {"name": "Saccharification", "type": "Temperature", "stepTime": 60, "stepTemp": 64, "rampTime": 10},
+            {"name": "Mash out", "type": "Temperature", "stepTime": 10, "stepTemp": 78, "rampTime": 10}
+          ]
+        },
+        "fermentation": {
+          "name": "Lager",
+          "steps": [
+            {"type": "Primary", "stepTemp": 10, "stepTime": 14},
+            {"type": "Conditioning", "stepTemp": 2, "stepTime": 28, "ramp": 3}
+          ]
+        },
+        "water": {
+          "source": {"name": "Tap", "calcium": 35, "magnesium": 8, "sodium": 12, "chloride": 20, "sulfate": 25, "bicarbonate": 120, "ph": 7.6},
+          "target": {"name": "Pilsen", "calcium": 10, "magnesium": 3, "sodium": 3, "chloride": 5, "sulfate": 5, "bicarbonate": 15}
+        },
+        "style": {
+          "name": "Czech Premium Pale Lager",
+          "category": "Czech Lager",
+          "categoryNumber": 3,
+          "styleLetter": "B",
+          "styleGuide": "BJCP 2021",
+          "type": "Lager",
+          "ogMin": 1.044,
+          "ogMax": 1.06,
+          "fgMin": 1.013,
+          "fgMax": 1.017,
+          "ibuMin": 30,
+          "ibuMax": 45,
+          "abvMin": 4.2,
+          "abvMax": 5.8
+        },
+        "fermentables": [
+          {"_id": "default", "_parent": "fx0000000000000000000001", "name": "Pilsner Malt", "type": "Grain", "supplier": "Weyermann", "amount": 4.6, "color": 3.5, "potentialPercentage": 80.5},
+          {"_id": "default", "_parent": "fx0000000000000000000003", "name": "Carapils", "type": "Grain", "supplier": "Weyermann", "amount": 0.25, "color": 4}
+        ],
+        "hops": [
+          {"_parent": "hx0000000000000000000002", "name": "Magnum", "type": "Pellet", "usage": "Bittering", "alpha": 12.5, "amount": 15, "use": "Boil", "time": 60},
+          {"_parent": "hx0000000000000000000001", "name": "Saaz", "type": "Pellet", "usage": "Aroma", "alpha": 3.5, "amount": 60, "use": "Boil", "time": 15}
+        ],
+        "yeasts": [
+          {"_parent": "yx0000000000000000000001", "name": "SafLager W-34/70", "productId": "W-34/70", "laboratory": "Fermentis", "type": "Lager", "form": "Dry", "amount": 2, "attenuation": 83}
+        ],
+        "miscs": [
+          {"_parent": "mx0000000000000000000001", "name": "Calcium Chloride", "type": "Water Agent", "use": "Mash", "amount": 4, "unit": "g"}
+        ]
+      },
+      {
+        "_id": "rx0000000000000000000002",
+        "_rev": "r2rev",
+        "_type": "recipe",
+        "_versionNumber": 1,
+        "name": "Saaz SMaSH",
+        "type": "All Grain",
+        "author": "Brewer",
+        "batchSize": 23,
+        "boilSize": 28,
+        "boilTime": 60,
+        "efficiency": 72,
+        "og": 1.05,
+        "fg": 1.01,
+        "abv": 5.2,
+        "equipment": {
+          "name": "Brewster Beacon 70L",
+          "batchSize": 23,
+          "boilSize": 28,
+          "boilTime": 60,
+          "mashTunVolume": 70,
+          "mashTunDeadSpace": 1.5,
+          "trubChillerLoss": 2,
+          "evaporationRate": 12,
+          "hopUtilization": 1,
+          "calcBoilVolume": true,
+          "brewhouseEfficiency": 70,
+          "mashEfficiency": 78
+        },
+        "fermentables": [
+          {"_parent": "fx0000000000000000000002", "name": "Pilsner Malt", "type": "Grain", "supplier": "Viking Malt", "amount": 5}
+        ],
+        "hops": [
+          {"_parent": "hx0000000000000000000001", "name": "Saaz", "type": "Pellet", "alpha": 3.5, "amount": 100, "use": "Boil", "time": 30}
+        ],
+        "yeasts": [],
+        "miscs": []
+      }
+    ],
+    "batches": [
+      {
+        "_id": "bx0000000000000000000001",
+        "_rev": "b1rev",
+        "_type": "batch",
+        "_created": 1757000000000,
+        "name": "Batch",
+        "batchNo": 41,
+        "status": "Completed",
+        "brewer": "Brewer",
+        "brewDate": 1757500000000,
+        "fermentationStartDate": 1757500000000,
+        "bottlingDate": 1760000000000,
+        "measuredOg": 1.049,
+        "measuredFg": 1.012,
+        "measuredAbv": 4.86,
+        "measuredBatchSize": 22,
+        "measuredEfficiency": 71,
+        "estimatedOg": 1.048,
+        "estimatedFg": 1.011,
+        "estimatedIbu": 38,
+        "estimatedColor": 7.2,
+        "carbonationType": "Keg",
+        "carbonationForce": 2.4,
+        "batchNotes": "Clean ferment",
+        "tasteNotes": "Crisp",
+        "tasteRating": 4,
+        "measurements": [],
+        "events": [],
+        "devices": [],
+        "boilSteps": [],
+        "recipe": {
+          "_id": "rx0000000000000000000001",
+          "name": "Bohemian Pils",
+          "author": "Brewer",
+          "type": "All Grain",
+          "batchSize": 23,
+          "boilSize": 29.5,
+          "boilTime": 90,
+          "efficiency": 72,
+          "og": 1.048,
+          "fg": 1.011,
+          "abv": 4.9,
+          "equipment": {
+            "name": "Brewster Beacon 70L",
+            "mashTunVolume": 70,
+            "mashTunDeadSpace": 1.5,
+            "trubChillerLoss": 2,
+            "evaporationRate": 12,
+            "hopUtilization": 1,
+            "calcBoilVolume": true,
+            "brewhouseEfficiency": 72,
+            "mashEfficiency": 80
+          },
+          "mash": {
+            "name": "Pils Step Mash",
+            "steps": [
+              {"name": "Protein rest", "type": "Temperature", "stepTime": 15, "stepTemp": 52, "rampTime": 0},
+              {"name": "Saccharification", "type": "Temperature", "stepTime": 60, "stepTemp": 64, "rampTime": 10},
+              {"name": "Mash out", "type": "Temperature", "stepTime": 10, "stepTemp": 78, "rampTime": 10}
+            ]
+          },
+          "fermentation": {
+            "name": "Lager",
+            "steps": [
+              {"type": "Primary", "stepTemp": 10, "stepTime": 14},
+              {"type": "Conditioning", "stepTemp": 2, "stepTime": 28, "ramp": 3}
+            ]
+          },
+          "water": {
+            "source": {"name": "Tap", "calcium": 35, "bicarbonate": 120},
+            "target": {"name": "Pilsen", "calcium": 10, "bicarbonate": 15}
+          },
+          "style": {"name": "Czech Premium Pale Lager", "category": "Czech Lager", "styleGuide": "BJCP 2021"},
+          "fermentables": [
+            {"_parent": "fx0000000000000000000001", "name": "Pilsner Malt", "amount": 4.6}
+          ],
+          "hops": [
+            {"_parent": "hx0000000000000000000002", "name": "Magnum", "alpha": 12.5, "amount": 15, "use": "Boil", "time": 60},
+            {"_parent": "hx0000000000000000000001", "name": "Saaz", "alpha": 3.5, "amount": 60, "use": "Boil", "time": 15}
+          ],
+          "yeasts": [
+            {"_parent": "yx0000000000000000000001", "name": "SafLager W-34/70", "laboratory": "Fermentis", "type": "Lager", "form": "Dry", "amount": 2}
+          ],
+          "miscs": []
+        },
+        "batchFermentables": [
+          {"_parent": "fx0000000000000000000001", "name": "Pilsner Malt", "amount": 4.6, "inventoryUnit": "kg", "removedFromInventory": true}
+        ],
+        "batchHops": [
+          {"_parent": "hx0000000000000000000002", "name": "Magnum", "amount": 15, "inventoryUnit": "g", "removedFromInventory": true},
+          {"_parent": "hx0000000000000000000001", "name": "Saaz", "amount": 60, "inventoryUnit": "g", "removedFromInventory": true}
+        ],
+        "batchYeasts": [
+          {"_parent": "yx0000000000000000000001", "name": "SafLager W-34/70", "amount": 2, "inventoryUnit": "pkg", "removedFromInventory": true}
+        ],
+        "batchMiscs": [
+          {"_parent": "mx0000000000000000000001", "name": "Calcium Chloride", "amount": 4, "inventoryUnit": "g", "removedFromInventory": false}
+        ]
+      },
+      {
+        "_id": "bx0000000000000000000002",
+        "_rev": "b2rev",
+        "_type": "batch",
+        "_created": 1764000000000,
+        "name": "Batch",
+        "batchNo": 42,
+        "status": "Planning",
+        "brewer": "Brewer",
+        "recipe": {
+          "_id": "rx0000000000000000000002",
+          "name": "Saaz SMaSH",
+          "author": "Brewer",
+          "batchSize": 23,
+          "boilSize": 28,
+          "boilTime": 60,
+          "fermentables": [
+            {"_parent": "fx0000000000000000000002", "name": "Pilsner Malt", "amount": 5}
+          ],
+          "hops": [
+            {"_parent": "hx0000000000000000000001", "name": "Saaz", "alpha": 3.5, "amount": 100, "use": "Boil", "time": 30}
+          ],
+          "yeasts": [],
+          "miscs": []
+        },
+        "batchFermentables": [
+          {"_parent": "fx0000000000000000000002", "name": "Pilsner Malt", "amount": 5, "inventoryUnit": "kg", "removedFromInventory": false}
+        ],
+        "batchHops": [],
+        "batchYeasts": [],
+        "batchMiscs": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+<script setup lang="ts">
+/**
+ * The recipe page's top bar: back to the list, Cancel / Save while editing,
+ * and otherwise the actions menu. Extracted from pages/recipes/[id]/index.vue
+ * (#66); the page holds the mode and runs the actions.
+ */
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+
+defineProps<{
+  isEditMode: boolean
+  isSnapshot: boolean
+  /**
+   * May this user change the recipe? A viewer may not (#638): the API
+   * refuses every action in the menu, so there is no menu.
+   */
+  canWrite: boolean
+}>()
+const emit = defineEmits<{
+  'toggle-mode': []
+  save: []
+  'start-batch': []
+  clone: []
+  scale: []
+  delete: []
+}>()
+</script>
+
+<template>
+  <div
+    class="flex flex-row justify-between items-center gap-4 bg-card rounded-lg border border-border p-4">
+    <div class="flex items-center gap-2 min-w-0">
+      <nuxt-link
+to="/recipes"
+        class="text-muted-foreground hover:text-foreground flex items-center transition-colors pointer-coarse:min-h-10">
+        <Icon name="lucide:chevron-left" class="h-4 w-4 mr-1" />
+        Back to Recipes
+      </nuxt-link>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- EDIT MODE: explicit Cancel / Save controls stay visible -->
+      <template v-if="isEditMode">
+        <Button variant="outline" size="sm" @click="emit('toggle-mode')">
+          <Icon name="lucide:x" class="h-4 w-4 mr-2" />
+          Cancel
+        </Button>
+        <Button size="sm" class="bg-green-600 hover:bg-green-700" @click="emit('save')">
+          <Icon name="lucide:save" class="h-4 w-4 mr-2" />
+          Save
+        </Button>
+      </template>
+
+      <!-- VIEW MODE: all actions consolidated into a single three-dot menu,
+           for a brewer or an admin only: each of them writes (#638) -->
+      <DropdownMenu v-else-if="canWrite">
+        <DropdownMenuTrigger as-child>
+          <Button variant="ghost" size="icon" title="Recipe actions" data-testid="recipe-actions-menu">
+            <Icon name="mdi:dots-vertical" class="h-5 w-5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" class="w-56">
+          <DropdownMenuLabel>Recipe Actions</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <!-- A snapshot is brewed already; a new batch starts from the
+               recipe it came from, linked in the banner (#552). -->
+          <template v-if="!isSnapshot">
+            <DropdownMenuItem data-testid="start-batch-action" @click="emit('start-batch')">
+              <Icon name="lucide:play" class="mr-2 h-4 w-4" />
+              Start Batch
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem data-testid="edit-recipe-action" @click="emit('toggle-mode')">
+              <Icon name="lucide:edit" class="mr-2 h-4 w-4" />
+              Edit
+            </DropdownMenuItem>
+          </template>
+          <DropdownMenuItem data-testid="clone-recipe-action" @click="emit('clone')">
+            <Icon name="lucide:copy" class="mr-2 h-4 w-4" />
+            Clone
+          </DropdownMenuItem>
+          <DropdownMenuItem data-testid="scale-recipe-action" @click="emit('scale')">
+            <Icon name="lucide:scaling" class="mr-2 h-4 w-4" />
+            Scale to another batch size
+          </DropdownMenuItem>
+          <!-- A snapshot goes when its batch is deleted, not before. -->
+          <template v-if="!isSnapshot">
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              data-testid="delete-recipe-action"
+              class="text-destructive focus:text-destructive"
+              @click="emit('delete')"
+            >
+              <Icon name="lucide:trash-2" class="mr-2 h-4 w-4" />
+              Delete
+            </DropdownMenuItem>
+          </template>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  </div>
+</template>

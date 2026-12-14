@@ -1,0 +1,119 @@
+name: License Check
+
+# Dependency license gate and SBOM (#359). Every dependency the app ships --
+# the frontend's production tree and the backend's installed requirements --
+# must carry a license in scripts/licenses/policy.json, or be a named
+# exception there with a reason and the issue that decides it. Each job also
+# writes a CycloneDX SBOM, uploaded as an artefact.
+#
+# Its own workflow, run only when a dependency or the policy changes, so the
+# other gates neither wait for it nor change meaning because of it.
+#
+# Runners: GitHub-hosted `ubuntu-latest` unless the repository variables
+# HB_RUNNER / HB_RUNNER_PINNED name others (see the header of
+# pr-validation.yml); like the rest it uses no GitHub cache service.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - services/nuxt3-shadcn/package.json
+      - services/nuxt3-shadcn/yarn.lock
+      - services/backend/requirements.txt
+      - scripts/licenses/**
+      - .github/workflows/license-check.yml
+  push:
+    branches: [main]
+    paths:
+      - services/nuxt3-shadcn/package.json
+      - services/nuxt3-shadcn/yarn.lock
+      - services/backend/requirements.txt
+      - scripts/licenses/**
+      - .github/workflows/license-check.yml
+  workflow_dispatch:
+
+concurrency:
+  group: licenses-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Node's default heap is about 2 GB on runners with less detected memory
+  # (a self-hosted runner ran out of heap in vue-tsc on #648); the frontend jobs need more.
+  NODE_OPTIONS: "--max-old-space-size=4096"
+
+jobs:
+  frontend:
+    name: Frontend licenses
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER || '"ubuntu-latest"') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      # Production dependencies only: devDependencies are build tools and are
+      # not shipped. --ignore-scripts: nothing needs to build to be read.
+      - name: Install production dependencies
+        working-directory: services/nuxt3-shadcn
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn@1.22.22
+          yarn install --frozen-lockfile --production --ignore-scripts
+
+      - name: Check licenses and write the SBOM
+        run: node scripts/licenses/check_frontend.mjs "$RUNNER_TEMP/sbom-frontend.cdx.json"
+
+      # An artefact is a convenience, not the check: a refused upload must
+      # not turn a passing license check red.
+      - name: Upload the SBOM
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-frontend
+          path: ${{ runner.temp }}/sbom-frontend.cdx.json
+          if-no-files-found: ignore
+
+  backend:
+    name: Backend licenses
+    # Pinned: setup-python (see the header of pr-validation.yml).
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # On a self-hosted runner the toolcache Python is shared by every job: a fresh
+      # virtualenv, so the check reads exactly requirements.txt and nothing
+      # another job left behind.
+      - name: Use a fresh virtualenv
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
+
+      - name: Install requirements
+        run: pip install -r services/backend/requirements.txt
+
+      - name: Check licenses and write the SBOM
+        run: python scripts/licenses/check_backend.py "$RUNNER_TEMP/sbom-backend.cdx.json"
+
+      # An artefact is a convenience, not the check: a refused upload must
+      # not turn a passing license check red.
+      - name: Upload the SBOM
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-backend
+          path: ${{ runner.temp }}/sbom-backend.cdx.json
+          if-no-files-found: ignore

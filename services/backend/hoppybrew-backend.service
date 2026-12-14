@@ -1,0 +1,48 @@
+[Unit]
+Description=HoppyBrew FastAPI Backend Service
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=notify
+User=hoppybrew
+Group=hoppybrew
+WorkingDirectory=/opt/hoppybrew/services/backend
+
+# Environment
+EnvironmentFile=/opt/hoppybrew/services/backend/.env
+Environment="PATH=/opt/hoppybrew/services/backend/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+
+# Uvicorn command
+ExecStart=/opt/hoppybrew/services/backend/.venv/bin/uvicorn main:app \
+    --host ${API_HOST} \
+    --port ${API_PORT} \
+    --log-level ${API_LOG_LEVEL} \
+    --no-access-log \
+    --proxy-headers \
+    --forwarded-allow-ips='*'
+
+# Process management
+Restart=on-failure
+RestartSec=5s
+StartLimitInterval=0
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/hoppybrew /var/lib/hoppybrew
+
+# Resource limits
+LimitNOFILE=65536
+MemoryMax=512M
+CPUQuota=200%
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hoppybrew-backend
+
+[Install]
+WantedBy=multi-user.target

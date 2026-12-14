@@ -1,0 +1,6 @@
+# What CI installs on top of requirements.txt. Not part of the image
+# (the Dockerfile reads requirements.txt only).
+#
+# pytest-xdist runs the suites in parallel workers in pr-validation.yml.
+pytest-xdist==3.9.0
+execnet==2.1.2

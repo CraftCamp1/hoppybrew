@@ -1,0 +1,15 @@
+{
+  "//": "ESLint ratchet baseline (#247). Written by `yarn lint:ratchet --update`; only ever lower it. `rules` is there to name the rule that grew when the check fails.",
+  "errors": 6,
+  "warnings": 143,
+  "rules": {
+    "@typescript-eslint/no-unused-vars": 3,
+    "dot-notation": 1,
+    "no-void": 5,
+    "vue/attribute-hyphenation": 4,
+    "vue/attributes-order": 37,
+    "vue/first-attribute-linebreak": 94,
+    "vue/one-component-per-file": 2,
+    "vue/v-on-event-hyphenation": 3
+  }
+}

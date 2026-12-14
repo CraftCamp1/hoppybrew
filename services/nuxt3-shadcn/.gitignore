@@ -1,0 +1,29 @@
+# Nuxt dev/build outputs
+.output
+.data
+.nuxt
+.nitro
+.cache
+# Anchored: only the build output at this directory's root, not any directory
+# that happens to be called dist, logs or coverage (#434).
+/dist
+
+# Node dependencies
+node_modules
+
+# Logs
+/logs
+*.log
+
+# Test coverage reports (vitest v8 output)
+/coverage
+
+# Misc
+.DS_Store
+.fleet
+.idea
+
+# Local env files
+.env
+.env.*
+!.env.example

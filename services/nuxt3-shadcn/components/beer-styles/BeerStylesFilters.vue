@@ -1,0 +1,77 @@
+<script setup lang="ts">
+/**
+ * The beer-style list's filter card: search, source, category, sort, the
+ * grid/table switch and Clear. Extracted from pages/beer-styles/index.vue
+ * (#66); each control is a `v-model` on the page's state. Built on the shared
+ * list-page toolbar (#122).
+ */
+import { Button } from '@/components/ui/button'
+import ListToolbar from '@/components/list/ListToolbar.vue'
+import ListViewToggle from '@/components/list/ListViewToggle.vue'
+import { GRID_AND_TABLE } from '@/components/list/listViewOptions'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import type { BeerStyleSortKey } from '@/composables/beerStyleList'
+import type { StyleGuidelineSource } from '~/types/beer-style'
+
+defineProps<{ sources: StyleGuidelineSource[]; categories: string[] }>()
+const search = defineModel<string>('search', { required: true })
+const source = defineModel<number | string | 'all'>('source', { required: true })
+const category = defineModel<string | 'all'>('category', { required: true })
+const sortBy = defineModel<BeerStyleSortKey>('sortBy', { required: true })
+const viewMode = defineModel<'grid' | 'table'>('viewMode', { required: true })
+const emit = defineEmits<{ clear: [] }>()
+</script>
+
+<template>
+  <!-- The shared list-page search/filter bar (#122) -->
+  <ListToolbar v-model:search="search" placeholder="Search styles...">
+    <!-- Source filter -->
+    <Select v-model="source">
+      <SelectTrigger class="w-full sm:w-[150px]" aria-label="Source">
+        <SelectValue placeholder="Source" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">All Sources</SelectItem>
+        <SelectItem v-for="s in sources" :key="s.id" :value="s.id">
+          {{ s.abbreviation || s.name }}
+        </SelectItem>
+      </SelectContent>
+    </Select>
+
+    <!-- Category filter -->
+    <Select v-model="category">
+      <SelectTrigger class="w-full sm:w-[180px]" aria-label="Category">
+        <SelectValue placeholder="Category" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">All Categories</SelectItem>
+        <SelectItem v-for="cat in categories" :key="cat" :value="cat">
+          {{ cat }}
+        </SelectItem>
+      </SelectContent>
+    </Select>
+
+    <!-- Sort by -->
+    <Select v-model="sortBy">
+      <SelectTrigger class="w-full sm:w-[120px]" aria-label="Sort by">
+        <SelectValue placeholder="Sort" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="name">Name</SelectItem>
+        <SelectItem value="abv">ABV</SelectItem>
+        <SelectItem value="ibu">IBU</SelectItem>
+        <SelectItem value="color">Color</SelectItem>
+      </SelectContent>
+    </Select>
+
+    <template #end>
+      <ListViewToggle v-model="viewMode" :options="GRID_AND_TABLE" />
+
+      <!-- Clear filters -->
+      <Button v-if="search || source !== 'all' || category !== 'all'" variant="ghost" size="sm" @click="emit('clear')">
+        <Icon name="lucide:x" class="w-4 h-4 mr-1" />
+        Clear
+      </Button>
+    </template>
+  </ListToolbar>
+</template>

@@ -1,0 +1,104 @@
+# =============================================================================
+# HoppyBrew Docker Compose - two containers: the app and its database
+# =============================================================================
+# `app` is the one-app image (./Dockerfile): FastAPI serves /api/** and the
+# built SPA on a single port, so there is one origin and no reverse-proxy
+# special case for /api (#377). `db` is Postgres 16.
+#
+# Needs a .env next to this file with at least SECRET_KEY and
+# DATABASE_PASSWORD; see .env.example / DEVELOPMENT_GUIDE.md.
+#
+#   docker compose up -d --build
+#   curl -s localhost:3010/health
+#   open http://localhost:3010/
+#
+# For the hot-reload loop (Nuxt dev server + uvicorn --reload, no rebuild per
+# edit) see DEVELOPMENT_GUIDE.md; this file builds the production image.
+# =============================================================================
+
+services:
+  app:
+    container_name: hoppybrew-app-1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Loopback only: the app is reached through a reverse proxy in production,
+    # and publishing on 0.0.0.0 would let any LAN host bypass the SSO
+    # perimeter in front of it (#215).
+    ports:
+      - 127.0.0.1:3010:8000
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_PORT=5432
+      # No CORS list: the browser calls /api on the page's own origin, so there
+      # is no cross-origin request to allow. CORS_ORIGINS stays available in
+      # .env for a split dev setup (browser on :3000, API on :8000).
+    volumes:
+      # Uploads are user data, not image content. Production binds a host path
+      # here instead; the path inside the container is the same either way.
+      - uploads:/home/app/uploads
+    networks:
+      - my-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+        reservations:
+          cpus: "0.25"
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  db:
+    container_name: hoppybrew-db-1
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=${DATABASE_USER:-postgres}
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD:?DATABASE_PASSWORD must be set}
+      - POSTGRES_DB=${DATABASE_NAME:-hoppybrew_db}
+    # No host port — the app reaches Postgres over `my-network` by service name.
+    # For host admin tooling use `docker compose exec db psql …` or a temporary
+    # `docker compose run --rm -p 127.0.0.1:55432:5432 db` (#215).
+    restart: always
+    networks:
+      - my-network
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+        reservations:
+          cpus: "0.5"
+          memory: 256M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# LibreTranslate used to run here to translate scraped supplier descriptions.
+# It is not deployed and the code treats it as optional: with LIBRETRANSLATE_URL
+# unset, supplier_products skips translation entirely (see
+# tests/test_endpoints/test_supplier_product_translation.py). Add it back with
+# its own compose override if you want translated descriptions.
+
+networks:
+  my-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  uploads:

@@ -1,0 +1,30 @@
+[MASTER]
+# Disable certain checks that are false positives or not relevant
+disable=
+    C0114,  # missing-module-docstring
+    C0115,  # missing-class-docstring
+    C0116,  # missing-function-docstring
+    R0903,  # too-few-public-methods (SQLAlchemy models)
+    E1102,  # not-callable (false positive for SQLAlchemy func.now())
+    E1101,  # no-member (false positive for dynamic modules)
+    E0611,  # no-name-in-module (false positive for database exports)
+    E1120,  # no-value-for-parameter (false positive for function signatures)
+    E1123,  # unexpected-keyword-arg (false positive for **kwargs)
+    E1121,  # too-many-function-args (false positive)
+    W0707,  # raise-missing-from (not always needed)
+    W0611,  # unused-import (handled by ruff)
+    C0411,  # wrong-import-order (handled by ruff)
+    C0412,  # ungrouped-imports (handled by ruff)
+    C0415,  # import-outside-toplevel (intentional for performance)
+
+[TYPECHECK]
+# Ignore errors in SQLAlchemy generated members
+generated-members=func.*,Column,Integer,String,Float,DateTime,ForeignKey,Text,Boolean,JSON,Enum,relationship,backref
+ignored-classes=sqlalchemy.orm.session.Session,scoped_session,alembic.context
+
+[FORMAT]
+max-line-length=120
+
+[DESIGN]
+max-args=10
+max-attributes=20

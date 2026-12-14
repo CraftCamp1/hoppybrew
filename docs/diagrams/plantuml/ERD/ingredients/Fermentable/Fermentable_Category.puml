@@ -1,0 +1,18 @@
+@startuml
+enum "Fermentable_Category" {
+    Base
+    Base_6_Row
+    Base_Maris_Otter
+    Base_Munich
+    Base_Pilsner
+    Base_Wheat
+    Base_Vienna
+    Crystal_Caramel
+    Roasted
+    Acidulated
+    ..Relation..
+    {static} Fermentable : uuid
+}
+
+Grain -- Fermentable_Category
+@enduml

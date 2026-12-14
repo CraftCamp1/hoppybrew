@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://shop.example/</loc><priority>1.0</priority></url>
+  <url>
+    <loc>https://shop.example/malt/example-pale-malt-5kg</loc>
+    <lastmod>2026-12-01</lastmod>
+    <image:image><image:loc>https://shop.example/img/pale-malt.jpg</image:loc><image:title>Example Pale Malt 5 kg</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://shop.example/hops/example-citra-pellets-100g</loc>
+    <lastmod>2026-12-01</lastmod>
+    <image:image><image:loc>https://shop.example/img/citra.jpg</image:loc></image:image>
+  </url>
+  <url><loc>https://shop.example/product/gift-card</loc></url>
+</urlset>

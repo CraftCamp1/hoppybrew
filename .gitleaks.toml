@@ -1,0 +1,16 @@
+# gitleaks configuration for the secret scan (.github/workflows/secret-scan.yml).
+# Default rules, plus an allowlist for dummy credentials used only by tests.
+# A `gitleaks:allow` comment can't clear a line that an earlier commit in the
+# same pull request added (the scan covers every commit in base..head), so the
+# test password literal is allowed here instead. Keep this list to values that
+# are obviously fake.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Dummy password used by backend tests"
+regexes = ['''^pw-123456789$''']
+
+[[allowlists]]
+description = "Marker string a backend test checks never appears in a response"
+regexes = ['''^secret-internal-column-xyz-42$''']

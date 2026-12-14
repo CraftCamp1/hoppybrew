@@ -1,0 +1,78 @@
+# =============================================================================
+# HoppyBrew Backend .dockerignore
+# =============================================================================
+
+# Environment files
+.env
+*.env
+.env.*
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Database files (SQLite for dev/test)
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs.log.*
+logs/
+nohup.out
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+reports/
+test.db
+
+# IDE and editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Uploads and data (mounted as volumes)
+uploads/
+
+# Alembic (keep for migrations)
+# alembic/
+
+# Backups and database dumps (may hold user data); the two legacy
+# hand-written migration scripts stay in.
+backups/
+dumps/
+*.sql
+!migrations/*.sql
+*.sql.gz
+*.dump
+*.pgdump
+coverage.xml
