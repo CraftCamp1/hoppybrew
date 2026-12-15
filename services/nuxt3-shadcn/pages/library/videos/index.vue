@@ -10,6 +10,7 @@
  * watch later, length, dates, sort, page) is in the URL; see
  * composables/useVideoBrowser.ts and composables/videoLibraryQuery.ts.
  */
+import { formatDate } from '@/lib/dates'
 import { computed, onMounted, ref } from 'vue'
 import { Icon } from '#components'
 import { Button } from '@/components/ui/button'
@@ -43,7 +44,7 @@ const empty = computed(() => !loadingOverview.value && (!overview.value.configur
 const syncing = computed(() => overview.value.sync.status === 'running')
 const lastSynced = computed(() => {
   const when = overview.value.sync.finished_at
-  return when ? new Date(when).toLocaleDateString() : ''
+  return formatDate(when, { empty: '' })
 })
 
 const activeSection = computed(() => overview.value.sections.find((s) => s.key === filters.value.section))

@@ -10,6 +10,7 @@ import { onRefused } from '@/composables/useApi'
 import { toCsv } from '@/lib/csv'
 import type { ScrapingSupplier, SupplierProduct } from '~/composables/useSupplierScraper'
 import { plural } from '~/lib/plural'
+import { formatDate } from '~/lib/dates'
 
 /**
  * What the table and grid need from useCurrency and useSupplierScraper to
@@ -74,7 +75,7 @@ export const productCategoryIconBackground = (category: string | undefined): str
 
 // Get stock status tooltip
 export const productStockTooltip = (product: SupplierProduct): string => {
-  const lastSeen = product.last_seen_at ? new Date(product.last_seen_at).toLocaleDateString() : 'Unknown'
+  const lastSeen = formatDate(product.last_seen_at, { empty: 'Unknown' })
   if (product.in_stock) {
     return `Product was in stock when last scraped (${lastSeen}). Check supplier website for current availability.`
   }
@@ -103,7 +104,7 @@ export const formatLastSeen = (dateStr?: string, now: Date = new Date()): string
   if (diffDays === 1) return 'Yesterday'
   if (diffDays < 7) return `${diffDays} days ago`
   if (diffDays < 30) return `${plural(Math.floor(diffDays / 7), 'week')} ago`
-  return date.toLocaleDateString()
+  return formatDate(date)
 }
 
 /**

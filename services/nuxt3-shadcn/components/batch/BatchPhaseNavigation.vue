@@ -76,6 +76,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatDate as formatAppDate } from '@/lib/dates'
 import { computed } from 'vue'
 import { Icon } from '#components'
 import type { Batch, BatchStatus, WorkflowHistoryEntry } from '@/composables/useBatches'
@@ -249,13 +250,10 @@ const progressWidth = computed(() => {
 const getPhaseDate = (phaseKey: BatchStatus) =>
   phaseStartDate(props.batchData, phaseKey, props.history)
 
+// The app's one date format, in the browser's locale (lib/dates).
 const formatDate = (date: string | Date | null) => {
   if (!date) return null
-  return new Date(date).toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  })
+  return formatAppDate(date, { empty: '' }) || null
 }
 
 // Null, not 0, when there is no record of when the phase started -- the

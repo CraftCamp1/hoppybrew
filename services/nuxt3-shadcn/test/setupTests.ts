@@ -11,6 +11,12 @@ import { useUsers as realUseUsers } from '@/composables/useUsers'
 import { useOwner as realUseOwner } from '@/composables/useOwner'
 import { useSidebar as realUseSidebar } from '@/composables/useSidebar'
 import { specGlobals } from './utils/specGlobals'
+import { setDefaultDateLocale } from '@/lib/dates'
+
+// The app shows dates in the browser's locale (lib/dates, 2.1.1). Specs run
+// as a British browser, so what they read does not depend on the machine's
+// LANG; a spec that wants another locale names it.
+setDefaultDateLocale('en-GB')
 
 // Nuxt auto-imports Vue's reactivity/lifecycle helpers; expose them as globals so
 // components/composables that use them bare (ref, computed, onMounted, ...) work

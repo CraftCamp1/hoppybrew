@@ -48,7 +48,9 @@ from modules.stock_ledger_service import (
     item_category_for_product,
 )
 
-# The rate a row with no ``vat_rate`` has: every row before 0091.
+# The rate a row with no ``vat_rate`` has: every row before 0091, and every
+# row ordered from the shopping list before 2.1.1 (since then a row leaving
+# the list gets the install's rate, ``modules/vat_setting.py``).
 LEGACY_VAT_RATE = Decimal("0.20")
 
 CENT = Decimal("0.01")

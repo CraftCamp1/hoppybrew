@@ -7,6 +7,7 @@ import { formatMoney } from '~/composables/orderTotals'
 import { productImageSrc } from '~/composables/productImage'
 import { errorMessage } from '~/lib/errors'
 import { withIds } from '~/lib/withIds'
+import { formatDate as formatAppDate } from '~/lib/dates'
 
 definePageMeta({ layout: 'default' })
 
@@ -236,7 +237,8 @@ const priorityConfig: Record<string, { label: string; badge: string }> = {
     urgent: { label: 'Urgent', badge: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' },
 }
 
-const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'
+// The app's one date format, in the browser's locale (lib/dates).
+const formatDate = (d?: string) => formatAppDate(d)
 const formatCurrency = (v?: number | null) => (v == null || isNaN(v) || v === 0) ? '–' : new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v)
 </script>
 

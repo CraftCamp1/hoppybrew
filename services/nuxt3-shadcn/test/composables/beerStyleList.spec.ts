@@ -29,6 +29,7 @@ import {
   styleSourceNameFor,
   type BeerStyleFilters,
 } from '@/composables/beerStyleList'
+import { formatShortDateTime } from '@/lib/dates'
 
 describe('beer-style colour', () => {
   it('maps SRM to a colour, rounded and clamped', () => {
@@ -298,6 +299,8 @@ describe('the refresh run', () => {
 
   it('formats its times, and nothing for none', () => {
     expect(formatBeerStyleRefreshTime(null)).toBe('')
-    expect(formatBeerStyleRefreshTime('2026-12-10T08:05:00Z')).toMatch(/^10 Dec(,| at)? \d{2}:05$/)
+    // The app's one format, in the browser's locale (lib/dates, 2.1.1).
+    expect(formatBeerStyleRefreshTime('2026-12-10T08:05:00Z')).toBe(formatShortDateTime('2026-12-10T08:05:00Z'))
+    expect(formatBeerStyleRefreshTime('2026-12-10T08:05:00Z')).toMatch(/^(10 Dec, \d{2}:05|Dec 10, \d{2}:05 [AP]M)$/)
   })
 })

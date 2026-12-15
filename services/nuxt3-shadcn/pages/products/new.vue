@@ -8,6 +8,7 @@ import { errorMessage } from '~/lib/errors'
 import type { SupplierProduct } from '~/composables/useSupplierScraper'
 import { PRODUCT_MALT_CATEGORY } from '~/composables/productCatalog'
 import { withIds } from '~/lib/withIds'
+import { currencyOptionLabel } from '~/composables/useCurrency'
 
 definePageMeta({
     layout: 'default',
@@ -22,8 +23,7 @@ const {
     createProduct,
 } = useSupplierScraper()
 
-// Currency options come from the single source of truth (useCurrency),
-// which is EUR-first and excludes USD per FRONTEND_ARCHITECTURE.md.
+// Currency options come from the single source of truth (useCurrency).
 const { supportedCurrencies } = useCurrency()
 
 // Form state
@@ -210,7 +210,7 @@ const handleCancel = () => {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem v-for="c in supportedCurrencies" :key="c.code" :value="c.code">
-                                        {{ c.code }} ({{ c.symbol }})
+                                        {{ currencyOptionLabel(c) }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>

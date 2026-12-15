@@ -11,7 +11,7 @@ import { formatShoppingListCurrency as formatCurrency, orderTotalIncVat } from '
 
 defineProps<{
     orderRef: string
-    info: { total: number; count: number; supplier_name?: string }
+    info: { total: number; gross?: number; count: number; supplier_name?: string }
     collapsed: boolean
 }>()
 
@@ -45,9 +45,9 @@ const emit = defineEmits<{ open: []; toggle: [event: Event] }>()
                     {{ info.count }} {{ info.count === 1 ? 'item' : 'items' }}
                 </Badge>
                 <!-- No cost on the order (a bulk order sends none): no "– incl. VAT" (#581) -->
-                <span v-if="orderTotalIncVat(info.total) != null" class="ml-auto text-sm font-medium">
-                    {{ formatCurrency(orderTotalIncVat(info.total)) }}
-                    <span class="text-xs font-normal text-muted-foreground ml-1">incl. VAT</span>
+                <span v-if="orderTotalIncVat(info) != null" class="ml-auto text-sm font-medium">
+                    {{ formatCurrency(orderTotalIncVat(info)) }}
+                    <span v-if="orderTotalIncVat(info) !== info.total" class="text-xs font-normal text-muted-foreground ml-1">incl. VAT</span>
                 </span>
                 <span v-else class="ml-auto" />
                 <Icon name="lucide:chevron-right" class="w-4 h-4 text-muted-foreground flex-shrink-0" />

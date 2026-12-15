@@ -212,7 +212,7 @@ describe('BatchConditioningPhase: the dated actions (T7c)', () => {
     expect(items).toHaveLength(2)
     // In the order they happen, not the order they arrived.
     expect(items[0].text()).toContain('Dry Hop')
-    expect(items[0].text()).toContain('06 Oct 2026')
+    expect(items[0].text()).toContain('6 Oct 2026')
     expect(items[1].text()).toContain('Cold Crash')
   })
 

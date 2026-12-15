@@ -11,6 +11,7 @@
  * every two seconds (for at most three minutes) and tells the page when it is
  * done so the sections reload.
  */
+import { formatDateTime } from '@/lib/dates'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Icon } from '#components'
 import { Button } from '@/components/ui/button'
@@ -142,7 +143,7 @@ const addChannel = async () => {
   }
 }
 
-const formatWhen = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString() : 'never')
+const formatWhen = (iso: string | null | undefined) => formatDateTime(iso, { empty: 'never' })
 </script>
 
 <template>

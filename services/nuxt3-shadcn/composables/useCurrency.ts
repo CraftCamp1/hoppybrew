@@ -36,10 +36,10 @@ interface ExchangeRatesResponse {
 
 // Supported currencies for display / entry.
 // This is the single source of truth for currency options across the app.
-// USD is intentionally excluded — the app is EUR-first per
-// FRONTEND_ARCHITECTURE.md ("European Standards": EUR (€) not USD ($)).
+// EUR first (the app's default); USD joined the list in 2.1.1.
 export const SUPPORTED_CURRENCIES = [
   { code: 'EUR', name: 'Euro', symbol: '€' },
+  { code: 'USD', name: 'US Dollar', symbol: '$' },
   { code: 'GBP', name: 'British Pound', symbol: '£' },
   { code: 'CZK', name: 'Czech Koruna', symbol: 'Kč' },
   { code: 'DKK', name: 'Danish Krone', symbol: 'kr' },
@@ -49,6 +49,13 @@ export const SUPPORTED_CURRENCIES = [
   { code: 'HUF', name: 'Hungarian Forint', symbol: 'Ft' },
   { code: 'CHF', name: 'Swiss Franc', symbol: 'CHF' },
 ]
+
+/**
+ * A currency as a picker lists it: "€ EUR", or just "CHF" for a currency
+ * whose symbol is its code (it read "CHF CHF").
+ */
+export const currencyOptionLabel = (c: { code: string; symbol: string }): string =>
+  c.symbol && c.symbol !== c.code ? `${c.symbol} ${c.code}` : c.code
 
 // State - shared across all components using this composable
 const exchangeRates = ref<Record<string, number>>({ ...DEFAULT_RATES })

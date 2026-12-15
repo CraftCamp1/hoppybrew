@@ -9,7 +9,7 @@
  */
 import { calendarDay } from '@/composables/calendarDay'
 import { useCurrency } from '@/composables/useCurrency'
-import { useFormatters } from '@/composables/useHelpers'
+import { formatDate, formatDateTime } from '@/lib/dates'
 import type {
   AdjustmentInput,
   CreateStockItem,
@@ -132,26 +132,14 @@ export const useStockCurrency = () => {
     formatStockCurrency(amount, currency, formatPrice)
 }
 
-/** The locale `useFormatters` formats dates in. */
-const STOCK_DATE_LOCALE = 'en-GB'
+// Dates as every page prints them (lib/dates, 2.1.1): the browser's locale,
+// the month as a word. #776 had pinned these to the batch pages' DD/MM/YYYY,
+// because an en-US browser showed MM/DD here beside DD/MM there; now both
+// follow the one formatter, so they agree in any locale.
+export const formatStockDate = (date?: string) => formatDate(date)
 
-// Dates as the batch pages print them (`useFormatters().formatDate`:
-// 22/11/2026). These used the browser's own locale, so an en-US browser showed
-// 11/22/2026 on the inventory pages beside DD/MM on the batch pages (#776).
-export const formatStockDate = (date?: string) => {
-  if (!date) return '–'
-  return useFormatters().formatDate(date)
-}
-
-/** "22/11/2026, 14:30": the date as above, then the time on a 24-hour clock. */
-export const formatStockDateTime = (date?: string) => {
-  if (!date) return '–'
-  const time = new Date(date).toLocaleTimeString(STOCK_DATE_LOCALE, {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-  return `${useFormatters().formatDate(date)}, ${time}`
-}
+/** "22 Nov 2026, 14:30" (en-GB): the date as above, then the time. */
+export const formatStockDateTime = (date?: string) => formatDateTime(date)
 
 // Forms
 

@@ -7,6 +7,7 @@
  * are in `stockCount.ts`.
  */
 import { formatCountDifference, formatCountNumber, type StockCountRow } from '@/composables/stockCount'
+import { formatDateTime } from '@/lib/dates'
 
 export const STOCK_COUNT_ROW_TONE: Record<StockCountRow['status'], string> = {
   uncounted: 'border-border',
@@ -33,7 +34,7 @@ export const formatCountChange = (row: { difference: number | null; unit: string
 
 /** When the unfinished count was last changed, for the Continue card. */
 export const stockCountDraftWhen = (stamp: string | undefined): string =>
-  stamp ? new Date(stamp).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : ''
+  formatDateTime(stamp, { empty: '' })
 
 export const STOCK_COUNT_UNITS = ['g', 'kg', 'oz', 'lb', 'ml', 'L', 'pcs', 'pkg']
 const UNIT_FOR_CATEGORY: Record<string, string> = { fermentable: 'kg', hop: 'g', yeast: 'pkg', misc: 'g' }

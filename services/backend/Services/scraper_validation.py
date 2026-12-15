@@ -78,7 +78,9 @@ class ScraperDataValidator:
     """
 
     # Valid currency codes
-    VALID_CURRENCIES = {"EUR", "CZK", "USD", "GBP", "PLN", "HUF", "CHF"}
+    VALID_CURRENCIES = {
+        "EUR", "CZK", "USD", "GBP", "PLN", "HUF", "CHF", "DKK", "SEK", "NOK"
+    }
 
     # Required fields for a valid product
     REQUIRED_FIELDS = ["name", "url", "category"]

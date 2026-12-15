@@ -12,6 +12,7 @@ import Sparkline from '@/components/dashboard/Sparkline.vue'
 import type { DashboardVessel } from '@/composables/useDashboardSummary'
 import { usePressureUnit } from '@/composables/usePressureUnit'
 import { formatPressureFromBar } from '~/lib/pressure'
+import { formatShortDate } from '@/lib/dates'
 
 const props = defineProps<{ vessel: DashboardVessel; now?: number; colorIndex?: number }>()
 
@@ -100,7 +101,7 @@ const nextStepText = computed(() => {
   const step = v.value.next_step
   if (!step?.name) return null
   if (!step.starts_at) return `Next: ${step.name}`
-  const day = new Date(step.starts_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+  const day = formatShortDate(step.starts_at)
   return `Next: ${step.name} · ${day}`
 })
 </script>

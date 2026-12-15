@@ -14,6 +14,7 @@
  * stamps make chapters) because a list someone wrote by hand is still useful
  * to click even when YouTube itself would not draw it on the progress bar.
  */
+import { formatDate } from '@/lib/dates'
 
 export interface Chapter {
   seconds: number
@@ -130,15 +131,6 @@ export const formatViews = (count: number | null | undefined): string => {
   return `${compact} views`
 }
 
-/** `2022-03-01T17:00:00Z` -> `"1 Mar 2022"`. */
-export const formatPublished = (iso: string | null | undefined): string => {
-  if (!iso) return ''
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date)
-}
+/** `2022-03-01T17:00:00Z` -> `"1 Mar 2022"` (en-GB): the UTC day, in the app's format. */
+export const formatPublished = (iso: string | null | undefined): string =>
+  formatDate(iso, { timeZone: 'UTC', empty: '' })

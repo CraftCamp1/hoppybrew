@@ -93,7 +93,7 @@ describe.each([
     expect(text).toContain('Example Homebrew Shop')
     expect(text).toContain('🇸🇰')
     expect(text).toContain('Inactive')
-    expect(text).toContain(new Date('2026-11-28T09:30:00Z').toLocaleString())
+    expect(text).toContain('28 Nov 2026, 09:30')
     expect(text).toContain('Never')
     expect(mountList().find('a[href="/products?supplier=1"]').exists()).toBe(true)
   })

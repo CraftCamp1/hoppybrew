@@ -20,9 +20,9 @@ Recipe Design → Inventory Check → Brew Day → Fermentation → Packaging �
 
 ### 3. **European Standards**
 
-- Currency: EUR (€) not USD ($)
+- Currency: EUR (€) by default; others, USD and CHF included, can be picked
 - Units: Metric (liters, grams, °C) with optional imperial display
-- Dates: DD/MM/YYYY format
+- Dates: one format in the browser's locale, month as a word (`lib/dates.ts`); ISO for machine fields
 - Beer styles: BJCP 2021 guidelines
 
 ### 4. **Self-Hosted Hobbyist Focus**
@@ -405,7 +405,6 @@ User Action → Component Event → Composable API Call → Backend Endpoint
 - ❌ Reach the backend with axios / XMLHttpRequest (no auth token is attached)
 - ❌ Swallow a failed save in a `.catch` that only logs
 - ❌ Use commercial/sales terminology
-- ❌ Use USD currency
 
 **Always:**
 

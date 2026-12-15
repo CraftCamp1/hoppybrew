@@ -7,6 +7,7 @@
 import { styleSourceAbbr, styleSourceColor } from '@/composables/styleSource'
 import { onRefused, refusedAs } from '@/composables/useApi'
 import { useBeerStyles } from '@/composables/useBeerStyles'
+import { formatDate } from '@/lib/dates'
 import type { BeerStyle, StyleGuidelineSource } from '~/types/beer-style'
 import { ebcToSrmOrNull as ebcToSrm } from '@/lib/colour'
 import { errorMessage } from '@/lib/errors'
@@ -394,7 +395,7 @@ const descriptionSections = computed(() => {
                         <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
                             <span v-if="style.verified_at" class="text-muted-foreground">
                                 Verified{{ style.verified_by ? ` by ${style.verified_by}` : '' }}
-                                · {{ new Date(style.verified_at).toLocaleDateString('en-GB') }}
+                                · {{ formatDate(style.verified_at) }}
                             </span>
                             <div class="flex items-center gap-1">
                                 <Button

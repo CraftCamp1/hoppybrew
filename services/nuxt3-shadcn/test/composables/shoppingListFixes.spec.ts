@@ -133,8 +133,10 @@ describe('a bulk order’s outcome', () => {
 })
 
 describe('the order header’s total', () => {
-  it('is the total with VAT, or nothing for an order with no cost', () => {
-    expect(orderTotalIncVat(10)).toBeCloseTo(12)
-    expect(orderTotalIncVat(0)).toBeNull()
+  it('is the total with VAT at the rows’ own rates, or nothing for an order with no cost', () => {
+    // 2.1.1: `gross` from wantedOrderGroupInfo, each row at its own rate.
+    expect(orderTotalIncVat({ total: 10, gross: 12.1 })).toBeCloseTo(12.1)
+    expect(orderTotalIncVat({ total: 10 })).toBe(10)
+    expect(orderTotalIncVat({ total: 0, gross: 0 })).toBeNull()
   })
 })

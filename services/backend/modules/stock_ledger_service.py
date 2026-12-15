@@ -40,6 +40,7 @@ from Database.Schemas.stock_ledger import (
 from Database.Schemas.strict_input import numeric_column_bound
 from Database.timestamps import utc_now
 from modules.batch_service import brewer_day
+from modules.vat_setting import stamp_install_rate
 from modules.wanted_item_cost import estimate_wanted_cost
 
 
@@ -1345,6 +1346,8 @@ def mark_as_ordered(db: Session, item_id: int, order_info) -> WantedItem:
         raise WantedItemNotFound()
     _ensure_order_step(item, "ordered")
 
+    # The install's VAT rate goes with a row leaving the list (2.1.1).
+    stamp_install_rate(db, item, item.status)
     item.status = "ordered"
     item.ordered_at = utc_now()
     item.ordered_from_supplier_id = order_info.supplier_id
@@ -1366,6 +1369,7 @@ def mark_as_shipped(db: Session, item_id: int, ship_info) -> WantedItem:
         raise WantedItemNotFound()
     _ensure_order_step(item, "shipped")
 
+    stamp_install_rate(db, item, item.status)
     item.status = "shipped"
     item.shipped_at = utc_now()
     item.tracking_number = ship_info.tracking_number
@@ -1483,6 +1487,7 @@ def receive_order(db: Session, item_id: int, receive_info) -> dict:
     db.add(transaction)
 
     # Update wanted item
+    stamp_install_rate(db, wanted, wanted.status)
     wanted.status = "received"
     wanted.received_at = utc_now()
     wanted.received_quantity = receive_info.received_quantity
@@ -1538,6 +1543,7 @@ def receive_without_stock(db: Session, item_id: int) -> WantedItem:
     if item.category not in NON_STOCK_CATEGORIES:
         raise WantedItemNeedsStock()
 
+    stamp_install_rate(db, item, item.status)
     item.status = "received"
     item.received_at = utc_now()
     item.received_quantity = item.quantity

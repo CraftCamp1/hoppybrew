@@ -5,7 +5,9 @@
  * #688 a row also says its VAT rate and currency:
  *
  * - `vat_rate` -- a fraction (0.27); `null` is the flat 20 % every row had
- *   before, so an old order totals what it always did;
+ *   before, so an old order totals what it always did. Since 2.1.1 a row
+ *   leaving the shopping list is given the install's VAT rate (Settings; 0
+ *   when none is set), so only a row ordered before then has `null`;
  * - `order_cost_gross` -- EUR **with** VAT as the invoice charged it; `null`
  *   means `order_cost * (1 + vat_rate)`;
  * - `currency` and `original_cost_gross` -- what the shop charged, with VAT,

@@ -63,9 +63,9 @@ describe('west of Greenwich', () => {
       } as any,
       global: { stubs },
     })
-    expect(wrapper.text()).toContain('Nearest expiry: 15/03/2027')
-    expect(wrapper.text()).toContain('16/03/2027')
-    expect(wrapper.text()).not.toContain('14/03/2027')
+    expect(wrapper.text()).toContain('Nearest expiry: 15 Mar 2027')
+    expect(wrapper.text()).toContain('16 Mar 2027')
+    expect(wrapper.text()).not.toContain('14 Mar 2027')
   })
 
   it('puts the brew-cycle events on the brew date the batch has', () => {

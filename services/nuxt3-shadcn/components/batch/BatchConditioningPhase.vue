@@ -187,6 +187,7 @@
  *    reaches `packaging` only as the result of a successful
  *    `POST /batches/{id}/package`.
  */
+import { formatDate } from '@/lib/dates'
 import { computed, ref } from 'vue'
 import {
   Card,
@@ -258,13 +259,7 @@ const conditioningTasks = computed(() =>
 /** A date column as a brewer reads it, or null when the column is empty. */
 function fmtDate(value: unknown): string | null {
   if (!value) return null
-  const d = new Date(`${String(value).slice(0, 10)}T00:00:00`)
-  if (Number.isNaN(d.getTime())) return null
-  return d.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
+  return formatDate(String(value).slice(0, 10), { empty: '' }) || null
 }
 
 /**

@@ -5,6 +5,7 @@
  * The guard rules themselves (last administrator, your own account) are in
  * `useUsers.ts`; these only put them into words for one row.
  */
+import { formatDate } from '@/lib/dates'
 import { ROLE_OPTIONS, type UserRoleName } from '@/composables/useCurrentUser'
 import {
   LAST_ADMIN_REASON,
@@ -83,13 +84,8 @@ export const newUserPayload = (form: UserForm): NewUser => ({
 })
 
 /** When the account was created, as a date; 'Unknown' rather than a blank. */
-export const userCreatedLabel = (row: ManagedUser): string => {
-  if (!row.created_at) return 'Unknown'
-  const created = new Date(row.created_at)
-  return Number.isNaN(created.getTime())
-    ? 'Unknown'
-    : created.toLocaleDateString()
-}
+export const userCreatedLabel = (row: ManagedUser): string =>
+  formatDate(row.created_at, { empty: 'Unknown' })
 
 /** How many administrators could still sign in. */
 export const activeAdminCountOf = (users: ManagedUser[]): number =>

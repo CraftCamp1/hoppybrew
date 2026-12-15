@@ -84,8 +84,8 @@ describe('the formatters', () => {
     expect(formatOrderCurrency(Number.NaN)).toBe('–')
   })
 
-  it('shows dates as "02 Dec 2026" and a dash for none', () => {
-    expect(formatOrderDate('2026-12-02T10:00:00Z')).toBe('02 Dec 2026')
+  it('shows dates as "2 Dec 2026" (en-GB) and a dash for none', () => {
+    expect(formatOrderDate('2026-12-02T10:00:00Z')).toBe('2 Dec 2026')
     expect(formatOrderDate(undefined)).toBe('–')
   })
 })

@@ -125,7 +125,9 @@ describe('useUserPreferences module contract', () => {
     )
     expect(constants).toMatchSnapshot()
     expect(CURRENCY_SYMBOLS.NOK).toBe('kr')
-    expect(CURRENCY_OPTIONS).toHaveLength(7)
+    // USD and CHF joined the list in 2.1.1.
+    expect(CURRENCY_OPTIONS).toHaveLength(9)
+    expect(CURRENCY_OPTIONS.map((o) => o.value)).toEqual(expect.arrayContaining(['USD', 'CHF']))
   })
 
   it('answers the pure helpers as before', () => {

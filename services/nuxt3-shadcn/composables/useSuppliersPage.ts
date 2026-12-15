@@ -247,8 +247,7 @@ export function useSuppliersPage() {
     if (showProductsDialog.value) await loadDialogProducts(supplier.id)
   }
 
-  // Currency options come from the single source of truth (useCurrency),
-  // which is EUR-first and excludes USD per FRONTEND_ARCHITECTURE.md.
+  // Currency options come from the single source of truth (useCurrency).
   const { supportedCurrencies } = useCurrency()
   const currencyOptions = computed(() => supplierCurrencyOptions(supportedCurrencies))
 

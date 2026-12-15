@@ -125,7 +125,7 @@ describe('the device labels', () => {
     expect(at('2026-12-10T17:59:50Z')).toBe('Just now')
     expect(at('2026-12-10T17:45:00Z')).toBe('15 min ago')
     expect(at('2026-12-10T15:00:00Z')).toMatch(/^3 h ago \(/)
-    expect(at('2026-12-08T15:00:00Z')).toBe(new Date('2026-12-08T15:00:00Z').toLocaleString())
+    expect(at('2026-12-08T15:00:00Z')).toBe('8 Dec 2026, 15:00')
   })
 
   it('shows a forward from today as a clock and an older one as a date', () => {
@@ -133,15 +133,9 @@ describe('the device labels', () => {
     vi.setSystemTime(new Date('2026-12-10T18:00:00'))
     expect(forwardClock(null)).toBe('')
     expect(forwardClock('nonsense')).toBe('')
-    expect(forwardClock('2026-12-10T17:30:00')).toBe(
-      new Date('2026-12-10T17:30:00').toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    )
-    expect(forwardClock('2026-12-01T17:30:00')).toBe(
-      new Date('2026-12-01T17:30:00').toLocaleString()
-    )
+    // The app's one format (lib/dates); the specs read it as en-GB.
+    expect(forwardClock('2026-12-10T17:30:00')).toBe('17:30')
+    expect(forwardClock('2026-12-01T17:30:00')).toBe('1 Dec 2026, 17:30')
   })
 
   it('says what happened to the last forward to Brewfather', () => {

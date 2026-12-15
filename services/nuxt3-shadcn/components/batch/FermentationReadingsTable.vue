@@ -215,6 +215,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatDateTime as formatAppDateTime } from '@/lib/dates'
 import { computed, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { MANUAL_SOURCE_NAME } from '@/composables/useFermentationSeries'
@@ -503,5 +504,5 @@ const excludeWindow = () => {
   })
 }
 
-const formatDateTime = (value: string) => new Date(value).toLocaleString()
+const formatDateTime = (value: string) => formatAppDateTime(value)
 </script>

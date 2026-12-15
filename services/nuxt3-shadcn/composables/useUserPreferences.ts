@@ -108,8 +108,8 @@ export function useUserPreferences() {
   // A copy, never DEFAULT_PREFERENCES itself (#568): the setters below write
   // into this object, so seeding it with the shared one let a first unit
   // change in a fresh browser rewrite the defaults, and Reset then sent the
-  // brewer's own choice back as "default". Every value is a string, so a
-  // shallow copy is a full one.
+  // brewer's own choice back as "default". Every value is a string, a
+  // number or null, so a shallow copy is a full one.
   const preferences = useState<UserPreferences>('user-preferences', () => ({
     ...DEFAULT_PREFERENCES,
   }))
@@ -183,11 +183,12 @@ export function useUserPreferences() {
   }
 
   // Reset to defaults. A viewer cannot change the install's, so theirs goes
-  // back to what the install says (their own choices dropped).
+  // back to what the install says (their own choices dropped). The VAT rate
+  // is not a display unit: Reset leaves it as it is (2.1.1).
   const resetPreferences = () => {
     preferences.value = localOnly.value
       ? mergedPreferences({}, installPreferences.value)
-      : { ...DEFAULT_PREFERENCES }
+      : { ...DEFAULT_PREFERENCES, vatRate: preferences.value.vatRate ?? null }
     savePreferences()
   }
 

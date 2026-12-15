@@ -56,6 +56,32 @@
         </div>
       </div>
 
+      <!-- VAT rate (2.1.1): the install's, blank by default. It used to be a
+           fixed 20 % nobody could change. A viewer sees it but cannot change
+           it: it is money, not a display unit. -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <Label for="vat-rate">VAT rate (%)</Label>
+          <Input
+            id="vat-rate"
+            v-model="vatText"
+            inputmode="decimal"
+            placeholder="None"
+            autocomplete="off"
+            :disabled="userPrefs.localOnly.value"
+            :aria-invalid="vatError ? 'true' : undefined"
+            aria-describedby="vat-rate-help"
+            data-testid="vat-rate"
+            @blur="commitVatRate"
+            @keydown.enter.prevent="commitVatRate" />
+          <p v-if="vatError" class="text-xs text-destructive" data-testid="vat-rate-error">{{ vatError }}</p>
+          <p id="vat-rate-help" class="text-xs text-muted-foreground">
+            The shopping list's totals with VAT use it, and each new order keeps the
+            rate it was placed at. Leave it blank if you pay no VAT.
+          </p>
+        </div>
+      </div>
+
       <!-- Gravity Units -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="space-y-2">
@@ -174,9 +200,11 @@
 
 <script setup lang="ts">
 /**
- * Settings > User Preferences: units, currency and colour, saved as picked:
- * for the whole install by a brewer or admin, in this browser by a viewer.
+ * Settings > User Preferences: units, currency, VAT rate and colour, saved as
+ * picked: for the whole install by a brewer or admin, in this browser by a
+ * viewer (who cannot change the VAT rate).
  */
+import { ref, watch } from 'vue'
 import {
   Card,
   CardContent,
@@ -186,6 +214,7 @@ import {
 } from '@/components/ui/card'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -195,6 +224,30 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useUserPreferences } from '@/composables/useUserPreferences'
+import { parseVatRateInput } from '@/composables/userPreferences/options'
 
 const userPrefs = useUserPreferences()
+
+// The VAT box holds text while it is typed in; it is kept on blur or Enter.
+const vatAsText = (rate: number | null | undefined) => (rate === null || rate === undefined ? '' : String(rate))
+const vatText = ref(vatAsText(userPrefs.preferences.value.vatRate))
+const vatError = ref<string | null>(null)
+watch(
+  () => userPrefs.preferences.value.vatRate,
+  (rate) => {
+    vatText.value = vatAsText(rate)
+    vatError.value = null
+  }
+)
+
+const commitVatRate = () => {
+  const rate = parseVatRateInput(String(vatText.value ?? ''))
+  if (rate === undefined) {
+    vatError.value = 'Enter a percentage from 0 to 100, or leave the box blank for none.'
+    return
+  }
+  vatError.value = null
+  if (rate === (userPrefs.preferences.value.vatRate ?? null)) return
+  userPrefs.updatePreference('vatRate', rate)
+}
 </script>

@@ -8,6 +8,7 @@
  */
 import { errorMessage } from '~/lib/errors'
 import { plural } from '~/lib/plural'
+import { formatDate as formatAppDate } from '~/lib/dates'
 import type { WantedItem } from '~/composables/useInventoryLedger'
 import { groupOrders, orderListTotals, type VirtualOrder } from '~/composables/orderList'
 import { formatShoppingListCurrency, linkedProductImageMap } from '@/composables/shoppingList'
@@ -78,10 +79,8 @@ const vatLines = (incVat: number, exVat: number, label: string) => [
     `${label}: ${formatCurrency(incVat - exVat)}`,
 ]
 
-const formatDate = (date?: string) => {
-    if (!date) return '–'
-    return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-}
+// The app's one date format, in the browser's locale (lib/dates).
+const formatDate = (date?: string) => formatAppDate(date)
 </script>
 
 <template>

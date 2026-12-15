@@ -76,9 +76,7 @@ describe('formatLastSeen', () => {
     expect(formatLastSeen('2026-12-09T08:00:00Z', now)).toBe('Yesterday')
     expect(formatLastSeen('2026-12-06T12:00:00Z', now)).toBe('4 days ago')
     expect(formatLastSeen('2026-11-24T12:00:00Z', now)).toBe('2 weeks ago')
-    expect(formatLastSeen('2026-09-01T12:00:00Z', now)).toBe(
-      new Date('2026-09-01T12:00:00Z').toLocaleDateString()
-    )
+    expect(formatLastSeen('2026-09-01T12:00:00Z', now)).toBe('1 Sept 2026')
   })
 })
 

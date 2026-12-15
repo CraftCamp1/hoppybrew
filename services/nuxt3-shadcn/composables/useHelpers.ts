@@ -1,11 +1,15 @@
 /**
- * Format utilities for consistent formatting across the app
+ * Format utilities for consistent formatting across the app. The dates come
+ * from `lib/dates.ts`, in the browser's locale (2.1.1).
  */
+import { formatDate, formatDateTime, formatTime, type DateInput } from '@/lib/dates'
+
 export function useFormatters() {
   const DEFAULT_LOCALE = 'en-GB'
 
   /**
-   * Generate a batch name from a recipe name and current date
+   * Generate a batch name from a recipe name and current date. The name is
+   * stored, so it keeps one fixed style rather than the browser's.
    */
   function generateBatchName(
     recipeName: string,
@@ -17,21 +21,6 @@ export function useFormatters() {
       year: 'numeric',
     })
     return `${recipeName} - ${date}`
-  }
-
-  /**
-   * Format a date string consistently
-   */
-  function formatDate(
-    dateString: string | undefined,
-    locale: string = DEFAULT_LOCALE
-  ): string {
-    if (!dateString) return 'N/A'
-    return new Date(dateString).toLocaleDateString(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    })
   }
 
   /**
@@ -47,7 +36,10 @@ export function useFormatters() {
 
   return {
     generateBatchName,
-    formatDate,
+    /** `formatDate` above, with "N/A" for no date as this always said. */
+    formatDate: (value: DateInput, locale?: string) => formatDate(value, { locale, empty: 'N/A' }),
+    formatDateTime,
+    formatTime,
     formatNumber,
   }
 }

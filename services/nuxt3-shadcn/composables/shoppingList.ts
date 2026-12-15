@@ -24,6 +24,7 @@ import {
 } from '~/composables/supplierCost'
 import { productImageSrc } from '~/composables/productImage'
 import { inOrder, orderSupplierKey } from '~/composables/orderList'
+import { LEGACY_VAT_RATE, orderCostTotals, vatLabel } from '~/composables/orderTotals'
 
 export type ShoppingListGroupBy = 'status' | 'category' | 'supplier' | 'none'
 
@@ -110,8 +111,6 @@ export const SHOPPING_LIST_UNITS = ['g', 'kg', 'oz', 'lb', 'ml', 'L', 'pcs', 'pk
 export function shoppingListUnitChoices(current?: string | null): string[] {
   return current && !SHOPPING_LIST_UNITS.includes(current) ? [...SHOPPING_LIST_UNITS, current] : SHOPPING_LIST_UNITS
 }
-
-export const SHOPPING_LIST_VAT_RATE = 0.2
 
 /** A product as far as the list needs it: its picture and its price. */
 export interface ShoppingListProduct extends PricedProduct {
@@ -231,8 +230,11 @@ export function wantedOrderGroupInfo(groupItems: WantedItem[], order: string | W
   const orderItems = typeof order === 'string'
     ? groupItems.filter((i) => i.order_reference === order)
     : groupItems.filter((i) => inOrder(i, order.order_reference ?? '', orderSupplierKey(order.ordered_from_supplier_id)))
+  const totals = orderCostTotals(orderItems)
   return {
     total: orderItems.reduce((s, i) => s + (parseFloat(String(i.order_cost)) || 0), 0),
+    // With VAT at each row's own rate (2.1.1); it was a flat 20 % on the total.
+    gross: totals.gross,
     count: orderItems.length,
     supplier_name: orderItems[0]?.supplier_name,
     supplier_id: orderItems[0]?.ordered_from_supplier_id,
@@ -341,29 +343,87 @@ export function wantedItemCostTotal(item: WantedItem, productById: Map<number, S
   return isNaN(ec) ? 0 : ec
 }
 
-/** The three stat cards. Received and cancelled items cost nothing more. */
-export function shoppingListStats(items: WantedItem[], productById: Map<number, ShoppingListProduct>) {
+/**
+ * The VAT rate a row's totals use, as a fraction (2.1.1).
+ *
+ * Its own rate when it has one: every row that has left the list since
+ * 2.1.1 carries the install's rate from that moment. A row ordered before
+ * 2.1.1 has none, and was at the old fixed 20 % default (`LEGACY_VAT_RATE`,
+ * as on the Orders pages). A row still wanted gets the install's rate (the
+ * Settings page's VAT rate), or none when it has not been set.
+ */
+export function wantedRowVatRate(item: WantedItem, installRate: number | null): number {
+  const own = item.vat_rate === null || item.vat_rate === undefined || item.vat_rate === ''
+    ? NaN
+    : parseFloat(String(item.vat_rate))
+  if (Number.isFinite(own)) return own
+  if (item.status === 'wanted' || item.status === 'cancelled') return installRate ?? 0
+  return LEGACY_VAT_RATE
+}
+
+/**
+ * The three stat cards. Received and cancelled items cost nothing more.
+ *
+ * `installRate` is the install's VAT rate as a fraction, `null` for none
+ * (2.1.1). With no rate at all among the items a card says no rate: its
+ * `…VatLabel` is null, and the totals with VAT are the totals without.
+ */
+export function shoppingListStats(
+  items: WantedItem[],
+  productById: Map<number, ShoppingListProduct>,
+  installRate: number | null = null
+) {
   const active = items.filter((i) => i.status !== 'received' && i.status !== 'cancelled')
   const wantedItems = active.filter((i) => i.status === 'wanted')
   const orderedItems = active.filter((i) => i.status === 'ordered' || i.status === 'shipped')
 
-  const wantedExVat = wantedItems.reduce((s, i) => s + wantedItemCostTotal(i, productById), 0)
-  const orderedExVat = orderedItems.reduce((s, i) => s + wantedItemCostTotal(i, productById), 0)
-  const totalExVat = wantedExVat + orderedExVat
+  const sum = (rows: WantedItem[]) => {
+    let exVat = 0
+    let incVat = 0
+    const rates = new Set<number>()
+    for (const row of rows) {
+      const cost = wantedItemCostTotal(row, productById)
+      const rate = wantedRowVatRate(row, installRate)
+      exVat += cost
+      incVat += cost * (1 + rate)
+      if (cost && rate > 0) rates.add(Math.round(rate * 10000) / 10000)
+    }
+    return { exVat, incVat, rates }
+  }
+  const label = (rates: Set<number>) => (rates.size ? vatLabel([...rates].sort((a, b) => a - b)) : null)
+
+  const wanted = sum(wantedItems)
+  const ordered = sum(orderedItems)
+  const totalExVat = wanted.exVat + ordered.exVat
+  const totalIncVat = wanted.incVat + ordered.incVat
 
   return {
     total: items.length,
     wanted: wantedItems.length,
     ordered: items.filter((i) => i.status === 'ordered').length,
     shipped: items.filter((i) => i.status === 'shipped').length,
-    wantedExVat,
-    wantedIncVat: wantedExVat * (1 + SHOPPING_LIST_VAT_RATE),
-    orderedExVat,
-    orderedIncVat: orderedExVat * (1 + SHOPPING_LIST_VAT_RATE),
+    wantedExVat: wanted.exVat,
+    wantedIncVat: wanted.incVat,
+    wantedVatLabel: label(wanted.rates),
+    orderedExVat: ordered.exVat,
+    orderedIncVat: ordered.incVat,
+    orderedVatLabel: label(ordered.rates),
     totalEstimated: totalExVat,
-    totalIncVat: totalExVat * (1 + SHOPPING_LIST_VAT_RATE),
-    vatAmount: totalExVat * SHOPPING_LIST_VAT_RATE,
+    totalIncVat,
+    vatAmount: totalIncVat - totalExVat,
+    totalVatLabel: label(new Set([...wanted.rates, ...ordered.rates])),
   }
+}
+
+/** A stat card's lines under its total: without VAT and the VAT, or none with no rate. */
+export function shoppingListVatLines(
+  exVat: number,
+  incVat: number,
+  label: string | null,
+  format: (amount: number) => string
+): string[] {
+  if (!label) return []
+  return [`excl. VAT: ${format(exVat)}`, `${label}: ${format(incVat - exVat)}`]
 }
 
 export type ShoppingListStats = ReturnType<typeof shoppingListStats>
@@ -565,9 +625,13 @@ export function bulkOrderOutcome(
 export const itemsMarkedOrdered = (count: number): string =>
   `${count} item${count === 1 ? '' : 's'} marked as ordered`
 
-/** The order header's total with VAT, or null for an order with no cost (#581). */
-export const orderTotalIncVat = (total: number): number | null =>
-  total > 0 ? total * (1 + SHOPPING_LIST_VAT_RATE) : null
+/**
+ * The order header's total with VAT, or null for an order with no cost
+ * (#581). Each row at its own rate since 2.1.1 (`wantedOrderGroupInfo`'s
+ * `gross`); it was a flat 20 % on the total without VAT.
+ */
+export const orderTotalIncVat = (info: { total: number; gross?: number }): number | null =>
+  info.total > 0 ? (info.gross ?? info.total) : null
 
 // ── The item page's status timeline (#624) ──────────────────────────────────
 

@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { StockItem } from '@/composables/useInventoryLedger'
-import { localDate } from '@/composables/calendarDay'
+import { formatDate } from '@/lib/dates'
 
 defineProps<{
   items: StockItem[]
@@ -46,7 +46,7 @@ defineProps<{
             On hand: {{ summary?.totalStock }} {{ summary?.unit }}
           </Badge>
           <Badge v-if="summary?.nearestExpiry" variant="outline">
-            Nearest expiry: {{ localDate(summary.nearestExpiry)?.toLocaleDateString('en-GB') }}
+            Nearest expiry: {{ formatDate(summary.nearestExpiry) }}
           </Badge>
         </div>
 
@@ -70,7 +70,7 @@ defineProps<{
                 <TableCell>{{ item.category || '—' }}</TableCell>
                 <TableCell>{{ item.current_stock ?? 0 }} {{ item.current_stock_unit || item.default_unit }}</TableCell>
                 <TableCell>
-                  {{ localDate(item.nearest_expiry)?.toLocaleDateString('en-GB') ?? '—' }}
+                  {{ formatDate(item.nearest_expiry, { empty: '—' }) }}
                 </TableCell>
               </TableRow>
             </TableBody>

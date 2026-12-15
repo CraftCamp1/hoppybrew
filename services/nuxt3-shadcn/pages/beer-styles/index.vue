@@ -86,6 +86,9 @@ const noStyles = computed(() => beerStyles.value.length === 0)
 
 onMounted(async () => {
   await Promise.all([fetchBeerStyles(), fetchGuidelineSources(), loadCurrentUser()])
+  // The refresh status is a writer's (the API answers a viewer 403, which
+  // the browser logs in red): a viewer is never asked about it (2.1.1).
+  if (readOnly.value) return
   await fetchRefreshStatus()
   if (refreshInProgress.value) startRefreshPoll()
 })

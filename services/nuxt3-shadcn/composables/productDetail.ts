@@ -6,6 +6,7 @@
  * Extracted from pages/products/[id]/index.vue (#66).
  */
 import type { SupplierProduct } from '~/composables/useSupplierScraper'
+import { formatDateTime } from '~/lib/dates'
 
 export interface ProductCategoryIcon {
   icon: string
@@ -133,14 +134,7 @@ export function latestPriceChange(history: PriceRecord[]) {
   }
 }
 
-/** A date and time as "Dec 1, 2026, 10:30 AM", or "N/A". */
+/** A date and time in the app's one format (lib/dates), or "N/A". */
 export const formatProductDate = (dateStr: string | undefined) => {
-  if (!dateStr) return 'N/A'
-  return new Date(dateStr).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  return formatDateTime(dateStr, { empty: 'N/A' })
 }

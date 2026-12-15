@@ -216,6 +216,7 @@
  *    is actually `complete`; an archived batch gets a sentence saying so.
  *  - **Archive on one tap.** It is terminal, and it had never been used.
  */
+import { formatDate } from '@/lib/dates'
 import { computed, ref } from 'vue'
 import {
   AlertDialog,
@@ -285,13 +286,7 @@ const archivedOn = computed<string | null>(() => {
   if (!isArchived.value) return null
   const started = phaseStartDate(props.batch, 'archived', props.history)
   if (!started) return null
-  const parsed = new Date(`${started}T00:00:00`)
-  if (Number.isNaN(parsed.getTime())) return null
-  return parsed.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
+  return formatDate(String(started).slice(0, 10), { empty: '' }) || null
 })
 
 /**

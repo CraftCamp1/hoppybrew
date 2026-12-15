@@ -1,42 +1,40 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { formatStockDate, formatStockDateTime } from '@/composables/inventoryManage'
 import { useFormatters } from '@/composables/useHelpers'
+import { setDefaultDateLocale } from '@/lib/dates'
 
 /**
  * #776: the inventory pages printed dates in the browser's own locale, so an
- * en-US browser showed 11/22/2026 while the batch pages show 22/11/2026. They
- * now print them as the batch pages do, whatever the browser's locale.
+ * en-US browser showed 11/22/2026 while the batch pages show 22/11/2026.
+ * #776 pinned them to the batch pages' DD/MM/YYYY. Since 2.1.1 every page
+ * goes through one formatter in the browser's locale (lib/dates), with the
+ * month as a word, so the two agree in any browser and never read two ways.
  */
-describe('inventory dates (#776)', () => {
-  const realToLocaleDateString = Date.prototype.toLocaleDateString
-  const realToLocaleString = Date.prototype.toLocaleString
-  const realToLocaleTimeString = Date.prototype.toLocaleTimeString
+describe('inventory dates (#776, 2.1.1)', () => {
+  // A browser set to US English.
+  const asUsBrowser = () => setDefaultDateLocale('en-US')
 
-  // A browser set to US English: a call that names no locale gets en-US.
-  const asUsBrowser = () => {
-    const pin =
-      (real: (...a: any[]) => string) =>
-      function (this: Date, locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions) {
-        return real.call(this, locales ?? 'en-US', options)
-      }
-    vi.spyOn(Date.prototype, 'toLocaleDateString').mockImplementation(pin(realToLocaleDateString))
-    vi.spyOn(Date.prototype, 'toLocaleString').mockImplementation(pin(realToLocaleString))
-    vi.spyOn(Date.prototype, 'toLocaleTimeString').mockImplementation(pin(realToLocaleTimeString))
-  }
+  afterEach(() => setDefaultDateLocale('en-GB'))
 
-  afterEach(() => vi.restoreAllMocks())
-
-  it('prints a date day first, as the batch pages do, in a US-English browser', () => {
+  it('prints a date as the batch pages do, in a US-English browser', () => {
     asUsBrowser()
-    expect(formatStockDate('2026-11-22T12:00:00Z')).toBe('22/11/2026')
+    expect(formatStockDate('2026-11-22T12:00:00Z')).toBe('Nov 22, 2026')
     expect(formatStockDate('2026-11-22T12:00:00Z')).toBe(
       useFormatters().formatDate('2026-11-22T12:00:00Z'),
     )
   })
 
-  it('prints a date and time day first, on a 24-hour clock', () => {
+  it('prints a date as the batch pages do, in a British browser', () => {
+    expect(formatStockDate('2026-11-22T12:00:00Z')).toBe('22 Nov 2026')
+    expect(formatStockDate('2026-11-22T12:00:00Z')).toBe(
+      useFormatters().formatDate('2026-11-22T12:00:00Z'),
+    )
+  })
+
+  it('prints a date and time on the locale’s clock', () => {
+    expect(formatStockDateTime('2026-11-22T14:30:00Z')).toBe('22 Nov 2026, 14:30')
     asUsBrowser()
-    expect(formatStockDateTime('2026-11-22T14:30:00Z')).toBe('22/11/2026, 14:30')
+    expect(formatStockDateTime('2026-11-22T14:30:00Z')).toBe('Nov 22, 2026, 02:30 PM')
   })
 
   it('still prints a dash for no date', () => {

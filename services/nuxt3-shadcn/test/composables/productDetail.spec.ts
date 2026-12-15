@@ -111,11 +111,11 @@ describe('latestPriceChange', () => {
 })
 
 describe('formatProductDate', () => {
-  it('writes the date and time in US English, or N/A', () => {
+  it('writes the date and time in the app’s one format, or N/A (2.1.1)', () => {
     expect(formatProductDate(undefined)).toBe('N/A')
     const at = '2026-12-01T09:30:00Z'
-    expect(formatProductDate(at)).toBe(
-      new Date(at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-    )
+    // The browser's locale (lib/dates); the specs read it as en-GB. It was
+    // pinned to US English before.
+    expect(formatProductDate(at)).toBe('1 Dec 2026, 09:30')
   })
 })

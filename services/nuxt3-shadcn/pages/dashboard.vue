@@ -31,6 +31,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { formatTime } from '@/lib/dates'
 import AttentionList from '@/components/dashboard/AttentionList.vue'
 import VesselTile from '@/components/dashboard/VesselTile.vue'
 import UpcomingStrip from '@/components/dashboard/UpcomingStrip.vue'
@@ -114,13 +115,9 @@ const welcome = computed(() =>
   newInstall.value ? 'Welcome to HoppyBrew!' : 'Welcome back to HoppyBrew!'
 )
 
+// The app's one time format, in the browser's locale (lib/dates).
 const updatedAt = computed(() =>
-  summary.value
-    ? new Date(summary.value.generated_at).toLocaleTimeString(undefined, {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : null
+  summary.value ? formatTime(summary.value.generated_at) : null
 )
 
 async function load(initial = false) {

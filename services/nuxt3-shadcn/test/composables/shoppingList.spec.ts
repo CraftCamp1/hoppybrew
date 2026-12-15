@@ -117,8 +117,21 @@ describe('order header rows', () => {
   ]
 
   it('adds up one order within the group', () => {
-    expect(wantedOrderGroupInfo(group, 'A')).toEqual({ total: 15.8, count: 2, supplier_name: 'Hopfen', supplier_id: 2 })
-    expect(wantedOrderGroupInfo(group, 'B')).toEqual({ total: 0, count: 1, supplier_name: undefined, supplier_id: undefined })
+    // Rows with no rate of their own were ordered before 2.1.1: the old 20 %.
+    const a = wantedOrderGroupInfo(group, 'A')
+    expect(a).toMatchObject({ total: 15.8, count: 2, supplier_name: 'Hopfen', supplier_id: 2 })
+    expect(a.gross).toBeCloseTo(18.96)
+    expect(wantedOrderGroupInfo(group, 'B')).toEqual({ total: 0, gross: 0, count: 1, supplier_name: undefined, supplier_id: undefined })
+  })
+
+  it('adds each row with VAT at its own rate (2.1.1)', () => {
+    const rows = [
+      item({ id: 5, status: 'ordered', order_reference: 'C', order_cost: 10, vat_rate: '0.2100' }),
+      item({ id: 6, status: 'ordered', order_reference: 'C', order_cost: 10, vat_rate: '0.0000' }),
+    ]
+    const info = wantedOrderGroupInfo(rows, 'C')
+    expect(info.total).toBe(20)
+    expect(info.gross).toBeCloseTo(22.1)
   })
 
   it('puts the header over the first item of each order only', () => {
@@ -159,22 +172,48 @@ describe('line costs and totals', () => {
     expect(wantedItemCostTotal(item({}), byId)).toBe(0)
   })
 
+  const mixed = () => [
+    item({ status: 'wanted', estimated_cost: 10 }),
+    item({ status: 'ordered', order_cost: 20 }),
+    item({ status: 'shipped', estimated_cost: 5 }),
+    item({ status: 'received', order_cost: 100 }),
+    item({ status: 'cancelled', estimated_cost: 100 }),
+  ]
+
   it('totals what is still to pay for, and counts every item', () => {
-    const stats = shoppingListStats(
-      [
-        item({ status: 'wanted', estimated_cost: 10 }),
-        item({ status: 'ordered', order_cost: 20 }),
-        item({ status: 'shipped', estimated_cost: 5 }),
-        item({ status: 'received', order_cost: 100 }),
-        item({ status: 'cancelled', estimated_cost: 100 }),
-      ],
-      byId
-    )
+    // An install at 20 %; the ordered rows have no rate of their own, so they
+    // were ordered before 2.1.1, at the old 20 % too.
+    const stats = shoppingListStats(mixed(), byId, 0.2)
     expect(stats).toMatchObject({ total: 5, wanted: 1, ordered: 1, shipped: 1, wantedExVat: 10, orderedExVat: 25, totalEstimated: 35 })
     expect(stats.wantedIncVat).toBeCloseTo(12)
     expect(stats.orderedIncVat).toBeCloseTo(30)
     expect(stats.totalIncVat).toBeCloseTo(42)
     expect(stats.vatAmount).toBeCloseTo(7)
+    expect(stats.wantedVatLabel).toBe('VAT 20%')
+    expect(stats.totalVatLabel).toBe('VAT 20%')
+  })
+
+  it('uses the install’s rate for what is wanted, and names no rate without one (2.1.1)', () => {
+    const at21 = shoppingListStats(mixed(), byId, 0.21)
+    expect(at21.wantedIncVat).toBeCloseTo(12.1)
+    expect(at21.wantedVatLabel).toBe('VAT 21%')
+    expect(at21.totalVatLabel).toBe('VAT 20%–21%')
+
+    const none = shoppingListStats([item({ status: 'wanted', estimated_cost: 10 })], byId, null)
+    expect(none.wantedIncVat).toBe(10)
+    expect(none.wantedVatLabel).toBeNull()
+    expect(none.totalVatLabel).toBeNull()
+    expect(none.vatAmount).toBe(0)
+  })
+
+  it('takes an ordered row’s own rate (2.1.1)', () => {
+    const stats = shoppingListStats(
+      [item({ status: 'ordered', order_cost: 10, vat_rate: '0.0700' }), item({ status: 'ordered', order_cost: 10, vat_rate: '0.0000' })],
+      byId,
+      0.21
+    )
+    expect(stats.orderedIncVat).toBeCloseTo(20.7)
+    expect(stats.orderedVatLabel).toBe('VAT 7%')
   })
 })
 

@@ -12,7 +12,7 @@ export type VolumeUnit = 'liters' | 'gallons'
 export type WeightUnit = 'kg' | 'lb'
 export type ColorUnit = 'ebc' | 'srm'
 export type { PressureUnit }
-export type Currency = 'EUR' | 'USD' | 'GBP' | 'CZK' | 'PLN' | 'SEK' | 'NOK' | 'DKK'
+export type Currency = 'EUR' | 'USD' | 'GBP' | 'CHF' | 'CZK' | 'PLN' | 'SEK' | 'NOK' | 'DKK'
 
 export interface UserPreferences {
   unitSystem: UnitSystem
@@ -23,6 +23,13 @@ export interface UserPreferences {
   weightUnit: WeightUnit
   colorUnit: ColorUnit
   pressureUnit: PressureUnit
+  /**
+   * The install's VAT rate as a percentage (21), or null for none (2.1.1).
+   * Until then a fixed 20 % default was built in and could not be changed.
+   * An install with orders at that old rate reads 20 until it chooses
+   * (backend `modules/vat_setting.py`).
+   */
+  vatRate: number | null
 }
 
 // Frozen, so a write that reaches it by mistake fails loudly instead of
@@ -36,13 +43,35 @@ export const DEFAULT_PREFERENCES: Readonly<UserPreferences> = Object.freeze({
   weightUnit: 'kg',
   colorUnit: 'ebc',
   pressureUnit: 'psi',
+  vatRate: null,
 })
+
+/** A stored `vatRate` (a percentage) as a fraction, or null for none or nonsense. */
+export const vatFraction = (percent: unknown): number | null => {
+  if (percent === null || percent === undefined || percent === '') return null
+  const value = typeof percent === 'number' ? percent : parseFloat(String(percent))
+  return Number.isFinite(value) && value >= 0 && value <= 100 ? value / 100 : null
+}
+
+/**
+ * What the Settings box holds, as a `vatRate`: a blank box is none, "21" or
+ * "7,7" a percentage. `undefined` for anything that is not a rate (the box
+ * keeps the old value).
+ */
+export const parseVatRateInput = (text: string): number | null | undefined => {
+  const trimmed = text.trim().replace('%', '').trim()
+  if (trimmed === '') return null
+  const value = Number(trimmed.replace(',', '.'))
+  if (!Number.isFinite(value) || value < 0 || value > 100) return undefined
+  return Math.round(value * 100) / 100
+}
 
 // Currency symbols for display
 export const CURRENCY_SYMBOLS: Record<Currency, string> = {
   EUR: '€',
   USD: '$',
   GBP: '£',
+  CHF: 'CHF',
   CZK: 'Kč',
   PLN: 'zł',
   SEK: 'kr',
@@ -50,13 +79,13 @@ export const CURRENCY_SYMBOLS: Record<Currency, string> = {
   DKK: 'kr',
 }
 
-// Currency labels for dropdowns.
-// USD is intentionally not offered as a selectable option — the app is
-// EUR-first per FRONTEND_ARCHITECTURE.md ("European Standards": EUR (€) not
-// USD ($)). The type/symbol are kept so any legacy stored value still renders.
+// Currency labels for dropdowns. EUR first (the app's default); USD and CHF
+// joined the list in 2.1.1.
 export const CURRENCY_OPTIONS: { value: Currency; label: string }[] = [
   { value: 'EUR', label: '€ EUR (Euro)' },
+  { value: 'USD', label: '$ USD (US Dollar)' },
   { value: 'GBP', label: '£ GBP (British Pound)' },
+  { value: 'CHF', label: 'CHF (Swiss Franc)' },
   { value: 'CZK', label: 'Kč CZK (Czech Koruna)' },
   { value: 'PLN', label: 'zł PLN (Polish Złoty)' },
   { value: 'SEK', label: 'kr SEK (Swedish Krona)' },

@@ -8,6 +8,8 @@ import type { SupplierProduct } from '~/composables/useSupplierScraper'
 import { PRODUCT_MALT_CATEGORY, normalizeProductCategory } from '~/composables/productCatalog'
 import { errorMessage } from '~/lib/errors'
 import { withIds } from '~/lib/withIds'
+import { formatDateTime } from '~/lib/dates'
+import { currencyOptionLabel } from '~/composables/useCurrency'
 
 definePageMeta({
     layout: 'default',
@@ -27,8 +29,7 @@ const {
     fetchProductPriceHistory,
 } = useSupplierScraper()
 
-// Currency options come from the single source of truth (useCurrency),
-// which is EUR-first and excludes USD per FRONTEND_ARCHITECTURE.md.
+// Currency options come from the single source of truth (useCurrency).
 const { supportedCurrencies } = useCurrency()
 
 // Form state
@@ -106,16 +107,8 @@ const handleCancel = () => {
     router.push(`/products/${productId}`)
 }
 
-// Format date
-const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    })
-}
+// The app's one date format, in the browser's locale (lib/dates).
+const formatDate = (dateStr: string) => formatDateTime(dateStr)
 </script>
 
 <template>
@@ -212,7 +205,7 @@ const formatDate = (dateStr: string) => {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem v-for="c in supportedCurrencies" :key="c.code" :value="c.code">
-                                        {{ c.code }} ({{ c.symbol }})
+                                        {{ currencyOptionLabel(c) }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>

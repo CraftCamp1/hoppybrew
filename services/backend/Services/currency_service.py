@@ -23,6 +23,12 @@ DEFAULT_RATES: Dict[str, Decimal] = {
     "GBP": Decimal("1.1800"),  # 1 GBP ≈ 1.18 EUR
     "PLN": Decimal("0.2330"),  # 1 PLN ≈ 0.233 EUR
     "HUF": Decimal("0.0026"),  # 1 HUF ≈ 0.0026 EUR
+    # The rest of the app's currency list (2.1.1), so a price in one of them
+    # is not taken 1:1 while the ECB cannot be reached.
+    "CHF": Decimal("1.0600"),  # 1 CHF ≈ 1.06 EUR
+    "DKK": Decimal("0.1340"),  # 1 DKK ≈ 0.134 EUR (pegged)
+    "SEK": Decimal("0.0890"),  # 1 SEK ≈ 0.089 EUR
+    "NOK": Decimal("0.0850"),  # 1 NOK ≈ 0.085 EUR
     "SKK": Decimal("0.0332"),  # Legacy Slovak Koruna (rarely used)
 }
 

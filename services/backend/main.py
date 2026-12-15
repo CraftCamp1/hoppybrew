@@ -2,7 +2,7 @@ import os
 from contextlib import asynccontextmanager
 import jwt
 from fastapi import FastAPI, Request, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict
 from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
@@ -369,6 +369,39 @@ app.include_router(csp_report.router, prefix=API_PREFIX)
 _PUBLIC_AUTH_PATHS = _build_public_auth_paths(settings.PRODUCTION, settings.API_DOCS)
 
 
+# The interactive docs a browser opens by hand (2.1.1). Signed out, a browser
+# asking for /docs used to get the API's bare JSON, {"detail":"Not
+# authenticated"}. A request that asks for HTML gets this page instead, with
+# the same 401; /openapi.json and every API client still get the JSON. Only
+# while the docs are served at all (not in production, not API_DOCS=off).
+DOCS_SIGN_IN_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in to HoppyBrew first</title>
+</head>
+<body>
+<main>
+<h1>Sign in to HoppyBrew first</h1>
+<p>The API documentation is for signed-in users.
+<a href="/">Open HoppyBrew</a>, sign in, then come back to this page.</p>
+</main>
+</body>
+</html>
+"""
+
+
+def _not_signed_in(request: Request, detail: str):
+    """The 401 for a request without a usable token: a short HTML page for a
+    browser opening the docs, the usual JSON for everything else."""
+    accept = request.headers.get("accept", "")
+    docs_pages = {app.docs_url, app.redoc_url} - {None}
+    if request.url.path in docs_pages and "text/html" in accept.lower():
+        return HTMLResponse(status_code=401, content=DOCS_SIGN_IN_HTML)
+    return JSONResponse(status_code=401, content={"detail": detail})
+
+
 # Auth enforcement middleware. Added BEFORE CORS so CORS (added after, hence
 # outermost) still attaches headers to 401 responses. Validates the JWT only;
 # per-endpoint role checks (e.g. admin-only register) use FastAPI dependencies.
@@ -383,15 +416,13 @@ async def enforce_authentication(request: Request, call_next):
     # authenticated by the cookie must also carry the CSRF header.
     token, from_cookie = request_token(request)
     if not token:
-        return JSONResponse(status_code=401, content={"detail": "Not authenticated"})
+        return _not_signed_in(request, "Not authenticated")
     if not csrf_satisfied(request, from_cookie):
         return JSONResponse(status_code=403, content={"detail": CSRF_DETAIL})
     try:
         jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     except Exception:
-        return JSONResponse(
-            status_code=401, content={"detail": "Invalid or expired token"}
-        )
+        return _not_signed_in(request, "Invalid or expired token")
     return await call_next(request)
 
 

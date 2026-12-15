@@ -6,6 +6,7 @@
  * No state and no requests here; `useDeviceSettings` holds those.
  */
 import type { Device, DeviceCreate } from '@/composables/useDevices'
+import { formatDateTime, formatTime } from '@/lib/dates'
 
 /** The add/edit device form. */
 export interface DeviceForm {
@@ -97,8 +98,8 @@ export const deviceLastSeenLabel = (device: Device, now: number = Date.now()): s
   if (minutes < 1) return 'Just now'
   if (minutes < 60) return `${minutes} min ago`
   const hours = Math.round(minutes / 60)
-  if (hours < 24) return `${hours} h ago (${seen.toLocaleString()})`
-  return seen.toLocaleString()
+  if (hours < 24) return `${hours} h ago (${formatDateTime(seen)})`
+  return formatDateTime(seen)
 }
 
 /** When a forward last happened, as a clock a person reads. */
@@ -107,9 +108,7 @@ export const forwardClock = (value?: string | null): string => {
   const when = new Date(value)
   if (Number.isNaN(when.getTime())) return ''
   const today = new Date().toDateString() === when.toDateString()
-  return today
-    ? when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : when.toLocaleString()
+  return today ? formatTime(when) : formatDateTime(when)
 }
 
 /** One line about the last reading's trip to Brewfather. */

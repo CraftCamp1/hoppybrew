@@ -107,9 +107,8 @@ describe('what a save sends', () => {
 
 describe('the row sentences', () => {
   it('shows the created date, or Unknown', () => {
-    expect(userCreatedLabel(BREWER)).toBe(
-      new Date('2026-10-25T08:00:00Z').toLocaleDateString()
-    )
+    // The app's one date format (lib/dates); the specs read it as en-GB.
+    expect(userCreatedLabel(BREWER)).toBe('25 Oct 2026')
     expect(userCreatedLabel(row({ created_at: undefined }))).toBe('Unknown')
     expect(userCreatedLabel(row({ created_at: 'not a date' }))).toBe('Unknown')
   })

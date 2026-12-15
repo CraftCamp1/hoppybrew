@@ -12,6 +12,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
+  batchNumberSuffix,
   batchDisplayName,
   batchIdentity,
   titleIsRecipeName,
@@ -98,5 +99,25 @@ describe('titleIsRecipeName', () => {
     expect(titleIsRecipeName({ batch_name: 'Batch', batch_number: 7 } as any)).toBe(
       false
     )
+  })
+})
+
+describe('batchNumberSuffix (2.1.1)', () => {
+  it('adds the number after a name that does not end with it', () => {
+    expect(batchNumberSuffix('Pale Ale', 3)).toBe(' #3')
+    expect(batchNumberSuffix('Batch #1', 11)).toBe(' #11')
+    expect(batchNumberSuffix('Pale Ale #11', 1)).toBe(' #1')
+  })
+
+  it('adds nothing when the name already ends with it', () => {
+    expect(batchNumberSuffix('[Demo] German Pilsner #1', 1)).toBe('')
+    expect(batchNumberSuffix('Stout # 7 ', '7')).toBe('')
+    expect(batchNumberSuffix('Stout #07', 7)).toBe('')
+  })
+
+  it('adds nothing with no number', () => {
+    expect(batchNumberSuffix('Pale Ale', null)).toBe('')
+    expect(batchNumberSuffix('Pale Ale', undefined)).toBe('')
+    expect(batchNumberSuffix('Pale Ale', '')).toBe('')
   })
 })

@@ -8,6 +8,7 @@
  */
 import type { WantedItem, WantedItemStatus } from '~/composables/useInventoryLedger'
 import { plural } from '~/lib/plural'
+import { formatDate } from '~/lib/dates'
 
 export interface OrderAttachment {
     id: number; order_reference: string; filename: string
@@ -109,7 +110,5 @@ export const formatOrderCurrency = (amount?: number | null) => {
     return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(amount)
 }
 
-export const formatOrderDate = (date?: string) => {
-    if (!date) return '–'
-    return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-}
+/** The app's one date format, in the browser's locale (lib/dates). */
+export const formatOrderDate = (date?: string) => formatDate(date)

@@ -100,6 +100,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { onRefused, refusalText } from '@/composables/useApi'
 import { useNotifications } from '@/composables/useNotifications'
+import { formatDateTime } from '@/lib/dates'
 
 interface NotificationEvent {
   key: string
@@ -146,7 +147,7 @@ const canTest = computed(() => Boolean(form.server_url.trim() && form.topic.trim
 
 const lastLine = computed(() => {
   if (!last.value.at) return ''
-  const when = new Date(last.value.at).toLocaleString()
+  const when = formatDateTime(last.value.at)
   return last.value.status === 'ok'
     ? `Last sent ${when}.`
     : `Last attempt ${when} failed: ${last.value.detail ?? 'unknown error'}.`

@@ -109,6 +109,22 @@ export function titleIsRecipeName(
   return !chosenName(batch)
 }
 
+/**
+ * The " #7" a list writes after a batch's name, or '' when the name already
+ * ends with that number: the demo batches are called "[Demo] German Pilsner
+ * #1", and the dashboard showed "[Demo] German Pilsner #1 #1" (2.1.1).
+ */
+export function batchNumberSuffix(
+  name: string | null | undefined,
+  number: number | string | null | undefined
+): string {
+  if (number === null || number === undefined || String(number).trim() === '') return ''
+  const n = String(number).trim()
+  const escaped = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  if (new RegExp(`#\\s*0*${escaped}\\s*$`).test(String(name ?? ''))) return ''
+  return ` #${n}`
+}
+
 export const useBatchLabel = () => ({
   batchIdentity,
   batchDisplayName,

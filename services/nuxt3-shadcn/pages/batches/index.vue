@@ -10,6 +10,7 @@
 import type { Batch, BatchStatus } from '@/composables/useBatches'
 import { daysInCurrentPhase } from '@/composables/useBatchPhase'
 import { plural } from '~/lib/plural'
+import { formatDate as formatAppDate } from '@/lib/dates'
 import ListPage from '@/components/list/ListPage.vue'
 import ListStatCard from '@/components/list/ListStatCard.vue'
 import ListToolbar from '@/components/list/ListToolbar.vue'
@@ -137,13 +138,9 @@ async function deleteBatch(id: string) {
     }
 }
 
+// The app's one date format, in the browser's locale (lib/dates).
 function formatDate(dateString: string | undefined) {
-    if (!dateString) return 'N/A'
-    return new Date(dateString).toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-    })
+    return formatAppDate(dateString, { empty: 'N/A' })
 }
 
 /**

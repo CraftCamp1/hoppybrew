@@ -9,6 +9,7 @@
 import { computed } from 'vue'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import type { PipelineLane } from '@/composables/useDashboardSummary'
+import { batchNumberSuffix } from '@/composables/useBatchLabel'
 
 const props = defineProps<{ lanes: PipelineLane[] }>()
 
@@ -51,7 +52,7 @@ const fmtLitres = (value: number) => `${Number.isInteger(value) ? value : value.
                 class="block truncate rounded px-1 py-0.5 pointer-coarse:py-2.5 text-sm hover:bg-muted/50"
                 :title="batch.name"
               >
-                {{ batch.name }}<span v-if="batch.batch_number" class="text-muted-foreground"> #{{ batch.batch_number }}</span>
+                {{ batch.name }}<span v-if="batchNumberSuffix(batch.name, batch.batch_number)" class="text-muted-foreground">{{ batchNumberSuffix(batch.name, batch.batch_number) }}</span>
               </NuxtLink>
             </li>
           </ul>

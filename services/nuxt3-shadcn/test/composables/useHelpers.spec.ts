@@ -27,9 +27,10 @@ describe('useFormatters.formatDate', () => {
     expect(formatDate('')).toBe('N/A')
   })
 
-  it('formats an ISO date as dd/mm/yyyy (en-GB)', () => {
+  it('formats an ISO date with the month as a word, in the locale asked for (2.1.1)', () => {
     // Use midday UTC so the local-timezone conversion can't shift the day.
-    expect(formatDate('2024-03-15T12:00:00Z')).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
+    expect(formatDate('2024-03-15T12:00:00Z', 'en-GB')).toBe('15 Mar 2024')
+    expect(formatDate('2024-03-15T12:00:00Z', 'en-US')).toBe('Mar 15, 2024')
     expect(formatDate('2024-03-15T12:00:00Z')).toContain('2024')
   })
 })

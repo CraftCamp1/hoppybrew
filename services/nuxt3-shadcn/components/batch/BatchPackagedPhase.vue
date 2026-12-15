@@ -111,6 +111,7 @@
  * years ago, offered next to a button that could not work. A finished batch
  * now reads as finished and is told only what it is, not what to do.
  */
+import { formatDate } from '@/lib/dates'
 import { computed } from 'vue'
 import {
   Card,
@@ -157,13 +158,7 @@ const daysUntilReady = computed<number | null>(() => {
 const readyOn = computed<string | null>(() => {
   const recorded = props.batch?.ready_to_drink_date
   if (!recorded) return null
-  const parsed = new Date(`${String(recorded).slice(0, 10)}T00:00:00`)
-  if (Number.isNaN(parsed.getTime())) return null
-  return parsed.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
+  return formatDate(String(recorded).slice(0, 10), { empty: '' }) || null
 })
 
 /**

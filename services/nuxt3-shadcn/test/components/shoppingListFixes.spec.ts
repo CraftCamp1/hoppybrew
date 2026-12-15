@@ -37,15 +37,21 @@ afterEach(() => {
 })
 
 describe('ShoppingListOrderRow', () => {
-  const row = (total: number) =>
+  const row = (total: number, gross = total * 1.2) =>
     mount(ShoppingListOrderRow, {
-      props: { orderRef: 'ORD-1', info: { total, count: 2, supplier_name: 'Example Homebrew Shop' }, collapsed: false },
+      props: { orderRef: 'ORD-1', info: { total, gross, count: 2, supplier_name: 'Example Homebrew Shop' }, collapsed: false },
       global,
       attachTo: document.createElement('tbody'),
     })
 
   it('shows the total with VAT for an order with a cost', () => {
     expect(row(15).text()).toMatch(/18,00\s€ incl. VAT/)
+  })
+
+  it('says no "incl. VAT" for an order at no VAT (2.1.1)', () => {
+    const text = row(15, 15).text()
+    expect(text).toMatch(/15,00\s€/)
+    expect(text).not.toContain('incl. VAT')
   })
 
   it('shows no "– incl. VAT" for an order with no cost (a bulk order sends none)', () => {

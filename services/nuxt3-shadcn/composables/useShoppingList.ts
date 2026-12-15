@@ -29,6 +29,7 @@ import {
   type ShoppingListStatusFilter,
 } from '@/composables/shoppingList'
 import { errorMessage } from '@/lib/errors'
+import { useVatRate } from '@/composables/useVatRate'
 
 export interface ShoppingListSources {
   inventoryLedger: ReturnType<typeof useInventoryLedger>
@@ -94,7 +95,9 @@ export function useShoppingList(o: ShoppingListSources) {
   const productImageById = computed(() => linkedProductImageMap(items.value, o.buildUrl))
   const productById = computed(() => productIdMap(linkedProductsOf(items.value)))
 
-  const stats = computed(() => shoppingListStats(items.value, productById.value))
+  // The install's VAT rate (Settings, 2.1.1) for the items still wanted.
+  const vatRate = useVatRate()
+  const stats = computed(() => shoppingListStats(items.value, productById.value, vatRate.value))
 
   const getItemImage = (item: WantedItem) => {
     if (!item.product_id) return null

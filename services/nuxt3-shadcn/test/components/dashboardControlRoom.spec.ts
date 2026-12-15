@@ -247,6 +247,28 @@ describe('Pipeline, next up, figures, health', () => {
     expect(wrapper.text()).toContain('1 batch · 50 L')
   })
 
+  it('does not repeat a batch number the name already ends with (2.1.1)', () => {
+    const wrapper = mount(PipelineBoard, {
+      props: {
+        lanes: [
+          {
+            status: 'fermenting', label: 'Fermenting', litres: 40,
+            batches: [
+              { id: 1, name: '[Demo] German Pilsner #1', batch_number: 1, litres: 20, brew_date: '2026-12-06' },
+              { id: 2, name: 'Pale Ale', batch_number: 11, litres: 20, brew_date: '2026-12-06' },
+            ],
+          },
+        ],
+      },
+      global,
+    })
+    const links = wrapper.findAll('a, [to]').map((a) => a.text().replace(/\s+/g, ' ').trim())
+    expect(wrapper.text()).toContain('[Demo] German Pilsner #1')
+    expect(wrapper.text()).not.toContain('#1 #1')
+    expect(wrapper.text()).toContain('Pale Ale #11')
+    expect(links.length).toBeGreaterThan(0)
+  })
+
   it('counts down the next 14 days', () => {
     const wrapper = mount(UpcomingStrip, {
       props: {

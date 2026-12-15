@@ -10,7 +10,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -142,7 +142,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -208,7 +208,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/4" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/4" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -340,7 +340,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -450,7 +450,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 9</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/4" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/4" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -582,7 +582,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%209/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -688,7 +688,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 9</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/4" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/4" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -820,7 +820,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%209/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -950,7 +950,7 @@ exports[`the order page, as it was before the split > loads and shows the order 
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1082,7 +1082,7 @@ exports[`the order page, as it was before the split > loads and shows the order 
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -1145,7 +1145,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1277,7 +1277,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -1332,7 +1332,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-purple-600 text-white">Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1466,7 +1466,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -1579,7 +1579,7 @@ exports[`the order page, as it was before the split > opens the file picker from
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1802,7 +1802,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1934,7 +1934,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -2002,7 +2002,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2134,7 +2134,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -2202,7 +2202,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2335,7 +2335,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -2416,7 +2416,7 @@ exports[`the order page, as it was before the split > receives an item with no s
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2548,7 +2548,7 @@ exports[`the order page, as it was before the split > receives an item with no s
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -2616,7 +2616,7 @@ exports[`the order page, as it was before the split > receives an item with no s
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2748,7 +2748,7 @@ exports[`the order page, as it was before the split > receives an item with no s
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -2843,7 +2843,7 @@ exports[`the order page, as it was before the split > says so when marking as sh
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 02 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 2 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2958,7 +2958,7 @@ exports[`the order page, as it was before the split > says so when marking as sh
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -3033,7 +3033,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -3165,7 +3165,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -3226,7 +3226,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -3358,7 +3358,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -3425,7 +3425,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -3560,7 +3560,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -3627,7 +3627,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -3762,7 +3762,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -3824,7 +3824,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-purple-600 text-white">Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -3958,7 +3958,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -4016,7 +4016,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-green-700 text-white">Received</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -4153,7 +4153,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -4405,7 +4405,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -4537,7 +4537,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -4580,7 +4580,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -4712,7 +4712,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -4791,7 +4791,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -4923,7 +4923,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -4985,7 +4985,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -5117,7 +5117,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -5186,7 +5186,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -5318,7 +5318,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
         <div class="flex items-center gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors"><i class="icon w-8 h-8 text-muted-foreground flex-shrink-0" data-icon="lucide:file-text"></i>
           <div class="flex-1 min-w-0">
             <div class="font-medium text-sm truncate">invoice.pdf</div>
-            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">03 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
+            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1"><span class="whitespace-nowrap">2.0 KB</span><span class="whitespace-nowrap">3 Dec 2026</span><span class="badge text-xs py-0" data-variant="outline">invoice</span></div>
           </div>
           <div class="flex gap-1 flex-shrink-0"><a href="http://localhost:8000/api/inventory/orders/ORD%207%2Fb/attachments/1/download" target="_blank" download=""><button data-variant="ghost" data-size="icon" title="Download"><i class="icon w-4 h-4" data-icon="lucide:download"></i></button></a><button data-variant="ghost" data-size="icon" class="text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete"><i class="icon w-4 h-4" data-icon="lucide:trash"></i></button></div>
         </div>
@@ -5373,7 +5373,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -5574,7 +5574,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       <div class="flex items-center gap-2 flex-wrap">
         <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
       </div>
-      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 01 Dec 2026</span></p>
+      <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
   </div><!-- Order summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">

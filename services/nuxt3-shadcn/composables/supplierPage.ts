@@ -12,6 +12,8 @@ import type {
   SupplierDeleteImpact,
 } from '~/composables/useSupplierScraper'
 import { plural } from '~/lib/plural'
+import { formatDateTime } from '~/lib/dates'
+import { currencyOptionLabel } from '@/composables/useCurrency'
 
 /** What the Add Supplier dialog edits. */
 export interface NewSupplierForm {
@@ -75,7 +77,7 @@ export const SUPPLIER_COUNTRY_OPTIONS = [
 /** The currency select's options, from useCurrency's supported list. */
 export const supplierCurrencyOptions = (
   currencies: readonly { code: string; symbol: string }[]
-) => currencies.map((c) => ({ value: c.code, label: `${c.symbol} ${c.code}` }))
+) => currencies.map((c) => ({ value: c.code, label: currencyOptionLabel(c) }))
 
 /**
  * A count that has not loaded yet is shown as a dash, never as 0: "0 products"
@@ -84,11 +86,8 @@ export const supplierCurrencyOptions = (
 export const formatSupplierStat = (value: number | null) =>
   value === null || value === undefined ? '--' : value.toLocaleString()
 
-/** A scrape time in the browser's locale, or "Never". */
-export const formatSupplierDate = (dateStr?: string) => {
-  if (!dateStr) return 'Never'
-  return new Date(dateStr).toLocaleString()
-}
+/** A scrape time in the app's one format (lib/dates), or "Never". */
+export const formatSupplierDate = (dateStr?: string) => formatDateTime(dateStr, { empty: 'Never' })
 
 const SCRAPER_LOG_STATUS_CLASSES: Record<string, string> = {
   running: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',

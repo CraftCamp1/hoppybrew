@@ -105,7 +105,7 @@ describe('ProductInventoryCard', () => {
       summary: { totalStock: 25000, unit: 'g', nearestExpiry: '2027-03-15' },
     })
     expect(wrapper.text()).toContain('On hand: 25000 g')
-    expect(wrapper.text()).toContain('Nearest expiry: 15/03/2027')
+    expect(wrapper.text()).toContain('Nearest expiry: 15 Mar 2027')
     expect(wrapper.get('a').attributes('href')).toBe('/inventory/items/4')
   })
 })

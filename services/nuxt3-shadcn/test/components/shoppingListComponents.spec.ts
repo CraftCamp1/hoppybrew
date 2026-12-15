@@ -50,7 +50,10 @@ describe('ShoppingListHeader and ShoppingListStats', () => {
     const wrapper = mount(ShoppingListStats, { props: { stats }, global })
     expect(wrapper.text()).toContain('Ordered / Shipped 321,36')
     expect(wrapper.text()).toContain('excl. VAT: 17,80')
-    expect(wrapper.text()).toContain('Wanted 1–excl. VAT: –')
+    // No VAT rate set and nothing wanted costed: the Wanted card names no
+    // rate (2.1.1). The ordered rows predate 2.1.1, at the old 20 %.
+    expect(wrapper.text()).toContain('Wanted 1– Ordered')
+    expect(wrapper.text()).toContain('VAT 20%: 3,56')
     const cards = wrapper.findAll('.cursor-pointer')
     await cards[0].trigger('click')
     await cards[1].trigger('click')

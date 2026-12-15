@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import Sparkline from '@/components/dashboard/Sparkline.vue'
 import type { Comparison, DashboardFigures } from '@/composables/useDashboardSummary'
 import { lossSourceLabel } from '@/composables/useBatchEquipmentSelection'
+import { formatShortDate } from '@/lib/dates'
 
 const props = defineProps<{ figures: DashboardFigures }>()
 const f = computed(() => props.figures)
@@ -47,12 +48,7 @@ const money = (value: number | null) =>
   value == null ? '—' : value.toLocaleString(undefined, { style: 'currency', currency: 'EUR' })
 
 const readyDate = computed(() =>
-  f.value.next_ready
-    ? new Date(`${f.value.next_ready.date}T12:00:00`).toLocaleDateString(undefined, {
-        day: 'numeric',
-        month: 'short',
-      })
-    : null
+  f.value.next_ready ? formatShortDate(f.value.next_ready.date) : null
 )
 </script>
 

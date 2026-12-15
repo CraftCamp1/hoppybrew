@@ -124,6 +124,15 @@ export interface WantedItem {
   ordered_from_supplier_id?: number
   order_reference?: string
   order_cost?: number
+  /**
+   * The row's VAT rate, a fraction (#688); the API sends decimals as
+   * strings. Null on a row ordered before 2.1.1: the old fixed 20 % default.
+   * See `orderTotals.ts` for the money fields.
+   */
+  vat_rate?: number | string | null
+  order_cost_gross?: number | string | null
+  currency?: string | null
+  original_cost_gross?: number | string | null
   shipped_at?: string
   tracking_number?: string
   expected_delivery?: string

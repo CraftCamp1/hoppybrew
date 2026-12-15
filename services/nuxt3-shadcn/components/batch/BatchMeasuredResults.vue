@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@/lib/dates'
 import { computed } from 'vue'
 import BatchBrewVolumes from '@/components/batch/BatchBrewVolumes.vue'
 import { hasAnyVolume } from '@/composables/brewVolumes'
@@ -116,13 +117,7 @@ const SUGAR_LABELS: Record<string, string> = {
 /** A date column as a brewer reads it, or null when the column is empty. */
 const fmtDate = (v: unknown) => {
   if (!v) return null
-  const d = new Date(`${String(v).slice(0, 10)}T00:00:00`)
-  if (Number.isNaN(d.getTime())) return null
-  return d.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
+  return formatDate(String(v).slice(0, 10), { empty: '' }) || null
 }
 
 const method = computed<string | null>(

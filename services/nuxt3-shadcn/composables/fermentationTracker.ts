@@ -16,6 +16,7 @@ import {
 import type { Device } from '@/composables/useDevices'
 import { CHART_BACKGROUND, chartSliderTheme, chartTooltipTheme } from '@/composables/chartSurface'
 import type { FermentationReading } from '@/composables/useFermentationReadings'
+import { formatDateTime } from '@/lib/dates'
 
 // ---------------------------------------------------------------------------
 // Devices feeding the batch
@@ -66,7 +67,7 @@ export const deviceStatusLabel = (device: DeviceReportFields, now = Date.now()) 
       ? 'just now'
       : minutes < 60
         ? `${minutes} min ago`
-        : seen.toLocaleString()
+        : formatDateTime(seen)
   return deviceIsLate(device, now)
     ? `last reported ${when} -- longer ago than expected`
     : `last reported ${when}`
@@ -144,9 +145,7 @@ export const toggleIn = <T>(list: T[], item: T) =>
 export const fixedOrDash = (value: number | null | undefined, digits: number) =>
   value == null ? '—' : value.toFixed(digits)
 
-export const formatReadingTime = (date: string | number) => {
-  return new Date(date).toLocaleString()
-}
+export const formatReadingTime = (date: string | number) => formatDateTime(date)
 
 export const sourceNameOf = (key: string, deviceNames: Record<string, string>) => {
   if (key === 'manual') return MANUAL_SOURCE_NAME

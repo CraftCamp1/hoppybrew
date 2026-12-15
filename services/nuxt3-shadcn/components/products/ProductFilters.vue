@@ -32,6 +32,7 @@ import {
   type ProductSortOrder,
 } from '~/composables/useProductFilters'
 import { withIds } from '~/lib/withIds'
+import { currencyOptionLabel } from '@/composables/useCurrency'
 
 defineProps<{
   suppliers: ScrapingSupplier[]
@@ -160,7 +161,7 @@ const VIEW_OPTIONS: ListViewOption<'grid' | 'table' | 'grouped'>[] = [
       </SelectTrigger>
       <SelectContent>
         <SelectItem v-for="curr in supportedCurrencies" :key="curr.code" :value="curr.code">
-          {{ curr.symbol }} {{ curr.code }}
+          {{ currencyOptionLabel(curr) }}
         </SelectItem>
       </SelectContent>
     </Select>
