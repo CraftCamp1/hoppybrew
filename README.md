@@ -141,9 +141,10 @@ steps, until they hide it.
   styles** (this needs an internet connection).
 - A new install starts with a library of common ingredients (malts, hops,
   yeasts and more) to build your recipes from.
-- Create a recipe and add its ingredients on the recipe's own page, or import
-  your recipes from Brewfather or BeerXML (see
-  [Optional integrations](#optional-integrations)).
+- Create a recipe under **Recipes**. It opens on its own page, where you choose
+  **Edit** to add malts, hops, yeast and other ingredients; OG, FG, ABV, IBU
+  and colour are estimated as you go. Or import your recipes from Brewfather or
+  BeerXML (see [Optional integrations](#optional-integrations)).
 - Start a batch from the recipe and follow it through brew day.
 
 ### Try it with demo data

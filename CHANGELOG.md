@@ -5,16 +5,70 @@ All notable changes to HoppyBrew will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Numbers in parentheses, such as (#771), refer to issues and pull requests in
-HoppyBrew's earlier private development history. They are kept as a record
-and do not link to issues in this repository.
+From 2.1.0 on, numbers in parentheses refer to pull requests in this
+repository. In the 2.0.0 section and earlier, such as (#771), they refer to
+HoppyBrew's earlier private development history; they are kept as a record
+and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-15
+
+Makes a brand-new install usable on its own: you can now build a recipe from
+scratch in the app, and a new database starts with an ingredient library.
+Upgrading from 2.0.0 is in place: pull the new image and restart.
+
+### Added
+
+- **Recipe ingredients in the app**: on a recipe's page, brewers choose Edit to
+  add, change and remove fermentables, hops, yeasts and other ingredients, with
+  suggestions from the ingredient library. IBU and colour update as hops and
+  malts change. (#20)
+- **Estimated OG, FG and ABV**: worked out from the malts (at the recipe's or
+  the equipment's brewhouse efficiency, with the same maths as brew-day
+  planning) and the yeast's attenuation, so a recipe built in the app has an
+  IBU as soon as it has malts. Estimates are marked "(est.)"; figures you type
+  or import are never overwritten. The recipe edit form now takes an OG and
+  FG. (#22)
+- **Starter ingredient library** on a brand-new database: 24 fermentables,
+  20 classic hop varieties, 10 generic yeast types and 6 common additions, all
+  with generic names and free to reuse. Existing installs can add it with
+  `python -m seeds starter_library`. (#21)
+- **Getting started** card on the dashboard of a new install, for brewers and
+  admins: change the password, add equipment, create or import a recipe, start
+  a batch, plus links to the beer styles and the demo data. (#18)
+- The empty **Beer Styles** page explains where styles come from and has a
+  **Load styles** button (it downloads the current list and needs internet
+  access). (#21)
+
 ### Changed
 
+- **The interactive API docs** (`/docs`, `/redoc`, `/openapi.json`) now need a
+  sign-in. The new `API_DOCS` setting makes them `public` again or turns them
+  `off`; `PRODUCTION=true` still turns them off. (#18)
 - The app image is published as `ghcr.io/hoppybrew/hoppybrew`, and
   `docker-compose.example.yml` and the guides now name it.
+- Saving a new recipe opens the recipe instead of the dashboard. (#20)
+- Colour on the recipe page and in the recipe list follows the EBC/SRM
+  setting. (#22)
+- Quick start: the download commands use `curl -fsSL`, so a failed download
+  stops with an error instead of saving an error page as a file. Step 5 says
+  where `http://localhost:3010/` works and how to reach HoppyBrew from other
+  devices. SUPPORT.md says how often issues are looked at. (#18)
+
+### Fixed
+
+- Demo data (`HOPPYBREW_DEMO_DATA=true`) is seeded at most once per database:
+  after `python -m seeds demo --remove`, a restart no longer brings it back or
+  re-creates the demo accounts. (#18)
+- Yeast amounts that aren't weights show as packs ("1 pkg") instead of "1.00 g",
+  hops and other ingredients without a time no longer show "null min", and the
+  stock-link button is visible on touch screens. (#20)
+
+### Removed
+
+- The unused per-service Dockerfiles; the app ships as one image built from
+  the root `Dockerfile`. (#19)
 
 ## [2.0.0] - 2026-12-14
 

@@ -16,6 +16,7 @@ The current version is stored in the `VERSION` file at the repository root.
 
 | Version | Date       | Type  | Summary |
 |---------|------------|-------|---------|
+| 2.1.0   | 2026-12-15 | Minor | New installs: recipe ingredient editing, estimated OG/FG/ABV, a starter ingredient library, a getting-started card |
 | 2.0.0   | 2026-12-14 | Major | First public release (a 1.1.x database is not upgraded in place): AGPL-3.0 licence, one app image, guided Brew Day, water chemistry, several users, add-ons |
 | 1.1.1   | 2025-12-18 | Patch | CI semver image tags; DockerHub-first publish; frontend fixes |
 | 1.1.0   | 2024-12-17 | Minor | Ledger-based inventory system (stock management, shopping list) |

@@ -16,7 +16,7 @@ Database migrations run by themselves when the app container starts.
 
    ```bash
    curl -s localhost:3010/health
-   # {"status": "ok", "detail": "...", "version": "2.0.0", "revision": "655502a4c1d2"}
+   # {"status": "ok", "detail": "...", "version": "2.1.0", "revision": "655502a4c1d2"}
    ```
 
    `version` is the release, `revision` the first 12 characters of the commit
@@ -38,7 +38,7 @@ Database migrations run by themselves when the app container starts.
 1. Set the new version in `.env`:
 
    ```bash
-   HOPPYBREW_TAG=2.0.0
+   HOPPYBREW_TAG=2.1.0
    ```
 
 2. Pull and restart:
@@ -88,7 +88,7 @@ Database migrations run by themselves when the app container starts.
 
 ## Pinning an exact build
 
-Besides the release tags (`2.0.0`, `2.0`, `2`), every commit on `main` is
+Besides the release tags (`2.1.0`, `2.1`, `2`), every commit on `main` is
 published as `sha-<first 7 characters>`, for example `sha-655502a`. Setting
 `HOPPYBREW_TAG` to one of those runs exactly that build; it is meant for
 testing a fix before it is released, not for everyday use.
