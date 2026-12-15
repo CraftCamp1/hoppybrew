@@ -49,7 +49,8 @@ Both checks pass.
 | Image (syft, sha-d278e3f) | 124 Debian packages, 62 Python packages | Debian base packages under their own licenses (several GPL/LGPL), unmodified |
 
 Weak copyleft is allowed for libraries used unmodified (certifi MPL-2.0,
-psycopg LGPL-3.0). MIT-CMU (Pillow) was allowed by the owner on 13 Dec 2026.
+psycopg LGPL-3.0). MIT-CMU (Pillow) is a permissive MIT-style licence and is
+on the allowed list.
 The earlier note that the `config` package had a custom "All Rights Reserved"
 license no longer holds: version 0.5.1 declares the BSD license in its
 metadata.

@@ -1,6 +1,6 @@
 # Frontend Component Guide
 
-The Nuxt 3 + shadcn-vue app (located in `services/nuxt3-shadcn`) is a thin presentation layer. Business rules live in the backend; the UI simply orchestrates workflows.
+The Nuxt 4 + shadcn-vue single-page app (located in `services/nuxt3-shadcn`; the folder name predates the move to Nuxt 4) is a thin presentation layer. Business rules live in the backend; the UI simply orchestrates workflows.
 
 ## Guard Rails
 
@@ -17,7 +17,7 @@ The Nuxt 3 + shadcn-vue app (located in `services/nuxt3-shadcn`) is a thin prese
 | `components/` | Presentational blocks (RecipeCard, BatchStatusBadge, IngredientList, BrewTimer, GravityChart, MetricDisplay) |
 | `composables/` | API-focused hooks returning `{ data, loading, error, create, update, remove }` |
 | `pages/` | Route-driven views (Dashboard, Recipes, Batches, Inventory, Tools, Settings) |
-| `plugins/` | Axios client, dayjs filters, i18n stubs |
+| `plugins/` | Client-only plugins: the API fetch wrapper (`auth.client.ts`: CSRF header on writes, sign-in redirect on 401), dark mode, polyfills and toasts |
 | `assets/` | Tailwind tokens, color system, dark-mode overrides |
 | `tests/` | Vitest + Playwright specs covering workflows end-to-end |
 
@@ -38,7 +38,7 @@ async function duplicateRecipe(recipeId: string) {
 
 - Centralize HTTP concerns (error normalization, retry, toast hooks) in `lib/api.ts` or the shared `useApi` composable.
 - Keep derived state local—e.g., `const showBrewDayCTA = computed(() => batch.status === 'BREW_DAY')` inside components.
-- Use [HomeAssistant integration docs](documents/features/HOMEASSISTANT_INTEGRATION.md) when exposing toggles or dashboards tied to sensors.
+- Use [HomeAssistant integration docs](../documents/features/HOMEASSISTANT_INTEGRATION.md) when exposing toggles or dashboards tied to sensors.
 
 ## UI Patterns by Surface
 

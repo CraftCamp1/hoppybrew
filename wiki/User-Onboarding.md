@@ -1,68 +1,89 @@
 # User Onboarding
 
-This playbook gets new contributors and brewers productive quickly, from local setup to brewing workflows and automation integrations.
+First steps for the people who use HoppyBrew and for those who want to work on
+it.
 
 ## Personas
 
 | Persona | Goals | Primary Surfaces |
 | --- | --- | --- |
-| **Contributor** | Extend backend/front-end features, add diagrams, update docs | GitHub repo, wiki, PlantUML assets |
-| **Brewer** | Manage recipes, track batches, monitor fermentation remotely | Nuxt UI, HomeAssistant dashboard |
-| **Operator** | Deploy/upgrade stack, monitor health, enforce backups | Docker/Unraid, Cloudflare tunnel, PostgreSQL |
+| **Brewer** | Write recipes, run batches, follow fermentation | The web app (role `brewer`) |
+| **Viewer** | Look at recipes, batches and fermentation without changing them | The web app (role `viewer`) |
+| **Admin** | Install and upgrade, manage users, back up | Docker Compose, the web app (role `admin`) |
+| **Contributor** | Fix bugs, add features, improve the docs | The GitHub repository, this wiki |
 
-## First Day Checklist
+## Admin: first day
 
-1. **Clone & bootstrap**
+1. **Install** with the [README quick start](../README.md#quick-start), or the
+   same steps in the [Deployment Guide](Deployment-Guide.md).
+2. **Sign in** as `admin` with the password printed once in the log
+   (`docker compose -f docker-compose.example.yml logs app`), and change it
+   under **My Account**.
+3. **Add people** under **Users**: an account with the role `brewer` for
+   yourself and anyone who brews, and `viewer` for anyone who should only look.
+   There is no public sign-up; an admin creates every account.
+4. **Back up** the `postgres_data` and `uploads` volumes; see the
+   [Operations Runbook](Operations-Runbook.md).
+
+While the install is new, the dashboard shows a brewer or an admin a
+**Getting started** card with the first steps.
+
+## Brewer: first steps
+
+1. Add your equipment under **Profiles > Equipment**, so recipes use your
+   volumes and efficiency.
+2. Load the beer styles: on the empty **Beer Styles** page, click **Load
+   styles** (this needs an internet connection).
+3. Create a recipe under **Recipes**, then choose **Edit** to add malts, hops,
+   yeast and other ingredients. The starter ingredient library appears as
+   suggestions while you add ingredients. OG, FG, ABV, IBU and colour are
+   estimated as you go. You can also import recipes from Brewfather
+   (**Tools > Brewfather Import**) or from a BeerXML file.
+4. Start a batch from the recipe and follow it through brew day,
+   fermentation, conditioning and packaging.
+5. Optional: connect an iSpindel under **Settings > External Devices**, and
+   set up brew-day alarms on your phone under **Settings > Notifications**
+   (ntfy).
+
+To look around before you enter your own data, start a fresh install with
+`HOPPYBREW_DEMO_DATA=true`; see [Try it with demo data](../README.md#try-it-with-demo-data).
+
+## Home Assistant (optional, experimental)
+
+1. Set `HOPPYBREW_HOME_ASSISTANT=true` in `.env` and restart the app.
+2. Create a `viewer` account for Home Assistant and get a token for it from
+   `POST /api/auth/token`.
+3. Copy the `sensor:` snippets from
+   [`homeassistant_config_example.yaml`](../homeassistant_config_example.yaml),
+   point `resource:` at your HoppyBrew address and put the token in the
+   `Authorization` header.
+4. Restart Home Assistant and check the sensors.
+
+A token lasts `ACCESS_TOKEN_EXPIRE_MINUTES` (7 days by default), so the token
+in Home Assistant has to be renewed when it expires. See
+[HOMEASSISTANT_INTEGRATION.md](../documents/features/HOMEASSISTANT_INTEGRATION.md).
+
+## Contributor: first day
+
+1. Read [CONTRIBUTING.md](../CONTRIBUTING.md) and the
+   [Development Guide](Development-Guide.md).
+2. Clone the repository and start the stack from source:
    ```bash
    git clone https://github.com/hoppybrew/hoppybrew.git
-   cd HoppyBrew
-   cp .env.example .env
-   docker-compose up -d --build
+   cd hoppybrew
+   cp .env.example .env    # then set SECRET_KEY and DATABASE_PASSWORD
+   docker compose up -d --build
    ```
-2. **Smoke test**
-   - Visit http://localhost:3000 and confirm dashboard loads.
-   - Open http://localhost:8000/docs and run `GET /health`.
-3. **Load reference data**
-   ```bash
-   docker exec hoppybrew-backend alembic upgrade head
-   docker exec hoppybrew-backend python seed_data.py
-   ```
-4. **Explore seed content**
-   - Recipes tab: review sample recipes and mash schedules.
-   - Batches tab: walk through workflow states (Planning → Completed).
-   - Inventory tab: adjust stock to see low-inventory warnings.
+   The app is at <http://localhost:3010/>; sign in as `admin` with the
+   password from `docker compose logs app`.
+3. For hot reload, run the API and the Nuxt dev server as two processes; see
+   [DEVELOPMENT_GUIDE.md](../DEVELOPMENT_GUIDE.md#how-the-app-is-served).
+4. Before opening a pull request, run `make backend-test` and, in
+   `services/nuxt3-shadcn`, `yarn lint` and `yarn test:unit`.
 
-## Feature Walkthrough
+## Troubleshooting
 
-1. **Recipe → Batch Flow**
-   - Duplicate an existing recipe, tweak fermentable percentages, and press “Start Batch”.
-   - Watch the batch appear in Planning; move it through each status to understand lifecycle hooks.
-2. **Inventory Auto-linking**
-   - When editing a recipe, use “Check Inventory” to ensure enough hops/fermentables exist.
-   - Consume ingredients and verify the inventory quantities update.
-3. **Calculators & Tools**
-   - Visit `/tools` and run ABV/IBU/SRM calculators. Compare numbers against backend calculations via API.
-4. **HomeAssistant Integration (optional)**
-   - Copy the `sensor:` snippets from `homeassistant_config_example.yaml`.
-   - Point `resource:` URLs to your running backend (Cloudflare tunnel or LAN IP).
-   - Restart HomeAssistant and confirm sensors: `sensor.hoppybrew_active_batches`, `sensor.hoppybrew_last_brew_date`, etc.
-
-## Developer Ramp-up
-
-- Read `FRONTEND_ARCHITECTURE.md` and `services/backend/main.py` to grok design decisions.
-- Update PlantUML diagrams when touching architecture—render via `scripts/render_plantuml_diagrams.py` and reference them in relevant wiki pages.
-- Before opening a PR, run `make backend-test`, `yarn lint`, and the applicable Playwright suite.
-
-## Troubleshooting FAQ
-
-| Symptom | Fix |
-| --- | --- |
-| `docker-compose` stuck waiting for Postgres | `docker-compose logs db`; ensure volume permissions allow Postgres to initialize. |
-| API returns 422 on recipe creation | Validate payload matches `Database/Schemas/recipes.py` (all nested ingredients need IDs). |
-| PlantUML script fails on ERD aggregator files | Known limitation; edit the nested `.puml` files to remove extra `@startuml` if you need composite diagrams. |
-| HomeAssistant sensors missing | Confirm backend reachable from HomeAssistant, inspect HA logs, and verify `/homeassistant/summary` returns JSON. |
-
-## Beyond Day 1
-
-- Join discussions in GitHub Issues/Projects for roadmap items.
-- Keep this onboarding page updated with new workflows (e.g., Brew Day wizard, IoT ingestion).
+See [Troubleshooting](Troubleshooting.md). Questions go to
+[GitHub Discussions](https://github.com/hoppybrew/hoppybrew/discussions), bugs to
+the [issue tracker](https://github.com/hoppybrew/hoppybrew/issues); see
+[SUPPORT.md](../SUPPORT.md) first.

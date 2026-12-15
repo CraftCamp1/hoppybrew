@@ -31,38 +31,78 @@ HoppyBrew exposes a comprehensive REST API built with FastAPI. The API provides 
 
 ## Base URL
 
-**Local Development:**
+Every endpoint lives under `/api` on the same address as the app.
+
+**Docker Compose (the README quick start):**
+```
+http://localhost:3010/api
+```
+(or the `HOPPYBREW_PORT` you set, or your reverse proxy's HTTPS address)
+
+**Backend run on its own for development (`uvicorn main:app --port 8000`):**
 ```
 http://localhost:8000/api
 ```
 
-**Docker Deployment:**
-```
-http://your-host:8000/api
-```
-
-**Production (with Cloudflare Tunnel):**
-```
-https://your-domain.com
-```
+The examples below use `http://localhost:3010`.
 
 ---
 
 ## Authentication
 
-**Current Status:** The API is currently **open** (no authentication required).
+Every API route needs a signed-in user, except a short list of public paths:
 
-⚠️ **Security Note:** For production deployments:
-- Place behind VPN or Cloudflare Access policies
-- Restrict network access to trusted sources
-- Future versions will include JWT authentication
+- `/`, `/health` and `/api/health` (status probes)
+- `POST /api/auth/token` (sign in) and `POST /api/auth/logout` (sign out)
+- `POST /api/ingest/ispindel`, which checks the device's own token instead
+- `GET /api/reauth` (the "Sign in again" bounce for an access proxy)
+- the browser's CSP violation reports
 
-**Planned Authentication:**
-```http
-Authorization: Bearer <jwt-token>
+Anything else without a valid token answers `401`.
+
+**Getting a token.** Sign in with a username and password as a form post:
+
+```bash
+curl -s -X POST http://localhost:3010/api/auth/token \
+  -d 'username=admin' --data-urlencode 'password=<your password>'
 ```
 
-See [ROADMAP.md](ROADMAP.md) for authentication implementation timeline.
+```json
+{"access_token": "<the JWT>", "token_type": "bearer"}
+```
+
+**Using it.** Scripts and other API clients send the token in a header:
+
+```http
+Authorization: Bearer <the JWT>
+```
+
+The web app does not hold the token in JavaScript. On sign-in it also gets the
+token as an `HttpOnly` cookie, `hoppybrew_session`, and every request that is
+not a read (`POST`, `PUT`, `PATCH`, `DELETE`) authenticated by that cookie must
+carry the `X-HoppyBrew-CSRF` header, or it is refused with `403`.
+
+A token lasts `ACCESS_TOKEN_EXPIRE_MINUTES` (default 7 days). There is no
+refresh token: sign in again when it expires.
+
+**Roles.** Each account has one of three roles:
+
+| Role | May do |
+|---|---|
+| `viewer` | Read the brewing data (recipes, batches, ingredients, inventory, styles, profiles, fermentation, the dashboard). Changes nothing. |
+| `brewer` | Everything a viewer may, plus create, change and delete brewing data, devices, imports and purchasing. |
+| `admin` | Everything, including managing users, a few admin-only settings and reading the application log. |
+
+A role that is not allowed answers `403`. Accounts are created by an admin
+(under **Users** in the app, or `POST /api/auth/register`); there is no public
+sign-up. The first admin is created on the first start, as the
+[README](../README.md#quick-start) explains.
+
+See [AUTHENTICATION.md](AUTHENTICATION.md) for the details: password rules,
+the session cookie and sign-in throttling.
+
+`AUTH_ENABLED=false` turns all of this off. It exists for development on a
+trusted machine only; never use it on a server other people can reach.
 
 ---
 
@@ -72,8 +112,18 @@ HoppyBrew includes an interactive API documentation interface powered by Swagger
 
 **Access the API Explorer:**
 ```
-http://localhost:8000/docs
+http://localhost:3010/docs
 ```
+
+Who may open it depends on the `API_DOCS` setting:
+
+| `API_DOCS` | `/docs`, `/redoc` and `/openapi.json` |
+|---|---|
+| `signed-in` (default) | Need a sign-in. Sign in to the app first, then open `/docs` in the same browser. |
+| `public` | Anybody who can reach the app. |
+| `off` | Not served. |
+
+`PRODUCTION=true` turns them off whatever `API_DOCS` says.
 
 **Features:**
 - ✅ Try endpoints directly from your browser
@@ -83,7 +133,7 @@ http://localhost:8000/docs
 
 **Alternative Documentation (ReDoc):**
 ```
-http://localhost:8000/redoc
+http://localhost:3010/redoc
 ```
 
 ---
@@ -95,8 +145,9 @@ http://localhost:8000/redoc
 All requests use JSON with UTF-8 encoding:
 
 ```http
-POST /recipes HTTP/1.1
-Host: localhost:8000
+POST /api/recipes HTTP/1.1
+Host: localhost:3010
+Authorization: Bearer <token>
 Content-Type: application/json
 
 {
@@ -167,9 +218,13 @@ Applied router by router; #233 lists the routers still to do.
 | `201` | Created | Resource created successfully |
 | `204` | No Content | Request successful, no body returned |
 | `400` | Bad Request | Invalid request data |
+| `401` | Unauthorized | No token, or an invalid or expired one |
+| `403` | Forbidden | The role may not do this, or a cookie-authenticated write without the CSRF header |
 | `404` | Not Found | Resource not found |
 | `409` | Conflict | Duplicate resource or business rule violation |
+| `413` | Content Too Large | The request body or upload is over the limit |
 | `422` | Unprocessable Entity | Validation error (Pydantic) |
+| `429` | Too Many Requests | Rate limit reached (see below) |
 | `500` | Internal Server Error | Server-side error |
 
 ### Error Response Format
@@ -426,10 +481,10 @@ POST /calculators/hop-substitutions Get hop substitution suggestions
 ```
 
 All calculators take and return litres, kilograms, grams and degrees Celsius.
-Release 16 (T12, #401) renamed the last US-unit fields -- `weight_oz`,
-`batch_size_gal`, `grain_weight_lbs`, `mash_temp_f`, `grain_temp_f`,
-`volume_gal`, `current_volume_gal`, `grain_bill_lbs`, `amount_oz` -- rather than
-redefining them, so a request in the old shape is a 422. See
+Older US-unit fields (`weight_oz`, `batch_size_gal`, `grain_weight_lbs`,
+`mash_temp_f`, `grain_temp_f`, `volume_gal`, `current_volume_gal`,
+`grain_bill_lbs`, `amount_oz`) were renamed rather than redefined, so a request
+in the old shape is a 422. See
 `services/backend/docs/CALCULATORS.md` for the full field table.
 
 ### HomeAssistant Integration
@@ -487,10 +542,18 @@ GET /logs                  The application log file, as {"log_content": "..."} (
 
 ## Examples
 
+The examples expect a token in `$TOKEN` (see [Authentication](#authentication)):
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:3010/api/auth/token \
+  -d 'username=admin' --data-urlencode 'password=<your password>' | jq -r .access_token)
+```
+
 ### Creating a Recipe
 
 ```bash
-curl -X POST http://localhost:8000/api/recipes \
+curl -X POST http://localhost:3010/api/recipes \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Citra Pale Ale",
@@ -539,7 +602,8 @@ curl -X POST http://localhost:8000/api/recipes \
 ### Starting a Batch
 
 ```bash
-curl -X POST http://localhost:8000/api/batches \
+curl -X POST http://localhost:3010/api/batches \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "recipe_id": "recipe-uuid-here",
@@ -552,7 +616,8 @@ curl -X POST http://localhost:8000/api/batches \
 ### Recording Fermentation Reading
 
 ```bash
-curl -X POST http://localhost:8000/api/batches/{batch_id}/readings \
+curl -X POST http://localhost:3010/api/batches/{batch_id}/readings \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "gravity": 1.015,
@@ -565,7 +630,8 @@ curl -X POST http://localhost:8000/api/batches/{batch_id}/readings \
 ### Calculating ABV
 
 ```bash
-curl -X POST http://localhost:8000/api/calculators/abv \
+curl -X POST http://localhost:3010/api/calculators/abv \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "og": 1.052,
@@ -587,7 +653,8 @@ Calculate IBU contributions and utilization for each hop addition in a recipe.
 
 **Request:**
 ```bash
-curl -X POST http://localhost:8000/api/calculators/hop-schedule \
+curl -X POST http://localhost:3010/api/calculators/hop-schedule \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "hops": [
@@ -646,7 +713,8 @@ Get suggestions for alternative hop varieties with similarity scores.
 
 **Request:**
 ```bash
-curl -X POST http://localhost:8000/api/calculators/hop-substitutions \
+curl -X POST http://localhost:3010/api/calculators/hop-substitutions \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "hop_name": "Cascade",
@@ -697,6 +765,11 @@ curl -X POST http://localhost:8000/api/calculators/hop-substitutions \
 
 ### HomeAssistant REST Sensors
 
+The Home Assistant endpoints are off by default. Set
+`HOPPYBREW_HOME_ASSISTANT=true` in `.env` and restart the app to turn them on.
+Like the rest of the API they need a token; a `viewer` account is enough. See
+[HOMEASSISTANT_INTEGRATION.md](features/HOMEASSISTANT_INTEGRATION.md).
+
 Add these sensors to your `configuration.yaml`:
 
 ```yaml
@@ -704,7 +777,9 @@ sensor:
   # Brewery Summary
   - platform: rest
     name: "Brewery Summary"
-    resource: http://your-hoppybrew-host:8000/api/homeassistant/summary
+    resource: http://your-hoppybrew-host:3010/api/homeassistant/summary
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json.active_batches }}"
     json_attributes:
       - total_recipes
@@ -715,7 +790,9 @@ sensor:
   # Active Batch Monitoring
   - platform: rest
     name: "Current Batch"
-    resource: http://your-hoppybrew-host:8000/api/homeassistant/batches/{batch_id}
+    resource: http://your-hoppybrew-host:3010/api/homeassistant/batches/{batch_id}
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json.status }}"
     json_attributes:
       - batch_name
@@ -732,16 +809,24 @@ sensor:
 import requests
 
 class HoppyBrewClient:
-    def __init__(self, base_url="http://localhost:8000/api"):
+    def __init__(self, username, password, base_url="http://localhost:3010/api"):
         self.base_url = base_url
+        self.session = requests.Session()
+        response = self.session.post(
+            f"{self.base_url}/auth/token",
+            data={"username": username, "password": password},
+        )
+        response.raise_for_status()
+        token = response.json()["access_token"]
+        self.session.headers["Authorization"] = f"Bearer {token}"
         
     def get_recipes(self):
-        response = requests.get(f"{self.base_url}/recipes")
+        response = self.session.get(f"{self.base_url}/recipes")
         response.raise_for_status()
         return response.json()
         
     def create_batch(self, recipe_id, batch_data):
-        response = requests.post(
+        response = self.session.post(
             f"{self.base_url}/batches",
             json={"recipe_id": recipe_id, **batch_data}
         )
@@ -749,7 +834,7 @@ class HoppyBrewClient:
         return response.json()
         
 # Usage
-client = HoppyBrewClient()
+client = HoppyBrewClient("admin", "<your password>")
 recipes = client.get_recipes()
 print(f"Found {len(recipes)} recipes")
 ```
@@ -758,10 +843,12 @@ print(f"Found {len(recipes)} recipes")
 
 ```typescript
 class HoppyBrewAPI {
-  constructor(private baseURL = 'http://localhost:8000') {}
+  constructor(private token: string, private baseURL = 'http://localhost:3010/api') {}
   
   async getRecipes() {
-    const response = await fetch(`${this.baseURL}/recipes`);
+    const response = await fetch(`${this.baseURL}/recipes`, {
+      headers: { Authorization: `Bearer ${this.token}` }
+    });
     if (!response.ok) throw new Error('Failed to fetch recipes');
     return response.json();
   }
@@ -769,7 +856,10 @@ class HoppyBrewAPI {
   async createBatch(recipeId: string, batchData: any) {
     const response = await fetch(`${this.baseURL}/batches`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+        'Content-Type': 'application/json'
+      },
       body: JSON.stringify({ recipe_id: recipeId, ...batchData })
     });
     if (!response.ok) throw new Error('Failed to create batch');
@@ -778,7 +868,8 @@ class HoppyBrewAPI {
 }
 
 // Usage
-const api = new HoppyBrewAPI();
+// token: the access_token from POST /api/auth/token
+const api = new HoppyBrewAPI(token);
 const recipes = await api.getRecipes();
 console.log(`Found ${recipes.length} recipes`);
 ```
@@ -787,23 +878,31 @@ console.log(`Found ${recipes.length} recipes`);
 
 ## Rate Limiting
 
-**Current Status:** No rate limiting implemented.
+Requests are rate-limited per client address (the `X-Forwarded-For` address
+behind a proxy). Over the limit, the answer is `429`. The defaults, all
+changeable in `.env` (see [`.env.example`](../.env.example)):
 
-**Planned:** Rate limiting will be added in future versions for public deployments.
+| Setting | Default | Applies to |
+|---|---|---|
+| `RATE_LIMIT_DEFAULT` | `300/minute` | Every request |
+| `RATE_LIMIT_AUTH` | `10/minute` | Sign-in and creating accounts |
+| `RATE_LIMIT_DEVICE_INGEST` | `30/minute` | `POST /api/ingest/ispindel` |
+
+`RATE_LIMIT_ENABLED=false` turns rate limiting off.
 
 ---
 
 ## Versioning
 
-**Current Version:** 1.0.0
-
-The API version is included in the `/` endpoint response:
+The API has the same version as the app. `GET /health` (public) answers with
+it:
 
 ```json
 {
-  "message": "Welcome to the HoppyBrew API",
-  "status": "online",
-  "version": "1.0.0"
+  "status": "ok",
+  "detail": "...",
+  "version": "2.1.0",
+  "revision": "<git commit>"
 }
 ```
 
@@ -816,9 +915,10 @@ The API version is included in the `/` endpoint response:
 
 ## Additional Resources
 
-- 📚 [Interactive API Docs](http://localhost:8000/docs) - Try endpoints in your browser
-- 📖 [Wiki](wiki/Home.md) - Architecture and guides
-- 🏠 [HomeAssistant Config Example](homeassistant_config_example.yaml)
+- 📚 Interactive API docs at `/docs` on your HoppyBrew address - try endpoints in your browser
+- 🔐 [Authentication](AUTHENTICATION.md) - sign-in, roles and the session cookie
+- 📖 [Wiki](../wiki/Home.md) - Architecture and guides
+- 🏠 [HomeAssistant Config Example](../homeassistant_config_example.yaml)
 - 🐛 [Report API Issues](https://github.com/hoppybrew/hoppybrew/issues)
 - 💬 [Discussions](https://github.com/hoppybrew/hoppybrew/discussions)
 
@@ -828,12 +928,7 @@ The API version is included in the `/` endpoint response:
 
 Having trouble with the API?
 
-1. Check the [interactive documentation](http://localhost:8000/docs)
-2. Review [common issues](wiki/Development-Guide.md#troubleshooting)
+1. Check the interactive documentation at `/docs`
+2. Review [common issues](../wiki/Troubleshooting.md)
 3. Search [existing issues](https://github.com/hoppybrew/hoppybrew/issues)
 4. Open a [new issue](https://github.com/hoppybrew/hoppybrew/issues/new)
-
----
-
-**Last Updated:** 2025-01-15  
-**API Version:** 1.0.0

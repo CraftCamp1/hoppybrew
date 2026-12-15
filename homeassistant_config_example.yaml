@@ -2,6 +2,16 @@
 
 # This file contains example configurations for integrating HoppyBrew with HomeAssistant.
 # Copy the relevant sections to your HomeAssistant configuration.yaml file.
+#
+# Before you start:
+# - Set HOPPYBREW_HOME_ASSISTANT=true in HoppyBrew's .env and restart it. The
+#   endpoints are off by default (they answer 404 while off).
+# - Create a HoppyBrew account for Home Assistant (role viewer is enough), get
+#   a token for it from POST /api/auth/token, and put it in Home Assistant's
+#   secrets.yaml:
+#       hoppybrew_auth_header: "Bearer <access_token>"
+#   The token expires after ACCESS_TOKEN_EXPIRE_MINUTES (7 days by default);
+#   renew it there when it does.
 
 # ============================================================================
 # BASIC SETUP - Monitor Active Batches
@@ -11,7 +21,9 @@ sensor:
   # Overall brewery status showing number of active batches
   - platform: rest
     name: "HoppyBrew Active Batches"
-    resource: http://192.168.1.100:8000/api/homeassistant/summary
+    resource: http://192.168.1.100:3010/api/homeassistant/summary
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json.active_batches }}"
     unit_of_measurement: "batches"
     icon: mdi:brewery
@@ -31,7 +43,9 @@ sensor:
   # Monitor a specific batch by ID (replace with your batch ID)
   - platform: rest
     name: "Current Brew - IPA Batch 1"
-    resource: http://192.168.1.100:8000/api/homeassistant/batches/1
+    resource: http://192.168.1.100:3010/api/homeassistant/batches/1
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json.state }}"
     icon: mdi:beer
     json_attributes_path: "$.attributes"
@@ -219,7 +233,9 @@ automation:
 # sensor:
 #   - platform: rest
 #     name: "Batch 1 - IPA"
-#     resource: http://192.168.1.100:8000/api/homeassistant/batches/1
+#     resource: http://192.168.1.100:3010/api/homeassistant/batches/1
+#     headers:
+#       Authorization: !secret hoppybrew_auth_header
 #     value_template: "{{ value_json.state }}"
 #     json_attributes_path: "$.attributes"
 #     json_attributes:
@@ -228,7 +244,9 @@ automation:
 #     
 #   - platform: rest
 #     name: "Batch 2 - Stout"
-#     resource: http://192.168.1.100:8000/api/homeassistant/batches/2
+#     resource: http://192.168.1.100:3010/api/homeassistant/batches/2
+#     headers:
+#       Authorization: !secret hoppybrew_auth_header
 #     value_template: "{{ value_json.state }}"
 #     json_attributes_path: "$.attributes"
 #     json_attributes:
@@ -239,7 +257,7 @@ automation:
 # NOTES
 # ============================================================================
 
-# 1. Replace "192.168.1.100:8000" with your actual HoppyBrew server address
+# 1. Replace "192.168.1.100:3010" with your actual HoppyBrew server address
 # 2. Replace batch IDs (e.g., "/batches/1") with your actual batch IDs
 # 3. Adjust scan_interval based on your needs (default: 60 seconds, recommended: 300 seconds)
 # 4. Customize entity names and icons to match your preferences
@@ -248,4 +266,4 @@ automation:
 # 7. Check HomeAssistant logs if sensors don't appear or update
 # 8. Use Developer Tools > States to verify sensor data
 
-# For more information, see HOMEASSISTANT_INTEGRATION.md in the HoppyBrew repository
+# For more information, see documents/features/HOMEASSISTANT_INTEGRATION.md in the HoppyBrew repository

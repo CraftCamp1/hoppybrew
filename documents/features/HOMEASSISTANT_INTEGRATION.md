@@ -15,8 +15,31 @@ HoppyBrew provides REST API endpoints that are compatible with HomeAssistant's R
 
 ### Prerequisites
 
-- HoppyBrew running and accessible from your HomeAssistant instance
+- HoppyBrew running and reachable from your HomeAssistant instance
 - HomeAssistant with REST integration enabled (default)
+- The endpoints turned on: they are **off by default** and experimental. Set
+  `HOPPYBREW_HOME_ASSISTANT=true` in HoppyBrew's `.env` and restart the app.
+  While it is off, `/api/homeassistant/*` answers 404.
+- A token. Like every HoppyBrew API route, these need a signed-in user. Create
+  an account with the `viewer` role for Home Assistant (under **Users**), then
+  get a token for it:
+
+  ```bash
+  curl -s -X POST http://your-hoppybrew-host:3010/api/auth/token \
+    -d 'username=homeassistant' --data-urlencode 'password=<its password>'
+  ```
+
+  Put the `access_token` from the answer in Home Assistant's `secrets.yaml`:
+
+  ```yaml
+  hoppybrew_auth_header: "Bearer <access_token>"
+  ```
+
+  A token lasts `ACCESS_TOKEN_EXPIRE_MINUTES` (7 days by default) and there is
+  no refresh token, so renew it in `secrets.yaml` when it expires.
+
+The examples use port 3010, the default `HOPPYBREW_PORT`. If HoppyBrew sits
+behind a reverse proxy, use that address instead.
 
 ### Basic Setup
 
@@ -27,7 +50,9 @@ Add the following to your HomeAssistant `configuration.yaml`:
 sensor:
   - platform: rest
     name: "HoppyBrew Active Batches"
-    resource: http://your-hoppybrew-host:8000/api/homeassistant/summary
+    resource: http://your-hoppybrew-host:3010/api/homeassistant/summary
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json.active_batches }}"
     unit_of_measurement: "batches"
     icon: mdi:brewery
@@ -72,7 +97,9 @@ Returns all batches as individual sensors.
 sensor:
   - platform: rest
     name: "HoppyBrew Batches"
-    resource: http://your-hoppybrew-host:8000/api/homeassistant/batches
+    resource: http://your-hoppybrew-host:3010/api/homeassistant/batches
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json | length }}"
     json_attributes_path: "$"
     json_attributes:
@@ -92,7 +119,9 @@ Monitor a specific batch by ID.
 sensor:
   - platform: rest
     name: "Current Brew - IPA"
-    resource: http://your-hoppybrew-host:8000/api/homeassistant/batches/1
+    resource: http://your-hoppybrew-host:3010/api/homeassistant/batches/1
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json.state }}"
     icon: mdi:beer
     json_attributes_path: "$.attributes"
@@ -185,7 +214,9 @@ To monitor multiple specific batches:
 sensor:
   - platform: rest
     name: "Batch 1 - IPA"
-    resource: http://your-hoppybrew-host:8000/api/homeassistant/batches/1
+    resource: http://your-hoppybrew-host:3010/api/homeassistant/batches/1
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json.state }}"
     json_attributes_path: "$.attributes"
     json_attributes:
@@ -195,7 +226,9 @@ sensor:
     
   - platform: rest
     name: "Batch 2 - Stout"
-    resource: http://your-hoppybrew-host:8000/api/homeassistant/batches/2
+    resource: http://your-hoppybrew-host:3010/api/homeassistant/batches/2
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json.state }}"
     json_attributes_path: "$.attributes"
     json_attributes:
@@ -239,31 +272,29 @@ automation:
           message: "Batch has been fermenting for {{ state_attr('sensor.current_brew_ipa', 'age_days') }} days"
 ```
 
-## Future MQTT Support
+## MQTT
 
-MQTT support is planned for future releases, which will enable:
-
-- Real-time sensor data from devices like iSpindel
-- Bidirectional communication for batch control
-- Automatic sensor discovery via MQTT Discovery protocol
-- Temperature and gravity monitoring during fermentation
-
-The endpoint `/api/homeassistant/discovery/batch/{batch_id}` provides the MQTT discovery configuration format that will be supported.
+HoppyBrew does not publish to MQTT. The endpoint
+`/api/homeassistant/discovery/batch/{batch_id}` returns an MQTT discovery
+configuration for a batch, for anyone who wants to publish it themselves.
 
 ## Troubleshooting
 
 ### Sensors Not Updating
 
-1. Check that HoppyBrew is accessible: `curl http://your-hoppybrew-host:8000/api/health`
-2. Verify the endpoint returns data: `curl http://your-hoppybrew-host:8000/api/homeassistant/summary`
+1. Check that HoppyBrew is reachable: `curl http://your-hoppybrew-host:3010/health`
+2. Verify the endpoint returns data: `curl -H "Authorization: Bearer <token>" http://your-hoppybrew-host:3010/api/homeassistant/summary`
+   (401: the token is missing or expired; 404: `HOPPYBREW_HOME_ASSISTANT` is not `true`)
 3. Check HomeAssistant logs for REST sensor errors
 4. Ensure `scan_interval` is set appropriately (default: 60 seconds)
 
 ### Connection Refused
 
 - Verify HoppyBrew is running: `docker ps | grep hoppybrew`
-- Check firewall rules allow HomeAssistant to access port 8000
-- If using Docker, ensure containers are on the same network or ports are properly exposed
+- The example compose file publishes HoppyBrew on `127.0.0.1` only, so Home
+  Assistant on another machine cannot reach it until you open the port or put
+  a reverse proxy in front (see the README quick start)
+- Check firewall rules allow Home Assistant to reach HoppyBrew's port (3010 by default)
 
 ### Invalid JSON Response
 
@@ -274,8 +305,11 @@ The endpoint `/api/homeassistant/discovery/batch/{batch_id}` provides the MQTT d
 ## API Reference
 
 All HomeAssistant endpoints are documented in the interactive API documentation:
-- Swagger UI: `http://your-hoppybrew-host:8000/docs`
-- ReDoc: `http://your-hoppybrew-host:8000/redoc`
+- Swagger UI: `http://your-hoppybrew-host:3010/docs`
+- ReDoc: `http://your-hoppybrew-host:3010/redoc`
+
+Sign in to the app in the same browser first (the default `API_DOCS=signed-in`).
+The Home Assistant endpoints appear there only while they are turned on.
 
 Look for the "homeassistant" tag in the API documentation.
 
@@ -290,7 +324,9 @@ sensor:
   # Overall brewery status
   - platform: rest
     name: "Brewery Status"
-    resource: http://192.168.1.100:8000/api/homeassistant/summary
+    resource: http://192.168.1.100:3010/api/homeassistant/summary
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json.active_batches }}"
     unit_of_measurement: "batches"
     icon: mdi:brewery
@@ -305,7 +341,9 @@ sensor:
   # All batches list
   - platform: rest
     name: "All Batches"
-    resource: http://192.168.1.100:8000/api/homeassistant/batches
+    resource: http://192.168.1.100:3010/api/homeassistant/batches
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json | length }}"
     json_attributes_path: "$"
     json_attributes:
@@ -318,7 +356,9 @@ sensor:
   # Specific batch monitoring
   - platform: rest
     name: "Current Batch"
-    resource: http://192.168.1.100:8000/api/homeassistant/batches/1
+    resource: http://192.168.1.100:3010/api/homeassistant/batches/1
+    headers:
+      Authorization: !secret hoppybrew_auth_header
     value_template: "{{ value_json.state }}"
     json_attributes_path: "$.attributes"
     json_attributes:
@@ -367,4 +407,4 @@ For issues or feature requests related to HomeAssistant integration:
 
 ## Contributing
 
-Contributions to improve HomeAssistant integration are welcome! See [CONTRIBUTING.md](../CONTRIBUTING.md) for guidelines.
+Contributions to improve HomeAssistant integration are welcome! See [CONTRIBUTING.md](../../CONTRIBUTING.md) for guidelines.

@@ -1,15 +1,21 @@
 # Architecture
 
-HoppyBrew is intentionally small—one Nuxt 3 frontend, one FastAPI backend, and a PostgreSQL datastore—but the platform still spans recipe management, inventory, brewing workflows, and third-party automation. This page captures how those parts interact and where each responsibility lives.
+HoppyBrew is intentionally small: one app container (a FastAPI backend that
+also serves the built Nuxt 4 web app) and a PostgreSQL database. This page
+describes how the parts fit together and where each responsibility lives.
 
 ## System Context
 
-![System Context](diagrams/misc/02-Context-Vew-Business.png)
-
-1. **Brewer & Administrator** – Work exclusively through the Nuxt SPA and authenticated API calls.
-2. **Connected Devices** – ISpindel and similar hydrometers stream telemetry via REST hooks and appear inside the batches module.
-3. **HomeAssistant** – Pulls REST sensors (and future MQTT discovery) to surface brew status dashboards.
-4. **Cloudflare Tunnel** – Fronts a self-hosted deployment for secure remote access.
+1. **Brewers, viewers and admins** use the web app in a browser, on a computer
+   or a phone. Every API call is made as a signed-in user.
+2. **Brewing devices** (iSpindel) post readings to `POST /api/ingest/ispindel`
+   with a per-device token. The device must reach HoppyBrew over the local
+   network; see [DEVICE_INGEST.md](../documents/features/DEVICE_INGEST.md).
+3. **Home Assistant** (optional, experimental) reads batch status from the
+   read-only `/api/homeassistant/*` endpoints with a user's token.
+4. **ntfy** (optional) receives brew-day alarms and device warnings.
+5. **A reverse proxy or tunnel** (optional) gives HTTPS access from other
+   devices; see [Running HoppyBrew behind a reverse proxy](../docs/deployment/reverse-proxy.md).
 
 ## Logical View
 
@@ -17,41 +23,60 @@ HoppyBrew is intentionally small—one Nuxt 3 frontend, one FastAPI backend, and
 
 | Component | Responsibilities | Implementation |
 | --- | --- | --- |
-| Client (Nuxt 3 + shadcn-vue) | Recipe editor, inventory UI, brew day workflows, calculators | `services/nuxt3-shadcn` with composables (`useRecipes`, `useBatches`, `useInventory`, …) per [FRONTEND_ARCHITECTURE.md](../services/nuxt3-shadcn/FRONTEND_ARCHITECTURE.md) |
-| API Gateway (FastAPI) | Validates payloads, enforces domain rules, exposes resource routers grouped by tags | `services/backend/main.py` and `api/router.py` with per-domain submodules |
-| Domain Modules | Brewing calculations, reference import/export, BJCP style refresh, HomeAssistant formatting | `services/backend/modules/*`, `api/endpoints/*`, `Database/Schemas/*` |
-| Persistence Layer | Normalized SQLAlchemy models, Alembic migrations, PostgreSQL extensions | `services/backend/Database/Models`, `alembic/` |
-| Observability | Structured logging + `logs` endpoint, health probes, docker healthchecks | `services/backend/logger_config.py`, `/health` endpoint |
+| Client (Nuxt 4 + shadcn-vue) | Recipe editor, inventory, brew day, fermentation, calculators | `services/nuxt3-shadcn`, a single-page app with composables (`useRecipes`, `useBatches`, …) per [FRONTEND_ARCHITECTURE.md](../services/nuxt3-shadcn/FRONTEND_ARCHITECTURE.md) |
+| API (FastAPI) | Validates payloads, enforces sign-in and roles, exposes resource routers grouped by tags | `services/backend/main.py` and `api/router.py` with per-domain submodules |
+| Domain modules | Brewing calculations, imports (BeerXML, Brewfather), beer style refresh, device ingest, notifications | `services/backend/modules/*`, `api/endpoints/*`, `Database/Schemas/*` |
+| Persistence | SQLAlchemy models, Alembic migrations, PostgreSQL | `services/backend/Database/Models`, `services/backend/migrations` |
+| Observability | Logging, the admin-only `/api/logs`, the public `/health` probe, the container health check | `services/backend/logger_config.py`, `api/endpoints/health.py` |
 
 ## Runtime View
 
-![White-box Deployment](diagrams/misc/04-white-box-overall-system.png)
-
-- **Network Entry** – Cloudflare tunnel terminates 80/443/9501 and forwards into the Docker host.
-- **Application Container** – Runs Uvicorn + FastAPI with the APIRouter wiring every domain router (`recipes`, `inventory`, `profiles`, `homeassistant`, etc.).
-- **Database Container** – PostgreSQL 16-alpine accessed exclusively over the docker network; SQLAlchemy engines are configured in `services/backend/database.py`.
-- **Device Telemetry** – ISpindel pushes to port 9501 which is proxied into the API container where batches are updated.
+- **One port.** The image runs `uvicorn asgi:app`. `services/backend/asgi.py`
+  sends `/api/**`, `/health` and the API docs paths to FastAPI and everything
+  else to the generated web app, falling back to `index.html` so deep links
+  work. The browser calls the relative `/api`, so the API is always
+  same-origin.
+- **Database container.** PostgreSQL 16, reached only over the Compose network;
+  it publishes no host port. The engine is configured in
+  `services/backend/database.py`.
+- **Startup.** The app runs `alembic upgrade head`, makes sure the default
+  source water profile exists, and creates the first admin account on an empty
+  database. A failed migration stops the container instead of serving a
+  half-migrated schema.
 
 ## Deployment Topology
 
-![Deployment Diagram](diagrams/misc/d.png)
-
-1. GitHub holds source, Dockerfiles, and CI workflows that publish versioned images.
-2. Docker Hub stores application, Cloudflare tunnel, and database images for the host.
-3. The host orchestrates three containers (app, postgres, Cloudflare) via Docker Compose; `docker-compose.prod.yml` illustrates the target state.
-4. Remote management happens through Cloudflare -> Tunnel -> HoppyBrew container -> Postgres.
+1. GitHub holds the source and the CI workflows. A release publishes the image
+   `ghcr.io/hoppybrew/hoppybrew` to the GitHub Container Registry, with SBOMs
+   attached to the GitHub Release.
+2. A host runs two containers, `app` and `db`, from
+   `docker-compose.example.yml`. See the [Deployment Guide](Deployment-Guide.md).
+3. Data lives in two volumes: `postgres_data` and `uploads`.
 
 ## Cross-cutting Concerns
 
-- **Authentication & Authorization** – Currently token-less; upcoming milestones add user sessions (see `users` router). Restrict exposure via VPN/Cloudflare access policies.
-- **Configuration** – `.env` drives database host/user/password, API base URLs, and testing toggles. Compose files inject secrets via `env_file` blocks.
-- **Logging** – `logger_config.get_logger` enforces JSON-formatted logs; log scraping endpoints expose the rolling buffer for UI debugging.
-- **Resilience** – Docker health checks ensure API and Postgres restart on failure. Alembic migrations run on boot; seeding scripts are idempotent.
-- **Documentation Source of Truth** – `.puml` diagrams + `scripts/render_plantuml_diagrams.py` keep this page synchronized with the models.
+- **Authentication and authorization.** Every API route needs a JWT, except a
+  short list of public paths (sign-in, sign-out, the health probes, device
+  ingest). The token comes as an `Authorization: Bearer` header or as the
+  browser's `HttpOnly` session cookie; a write authenticated by the cookie
+  must also carry the `X-HoppyBrew-CSRF` header. Each account is a `viewer`
+  (reads the brewing data), a `brewer` (also changes it) or an `admin` (also
+  manages users and reads the log). The `enforce_authentication` middleware in
+  `main.py` checks the token, and router-level guards in `api/router.py` check
+  the role. See [AUTHENTICATION.md](../documents/AUTHENTICATION.md).
+- **API docs.** `/docs`, `/redoc` and `/openapi.json` need a sign-in by default
+  (`API_DOCS=signed-in`); `public` opens them, `off` or `PRODUCTION=true`
+  removes them.
+- **Configuration.** `.env` drives the database connection, secrets and
+  optional features; every setting is listed in [`.env.example`](../.env.example).
+- **Rate limiting.** Per client address, with stricter limits on sign-in and
+  device ingest, and throttling of failed sign-ins.
+- **Diagrams.** `.puml` sources live in `docs/diagrams/plantuml` and are
+  rendered with `scripts/render_plantuml_diagrams.py`. Several of them date
+  from the original course project and show an older setup (separate
+  containers, a dedicated device port); where they disagree with this page,
+  this page is right.
 
-## Future Architecture Work
+## Plans
 
-- Externalize authentication/authorization (OAuth or custom token service) so API can be safely exposed beyond tunnels.
-- Introduce background workers for long-running calculations (BJCP imports, brewing simulations) to keep API latencies < 500 ms.
-- Expand device ingestion (Tilt, Grainfather) via WebSocket or MQTT sidecars.
-- Harden observability with Prometheus scraping, Loki log shipping, and alerting hooks tied into HomeAssistant automations.
+Planned work is in the [roadmap](../ROADMAP.md).

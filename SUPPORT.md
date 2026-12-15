@@ -21,6 +21,10 @@ a week, often at the weekend. Bugs with clear steps to reproduce come first.
 
 ## Asking a question or reporting a bug
 
+Questions, ideas and "how do I…" go to
+[GitHub Discussions](https://github.com/hoppybrew/hoppybrew/discussions). What
+is planned is in the [roadmap](ROADMAP.md).
+
 Open an [issue](https://github.com/hoppybrew/hoppybrew/issues/new/choose) and pick
 the template that fits. For a bug, say which version you run (shown on the
 `/health` endpoint and in the release you deployed), how you deployed it, what

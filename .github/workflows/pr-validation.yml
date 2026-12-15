@@ -10,7 +10,7 @@ name: PR Validation
 #     labels in HB_RUNNER_PINNED, falling back to HB_RUNNER;
 #   - and a pull request from a fork ALWAYS on `ubuntu-latest`, whatever the
 #     variables say: code from outside the repository never runs on a runner
-#     the owner hosts. (A fork can edit this file in its own pull request, so
+#     the maintainers host. (A fork can edit this file in its own pull request, so
 #     the real guarantee is that a public repository has no self-hosted runner
 #     registered at all; this is the second line.)
 # A repository that sets neither variable -- a fork, or the public repo --

@@ -2,12 +2,18 @@
 
 ## Overview
 
-HoppyBrew now has a complete JWT-based authentication and authorization system implemented and tested.
+HoppyBrew signs users in with a username and password and issues a JWT. Every
+API route needs that token, except the public paths listed under
+[Protected Endpoints](#4-protected-endpoints). Each account has a role (viewer,
+brewer or admin) that decides what it may do.
+
+The first admin account is created on the first start; see the
+[README quick start](../README.md#quick-start).
 
 ## Features
 
 ### 1. User Management
-- User registration with email validation
+- Accounts are created by an admin (there is no public sign-up)
 - Secure password storage using bcrypt hashing
 - User profiles with first name, last name, and username
 - User activation/deactivation (is_active flag)
@@ -26,9 +32,10 @@ Role hierarchy: admin > brewer > viewer
 
 ### 3. Authentication Flow
 
-#### Registration
+#### Creating an account (admin only)
 ```bash
 POST /auth/register
+Authorization: Bearer <an admin's token>
 Content-Type: application/json
 
 {
@@ -104,6 +111,14 @@ read the token any more.
 #### Public Endpoints
 - POST /auth/token - Login
 - POST /auth/logout - Remove the browser's session cookie
+- GET /, GET /health and GET /api/health - status probes
+- POST /ingest/ispindel - device readings; checks the device's own token instead
+- GET /reauth - the "Sign in again" bounce for an access proxy in front of the app
+- the browser's CSP violation reports
+
+Every other path answers 401 without a valid token. The interactive API docs
+(`/docs`, `/redoc`, `/openapi.json`) need a sign-in too, unless `API_DOCS=public`;
+`API_DOCS=off` or `PRODUCTION=true` turns them off.
 
 #### User Endpoints (Requires Authentication)
 - GET /auth/me - Get current user information
@@ -112,14 +127,19 @@ read the token any more.
 - DELETE /users/{id} - Delete user (admin only)
 
 #### Admin Endpoints (Requires Admin Role)
+- POST /auth/register - Create an account
 - GET /users - List all users (the old `GET /users/` still answers for one release, deprecated)
+- GET /logs - The application log
 
 ## Security Features
 
 ### Password Security
 - Passwords are hashed using bcrypt with automatic salting
 - Plain passwords are never stored in the database
-- Minimum password length enforcement recommended (implement in frontend)
+- At least 8 characters; the API refuses a shorter password
+- Failed sign-ins are throttled per client address and per account name
+  (`LOGIN_MAX_FAILURES_PER_IP`, `LOGIN_MAX_FAILURES_PER_ACCOUNT`), with no
+  permanent lockout
 
 ### JWT Token Security
 - Tokens expire after 7 days (10080 minutes; configurable via ACCESS_TOKEN_EXPIRE_MINUTES). There is no refresh token: when it expires, the user signs in again
@@ -149,7 +169,6 @@ The `user` table includes:
 - `id` (Primary Key)
 - `username` (Unique, Indexed)
 - `email` (Unique, Indexed)
-- `password` (Deprecated, for backwards compatibility)
 - `hashed_password` (Bcrypt hash)
 - `first_name`
 - `last_name`
@@ -161,12 +180,8 @@ The `user` table includes:
 
 ## Migration
 
-The user authentication system is created by migration 0007:
-```bash
-# Run migrations to create the user table
-cd /home/runner/work/HoppyBrew/HoppyBrew
-TESTING=1 alembic upgrade head
-```
+The `user` table is created by the Alembic migrations, which the app runs on
+every start. Nothing needs to be run by hand.
 
 ## Testing
 
@@ -183,7 +198,6 @@ cd services/backend
 TESTING=1 pytest tests/test_auth.py -v
 ```
 
-Current test results: **5/5 tests passing** ✅
 
 ## Usage Examples
 
@@ -191,8 +205,18 @@ Current test results: **5/5 tests passing** ✅
 ```python
 import requests
 
-# Register a new user
-response = requests.post('http://localhost:8000/api/auth/register', json={
+BASE = 'http://localhost:3010/api'
+
+# Login as an admin
+response = requests.post(f'{BASE}/auth/token', data={
+    'username': 'admin',
+    'password': '<the admin password>'
+})
+token = response.json()['access_token']
+headers = {'Authorization': f'Bearer {token}'}
+
+# Create a new user (admin only)
+response = requests.post(f'{BASE}/auth/register', headers=headers, json={
     'username': 'brewer1',
     'email': 'brewer1@example.com',
     'password': 'securepass123',
@@ -200,23 +224,15 @@ response = requests.post('http://localhost:8000/api/auth/register', json={
 })
 print(f"User created: {response.json()}")
 
-# Login
-response = requests.post('http://localhost:8000/api/auth/token', data={
-    'username': 'brewer1',
-    'password': 'securepass123'
-})
-token = response.json()['access_token']
-
 # Access protected endpoint
-headers = {'Authorization': f'Bearer {token}'}
-response = requests.get('http://localhost:8000/api/auth/me', headers=headers)
+response = requests.get(f'{BASE}/auth/me', headers=headers)
 print(f"Current user: {response.json()}")
 ```
 
 ### JavaScript/TypeScript Example
 ```typescript
 // Login
-const loginResponse = await fetch('http://localhost:8000/api/auth/token', {
+const loginResponse = await fetch('http://localhost:3010/api/auth/token', {
   method: 'POST',
   headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
   body: new URLSearchParams({
@@ -227,7 +243,7 @@ const loginResponse = await fetch('http://localhost:8000/api/auth/token', {
 const { access_token } = await loginResponse.json();
 
 // Access protected endpoint
-const userResponse = await fetch('http://localhost:8000/api/auth/me', {
+const userResponse = await fetch('http://localhost:3010/api/auth/me', {
   headers: { 'Authorization': `Bearer ${access_token}` }
 });
 const user = await userResponse.json();
@@ -236,48 +252,18 @@ console.log('Current user:', user);
 
 ## Production Deployment
 
-### Required Steps
+The [README quick start](../README.md#quick-start) covers it:
 
-1. **Set SECRET_KEY**
-   ```bash
-   # Generate a secure random key
-   python -c "import secrets; print(secrets.token_urlsafe(32))"
-   # Add to .env file
-   SECRET_KEY=<generated-key>
-   ```
+1. Set `SECRET_KEY` (at least 32 characters; `openssl rand -hex 32` prints one)
+   and `DATABASE_PASSWORD` in `.env`.
+2. Start the app. The migrations run on start, and the first start creates the
+   `admin` account with a random password printed once in the container log,
+   or with `HOPPYBREW_ADMIN_PASSWORD` if you set it.
+3. For access from other devices, put a reverse proxy with HTTPS in front of
+   it: see [Running HoppyBrew behind a reverse proxy](../docs/deployment/reverse-proxy.md).
 
-2. **Configure Database**
-   ```bash
-   DATABASE_URL=postgresql://user:password@host:5432/database
-   ```
-
-3. **Run Migrations**
-   ```bash
-   alembic upgrade head
-   ```
-
-4. **Create Admin User**
-   ```python
-   from auth import get_password_hash
-   from Database.Models.users import Users, UserRole
-   from database import SessionLocal
-   
-   db = SessionLocal()
-   admin = Users(
-       username='admin',
-       email='admin@yourdomain.com',
-       hashed_password=get_password_hash('your-admin-password'),
-       role=UserRole.admin,
-       is_active=True,
-       is_verified=True
-   )
-   db.add(admin)
-   db.commit()
-   ```
-
-5. **Enable HTTPS**
-   - Use a reverse proxy (nginx, Apache) with SSL/TLS
-   - Set SSL_REDIRECT=true in production
+Lost the admin password? Set `HOPPYBREW_ADMIN_RESET=true` together with a new
+`HOPPYBREW_ADMIN_PASSWORD`, restart once, then set it back to `false`.
 
 ## Security Considerations
 
@@ -290,11 +276,10 @@ console.log('Current user:', user);
 ✅ Secure password storage (never plain text)
 ✅ SQL injection protection (SQLAlchemy ORM)
 ✅ CORS configuration
+✅ Rate limiting, and throttling of failed sign-ins
+✅ CSRF header for cookie-authenticated writes
 
 ### Recommended Enhancements
-- Rate limiting on login endpoint
-- Password complexity requirements
-- Account lockout after failed attempts
 - Two-factor authentication (2FA)
 - Password reset via email
 - Refresh tokens for long-lived sessions
@@ -311,7 +296,7 @@ console.log('Current user:', user);
 - **Solution**: User role doesn't have access to endpoint. Check role requirements.
 
 **Issue**: "SECRET_KEY must be at least 32 characters"
-- **Solution**: Generate a proper SECRET_KEY as shown in production deployment section
+- **Solution**: Generate a proper SECRET_KEY, for example with `openssl rand -hex 32`
 
 **Issue**: Tests failing with "no such table: user"
 - **Solution**: Ensure Users model is imported in Database/Models/__init__.py

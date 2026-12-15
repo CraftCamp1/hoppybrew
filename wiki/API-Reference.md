@@ -2,14 +2,14 @@
 
 The FastAPI backend exposes a consistent REST surface across recipes, batches, inventory, references, and integrations. Every router is tagged so the OpenAPI UI (`/docs`) mirrors the structure in `api/router.py`.
 
-- **Base URL (local dev)**: `http://localhost:8000/api` (every endpoint lives under `/api`; only `/health` and, outside production, `/docs` and `/openapi.json` are also served at the root)
+- **Base URL**: `http://localhost:3010/api` with the Docker Compose setup, or `http://localhost:8000/api` when you run the backend on its own for development. Every endpoint lives under `/api`; only `/`, `/health` and the API docs (`/docs`, `/redoc`, `/openapi.json`) are served at the root.
 - **Content type**: `application/json; charset=utf-8`
-- **Authentication**: currently open for internal use; production deployments must sit behind VPN/Cloudflare Access until user auth hardening ships.
+- **Authentication**: every route needs a signed-in user except sign-in (`POST /api/auth/token`), sign-out, the health probes and the device ingest (`POST /api/ingest/ispindel`, which checks a per-device token). Send the token as `Authorization: Bearer <token>`; the web app uses an `HttpOnly` session cookie plus the `X-HoppyBrew-CSRF` header on writes. Without a valid token the answer is `401`.
+- **Roles**: `viewer` reads the brewing data, `brewer` also changes it, `admin` also manages users and reads the log. A role that may not do something gets `403`. See [AUTHENTICATION.md](../documents/AUTHENTICATION.md).
+- **API docs**: `/docs` and `/redoc` need a sign-in by default (`API_DOCS=signed-in`): sign in to the app, then open `/docs` in the same browser. `API_DOCS=public` opens them to anybody; `API_DOCS=off` or `PRODUCTION=true` turns them off.
 - **Schemas**: Pydantic models live under `services/backend/Database/Schemas`. They define the fields returned by each endpoint.
 
 ## Request Flow
-
-![Create User Flow](diagrams/misc/create-new-user.png)
 
 Typical workflow:
 
@@ -28,18 +28,26 @@ Typical workflow:
 | Inventory (`/inventory`) | Derived from ingredient tables; use `/inventory/{id}` operations | Inventory rows reference the ingredient-specific IDs; see [Database Schema](Database-Schema.md) |
 | Profiles (`/mash-profiles`, `/fermentation-profiles`, `/equipment-profiles`, `/water-profiles`) | Manage process templates | Each profile endpoint ensures dependent steps (mash steps, fermentation stages) stay consistent |
 | References (`/style-guideline-sources`, `/beer-styles`, `/style-categories`) | Manage BJCP sources, categories, and individual styles | Supports bulk refresh via `/refresh-beer-styles` background task |
-| Devices (`/devices`) | CRUD for external sensors/controllers | Coupled with `homeassistant` endpoints and future MQTT discovery |
+| Devices (`/devices`) | CRUD for hydrometers such as the iSpindel | Readings arrive at `POST /ingest/ispindel` with the device's token |
 | Logs & Health (`/logs`, `/health`) | Log file access plus heartbeat | `GET /logs` answers the whole application log file as `{"log_content": ...}`, admin only |
-| HomeAssistant (`/homeassistant/batches`, `/homeassistant/batches/{id}`, `/homeassistant/summary`) | REST sensor payloads and brewery summaries | Output matches `HomeAssistantBatchSensor` & `HomeAssistantSummary` schemas |
+| HomeAssistant (`/homeassistant/batches`, `/homeassistant/batches/{id}`, `/homeassistant/summary`) | REST sensor payloads and brewery summaries | Off unless `HOPPYBREW_HOME_ASSISTANT=true`; output matches the `HomeAssistantBatchSensor` and `HomeAssistantSummary` schemas |
 
-> 📚 **Complete catalog** – See `api_endpoint_catalog.md` (auto-generated) for every verb/path combination, handler name, and schema reference.
+> 📚 **Complete catalogue** – The interactive docs at `/docs` list every path, method and schema. [API_DOCUMENTATION.md](../documents/API_DOCUMENTATION.md) has a longer written reference.
 
 ## Usage Examples
+
+Get a token first:
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:3010/api/auth/token \
+  -d 'username=admin' --data-urlencode 'password=<your password>' | jq -r .access_token)
+```
 
 ### Recipes
 
 ```bash
-curl -X POST http://localhost:8000/api/recipes \
+curl -X POST http://localhost:3010/api/recipes \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
         "name": "Citra Pale Ale",
@@ -55,7 +63,7 @@ curl -X POST http://localhost:8000/api/recipes \
 ### Inventory Lookups
 
 ```bash
-curl http://localhost:8000/api/hops?alpha_acid_min=10&usage=boil
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:3010/api/hops?alpha_acid_min=10&usage=boil"
 ```
 
 ### HomeAssistant REST Sensor
@@ -64,14 +72,16 @@ curl http://localhost:8000/api/hops?alpha_acid_min=10&usage=boil
 sensor:
   - platform: rest
     resource: https://your-host/api/homeassistant/summary
+    headers:
+      Authorization: !secret hoppybrew_auth_header   # "Bearer <token>"
     name: HoppyBrew Brewery Summary
     value_template: "{{ value_json.active_batches }}"
 ```
 
 ## Versioning & Compatibility
 
-- All endpoints are versioned implicitly through Git tags/images. Breaking changes trigger a roadmap entry and wiki update.
-- API responses return `200/201` for success, `404` for missing entities, `409` for duplicates, and `422` for validation errors.
+- The API has the same version as the app; `GET /health` reports it. Breaking changes are listed in the [changelog](../CHANGELOG.md).
+- API responses return `200/201/204` for success, `401` without a valid token, `403` for a role that may not do this, `404` for missing entities, `409` for duplicates or a broken rule, `422` for validation errors and `429` when rate-limited.
 - Pagination is currently basic (managed client-side). Future work adds explicit `limit/offset` parameters to heavy listings.
 
 ## Testing Strategy
@@ -85,11 +95,11 @@ sensor:
 | Integration | Endpoints | Description |
 | --- | --- | --- |
 | **HomeAssistant REST sensors** | `/homeassistant/batches`, `/homeassistant/batches/{id}`, `/homeassistant/summary` | Provides derived fields (`status_icon`, `gravity_delta`, `temperature_alerts`) for dashboards. Example configs live in `homeassistant_config_example.yaml`. |
-| **Cloudflare Tunnel** | N/A | Secures 80/443/9501 ingress; configure Zero Trust policies to restrict API exposure. |
-| **ISpindel** | Device callback hitting `/batches/{id}/readings` (coming soon) | Today data is entered manually; upcoming release ingests hydrometer pushes over port 9501. |
+| **iSpindel** | `POST /ingest/ispindel` | The stock firmware's HTTP mode, with a per-device token shown once under **Settings > External Devices**. Readings go to the batch the device is assigned to. See [DEVICE_INGEST.md](../documents/features/DEVICE_INGEST.md). |
+| **Brewfather** | `POST /imports/brewfather` (brewer or admin) | Imports Brewfather's "Export all" JSON, as **Tools > Brewfather Import** does. A device can also forward its readings on to Brewfather. |
 
 When exposing new resources, remember to:
 
 1. Add router + schema modules.
-2. Extend `api_endpoint_catalog.md` via the generation script.
+2. Add tests under `services/backend/tests/test_endpoints`, including who may call it (see `tests/test_authz_viewer_reads.py`).
 3. Create/refresh fitting PlantUML diagrams in `docs/diagrams/plantuml` and re-run `scripts/render_plantuml_diagrams.py`.

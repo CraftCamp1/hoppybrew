@@ -6,9 +6,8 @@ it ships in the image. A second tree at the repository root (`seeds/`) existed
 until #229; it was never in the image and most of it no longer ran against the
 schema. The two scripts from it that still worked and had no counterpart here
 (`seed_suppliers.py`, `seed_references.py`) moved in; the rest was removed.
-The supplier seed named one install's own shops and has since moved to that
-install's private plugin (a plugin can register seeds of its own; see
-`modules/plugins.py`).
+There is no supplier seed: add your shops in the app, or ship them in a plugin
+(a plugin can register seeds of its own; see `modules/plugins.py`).
 
 | Script | What it adds | Run (from `services/backend`, or in the container) |
 |--------|--------------|-----------------------------------------------------|

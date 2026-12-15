@@ -1,7 +1,7 @@
 # Device ingest: getting readings from an iSpindel
 
 How a brewing device sends fermentation readings to HoppyBrew, and how to set
-one up by hand. Shipped in release 5.
+one up by hand.
 
 ## What it is
 

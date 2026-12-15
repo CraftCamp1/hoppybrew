@@ -48,7 +48,7 @@ HoppyBrew is a self-hosted brewing management platform designed for homebrewers.
 - **ORM**: SQLAlchemy 2.0
 - **Validation**: Pydantic v2
 - **Server**: Uvicorn (ASGI server)
-- **Authentication**: Planned (JWT-based OAuth2)
+- **Authentication**: JWT (OAuth2 password flow), as a bearer header or an HttpOnly session cookie; roles viewer, brewer and admin
 - **Documentation**: OpenAPI/Swagger (auto-generated)
 
 ### Database
@@ -164,11 +164,12 @@ Standard JSON responses with consistent structure:
 ```
 
 ### Authentication & Authorization
-**Current State**: Not implemented  
-**Planned**: 
-- JWT-based OAuth2 with password flow
-- Role-based access control (RBAC)
-- User registration and profile management
+Implemented. Every API route except a short list of public paths (sign-in,
+sign-out, health probes, device ingest) needs a JWT, sent as a bearer header or
+as the browser's HttpOnly session cookie (cookie-authenticated writes also need
+the `X-HoppyBrew-CSRF` header). Each account has a role: viewer (reads the
+brewing data), brewer (also writes it) or admin (also manages users). Accounts
+are created by an admin. See [AUTHENTICATION.md](../AUTHENTICATION.md).
 
 ## Data Flow
 
@@ -272,7 +273,7 @@ docker-compose up -d
 
 ## Contributing
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for:
+See [CONTRIBUTING.md](../../CONTRIBUTING.md) for:
 - Development setup
 - Coding standards
 - Pull request process

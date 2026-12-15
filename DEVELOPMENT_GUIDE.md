@@ -25,7 +25,7 @@ Get a development environment running in under 10 minutes:
 ```bash
 # 1. Clone repository
 git clone https://github.com/hoppybrew/hoppybrew.git
-cd HoppyBrew
+cd hoppybrew
 
 # 2. Create .env (at least SECRET_KEY and DATABASE_PASSWORD; see .env.example)
 
@@ -231,7 +231,7 @@ docker-compose up -d
 docker-compose logs -f
 
 # Restart a service
-docker-compose restart backend
+docker compose restart app
 
 # Stop all services
 docker-compose down
@@ -869,10 +869,10 @@ import pdb; pdb.set_trace()
 **View Logs:**
 ```bash
 # Backend logs
-docker-compose logs -f backend
+docker compose logs -f app
 
 # Filter logs
-docker-compose logs backend | grep ERROR
+docker compose logs app | grep ERROR
 ```
 
 ### Frontend Debugging
@@ -1035,7 +1035,7 @@ sudo chown -R $USER:$USER services/backend
 
 - 📚 [Wiki](wiki/Home.md) - Comprehensive documentation
 - 🏗️ [Architecture](wiki/Architecture.md) - System design
-- 📖 [API Docs](API_DOCUMENTATION.md) - API reference
+- 📖 [API Docs](documents/API_DOCUMENTATION.md) - API reference
 - 🐛 [Issue Tracker](https://github.com/hoppybrew/hoppybrew/issues)
 - 💬 [Discussions](https://github.com/hoppybrew/hoppybrew/discussions)
 

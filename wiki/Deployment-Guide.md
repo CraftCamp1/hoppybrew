@@ -1,156 +1,133 @@
 # Deployment Guide
 
-This guide consolidates the instructions from `documents/DEPLOYMENT_GUIDE.md`, the Docker assets, and the PlantUML deployment diagrams.
+How to run HoppyBrew on your own server. The [README](../README.md#quick-start)
+is the source of truth for installing; this page collects the same steps with
+links to the longer guides.
 
-## Supported Targets
+## What runs
 
-1. **Local development** – `docker-compose.yml`
-2. **Single-node production** – custom `docker-compose.prod.yml`
-3. **Unraid + Cloudflare Tunnel** – matches the PlantUML deployment diagram
-4. **HomeAssistant integration** – consumes the public API via Cloudflare Access or VPN
+HoppyBrew is two containers:
 
-![Deployment](diagrams/misc/d.png)
+- **app**: the image `ghcr.io/hoppybrew/hoppybrew`. FastAPI serves the API
+  under `/api` and the built web app on the same port (8000 inside the
+  container).
+- **db**: PostgreSQL 16.
 
-## Environment Variables
+`docker-compose.example.yml` pulls the published image and is the file to run.
+`docker-compose.yml` builds the image from source and is for working on the
+code (see the [Development Guide](Development-Guide.md)).
 
-Minimal configuration (`.env` / `.env.production`):
+## Install
 
-```ini
-DATABASE_HOST=hoppybrew-db-1
-DATABASE_PORT=5432
-DATABASE_NAME=hoppybrew_db
-DATABASE_USER=postgres
-DATABASE_PASSWORD=postgres   # change in prod!
-TESTING=0
-API_BASE_URL=http://localhost:8000  # injected into Nuxt build
-ALEMBIC_DATABASE_URL=postgresql://postgres:postgres@hoppybrew-db-1:5432/hoppybrew_db
-```
-
-Use distinct secrets per environment and store them in your secret manager (1Password, Vault, Docker/Compose env files).
-
-## Local Development (Compose)
+You need Docker with Docker Compose.
 
 ```bash
-docker-compose up -d --build
-# Frontend: http://localhost:3000
-# Backend:  http://localhost:8000
-# API docs: http://localhost:8000/docs
+mkdir hoppybrew && cd hoppybrew
+curl -fsSLO https://raw.githubusercontent.com/hoppybrew/hoppybrew/main/docker-compose.example.yml
+curl -fsSL -o .env https://raw.githubusercontent.com/hoppybrew/hoppybrew/main/.env.example
 ```
 
-Common tasks:
-
-| Task | Command |
-| --- | --- |
-| Tail logs | `docker-compose logs -f backend` |
-| Recreate services | `docker-compose down && docker-compose up -d --build` |
-| Reset volumes | `docker-compose down -v` |
-| Run migrations | `docker exec hoppybrew-backend alembic upgrade head` |
-| Sample recipe (optional) | `docker exec hoppybrew-backend python -m seeds.seed_american_ipa` |
-| Yeast strains (optional) | `docker exec hoppybrew-backend python -m seeds.seed_yeast_strains` |
-
-No seed step is required: the migrations bring the water profiles, the
-fermentation templates and, on a brand-new database, a generic starter
-ingredient library (fermentables, hops, yeasts, miscs). Beer styles are loaded
-from the Beer Styles page (**Load styles**; the server needs internet access).
-An existing install can add the starter library with
-`python -m seeds starter_library`. The two scripts above are the ones in the image
-(`services/backend/seeds/`); they are idempotent and delete nothing. There is
-no `/app/seeds/seed_all.py` in the image.
-
-## Production Compose
-
-Create `docker-compose.prod.yml` (see `documents/DEPLOYMENT_GUIDE.md` for full example):
-
-```yaml
-services:
-  backend:
-    build: ./services/backend
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4
-    env_file: .env.production
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
-  frontend:
-    build:
-      context: ./services/nuxt3-shadcn
-      dockerfile: Dockerfile.prod
-      args: ["API_BASE_URL=${API_BASE_URL}"]
-    ports: ["3000:3000"]
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000"]
-      interval: 30s
-      retries: 3
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: ${DATABASE_USER}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
-      POSTGRES_DB: ${DATABASE_NAME}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-```
-
-Deployment steps:
+Open `.env` and set the two required values, `SECRET_KEY` (at least 32
+characters) and `DATABASE_PASSWORD`. `openssl rand -hex 32` prints a suitable
+random string.
 
 ```bash
-cp .env.example .env.production
-# Update secrets, API base URL, and allowed origins
-
-docker-compose -f docker-compose.prod.yml up -d --build
-
-docker exec hoppybrew-backend alembic upgrade head
-# Optional sample data (idempotent; see "Common tasks" above)
-# docker exec hoppybrew-backend python -m seeds.seed_american_ipa
-# docker exec hoppybrew-backend python -m seeds.seed_yeast_strains
+docker compose -f docker-compose.example.yml up -d
 ```
 
-## Reverse Proxy & TLS
+The database migrations run when the app starts; there is nothing else to run.
 
-Use Nginx or Caddy in front of the compose stack or rely on Cloudflare Tunnel:
+## First sign-in
 
-```nginx
-server {
-  listen 80;
-  server_name hoppybrew.domain.com;
-  location / {
-    proxy_pass http://localhost:3000;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-  }
-  location /api/ {
-    proxy_pass http://localhost:8000/;
-  }
-}
+On the first start HoppyBrew creates an `admin` account with a random password
+and prints it **once** in the container log:
+
+```bash
+docker compose -f docker-compose.example.yml logs app
 ```
 
-Cloudflare Zero Trust can terminate TLS, enforce device posture, and publish only `/api/homeassistant/*` endpoints externally.
+Look for the box that starts with "HoppyBrew first run", sign in at
+<http://localhost:3010/> and change the password under **My Account**. To choose
+the password yourself, set `HOPPYBREW_ADMIN_PASSWORD` (at least 8 characters)
+in `.env` before the first start.
 
-## Operations Checklist
+Lost the admin password? Set `HOPPYBREW_ADMIN_RESET=true` together with a new
+`HOPPYBREW_ADMIN_PASSWORD`, restart once, then set `HOPPYBREW_ADMIN_RESET` back
+to `false`.
 
-| Concern | Checks |
-| --- | --- |
-| Health | `/health` endpoint, docker health checks, HomeAssistant summary sensor |
-| Logs | `/logs` endpoint + `docker logs hoppybrew-backend` |
-| Backups | Regular `pg_dump` of `postgres_data` volume; schedule in Unraid or cron |
-| Updates | `git pull && docker-compose build --pull` or CI-published Docker tags |
-| Monitoring | Expose Prometheus-friendly metrics (future). Today use HomeAssistant sensors and Compose health.
+## Demo data
 
-## Disaster Recovery
+To look around first, set `HOPPYBREW_DEMO_DATA=true` in `.env` before the first
+start. On an empty database HoppyBrew then adds a made-up brewery, once, with
+the users `demo-brewer` and `demo-viewer` (passwords printed once in the log).
+All demo names start with `[Demo]`. To remove the demo and keep your own data:
 
-1. Snapshot `postgres_data` volume.
-2. Export `.env.production` and compose files.
-3. Restore by running `docker-compose -f docker-compose.prod.yml up -d` on a new host and copying the volume contents back.
+```bash
+docker compose -f docker-compose.example.yml exec app python -m seeds demo --remove
+```
 
-## HomeAssistant Publishing
+## Reaching it from other devices
 
-- Ensure the API is reachable from your HomeAssistant instance (via Cloudflare Access, VPN, or LAN).
-- Copy the snippets from `homeassistant_config_example.yaml` into your `configuration.yaml`.
-- Restart HomeAssistant and confirm sensors appear (`/api/homeassistant/summary`, `/api/homeassistant/batches`).
+The compose file publishes the port on `127.0.0.1` only, so
+<http://localhost:3010/> works only in a browser on the server itself. Either:
 
-## Maintenance Windows
+- put a reverse proxy with HTTPS in front of it, as
+  [Running HoppyBrew behind a reverse proxy](../docs/deployment/reverse-proxy.md)
+  explains (Caddy, nginx, Cloudflare Tunnel); or
+- change the `ports:` line in `docker-compose.example.yml` to
+  `"${HOPPYBREW_PORT:-3010}:8000"` and open `http://<server address>:3010/`.
 
-- Put the frontend into “maintenance mode” via Cloudflare Access or Nginx 503 responses while running migrations that break contracts.
-- Communicate schema-impacting changes via this wiki and `CHANGELOG.md`.
+HoppyBrew's own sign-in protects every page and every API route either way.
+
+## Settings
+
+Every setting is in [`.env.example`](../.env.example) with a description and its
+default. The ones most people need:
+
+| Setting | What it does |
+|---|---|
+| `SECRET_KEY` | Required. Signs sign-ins. At least 32 characters. |
+| `DATABASE_PASSWORD` | Required. Password of the PostgreSQL user. |
+| `HOPPYBREW_TAG` | The release to run. Unset means the version the compose file came with. |
+| `HOPPYBREW_PORT` | Port on the host, default `3010`. |
+| `HOPPYBREW_ADMIN_PASSWORD` | The first admin's password instead of a random one. Only used on the very first start. |
+| `HOPPYBREW_DEMO_DATA` | `true` adds the demo brewery to an empty database, once. |
+| `API_DOCS` | Who may open `/docs`: `signed-in` (default), `public` or `off`. |
+| `HOPPYBREW_HOME_ASSISTANT` | `true` turns on the read-only Home Assistant endpoints. |
+| `LOG_LEVEL` | `INFO` by default; `DEBUG` when you are chasing a problem. |
+
+## Backups
+
+Two volumes hold your data: `postgres_data` (the database) and `uploads`
+(pictures and attachments). Back up both. A database dump:
+
+```bash
+docker compose -f docker-compose.example.yml exec -T db \
+  pg_dump -U postgres hoppybrew_db | gzip > hoppybrew-$(date +%Y%m%d-%H%M).sql.gz
+```
+
+## Upgrading
+
+The compose file pins a release, so nothing changes until you set a new
+`HOPPYBREW_TAG` and run `docker compose -f docker-compose.example.yml up -d`.
+Database changes are applied when the app starts.
+[Upgrade and roll back](../documents/guides/UPGRADE_AND_ROLLBACK.md) explains
+how to back up first, upgrade, check the result and go back if needed. The
+[changelog](../CHANGELOG.md) says what each release changes.
+
+## Home Assistant
+
+The Home Assistant endpoints are off by default. Set
+`HOPPYBREW_HOME_ASSISTANT=true`, restart, and give Home Assistant a token from
+an account (a `viewer` is enough). See
+[HOMEASSISTANT_INTEGRATION.md](../documents/features/HOMEASSISTANT_INTEGRATION.md)
+and [`homeassistant_config_example.yaml`](../homeassistant_config_example.yaml).
+
+## Health
+
+`GET /health` needs no sign-in and answers with the status, the version and the
+git revision. The container's own health check uses it.
+
+```bash
+curl -fsS http://localhost:3010/health
+```

@@ -6,6 +6,6 @@
     "MPL-2.0", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later",
     "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later", "AGPL-3.0-only", "AGPL-3.0-or-later"
   ],
-  "_allowed_note": "MPL-2.0 (certifi) and LGPL (psycopg) are weak copyleft: allowed for libraries used unmodified, which is how both are used. GPL-3.0, GPL-2.0-or-later and AGPL-3.0 are compatible with the project's AGPL-3.0-or-later; GPL-2.0-only, SSPL, the Commons Clause and anything proprietary are not, and need an exception. MIT-CMU (Pillow, product pictures, #690) is a permissive MIT-style licence; the owner allowed it on 13 Dec 2026.",
+  "_allowed_note": "MPL-2.0 (certifi) and LGPL (psycopg) are weak copyleft: allowed for libraries used unmodified, which is how both are used. GPL-3.0, GPL-2.0-or-later and AGPL-3.0 are compatible with the project's AGPL-3.0-or-later; GPL-2.0-only, SSPL, the Commons Clause and anything proprietary are not, and need an exception. MIT-CMU (Pillow, product pictures, #690) is a permissive MIT-style licence and is allowed.",
   "exceptions": {}
 }
