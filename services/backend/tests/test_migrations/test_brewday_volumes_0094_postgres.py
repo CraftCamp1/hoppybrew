@@ -19,7 +19,7 @@ import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
-from .chain import chain_head
+from .chain import chain_head, chain_revisions
 
 POSTGRES_URL = os.getenv("TEST_POSTGRES_URL")
 
@@ -128,9 +128,16 @@ def seeded(pg_engine):
     return pg_engine
 
 
-def test_this_release_is_the_head():
-    """The tripwire: the next release relaxes this to "still in the chain"."""
-    assert chain_head() == REVISION
+def test_this_revision_sits_right_after_the_previous_one():
+    """``0094`` follows ``PREVIOUS`` directly and is still in the chain.
+
+    This was the head tripwire until ``0095_starter_library`` went on top; the
+    tripwire now lives in ``test_starter_library_postgres``.
+    """
+    revisions = chain_revisions()
+    start = revisions.index(PREVIOUS)
+    assert revisions[start:start + 2] == [PREVIOUS, REVISION]
+    assert revisions.index(REVISION) <= revisions.index(chain_head())
 
 
 def test_upgrade_adds_five_nullable_columns_and_touches_nothing_else(seeded):

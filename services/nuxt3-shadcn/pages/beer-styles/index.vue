@@ -14,6 +14,10 @@
  * `useBeerStyleBrowser` (styles, sources, filters), `useBeerStyleSelection`
  * (bulk selection and CSV export), `useBeerStyleImport` (the CSV import
  * dialog) and `useBeerStyleRefresh` (the scraper refresh, #46).
+ *
+ * With no styles at all (every fresh install: HoppyBrew ships none) the empty
+ * state says where they come from and offers writers "Load styles", the same
+ * refresh as the actions menu's "Refresh from Source" (`BeerStylesLoadPanel`).
  */
 import BeerStyleGrid from '@/components/beer-styles/BeerStyleGrid.vue'
 import BeerStyleImportDialog from '@/components/beer-styles/BeerStyleImportDialog.vue'
@@ -23,6 +27,7 @@ import BeerStyleTable from '@/components/beer-styles/BeerStyleTable.vue'
 import BeerStylesBulkBar from '@/components/beer-styles/BeerStylesBulkBar.vue'
 import BeerStylesFilters from '@/components/beer-styles/BeerStylesFilters.vue'
 import BeerStylesHeader from '@/components/beer-styles/BeerStylesHeader.vue'
+import BeerStylesLoadPanel from '@/components/beer-styles/BeerStylesLoadPanel.vue'
 import ListPage from '@/components/list/ListPage.vue'
 import { useBeerStyleBrowser } from '@/composables/useBeerStyleBrowser'
 import { useBeerStyleImport } from '@/composables/useBeerStyleImport'
@@ -67,10 +72,20 @@ const { selectedStyles, selectAll, exporting, toggleSelectAll, toggleStyleSelect
 
 const { showImportDialog, importFile, importing, importError, handleImportClick, handleFileSelect, handleImportConfirm, closeImportDialog } = useBeerStyleImport(fetchBeerStyles)
 
-const { refreshRun, refreshSummary, refreshInProgress, fetchRefreshStatus, startRefreshPoll, triggerRefresh } = useBeerStyleRefresh(fetchBeerStyles)
+const { refreshRun, refreshSummary, refreshInProgress, fetchRefreshStatus, startRefreshPoll, triggerRefresh } = useBeerStyleRefresh(async () => {
+  // A first load also brings the guideline sources the filters and badges use.
+  await Promise.all([fetchBeerStyles(), fetchGuidelineSources()])
+})
+
+// Loading styles is a write (the API refuses a viewer): only a brewer or an
+// admin is offered the button. `/auth/me` first, so a viewer never sees it
+// flash; with auth off nobody is read-only.
+const { loaded: userLoaded, readOnly, load: loadCurrentUser } = useCurrentUser()
+const canLoadStyles = computed(() => userLoaded.value && !readOnly.value)
+const noStyles = computed(() => beerStyles.value.length === 0)
 
 onMounted(async () => {
-  await Promise.all([fetchBeerStyles(), fetchGuidelineSources()])
+  await Promise.all([fetchBeerStyles(), fetchGuidelineSources(), loadCurrentUser()])
   await fetchRefreshStatus()
   if (refreshInProgress.value) startRefreshPoll()
 })
@@ -87,11 +102,11 @@ const goToStyle = (styleId: number) => {
     :loading="loading"
     loading-label="Loading beer styles…"
     :error="error"
-    :empty="beerStyles.length === 0"
+    :empty="noStyles"
     :no-matches="filteredStyles.length === 0"
     empty-icon="lucide:beer"
-    empty-title="No styles found"
-    empty-description="Import styles to get started."
+    empty-title="No beer styles yet"
+    empty-description="HoppyBrew does not come with a style list. It downloads the current one when you ask for it."
     no-matches-title="No styles found"
     no-matches-description="Try adjusting your filters."
     @clear-filters="clearFilters"
@@ -112,12 +127,13 @@ const goToStyle = (styleId: number) => {
 
     <!-- Scraper refresh status (#46) -->
     <template #notices>
-      <BeerStyleRefreshStatus v-if="refreshRun" :run="refreshRun" :summary="refreshSummary" />
+      <!-- With no styles the load panel below reports the run instead. -->
+      <BeerStyleRefreshStatus v-if="refreshRun && !noStyles" :run="refreshRun" :summary="refreshSummary" />
     </template>
 
     <!-- Stats overview - compact info bar (wraps on mobile, like the calendar legend) -->
     <template #stats>
-      <BeerStyleSourceStats :styles="beerStyles" :sources="guidelineSources" />
+      <BeerStyleSourceStats v-if="!noStyles" :styles="beerStyles" :sources="guidelineSources" />
     </template>
 
     <template #toolbar>
@@ -130,6 +146,15 @@ const goToStyle = (styleId: number) => {
         :sources="guidelineSources"
         :categories="uniqueCategories"
         @clear="clearFilters"
+      />
+    </template>
+
+    <template #empty-action>
+      <BeerStylesLoadPanel
+        :can-load="canLoadStyles"
+        :in-progress="refreshInProgress"
+        :run="refreshRun"
+        @load="triggerRefresh"
       />
     </template>
 

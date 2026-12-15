@@ -2,6 +2,11 @@
 Seed data for common yeast strains.
 
 This script populates the yeast_strains table with commonly used brewing yeast strains.
+
+Opt-in only (``python -m seeds yeast_strains``): these are named commercial
+products with their labs' product codes, so they never run on a fresh install.
+A brand-new database gets ten generic yeast types instead, from the starter
+library (``seeds/starter_library_data.py``, migration ``0095``).
 """
 
 import logging

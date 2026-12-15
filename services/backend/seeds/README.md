@@ -12,12 +12,15 @@ install's private plugin (a plugin can register seeds of its own; see
 
 | Script | What it adds | Run (from `services/backend`, or in the container) |
 |--------|--------------|-----------------------------------------------------|
+| `starter_library.py` | The generic starter library's entries that are not there yet | `python -m seeds starter_library` |
 | `seed_american_ipa.py` | One example recipe | `python -m seeds.seed_american_ipa` |
-| `seed_yeast_strains.py` | 12 common yeast strains | `python -m seeds.seed_yeast_strains` |
-| `seed_references.py` | 8 reference links | `python -m seeds.seed_references` |
+| `seed_yeast_strains.py` | 12 commercial yeast strains, with their labs' names and product codes | `python -m seeds.seed_yeast_strains` |
+| `seed_references.py` | 8 links to third-party brewing sites and programs | `python -m seeds.seed_references` |
 
 Every script here can be run twice and deletes nothing; that is the rule for
-adding one. Water profiles and fermentation templates are not seeded from here
+adding one. `seed_yeast_strains.py` and `seed_references.py` are opt-in and
+never run on their own: the first names commercial products, the second
+points at other people's sites, and neither belongs in every new install. Water profiles and fermentation templates are not seeded from here
 (they come with the migrations, below), and beer styles are loaded from the Beer
 Styles page (Refresh) or with `python -m tools.refresh_beer_styles`.
 
@@ -63,6 +66,16 @@ HoppyBrew seeds data in two distinct ways, and it is important not to mix them:
    schema is applied. Use this mechanism only for reference/lookup data that
    every deployment needs; do **not** embed large or user-editable sample
    datasets in migrations.
+
+   `migrations/versions/0095_starter_library.py` is the one exception, and
+   guarded: it seeds the **starter ingredient library** (data in
+   `starter_library_data.py`, written for HoppyBrew and free to reuse: 24
+   fermentables, 20 hops, 10 yeasts, 6 miscs, and the same 10 yeast types as
+   yeast strains) only into a brand-new database -- no users, no recipes and
+   an empty library. An existing install upgrading to it gets nothing, and an
+   entry the brewer deletes stays deleted (the migration runs once). Such an
+   install can add the set with `python -m seeds starter_library`, which adds
+   only the names it does not have.
 
 ### `seed_data.py` and destructive resets
 

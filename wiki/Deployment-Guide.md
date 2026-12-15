@@ -48,9 +48,12 @@ Common tasks:
 | Sample recipe (optional) | `docker exec hoppybrew-backend python -m seeds.seed_american_ipa` |
 | Yeast strains (optional) | `docker exec hoppybrew-backend python -m seeds.seed_yeast_strains` |
 
-No seed step is required: the migrations bring the water profiles and the
-fermentation templates, and beer styles are loaded from the Beer Styles page
-(Refresh). The two scripts above are the ones in the image
+No seed step is required: the migrations bring the water profiles, the
+fermentation templates and, on a brand-new database, a generic starter
+ingredient library (fermentables, hops, yeasts, miscs). Beer styles are loaded
+from the Beer Styles page (**Load styles**; the server needs internet access).
+An existing install can add the starter library with
+`python -m seeds starter_library`. The two scripts above are the ones in the image
 (`services/backend/seeds/`); they are idempotent and delete nothing. There is
 no `/app/seeds/seed_all.py` in the image.
 

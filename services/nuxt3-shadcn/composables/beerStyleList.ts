@@ -420,6 +420,31 @@ export function beerStyleRefreshSummary(run: BeerStyleRefreshRun | null): string
   return parts.join(' · ')
 }
 
+/**
+ * A failed run's error reads like the network library wrote it
+ * ("HTTPSConnectionPool(host=...): Max retries exceeded ... NameResolutionError"):
+ * the server could not reach the style pages at all.
+ */
+const OFFLINE_ERROR =
+  /HTTPS?ConnectionPool|Max retries exceeded|NameResolution|Failed to resolve|Temporary failure in name resolution|Name or service not known|Network is unreachable|Connection refused|ConnectionError|timed out|getaddrinfo/i
+
+/** The message for an offline server, in words a brewer can act on. */
+export const BEER_STYLE_OFFLINE_MESSAGE =
+  'HoppyBrew could not download the style list. The server needs internet access to reach worldbeercup.org; check its connection and try again.'
+
+/**
+ * What to tell the brewer when loading the styles failed, or null when the
+ * last run did not fail. An offline server gets the friendly explanation; any
+ * other failure keeps its own message after a plain first sentence.
+ */
+export function beerStyleLoadError(run: BeerStyleRefreshRun | null): string | null {
+  if (!run || run.status !== 'failed') return null
+  const detail = (run.error_message || '').trim()
+  if (!detail) return 'Loading the styles failed. Try again.'
+  if (OFFLINE_ERROR.test(detail)) return BEER_STYLE_OFFLINE_MESSAGE
+  return `Loading the styles failed: ${detail}`
+}
+
 /** "10 Dec, 09:05" for a refresh run's times; '' when missing. */
 export function formatBeerStyleRefreshTime(ts?: string | null): string {
   if (!ts) return ''
