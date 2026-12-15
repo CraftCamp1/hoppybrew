@@ -56,38 +56,6 @@ updates:
       prefix: "chore(docker)"
       include: "scope"
 
-  # Backend Dockerfile
-  - package-ecosystem: "docker"
-    directory: "/services/backend"
-    schedule:
-      interval: "weekly"
-      day: "tuesday"
-      time: "06:00"
-    open-pull-requests-limit: 3
-    labels:
-      - "dependencies"
-      - "docker"
-      - "automated"
-    commit-message:
-      prefix: "chore(docker)"
-      include: "scope"
-
-  # Frontend Dockerfile
-  - package-ecosystem: "docker"
-    directory: "/services/nuxt3-shadcn"
-    schedule:
-      interval: "weekly"
-      day: "tuesday"
-      time: "06:00"
-    open-pull-requests-limit: 3
-    labels:
-      - "dependencies"
-      - "docker"
-      - "automated"
-    commit-message:
-      prefix: "chore(docker)"
-      include: "scope"
-
   # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
