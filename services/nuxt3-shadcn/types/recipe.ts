@@ -234,6 +234,7 @@ export interface RecipeYeast {
   laboratory?: string
   product_id?: string
   amount?: number
+  amount_is_weight?: boolean | null
   display_amount?: string
   min_temperature?: number
   max_temperature?: number

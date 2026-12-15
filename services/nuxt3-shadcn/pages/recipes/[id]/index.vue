@@ -18,8 +18,12 @@ import RecipeDetailImage from '@/components/recipe/detail/RecipeDetailImage.vue'
 import RecipeDetailParametersCard from '@/components/recipe/detail/RecipeDetailParametersCard.vue'
 import RecipeDetailSnapshotBanner from '@/components/recipe/detail/RecipeDetailSnapshotBanner.vue'
 import RecipeDetailVitalsCard from '@/components/recipe/detail/RecipeDetailVitalsCard.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { Button } from '@/components/ui/button'
+import RecipeIngredientDialog from '@/components/recipe/RecipeIngredientDialog.vue'
 import { recipeDetailStyleId, recipeDetailStyleName } from '@/composables/recipeDetail'
 import { useRecipeDetail } from '@/composables/useRecipeDetail'
+import { useRecipeIngredientEditor } from '@/composables/useRecipeIngredientEditor'
 import { storedColourToEbc } from '@/lib/colour'
 
 const {
@@ -70,6 +74,37 @@ const {
   handleMiscUnlink,
   handleCreateNewMisc,
 } = useRecipeDetail()
+
+// Adding, editing and removing ingredients (useRecipeIngredientEditor). Offered
+// while a writer edits an ordinary recipe -- never to a viewer, never on a
+// brewed snapshot (`isEditMode` is false for both). Each change is saved at
+// once and the recipe re-read, so the IBU and colour the server recomputes
+// show straight away.
+const confirmDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
+const ingredientsEditable = computed(() => isEditMode.value && canWrite.value)
+const hasIngredients = computed(() => {
+  const r = recipe.value
+  return !!(r?.fermentables?.length || r?.hops?.length || r?.yeasts?.length || r?.miscs?.length)
+})
+const {
+  ingredientDialogOpen,
+  ingredientKind,
+  ingredientEditing,
+  ingredientForm,
+  ingredientError,
+  ingredientSaving,
+  ingredientLibrary,
+  colourUnit,
+  openAddIngredient,
+  openEditIngredient,
+  onIngredientNameChange,
+  saveIngredient,
+  removeIngredient,
+} = useRecipeIngredientEditor({
+  recipeId: () => recipe.value?.id,
+  reload: loadRecipe,
+  confirm: async (request) => (await confirmDialog.value?.ask(request)) ?? false,
+})
 
 // Set page title
 useHead({
@@ -177,31 +212,77 @@ useHead({
       <RecipeBlock v-if="recipe" :recipe="recipe" />
 
       <!-- Ingredients Sections -->
+      <!--
+        A recipe with no ingredients says so (a new recipe lands here from the
+        create form), and a writer is offered the way in: edit mode, where each
+        block has Add and every row Edit and Remove.
+      -->
+      <div
+        v-if="!hasIngredients && !ingredientsEditable"
+        class="rounded-lg border border-dashed border-border p-6 text-center space-y-3"
+        data-testid="ingredients-empty"
+      >
+        <p class="text-muted-foreground">This recipe has no ingredients yet.</p>
+        <Button
+          v-if="canWrite && !isSnapshot" class="min-h-11"
+          data-testid="ingredients-start-editing" @click="toggleMode">
+          <Icon name="lucide:plus" class="w-4 h-4 mr-2" />
+          Add ingredients
+        </Button>
+      </div>
+      <p v-if="ingredientsEditable" class="text-sm text-muted-foreground" data-testid="ingredients-edit-note">
+        Ingredient changes are saved as you make them; the IBU and colour are worked out again from them.
+        <template v-if="!recipe.og">This recipe has no OG, so its IBU cannot be worked out.</template>
+      </p>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Fermentables -->
         <FermentablesBlock
-          v-if="recipe.fermentables && recipe.fermentables.length > 0"
-          :fermentables="recipe.fermentables" :show-linking-controls="isEditMode" :linked-items="linkedFermentables"
-          @link="handleFermentableLink" @unlink="handleFermentableUnlink" @create-new="handleCreateNewFermentable" />
+          v-if="recipe.fermentables?.length || ingredientsEditable"
+          :fermentables="recipe.fermentables || []" :show-linking-controls="isEditMode" :linked-items="linkedFermentables"
+          :editable="ingredientsEditable"
+          @link="handleFermentableLink" @unlink="handleFermentableUnlink" @create-new="handleCreateNewFermentable"
+          @add="openAddIngredient('fermentable')" @edit="(row) => openEditIngredient('fermentable', row)"
+          @remove="(row) => removeIngredient('fermentable', row)" />
 
         <!-- Hops -->
         <HopsBlock
-          v-if="recipe.hops && recipe.hops.length > 0" :hops="recipe.hops" :show-linking-controls="isEditMode"
-          :linked-items="linkedHops" @link="handleHopLink" @unlink="handleHopUnlink" @create-new="handleCreateNewHop" />
+          v-if="recipe.hops?.length || ingredientsEditable" :hops="recipe.hops || []" :show-linking-controls="isEditMode"
+          :linked-items="linkedHops" :editable="ingredientsEditable"
+          @link="handleHopLink" @unlink="handleHopUnlink" @create-new="handleCreateNewHop"
+          @add="openAddIngredient('hop')" @edit="(row) => openEditIngredient('hop', row)"
+          @remove="(row) => removeIngredient('hop', row)" />
 
         <!-- Yeasts -->
         <YeastBlock
-          v-if="recipe.yeasts && recipe.yeasts.length > 0" :yeasts="recipe.yeasts"
+          v-if="recipe.yeasts?.length || ingredientsEditable" :yeasts="recipe.yeasts || []"
           :batch-size="recipe.batch_size || 20" :og="recipe.og || recipe.est_og || 1.050"
-          :show-linking-controls="isEditMode" :linked-items="linkedYeasts" @link="handleYeastLink"
-          @unlink="handleYeastUnlink" @create-new="handleCreateNewYeast" />
+          :show-linking-controls="isEditMode" :linked-items="linkedYeasts" :editable="ingredientsEditable"
+          @link="handleYeastLink" @unlink="handleYeastUnlink" @create-new="handleCreateNewYeast"
+          @add="openAddIngredient('yeast')" @edit="(row) => openEditIngredient('yeast', row)"
+          @remove="(row) => removeIngredient('yeast', row)" />
 
         <!-- Miscs -->
         <MiscsBlock
-          v-if="recipe.miscs && recipe.miscs.length > 0" :miscs="recipe.miscs"
-          :show-linking-controls="isEditMode" :linked-items="linkedMiscs" @link="handleMiscLink"
-          @unlink="handleMiscUnlink" @create-new="handleCreateNewMisc" />
+          v-if="recipe.miscs?.length || ingredientsEditable" :miscs="recipe.miscs || []"
+          :show-linking-controls="isEditMode" :linked-items="linkedMiscs" :editable="ingredientsEditable"
+          @link="handleMiscLink" @unlink="handleMiscUnlink" @create-new="handleCreateNewMisc"
+          @add="openAddIngredient('misc')" @edit="(row) => openEditIngredient('misc', row)"
+          @remove="(row) => removeIngredient('misc', row)" />
       </div>
+
+      <RecipeIngredientDialog
+        v-model:open="ingredientDialogOpen"
+        v-model:form="ingredientForm"
+        :kind="ingredientKind"
+        :editing="!!ingredientEditing"
+        :library="ingredientLibrary"
+        :colour-unit="colourUnit"
+        :error="ingredientError"
+        :saving="ingredientSaving"
+        @save="saveIngredient"
+        @name-change="onIngredientNameChange"
+      />
+      <ConfirmDialog ref="confirmDialog" />
 
       <!-- Additional Information Blocks -->
       <div class="space-y-6">

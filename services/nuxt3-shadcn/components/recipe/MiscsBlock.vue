@@ -12,19 +12,30 @@
           </span>
         </div>
       </div>
-      <div v-if="showLinkingControls" class="flex items-center gap-2">
-        <Badge v-if="linkedCount > 0" variant="outline" class="text-green-600 border-green-300">
-          <Icon name="lucide:link" class="w-3 h-3 mr-1" />
-          {{ linkedCount }} linked
-        </Badge>
-        <Badge v-if="unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300">
-          <Icon name="lucide:unlink" class="w-3 h-3 mr-1" />
-          {{ unlinkedCount }} unlinked
-        </Badge>
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <div v-if="showLinkingControls" class="flex items-center gap-2">
+          <Badge v-if="linkedCount > 0" variant="outline" class="text-green-600 border-green-300">
+            <Icon name="lucide:link" class="w-3 h-3 mr-1" />
+            {{ linkedCount }} linked
+          </Badge>
+          <Badge v-if="unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300">
+            <Icon name="lucide:unlink" class="w-3 h-3 mr-1" />
+            {{ unlinkedCount }} unlinked
+          </Badge>
+        </div>
+        <Button
+          v-if="editable" variant="outline" size="sm" class="min-h-10"
+          data-testid="ingredient-add-misc" @click="emit('add')">
+          <Icon name="lucide:plus" class="w-4 h-4 mr-1" />
+          Add misc
+        </Button>
       </div>
     </div>
 
     <div class="space-y-2">
+      <p v-if="!miscs.length" class="text-sm text-muted-foreground py-2">
+        No miscs yet.
+      </p>
       <div v-for="(misc, index) in sortedMiscs" :key="misc.id || index"
         class="group relative flex items-stretch rounded-lg border transition-colors" :class="[
           getLinkedItem(misc)
@@ -68,7 +79,7 @@
                 <Icon name="lucide:clock" class="w-3 h-3" />
                 {{ misc.use }}
               </span>
-              <span v-if="misc.time !== undefined" class="flex items-center gap-1">
+              <span v-if="misc.time != null" class="flex items-center gap-1">
                 {{ formatTime(misc.time, misc.display_time) }}
               </span>
               <span v-if="misc.amount_is_weight === false" class="flex items-center gap-1 text-xs">
@@ -96,10 +107,13 @@
 
           <!-- Link button -->
           <Button v-if="showLinkingControls" variant="ghost" size="icon"
-            class="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+            class="flex-shrink-0 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity"
             :class="getLinkedItem(misc) ? 'text-green-600' : 'text-muted-foreground'" @click="openLinkDialog(misc)">
             <Icon :name="getLinkedItem(misc) ? 'lucide:link' : 'lucide:link-2'" class="w-4 h-4" />
           </Button>
+          <RecipeIngredientRowActions
+            v-if="editable" :name="misc.name" :test-id="`misc-${misc.id}`"
+            @edit="emit('edit', misc)" @remove="emit('remove', misc)" />
         </div>
       </div>
     </div>
@@ -129,10 +143,13 @@ interface Props {
   miscs: Misc[]
   showLinkingControls?: boolean
   linkedItems?: Map<number, LinkedStockItem>
+  /** Add, edit and remove controls: a writer editing the recipe. */
+  editable?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   showLinkingControls: false,
+  editable: false,
   linkedItems: () => new Map()
 })
 
@@ -140,6 +157,9 @@ const emit = defineEmits<{
   (e: 'link', miscId: number, stockItemId: number): void
   (e: 'unlink', miscId: number): void
   (e: 'create-new', misc: Misc): void
+  (e: 'add'): void
+  (e: 'edit', row: Misc): void
+  (e: 'remove', row: Misc): void
 }>()
 
 // Link dialog state
@@ -222,7 +242,7 @@ const formatAmount = (
 // Format time display
 const formatTime = (time?: number, displayTime?: string) => {
   if (displayTime) return displayTime
-  if (time !== undefined) {
+  if (time !== undefined && time !== null) {
     if (time === 0) return 'Flameout'
     return `${time} min`
   }

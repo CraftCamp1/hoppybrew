@@ -188,66 +188,18 @@
             away is worse than no box, so they are removed until there is
             something real behind them.
           -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-            <div class="border-2 p-4">
-              <div>
-                <label for="fermentables" :class="LABEL_CLASS">Fermentables</label>
-                <div
-                  v-for="(fermentable, index) in recipe.fermentables"
-                  :key="index"
-                >
-                  <input
-                    v-model="fermentable.name"
-                    type="text"
-                    placeholder="Optional"
-                    :class="INPUT_CLASS"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="border-2 p-4">
-              <div>
-                <label for="hops" :class="LABEL_CLASS">Hops</label>
-                <div v-for="(hop, index) in recipe.hops" :key="index">
-                  <input
-                    v-model="hop.name"
-                    type="text"
-                    placeholder="Optional"
-                    :class="INPUT_CLASS"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="border-2 p-4">
-              <div>
-                <label for="miscs" :class="LABEL_CLASS">Miscs</label>
-                <div v-for="(misc, index) in recipe.miscs" :key="index">
-                  <input
-                    v-model="misc.name"
-                    type="text"
-                    placeholder="Optional"
-                    :class="INPUT_CLASS"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="border-2 p-4">
-              <div>
-                <label for="yeasts" :class="LABEL_CLASS">Yeasts</label>
-                <div v-for="(yeast, index) in recipe.yeasts" :key="index">
-                  <input
-                    v-model="yeast.name"
-                    type="text"
-                    placeholder="Optional"
-                    :class="INPUT_CLASS"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+          <!--
+            Ingredients are added on the recipe page, which this form opens
+            once the recipe is saved. Four boxes used to sit here, one per
+            ingredient kind, bound to arrays that started empty: a `v-for` over
+            nothing, so they rendered as empty frames that looked like fields
+            and took no input (found in a fresh-install test). The recipe page
+            has the real editor, with amounts, units and the library.
+          -->
+          <p class="mt-4 text-sm text-muted-foreground" data-testid="new-recipe-ingredients-note">
+            You add the fermentables, hops, yeast and other ingredients on the
+            recipe's page after saving it.
+          </p>
 
           <div class="grid grid-cols-1 gap-4 mt-4">
             <div class="border-2 p-4">
@@ -330,14 +282,9 @@ interface NewRecipeForm {
   ibu: NumberBox
   est_color: NumberBox
   notes: string
-  hops: { name?: string }[]
-  fermentables: { name?: string }[]
-  miscs: { name?: string }[]
-  yeasts: { name?: string }[]
 }
 
-// Only the fields this form really collects, plus the ingredient arrays the
-// ingredient boxes below bind into. It used to declare all 40-odd keys of
+// Only the fields this form really collects. It used to declare all 40-odd keys of
 // `RecipeBase` with 0 or '' in each -- and the template bound four more
 // (`style`, `mash`, `fermentation`, `water`) that the backend has never
 // accepted, which is GitHub #371.
@@ -372,10 +319,6 @@ const recipe = ref<NewRecipeForm>({
   ibu: '',
   est_color: '',
   notes: '',
-  hops: [],
-  fermentables: [],
-  miscs: [],
-  yeasts: [],
 })
 
 // Which keys are numbers on `RecipeBase`, so a filled box is sent as one
@@ -412,12 +355,6 @@ function enteredFields(): Record<string, unknown> {
   const payload: Record<string, unknown> = {}
 
   for (const [key, value] of Object.entries(recipe.value)) {
-    if (Array.isArray(value)) {
-      // Omitted when empty: `RecipeBase` defaults these to an empty list, so
-      // `[]` and "absent" mean the same thing to the server.
-      if (value.length) payload[key] = value
-      continue
-    }
     if (typeof value === 'string' && value.trim() === '') continue
 
     if ((NUMERIC_FIELDS as readonly string[]).includes(key)) {
@@ -480,15 +417,21 @@ async function saveRecipe() {
   // useApi's toast. On an expired session the auth wrapper redirects to /login
   // straight away, which unmounts this page -- the toast is the only thing that
   // survives to tell the user why they are suddenly looking at a login form.
-  const { error } = await api.post('/recipes', payload)
+  const { data, error } = await api.post<{ id?: number }>('/recipes', payload)
   isLoading.value = false
 
   if (error.value) {
     validationError.value = `Could not save this recipe: ${error.value}`
     return
   }
-  // Redirect to the previous page or perform any other action after saving
-  router.back()
+  // On to the new recipe, where its ingredients are added. It used to be
+  // `router.back()`, which went wherever the form had been opened from -- the
+  // Dashboard, in a fresh-install test -- and left the brewer to find the
+  // recipe again before it could have a single ingredient. `replace`, so Back
+  // from the recipe goes where the form was opened from, not to an empty
+  // form. A 2xx without an id (no such answer today) falls back to the list.
+  const id = data.value?.id
+  await router.replace(id ? `/recipes/${id}` : '/recipes')
 }
 
 function cancel() {

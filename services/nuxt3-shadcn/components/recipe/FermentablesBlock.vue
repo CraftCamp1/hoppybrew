@@ -12,19 +12,30 @@
           </span>
         </div>
       </div>
-      <div v-if="showLinkingControls" class="flex items-center gap-2">
-        <Badge v-if="linkedCount > 0" variant="outline" class="text-green-600 border-green-300">
-          <Icon name="lucide:link" class="w-3 h-3 mr-1" />
-          {{ linkedCount }} linked
-        </Badge>
-        <Badge v-if="unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300">
-          <Icon name="lucide:unlink" class="w-3 h-3 mr-1" />
-          {{ unlinkedCount }} unlinked
-        </Badge>
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <div v-if="showLinkingControls" class="flex items-center gap-2">
+          <Badge v-if="linkedCount > 0" variant="outline" class="text-green-600 border-green-300">
+            <Icon name="lucide:link" class="w-3 h-3 mr-1" />
+            {{ linkedCount }} linked
+          </Badge>
+          <Badge v-if="unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300">
+            <Icon name="lucide:unlink" class="w-3 h-3 mr-1" />
+            {{ unlinkedCount }} unlinked
+          </Badge>
+        </div>
+        <Button
+          v-if="editable" variant="outline" size="sm" class="min-h-10"
+          data-testid="ingredient-add-fermentable" @click="emit('add')">
+          <Icon name="lucide:plus" class="w-4 h-4 mr-1" />
+          Add fermentable
+        </Button>
       </div>
     </div>
 
     <div class="space-y-2">
+      <p v-if="!fermentables.length" class="text-sm text-muted-foreground py-2">
+        No fermentables yet.
+      </p>
       <div
         v-for="(fermentable, index) in fermentables" :key="fermentable.id || index"
         class="group relative flex items-stretch rounded-lg border transition-colors" :class="[
@@ -93,11 +104,14 @@
           <!-- Link button -->
           <Button
             v-if="showLinkingControls" variant="ghost" size="icon"
-            class="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+            class="flex-shrink-0 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity"
             :class="getLinkedItem(fermentable) ? 'text-green-600' : 'text-muted-foreground'"
             @click="openLinkDialog(fermentable)">
             <Icon :name="getLinkedItem(fermentable) ? 'lucide:link' : 'lucide:link-2'" class="w-4 h-4" />
           </Button>
+          <RecipeIngredientRowActions
+            v-if="editable" :name="fermentable.name" :test-id="`fermentable-${fermentable.id}`"
+            @edit="emit('edit', fermentable)" @remove="emit('remove', fermentable)" />
         </div>
       </div>
     </div>
@@ -128,10 +142,13 @@ interface Props {
   fermentables: Fermentable[]
   showLinkingControls?: boolean
   linkedItems?: Map<number, LinkedStockItem>
+  /** Add, edit and remove controls: a writer editing the recipe. */
+  editable?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   showLinkingControls: false,
+  editable: false,
   linkedItems: () => new Map()
 })
 
@@ -139,6 +156,9 @@ const emit = defineEmits<{
   (e: 'link', fermentableId: number, stockItemId: number): void
   (e: 'unlink', fermentableId: number): void
   (e: 'create-new', fermentable: Fermentable): void
+  (e: 'add'): void
+  (e: 'edit', row: Fermentable): void
+  (e: 'remove', row: Fermentable): void
 }>()
 
 // Link dialog state

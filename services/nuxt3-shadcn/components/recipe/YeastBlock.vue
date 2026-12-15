@@ -12,7 +12,7 @@
           </span>
         </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap justify-end">
         <div v-if="showLinkingControls" class="flex items-center gap-2">
           <Badge v-if="linkedCount > 0" variant="outline" class="text-green-600 border-green-300">
             <Icon name="lucide:link" class="w-3 h-3 mr-1" />
@@ -24,10 +24,19 @@
           </Badge>
         </div>
         <YeastPitchCalculator :initial-batch-size="batchSize" :initial-o-g="og" :yeast-name="yeasts[0]?.name" />
+        <Button
+          v-if="editable" variant="outline" size="sm" class="min-h-10"
+          data-testid="ingredient-add-yeast" @click="emit('add')">
+          <Icon name="lucide:plus" class="w-4 h-4 mr-1" />
+          Add yeast
+        </Button>
       </div>
     </div>
 
     <div class="space-y-2">
+      <p v-if="!yeasts.length" class="text-sm text-muted-foreground py-2">
+        No yeast yet.
+      </p>
       <div v-for="(yeast, index) in yeasts" :key="yeast.id || index"
         class="group relative flex items-stretch rounded-lg border transition-colors" :class="[
           getLinkedItem(yeast)
@@ -99,7 +108,7 @@
           <!-- Amount -->
           <div class="text-right flex-shrink-0">
             <div class="font-semibold text-card-foreground">
-              {{ formatAmount(yeast.amount, yeast.display_amount) }}
+              {{ formatAmount(yeast.amount, yeast.display_amount, yeast.amount_is_weight) }}
             </div>
             <div v-if="yeast.add_to_secondary" class="text-xs text-orange-600">
               Secondary
@@ -108,10 +117,13 @@
 
           <!-- Link button -->
           <Button v-if="showLinkingControls" variant="ghost" size="icon"
-            class="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+            class="flex-shrink-0 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity"
             :class="getLinkedItem(yeast) ? 'text-green-600' : 'text-muted-foreground'" @click="openLinkDialog(yeast)">
             <Icon :name="getLinkedItem(yeast) ? 'lucide:link' : 'lucide:link-2'" class="w-4 h-4" />
           </Button>
+          <RecipeIngredientRowActions
+            v-if="editable" :name="yeast.name" :test-id="`yeast-${yeast.id}`"
+            @edit="emit('edit', yeast)" @remove="emit('remove', yeast)" />
         </div>
       </div>
     </div>
@@ -150,12 +162,15 @@ interface Props {
   og?: number
   showLinkingControls?: boolean
   linkedItems?: Map<number, LinkedStockItem>
+  /** Add, edit and remove controls: a writer editing the recipe. */
+  editable?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   batchSize: 20,
   og: 1.050,
   showLinkingControls: false,
+  editable: false,
   linkedItems: () => new Map()
 })
 
@@ -163,6 +178,9 @@ const emit = defineEmits<{
   (e: 'link', yeastId: number, stockItemId: number): void
   (e: 'unlink', yeastId: number): void
   (e: 'create-new', yeast: Yeast): void
+  (e: 'add'): void
+  (e: 'edit', row: Yeast): void
+  (e: 'remove', row: Yeast): void
 }>()
 
 // Link dialog state
@@ -208,8 +226,12 @@ const getYeastTypeColor = (type?: string): string => {
 }
 
 // Format amount display
-const formatAmount = (amount?: number, displayAmount?: string) => {
+// A whole number of something that is not a weight is packs: what the recipe
+// ingredient editor writes for "pkg", and what Brewfather stores. Anything
+// else reads as before.
+const formatAmount = (amount?: number, displayAmount?: string, isWeight?: boolean | null) => {
   if (displayAmount) return displayAmount
+  if (amount && isWeight === false && Number.isInteger(amount)) return `${amount} pkg`
   if (amount) return `${amount.toFixed(2)} g`
   return '1 pkg'
 }

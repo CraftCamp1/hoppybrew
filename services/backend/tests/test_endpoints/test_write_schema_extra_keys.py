@@ -722,6 +722,26 @@ AS_THE_APP_SENDS_IT = [
         "og": 1.050, "fg": 1.010, "ibu": 35.0, "est_color": 8.0,
         "notes": "", "style_id": 7, "version": 1,
     }),
+    # pages/recipes/[id]/index.vue, the ingredient editor
+    # (composables/recipeIngredientEditor.ts): a new row of each kind
+    ("RecipeFermentableBase", {
+        "name": "Pale Ale Malt", "amount": 4.5, "type": "Grain", "color": 3.55,
+        "yield_": 80.0, "potential": 1.037,
+    }),
+    ("RecipeHopBase", {
+        "name": "Magnum", "amount": 20.0, "type": None, "alpha": 12.5,
+        "use": "Boil", "form": "Pellet", "time": 60.0, "display_time": None,
+        "display_amount": None,
+    }),
+    ("RecipeYeastBase", {
+        "name": "US-05", "amount": 1.0, "type": "Ale", "form": "Dry",
+        "attenuation": 78.0, "amount_is_weight": False,
+    }),
+    ("RecipeMiscBase", {
+        "name": "Whirlfloc", "amount": 1.0, "type": "Fining", "use": "Boil",
+        "time": 15.0, "display_time": None, "amount_is_weight": None,
+        "display_amount": "1 item",
+    }),
 ]
 
 

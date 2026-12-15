@@ -21,8 +21,11 @@ test.describe('Recipe management', () => {
     await page.getByLabel('OG').fill('1.044')
     await page.getByRole('button', { name: 'Save Recipe' }).click()
 
-    // Saving goes back to where the form was opened from.
-    await expect(page).toHaveURL(/\/recipes$/)
+    // Saving opens the new recipe, where its ingredients are added.
+    await expect(page).toHaveURL(/\/recipes\/\d+$/)
+    await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
+
+    await page.goto('/recipes')
     await page.getByPlaceholder(SEARCH).fill(name)
     const row = page.getByRole('row').filter({ hasText: name })
     await expect(row.getByRole('cell', { name: 'All Grain' })).toBeVisible()

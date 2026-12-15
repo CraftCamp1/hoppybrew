@@ -12,19 +12,30 @@
           </span>
         </div>
       </div>
-      <div v-if="showLinkingControls" class="flex items-center gap-2">
-        <Badge v-if="linkedCount > 0" variant="outline" class="text-green-600 border-green-300">
-          <Icon name="lucide:link" class="w-3 h-3 mr-1" />
-          {{ linkedCount }} linked
-        </Badge>
-        <Badge v-if="unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300">
-          <Icon name="lucide:unlink" class="w-3 h-3 mr-1" />
-          {{ unlinkedCount }} unlinked
-        </Badge>
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <div v-if="showLinkingControls" class="flex items-center gap-2">
+          <Badge v-if="linkedCount > 0" variant="outline" class="text-green-600 border-green-300">
+            <Icon name="lucide:link" class="w-3 h-3 mr-1" />
+            {{ linkedCount }} linked
+          </Badge>
+          <Badge v-if="unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300">
+            <Icon name="lucide:unlink" class="w-3 h-3 mr-1" />
+            {{ unlinkedCount }} unlinked
+          </Badge>
+        </div>
+        <Button
+          v-if="editable" variant="outline" size="sm" class="min-h-10"
+          data-testid="ingredient-add-hop" @click="emit('add')">
+          <Icon name="lucide:plus" class="w-4 h-4 mr-1" />
+          Add hop
+        </Button>
       </div>
     </div>
 
     <div class="space-y-2">
+      <p v-if="!hops.length" class="text-sm text-muted-foreground py-2">
+        No hops yet.
+      </p>
       <div v-for="(hop, index) in sortedHops" :key="hop.id || index"
         class="group relative flex items-stretch rounded-lg border transition-colors" :class="[
           getLinkedItem(hop)
@@ -79,7 +90,7 @@
                 <Icon name="lucide:clock" class="w-3 h-3" />
                 {{ hop.use }}
               </span>
-              <span v-if="hop.time !== undefined" class="flex items-center gap-1">
+              <span v-if="hop.time != null" class="flex items-center gap-1">
                 {{ formatTime(hop.time, hop.display_time) }}
               </span>
             </div>
@@ -97,10 +108,13 @@
 
           <!-- Link button -->
           <Button v-if="showLinkingControls" variant="ghost" size="icon"
-            class="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+            class="flex-shrink-0 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity"
             :class="getLinkedItem(hop) ? 'text-green-600' : 'text-muted-foreground'" @click="openLinkDialog(hop)">
             <Icon :name="getLinkedItem(hop) ? 'lucide:link' : 'lucide:link-2'" class="w-4 h-4" />
           </Button>
+          <RecipeIngredientRowActions
+            v-if="editable" :name="hop.name" :test-id="`hop-${hop.id}`"
+            @edit="emit('edit', hop)" @remove="emit('remove', hop)" />
         </div>
       </div>
     </div>
@@ -132,10 +146,13 @@ interface Props {
   hops: Hop[]
   showLinkingControls?: boolean
   linkedItems?: Map<number, LinkedStockItem>
+  /** Add, edit and remove controls: a writer editing the recipe. */
+  editable?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   showLinkingControls: false,
+  editable: false,
   linkedItems: () => new Map()
 })
 
@@ -143,6 +160,9 @@ const emit = defineEmits<{
   (e: 'link', hopId: number, stockItemId: number): void
   (e: 'unlink', hopId: number): void
   (e: 'create-new', hop: Hop): void
+  (e: 'add'): void
+  (e: 'edit', row: Hop): void
+  (e: 'remove', row: Hop): void
 }>()
 
 // Link dialog state
@@ -214,7 +234,7 @@ const formatAmount = (amount?: number, displayAmount?: string) => {
 // Format time display
 const formatTime = (time?: number, displayTime?: string) => {
   if (displayTime) return displayTime
-  if (time !== undefined) {
+  if (time !== undefined && time !== null) {
     if (time === 0) return 'Flameout'
     return `${time} min`
   }

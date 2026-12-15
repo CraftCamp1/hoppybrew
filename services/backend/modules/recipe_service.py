@@ -34,6 +34,7 @@ from Database.Models.stock_ledger import StockItem
 from modules.brewing_calculations import calculate_abv, recipe_ibu
 from modules.colour import (
     COLOUR_SOURCE_BEERXML,
+    COLOUR_SOURCE_COMPUTED,
     COLOUR_SOURCE_ENTERED,
     beerxml_fermentable_colour_unit,
     colour_source_after_edit,
@@ -451,10 +452,70 @@ def touch_recipe(db: Session, recipe_id: int) -> None:
     )
 
 
+# The columns of an ingredient row that the recipe's stored figures are
+# computed from: a hop's for the IBU, a malt's for the colour. The same sets
+# ``batch_service`` reads when a brewed snapshot follows its batch (#604).
+METRIC_INPUTS = {
+    "hops": frozenset({"amount", "alpha", "use", "time", "form"}),
+    "fermentables": frozenset({"amount", "color"}),
+}
+
+
+def refresh_ingredient_metrics(
+    db: Session, recipe: "models.Recipes", segment: str
+) -> None:
+    """Recompute the IBU or colour a hop or malt change has made stale.
+
+    Called by the single-ingredient routes, which are how the recipe page adds,
+    edits and removes ingredients. Until they did this, a recipe built in the
+    app kept whatever IBU and colour it was created with however its hops and
+    malts changed. The figures come from :func:`calculate_recipe_metrics`, the
+    code the scaling preview and the brewed snapshot use, so there is one
+    definition of them.
+
+    - **Hops** set ``ibu`` when it can be computed: the recipe has an OG and a
+      batch size. Without an OG the stored figure is left alone -- the app has
+      no OG estimate from a grain bill, so there is nothing better to put there.
+    - **Fermentables** set ``est_color`` (SRM, marked ``computed``) when the
+      recipe has a batch size.
+
+    When the change leaves nothing to compute from -- the last bittering hop or
+    the last malt with a colour removed -- the figure is cleared rather than
+    kept: it described ingredients the recipe no longer has.
+
+    Misc and yeast changes enter neither figure. OG, FG and ABV are the
+    brewer's own figures and are never touched here.
+
+    Flushes, so the change is in the collection it reads; does not commit.
+    """
+    if segment not in METRIC_INPUTS:
+        return
+    db.flush()
+    db.expire(recipe, [segment])
+    try:
+        batch_size = float(recipe.batch_size or 0)
+    except (TypeError, ValueError):
+        batch_size = 0.0
+    if batch_size <= 0:
+        return
+    if segment == "hops" and recipe.og is None:
+        return
+
+    metrics = calculate_recipe_metrics(recipe, batch_size, recipe.boil_size)
+    if segment == "hops":
+        recipe.ibu = metrics.ibu
+    else:
+        recipe.est_color = metrics.srm
+        recipe.est_color_source = (
+            COLOUR_SOURCE_COMPUTED if metrics.srm is not None else None
+        )
+
+
 def add_ingredient(db: Session, segment: str, recipe_id: int, ingredient):
     """Add one ingredient row of type ``segment`` (``hops``, ...); commit."""
     model_cls, _schema, _label = RECIPE_INGREDIENTS[segment]
-    ensure_not_brewed(get_recipe_row(db, recipe_id))
+    recipe = get_recipe_row(db, recipe_id)
+    ensure_not_brewed(recipe)
 
     values = ingredient.model_dump()
     if segment == "fermentables":
@@ -463,6 +524,7 @@ def add_ingredient(db: Session, segment: str, recipe_id: int, ingredient):
         )
     db_row = model_cls(**values, recipe_id=recipe_id)
     db.add(db_row)
+    refresh_ingredient_metrics(db, recipe, segment)
     touch_recipe(db, recipe_id)
     db.commit()
     db.refresh(db_row)
@@ -489,16 +551,23 @@ def update_ingredient(
 ):
     """Overwrite one ingredient row with the payload; commit."""
     db_row = _get_ingredient_row(db, segment, recipe_id, ingredient_id)
-    ensure_not_brewed(get_recipe_row(db, recipe_id))
+    recipe = get_recipe_row(db, recipe_id)
+    ensure_not_brewed(recipe)
 
     values = ingredient.model_dump()
     if segment == "fermentables" and "color" in values:
         values["color_source"] = colour_source_after_edit(
             db_row.color, db_row.color_source, values["color"]
         )
+    inputs = METRIC_INPUTS.get(segment, frozenset())
+    before = {column: getattr(db_row, column) for column in inputs}
     for key, value in values.items():
         setattr(db_row, key, value)
 
+    # A renamed hop, or a note added to a malt, is no reason to replace the
+    # stored IBU or colour -- an imported recipe would lose its figure.
+    if any(before[column] != getattr(db_row, column) for column in inputs):
+        refresh_ingredient_metrics(db, recipe, segment)
     touch_recipe(db, recipe_id)
     db.commit()
     db.refresh(db_row)
@@ -510,9 +579,11 @@ def delete_ingredient(
 ) -> None:
     """Delete one ingredient row; commit."""
     db_row = _get_ingredient_row(db, segment, recipe_id, ingredient_id)
-    ensure_not_brewed(get_recipe_row(db, recipe_id))
+    recipe = get_recipe_row(db, recipe_id)
+    ensure_not_brewed(recipe)
 
     db.delete(db_row)
+    refresh_ingredient_metrics(db, recipe, segment)
     touch_recipe(db, recipe_id)
     db.commit()
 

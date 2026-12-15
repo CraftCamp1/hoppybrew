@@ -24,8 +24,9 @@ import NewRecipe from '@/pages/recipes/newRecipe.vue'
 import { specGlobals } from '../utils/specGlobals'
 
 const routerBack = vi.fn()
+const routerReplace = vi.fn()
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: vi.fn(), back: routerBack, replace: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), back: routerBack, replace: routerReplace }),
   useRoute: () => ({ path: '/', params: {}, query: {} }),
 }))
 
@@ -116,6 +117,7 @@ const postBody = (recorded: Recorded[]) =>
 
 beforeEach(() => {
   routerBack.mockClear()
+  routerReplace.mockClear()
   // `useApi` destructures `normalizePath` from `useApiConfig`; the global
   // setup mock omits it, so without this every request throws before it
   // reaches the stubbed `fetch`. '/api' is the real same-origin base the
@@ -225,7 +227,8 @@ describe('the style picker', () => {
     await save(wrapper)
 
     expect(postBody(recorded)).toBeTruthy()
-    expect(routerBack).toHaveBeenCalled()
+    // On to the new recipe (the stub answers the POST with id 1).
+    expect(routerReplace).toHaveBeenCalledWith('/recipes/1')
   })
 
   it('survives a styles response that is not a list', async () => {
