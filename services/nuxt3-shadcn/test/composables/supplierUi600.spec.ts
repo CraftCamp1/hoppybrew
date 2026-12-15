@@ -34,7 +34,7 @@ let replies: Reply[]
 let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> }
 
 const SUPPLIERS = [
-  { id: 1, name: 'Maroma', website_url: 'https://maroma.example', country_code: 'SK', currency: 'EUR', is_active: true },
+  { id: 1, name: 'Example Homebrew Shop', website_url: 'https://shop.example.com', country_code: 'SK', currency: 'EUR', is_active: true },
   { id: 2, name: 'Malt House', website_url: 'https://malt.example', country_code: 'CZ', currency: 'EUR', is_active: true },
 ]
 
@@ -87,7 +87,7 @@ const loadSuppliers = async () => {
 const expectListStays = (page: Awaited<ReturnType<typeof loadSuppliers>>) => {
   expect(page.error.value).toBeNull()
   expect(page.loading.value).toBe(false)
-  expect(page.suppliers.value.map((s) => s.name)).toEqual(['Maroma', 'Malt House'])
+  expect(page.suppliers.value.map((s) => s.name)).toEqual(['Example Homebrew Shop', 'Malt House'])
 }
 
 // ---------------------------------------------------------------------------
@@ -172,10 +172,10 @@ describe('a refused supplier write (#600 item 2)', () => {
   it('Add Supplier: a toast, the dialog stays open, the list stays', async () => {
     const page = await loadSuppliers()
     page.openAddDialog()
-    page.newSupplier.value.name = 'Maroma'
-    replies.push({ method: 'POST', path: '/api/suppliers', status: 400, body: { detail: 'A supplier named Maroma already exists' } })
+    page.newSupplier.value.name = 'Example Homebrew Shop'
+    replies.push({ method: 'POST', path: '/api/suppliers', status: 400, body: { detail: 'A supplier named Example Homebrew Shop already exists' } })
     await page.handleAddSupplier()
-    expect(toast.error).toHaveBeenCalledWith('A supplier named Maroma already exists')
+    expect(toast.error).toHaveBeenCalledWith('A supplier named Example Homebrew Shop already exists')
     expect(page.showAddDialog.value).toBe(true)
     expectListStays(page)
   })
@@ -183,11 +183,11 @@ describe('a refused supplier write (#600 item 2)', () => {
   it('Add Supplier: closes and lists the new supplier when it is saved', async () => {
     const page = await loadSuppliers()
     page.openAddDialog()
-    page.newSupplier.value.name = 'Brouwland'
-    replies.push({ method: 'POST', path: '/api/suppliers', status: 201, body: { ...SUPPLIERS[0], id: 3, name: 'Brouwland' } })
+    page.newSupplier.value.name = 'Other Example Shop'
+    replies.push({ method: 'POST', path: '/api/suppliers', status: 201, body: { ...SUPPLIERS[0], id: 3, name: 'Other Example Shop' } })
     await page.handleAddSupplier()
     expect(page.showAddDialog.value).toBe(false)
-    expect(page.suppliers.value.map((s) => s.name)).toEqual(['Maroma', 'Malt House', 'Brouwland'])
+    expect(page.suppliers.value.map((s) => s.name)).toEqual(['Example Homebrew Shop', 'Malt House', 'Other Example Shop'])
     expect(toast.error).not.toHaveBeenCalled()
   })
 
@@ -204,11 +204,11 @@ describe('a refused supplier write (#600 item 2)', () => {
   it('Edit Supplier: closes and shows the saved row', async () => {
     const page = await loadSuppliers()
     page.openEditDialog(page.suppliers.value[0])
-    page.selectedSupplier.value!.name = 'Maroma SK'
-    replies.push({ method: 'PUT', path: '/api/suppliers/1', status: 200, body: { ...SUPPLIERS[0], name: 'Maroma SK' } })
+    page.selectedSupplier.value!.name = 'Example Homebrew Shop SK'
+    replies.push({ method: 'PUT', path: '/api/suppliers/1', status: 200, body: { ...SUPPLIERS[0], name: 'Example Homebrew Shop SK' } })
     await page.handleUpdateSupplier()
     expect(page.showEditDialog.value).toBe(false)
-    expect(page.suppliers.value[0].name).toBe('Maroma SK')
+    expect(page.suppliers.value[0].name).toBe('Example Homebrew Shop SK')
   })
 
   // The confirmation closes itself on Delete (an AlertDialogAction), so only
@@ -216,9 +216,9 @@ describe('a refused supplier write (#600 item 2)', () => {
   it('Delete Supplier: a toast, and the list stays with the supplier in it', async () => {
     const page = await loadSuppliers()
     page.openDeleteDialog(page.suppliers.value[0])
-    replies.push({ method: 'DELETE', path: '/api/suppliers/1', status: 409, body: { detail: 'Maroma has orders on the shopping list' } })
+    replies.push({ method: 'DELETE', path: '/api/suppliers/1', status: 409, body: { detail: 'Example Homebrew Shop has orders on the shopping list' } })
     await page.handleDeleteSupplier()
-    expect(toast.error).toHaveBeenCalledWith('Maroma has orders on the shopping list')
+    expect(toast.error).toHaveBeenCalledWith('Example Homebrew Shop has orders on the shopping list')
     expectListStays(page)
   })
 

@@ -242,15 +242,15 @@ def test_line_vat_rate_overrides_the_order_rate(client, db_session):
 @pytest.mark.parametrize(
     "name, website",
     [
-        ("Test Pivo z domu", None),          # spaces
-        ("TEST PIVOZDOMU", None),            # case
-        ("test pívozdómu", None),            # accents
-        ("Something else", "pivozdomu.example"),  # the website's domain
-        ("Something else", "https://www.pivozdomu.example/kontakt"),
+        ("Test Brew Shop", None),            # spaces
+        ("TEST BREWSHOP", None),             # case
+        ("test bréwshöp", None),             # accents
+        ("Something else", "brewshop.example"),  # the website's domain
+        ("Something else", "https://www.brewshop.example/contact"),
     ],
 )
 def test_supplier_matched_not_duplicated(client, db_session, name, website):
-    shop = _supplier(db_session, "Test Pivozdomu", "https://www.pivozdomu.example")
+    shop = _supplier(db_session, "Test Brewshop", "https://www.brewshop.example")
     resp = _import(client, _order(supplier=name, supplier_website=website))
     assert resp.status_code == 201, resp.text
     assert resp.json()["supplier_id"] == shop.id
@@ -258,8 +258,8 @@ def test_supplier_matched_not_duplicated(client, db_session, name, website):
 
 
 def test_supplier_matched_by_its_domain_name(db_session):
-    shop = _supplier(db_session, "Test PZD", "https://pivozdomu.example")
-    assert spending_service.find_supplier(db_session, "Pivo z domu", None).id == shop.id
+    shop = _supplier(db_session, "Test BS", "https://brewshop.example")
+    assert spending_service.find_supplier(db_session, "Brew Shop", None).id == shop.id
 
 
 def test_supplier_id_is_used_as_given(client, db_session):

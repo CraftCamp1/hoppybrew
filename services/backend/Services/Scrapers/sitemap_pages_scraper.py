@@ -1,8 +1,8 @@
 """A shop whose sitemap lists its product pages, read one page at a time.
 
-brewing.hu, MiniKeg and BAHNIK.cz (#690) all work this way: the sitemap (or
+Many shops (#690) work this way: the sitemap (or
 the child sitemaps of its index) names every product page, and each product
-page describes itself in schema.org terms -- JSON-LD on brewing.hu,
+page describes itself in schema.org terms -- JSON-LD on some shops,
 microdata on the Shoptet and PrestaShop themes -- which
 ``parse_product_page`` reads. One request per product, at the shop's pace.
 """

@@ -81,7 +81,7 @@ beforeEach(() => {
           : url.pathname === '/api/supplier-products/grouped'
             ? { products: [{ base_name: 'pilsner', name: 'Pilsner', supplier_id: 2, variants: [], variant_count: 0 }], total: 950 }
             : url.pathname === '/api/suppliers'
-              ? [{ id: 2, name: 'Pivozdomu', country_code: 'SK' }]
+              ? [{ id: 2, name: 'Example Homebrew Shop', country_code: 'SK' }]
               : {}
     return { ok: true, status: 200, statusText: 'OK', json: async () => body }
   })

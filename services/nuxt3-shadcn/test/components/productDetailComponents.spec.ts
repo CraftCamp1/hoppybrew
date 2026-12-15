@@ -39,7 +39,7 @@ const PRODUCT = {
   id: 1, supplier_id: 1, name: 'Pilsner Malt', manufacturer: 'Weyermann', category: 'malt', price: 38.9,
   currency: 'EUR', package_size: '25 kg', package_unit: 'kg', package_size_value: 25, price_per_unit: 1.556,
   in_stock: true, stock_quantity: 0, ebc_color: '3-4.5', external_product_id: 'MAR-1', match_status: 'matched',
-  product_url: 'https://maroma.example/p/pils', first_seen_at: '2026-10-02T09:30:00Z', created_at: '2026-10-02T09:30:00Z',
+  product_url: 'https://shop.example.com/p/pils', first_seen_at: '2026-10-02T09:30:00Z', created_at: '2026-10-02T09:30:00Z',
 } as any
 const buttonWith = (wrapper: any, text: string) =>
   wrapper.findAll('button').find((b: any) => b.text().trim() === text)
@@ -137,12 +137,12 @@ describe('ProductInfoCard', () => {
 describe('ProductSupplierCard', () => {
   it('shows the supplier, or Unknown and N/A without one', () => {
     const wrapper = mount(ProductSupplierCard, {
-      props: { product: PRODUCT, supplier: { id: 1, name: 'Maroma', country_code: 'SK', currency: 'EUR', website_url: 'https://maroma.example', is_active: true } as any },
+      props: { product: PRODUCT, supplier: { id: 1, name: 'Example Homebrew Shop', country_code: 'SK', currency: 'EUR', website_url: 'https://shop.example.com', is_active: true } as any },
       global: { stubs },
     })
     expect(wrapper.text()).toContain('🇸🇰')
-    expect(wrapper.text()).toContain('Maroma')
-    expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(['https://maroma.example', 'https://maroma.example/p/pils'])
+    expect(wrapper.text()).toContain('Example Homebrew Shop')
+    expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(['https://shop.example.com', 'https://shop.example.com/p/pils'])
     const none = mount(ProductSupplierCard, { props: { product: { ...PRODUCT, product_url: '' }, supplier: undefined }, global: { stubs } })
     expect(none.text()).toContain('Unknown')
     expect(none.findAll('a')).toHaveLength(0)
@@ -156,12 +156,12 @@ describe('ProductComparisonsCard', () => {
         loading: false,
         error: null,
         matches: [{ product: { id: 2, name: 'Pilsner Malt Weyermann', supplier_id: 2, price: 41.5, currency: 'EUR', match_score: 46.7, match_reasons: [] }, score: 47, reasons: ['Similar name'] }],
-        supplierName: (id?: number) => (id === 2 ? 'Hop-Malt' : 'Unknown'),
+        supplierName: (id?: number) => (id === 2 ? 'Other Example Shop' : 'Unknown'),
       },
       global: { stubs },
     })
     expect(wrapper.get('a').attributes('href')).toBe('/products/2')
-    expect(wrapper.text()).toContain('Hop-Malt')
+    expect(wrapper.text()).toContain('Other Example Shop')
     // The score is the line's tooltip, not a badge (#712).
     expect(wrapper.text()).not.toContain('Score')
     expect(wrapper.get('li').attributes('title')).toBe('Match score 47')

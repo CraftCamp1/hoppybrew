@@ -12,7 +12,7 @@ import Database.Models.Suppliers as models
 from modules.product_taxonomy_service import apply_taxonomy
 
 
-def _supplier(db, name="Pivozdomu"):
+def _supplier(db, name="Example Homebrew Shop"):
     supplier = models.ScrapingSupplier(name=name, website_url="https://shop.example", country_code="SK")
     db.add(supplier)
     db.commit()

@@ -18,8 +18,8 @@ import SupplierTable from '@/components/suppliers/SupplierTable.vue'
 import { emptySupplierForm, defaultScraperConfig } from '@/composables/supplierPage'
 
 const SUPPLIERS = [
-  { id: 1, name: 'Maroma', website_url: 'https://maroma.example', country_code: 'SK', currency: 'EUR', is_active: true, last_scraped_at: '2026-11-28T09:30:00Z' },
-  { id: 2, name: 'Pivoteka', website_url: 'https://pivoteka.example', country_code: 'CZ', currency: 'CZK', is_active: false },
+  { id: 1, name: 'Example Homebrew Shop', website_url: 'https://shop.example.com', country_code: 'SK', currency: 'EUR', is_active: true, last_scraped_at: '2026-11-28T09:30:00Z' },
+  { id: 2, name: 'Second Example Shop', website_url: 'https://second-shop.example.com', country_code: 'CZ', currency: 'CZK', is_active: false },
 ] as any[]
 
 const slot = { template: '<div><slot /></div>' }
@@ -80,8 +80,8 @@ describe.each([
       { ...SUPPLIERS[0] },
       { ...SUPPLIERS[1], id: 3, name: 'Planted', website_url: 'javascript:alert(document.cookie)' },
     ] as any[])
-    const site = wrapper.findAll('a').find((a) => a.text() === 'https://maroma.example')
-    expect(site?.attributes('href')).toBe('https://maroma.example')
+    const site = wrapper.findAll('a').find((a) => a.text() === 'https://shop.example.com')
+    expect(site?.attributes('href')).toBe('https://shop.example.com')
     expect(site?.attributes('rel')).toContain('noopener')
     const planted = wrapper.findAll('a').find((a) => a.text().includes('javascript:'))
     expect(planted?.attributes('href')).toBeUndefined()
@@ -90,7 +90,7 @@ describe.each([
 
   it('lists each supplier with its flag, status, last scrape and products link', () => {
     const text = mountList().text()
-    expect(text).toContain('Maroma')
+    expect(text).toContain('Example Homebrew Shop')
     expect(text).toContain('🇸🇰')
     expect(text).toContain('Inactive')
     expect(text).toContain(new Date('2026-11-28T09:30:00Z').toLocaleString())
@@ -134,9 +134,9 @@ describe('the supplier dialogs', () => {
       global: { stubs },
     })
     expect(buttonWith(wrapper, 'Add Supplier').attributes('disabled')).toBeDefined()
-    await wrapper.get('#name').setValue('Brouwland')
-    await wrapper.get('#website').setValue('https://brouwland.example')
-    expect(form).toMatchObject({ name: 'Brouwland', website_url: 'https://brouwland.example' })
+    await wrapper.get('#name').setValue('Other Example Shop')
+    await wrapper.get('#website').setValue('https://other-shop.example.com')
+    expect(form).toMatchObject({ name: 'Other Example Shop', website_url: 'https://other-shop.example.com' })
     expect(wrapper.findAll('.option').map((o) => o.attributes('data-value'))).toEqual(['SK', 'CZ', 'DE', 'BE', 'US', 'GB', 'EUR'])
     await buttonWith(wrapper, 'Add Supplier').trigger('click')
     expect(wrapper.emitted('save')).toHaveLength(1)
@@ -158,8 +158,8 @@ describe('the supplier dialogs', () => {
   })
 
   it('Delete names the supplier and confirms', async () => {
-    const wrapper = mount(SupplierDeleteDialog, { props: { open: true, name: 'Maroma' }, global: { stubs } })
-    expect(wrapper.get('strong').text()).toBe('Maroma')
+    const wrapper = mount(SupplierDeleteDialog, { props: { open: true, name: 'Example Homebrew Shop' }, global: { stubs } })
+    expect(wrapper.get('strong').text()).toBe('Example Homebrew Shop')
     await wrapper.get('[data-confirm]').trigger('click')
     expect(wrapper.emitted('confirm')).toHaveLength(1)
   })
@@ -170,18 +170,18 @@ describe('the supplier dialogs', () => {
     const config = reactive(defaultScraperConfig(''))
     const mountConfig = (configExists: boolean, loading = false) =>
       mount(SupplierScraperConfigDialog, {
-        props: { open: true, config, configExists, supplierName: 'Maroma', loading },
+        props: { open: true, config, configExists, supplierName: 'Example Homebrew Shop', loading },
         global: { stubs },
       })
     const wrapper = mountConfig(false)
-    expect(wrapper.text()).toContain('Set up web scraping configuration for Maroma')
+    expect(wrapper.text()).toContain('Set up web scraping configuration for Example Homebrew Shop')
     expect(wrapper.find('#sel-card').exists()).toBe(true)
     expect(buttonWith(wrapper, 'Create Configuration').attributes('disabled')).toBeDefined()
-    await wrapper.get('#base-url').setValue('https://maroma.example/shop')
-    expect(config.base_url).toBe('https://maroma.example/shop')
+    await wrapper.get('#base-url').setValue('https://shop.example.com/shop')
+    expect(config.base_url).toBe('https://shop.example.com/shop')
     await buttonWith(wrapper, 'Create Configuration').trigger('click')
     expect(wrapper.emitted('save')).toHaveLength(1)
-    config.scraper_type = 'maroma'
+    config.scraper_type = 'sitemap_shop'
     const existing = mountConfig(true)
     expect(existing.find('#sel-card').exists()).toBe(false)
     expect(buttonWith(existing, 'Update Configuration')).toBeDefined()
@@ -190,7 +190,7 @@ describe('the supplier dialogs', () => {
 
   it('Import passes the picked file on and shows the refusal or the result', async () => {
     const wrapper = mount(SupplierImportDialog, {
-      props: { open: true, supplierName: 'Maroma', importing: false, importError: 'File too large. The maximum size is 5 MB.', importResult: null },
+      props: { open: true, supplierName: 'Example Homebrew Shop', importing: false, importError: 'File too large. The maximum size is 5 MB.', importResult: null },
       global: { stubs },
     })
     expect(wrapper.get('[data-testid="csv-import-error"]').text()).toContain('File too large. The maximum size is 5 MB.')

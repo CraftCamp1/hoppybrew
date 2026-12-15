@@ -15,8 +15,8 @@ from modules.supplier_catalogue_service import CatalogueSync
 from modules.supplier_import import import_products
 
 
-def _supplier(db, name="Pivozdomu"):
-    supplier = models.ScrapingSupplier(name=name, website_url="https://pivozdomu.sk", country_code="SK")
+def _supplier(db, name="Example Homebrew Shop"):
+    supplier = models.ScrapingSupplier(name=name, website_url="https://shop.example.com", country_code="SK")
     db.add(supplier)
     db.commit()
     return supplier
@@ -80,10 +80,10 @@ def test_an_unchanged_product_stays_unchanged(db_session):
 
 
 def test_the_csv_import_classifies(db_session):
-    supplier = _supplier(db_session, "Maroma")
+    supplier = _supplier(db_session, "Other Example Shop")
     imported, updated, errors = import_products(db_session, supplier.id, [
         {"name": "CASCADE Pelety", "category": "hop", "price": 4.5,
-         "url": "https://maroma.sk/cascade"},
+         "url": "https://other-shop.example.com/cascade"},
     ])
     db_session.commit()
     assert errors == [] and imported == 1

@@ -30,17 +30,7 @@ const { staticRoutes, dynamicRoutes } = discoverRoutes()
 /** /login is swept signed out, by its own test: a token redirects away. */
 const LOGIN_ROUTE = '/login'
 
-/**
- * Pages that must NOT render in a production build. `pages/debug-api.vue`
- * throws a 404 unless `import.meta.dev` (issue #243: developer-only tooling
- * must not be reachable in a deployed app). The sweep asserts that instead of
- * counting it as a broken route.
- */
-const DEV_ONLY_ROUTES = ['/debug-api']
-
-const signedInRoutes = staticRoutes.filter(
-  (route) => route !== LOGIN_ROUTE && !DEV_ONLY_ROUTES.includes(route)
-)
+const signedInRoutes = staticRoutes.filter((route) => route !== LOGIN_ROUTE)
 
 /** Nuxt's error page titles itself "<status> - <message> | Nuxt". */
 const ERROR_PAGE_TITLE = /^(\d{3})\s*-\s*(.*?)(?:\s*\|\s*Nuxt)?$/
@@ -119,26 +109,6 @@ test.describe('built app route smoke', () => {
           new URL(page.url()).pathname,
           `${route} was redirected to the login page`
         ).not.toBe(LOGIN_ROUTE)
-      })
-    }
-
-    for (const route of DEV_ONLY_ROUTES) {
-      test(`${route} stays unreachable in a production build`, async ({
-        page,
-      }) => {
-        await page.goto(route, { waitUntil: 'domcontentloaded' })
-        await expect(page.locator('#__nuxt > *').first()).toBeAttached()
-        // Polled, not sampled once. This app is `ssr: false`, so the shell
-        // mounts first and only then does the page's setup throw and Nuxt
-        // swap in the error component -- which is what sets the title. A
-        // single read right after the first child attaches can therefore
-        // still see "HoppyBrew", and does: this assertion failed on a branch
-        // whose only effect on the build was a new auto-imported composable,
-        // i.e. a few milliseconds of chunk timing. The condition is right,
-        // the sampling was not.
-        await expect
-          .poll(() => page.title(), { timeout: 10_000 })
-          .toMatch(/^404\b/)
       })
     }
   })

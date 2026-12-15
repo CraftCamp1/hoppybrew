@@ -33,11 +33,11 @@ let replies: Array<{ method: string; path: string; status: number; body?: unknow
 let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> }
 
 const SUPPLIERS = [
-  { id: 1, name: 'Maroma', website_url: 'https://maroma.example', country_code: 'SK', currency: 'EUR', is_active: true },
+  { id: 1, name: 'Example Homebrew Shop', website_url: 'https://shop.example.com', country_code: 'SK', currency: 'EUR', is_active: true },
   { id: 2, name: 'Malt House', website_url: 'https://mh.example', country_code: 'CZ', currency: 'CZK', is_active: true },
 ]
 const IMPACT = {
-  supplier_id: 1, name: 'Maroma', is_active: true,
+  supplier_id: 1, name: 'Example Homebrew Shop', is_active: true,
   products: 12, price_records: 40, scraper_logs: 3, stock_items: 2,
 }
 const NO_HISTORY = { ...IMPACT, products: 1, price_records: 0, scraper_logs: 1, stock_items: 0 }
@@ -122,14 +122,14 @@ describe('useSuppliersPage: Delete Supplier (#681)', () => {
     replies.push({ method: 'GET', path: '/delete-impact', status: 500, body: { detail: 'Internal Server Error' } })
     await page.openDeleteDialog(page.suppliers.value[0])
     expect(page.deleteImpact.value).toBeNull()
-    const sentence = 'Maroma has 12 products with 40 price records, which a delete would lose. ' +
+    const sentence = 'Example Homebrew Shop has 12 products with 40 price records, which a delete would lose. ' +
       'Deactivate the supplier to keep them, or delete it together with its price history.'
     replies.push({ method: 'DELETE', path: '/api/suppliers/1', status: 409, body: { detail: sentence } })
     await page.handleDeleteSupplier()
     expect(calls()).toContain('DELETE /api/suppliers/1')
     expect(toast.error).toHaveBeenCalledWith(sentence)
     expect(toast.error).not.toHaveBeenCalledWith('Error deleting supplier')
-    expect(page.suppliers.value.map((s) => s.name)).toEqual(['Maroma', 'Malt House'])
+    expect(page.suppliers.value.map((s) => s.name)).toEqual(['Example Homebrew Shop', 'Malt House'])
   })
 
   it('Deactivate instead keeps the supplier, its products and history, and says so', async () => {
@@ -145,7 +145,7 @@ describe('useSuppliersPage: Delete Supplier (#681)', () => {
     expect(page.suppliers.value[0].is_active).toBe(false)
     expect(page.showDeleteDialog.value).toBe(false)
     expect(toast.success).toHaveBeenCalledWith(
-      'Maroma is deactivated: it is no longer scraped, and its products and price history are kept.')
+      'Example Homebrew Shop is deactivated: it is no longer scraped, and its products and price history are kept.')
   })
 
   it('a refused deactivation is a toast and the dialog stays', async () => {
@@ -204,9 +204,9 @@ describe('SupplierDeleteDialog (#681)', () => {
     wrapper.findAll('button').find((b: any) => b.text().trim() === text)
 
   it('names the price records it would lose and offers Deactivate instead', async () => {
-    const wrapper = mount(SupplierDeleteDialog, { props: { open: true, name: 'Maroma', impact: IMPACT }, global: { stubs } })
+    const wrapper = mount(SupplierDeleteDialog, { props: { open: true, name: 'Example Homebrew Shop', impact: IMPACT }, global: { stubs } })
     const text = wrapper.text().replace(/\s+/g, ' ')
-    expect(text).toContain('Maroma')
+    expect(text).toContain('Example Homebrew Shop')
     expect(text).toContain('12 products and 3 scrape logs')
     expect(text).toContain('40 price records')
     expect(text).toContain('cannot be scraped again')
@@ -219,20 +219,20 @@ describe('SupplierDeleteDialog (#681)', () => {
   })
 
   it('without price history it is the plain Delete, with no Deactivate', () => {
-    const wrapper = mount(SupplierDeleteDialog, { props: { open: true, name: 'Maroma', impact: NO_HISTORY }, global: { stubs } })
+    const wrapper = mount(SupplierDeleteDialog, { props: { open: true, name: 'Example Homebrew Shop', impact: NO_HISTORY }, global: { stubs } })
     expect(wrapper.get('[data-confirm]').text()).toBe('Delete')
     expect(buttonWith(wrapper, 'Deactivate instead')).toBeUndefined()
     expect(wrapper.text()).not.toContain('price record')
   })
 
   it('holds Delete while it counts', () => {
-    const wrapper = mount(SupplierDeleteDialog, { props: { open: true, name: 'Maroma', impact: null, loading: true }, global: { stubs } })
+    const wrapper = mount(SupplierDeleteDialog, { props: { open: true, name: 'Example Homebrew Shop', impact: null, loading: true }, global: { stubs } })
     expect(wrapper.text()).toContain('Counting what goes with')
     expect(wrapper.get('[data-confirm]').attributes('disabled')).toBeDefined()
   })
 
   it('an inactive supplier is not offered Deactivate', () => {
-    const wrapper = mount(SupplierDeleteDialog, { props: { open: true, name: 'Maroma', impact: { ...IMPACT, is_active: false } }, global: { stubs } })
+    const wrapper = mount(SupplierDeleteDialog, { props: { open: true, name: 'Example Homebrew Shop', impact: { ...IMPACT, is_active: false } }, global: { stubs } })
     expect(buttonWith(wrapper, 'Deactivate instead')).toBeUndefined()
     expect(wrapper.get('[data-confirm]').text()).toBe('Delete with 40 price records')
   })

@@ -98,23 +98,23 @@ def test_a_taken_name_is_refused_before_anything_is_written(db_session):
 
 
 def test_a_rename_onto_a_taken_name_is_refused_and_changes_nothing(db_session):
-    _supplier(db_session, "Maroma")
-    other = _supplier(db_session, "Hop-Malt")
+    _supplier(db_session, "Example Homebrew Shop")
+    other = _supplier(db_session, "Other Example Shop")
 
     with pytest.raises(SupplierNameTaken) as exc:
         svc.update_supplier(
             db_session, other.id,
-            schemas.ScrapingSupplierUpdate(name="Maroma", notes="x"))
-    assert exc.value.detail == "Supplier with name 'Maroma' already exists"
+            schemas.ScrapingSupplierUpdate(name="Example Homebrew Shop", notes="x"))
+    assert exc.value.detail == "Supplier with name 'Example Homebrew Shop' already exists"
 
     db_session.expire_all()
     kept = svc.get_supplier(db_session, other.id)
-    assert (kept.name, kept.notes) == ("Hop-Malt", None)
+    assert (kept.name, kept.notes) == ("Other Example Shop", None)
 
     # Its own name is not "taken".
     same = svc.update_supplier(
-        db_session, other.id, schemas.ScrapingSupplierUpdate(name="Hop-Malt"))
-    assert same.name == "Hop-Malt"
+        db_session, other.id, schemas.ScrapingSupplierUpdate(name="Other Example Shop"))
+    assert same.name == "Other Example Shop"
 
 
 def test_the_country_code_is_stored_trimmed_and_upper_case(db_session):

@@ -81,7 +81,7 @@ describe('buildDeliveryEvents', () => {
   })
 
   const rowOf = (over: Partial<WantedItem>) =>
-    ({ status: 'shipped', order_reference: 'ORD-1', supplier_name: 'Maroma', ordered_from_supplier_id: 2, ...over }) as WantedItem
+    ({ status: 'shipped', order_reference: 'ORD-1', supplier_name: 'Example Homebrew Shop', ordered_from_supplier_id: 2, ...over }) as WantedItem
 
   it('keeps a received delivery on the day it came in, as delivered', () => {
     const events = buildDeliveryEvents([
@@ -92,7 +92,7 @@ describe('buildDeliveryEvents', () => {
       date: '2026-12-11',
       type: 'delivery',
       title: 'Order #ORD-1 delivered',
-      subtitle: '1 item · Maroma',
+      subtitle: '1 item · Example Homebrew Shop',
       // The order is its supplier and its reference (#715.4).
       link: '/inventory/orders/ORD-1?supplier=2',
     })
@@ -120,8 +120,8 @@ describe('buildDeliveryEvents', () => {
       rowOf({ status: 'received', expected_delivery: '2026-12-15', received_at: '2026-12-11T09:00:00Z' }),
     ])
     expect(events.map((e) => [e.date, e.title, e.subtitle])).toEqual([
-      ['2026-12-15', 'Order #ORD-1', '2 items · Maroma'],
-      ['2026-12-11', 'Order #ORD-1 delivered', '1 item · Maroma'],
+      ['2026-12-15', 'Order #ORD-1', '2 items · Example Homebrew Shop'],
+      ['2026-12-11', 'Order #ORD-1 delivered', '1 item · Example Homebrew Shop'],
     ])
     expect(new Set(events.map((e) => e.id)).size).toBe(2)
   })

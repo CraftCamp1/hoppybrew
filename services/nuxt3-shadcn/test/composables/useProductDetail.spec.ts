@@ -71,7 +71,7 @@ afterEach(() => {
 })
 
 const load = async (product: Record<string, unknown> = PRODUCT) => {
-  replies.push({ method: 'GET', path: '/api/suppliers', status: 200, body: { suppliers: [{ id: 1, name: 'Maroma', country_code: 'SK', currency: 'EUR', website_url: 'https://maroma.example', is_active: true }, { id: 2, name: 'Hop-Malt', country_code: 'SK', currency: 'EUR', website_url: 'https://hm.example', is_active: true }] } })
+  replies.push({ method: 'GET', path: '/api/suppliers', status: 200, body: { suppliers: [{ id: 1, name: 'Example Homebrew Shop', country_code: 'SK', currency: 'EUR', website_url: 'https://shop.example.com', is_active: true }, { id: 2, name: 'Other Example Shop', country_code: 'SK', currency: 'EUR', website_url: 'https://hm.example', is_active: true }] } })
   replies.push({ method: 'GET', path: `/api/supplier-products/${product.id}`, status: 200, body: product })
   replies.push({ method: 'GET', path: '/price-history', status: 200, body: [
     { price: 38.9, currency: 'EUR', recorded_at: '2026-11-29T09:30:00Z' },
@@ -102,12 +102,12 @@ describe('useProductDetail', () => {
       `GET /api/inventory/items?product_id=1&limit=50&today=${calendarDay(new Date())}`,
     ])
     expect(page.product.value?.name).toBe('Pilsner Malt')
-    expect(page.supplier.value?.name).toBe('Maroma')
+    expect(page.supplier.value?.name).toBe('Example Homebrew Shop')
     expect(page.priceChange.value).toMatchObject({ percentage: '6.6', isIncrease: true })
     expect(page.similarProducts.value).toEqual([
       { product: expect.objectContaining({ id: 2 }), score: 47, reasons: ['Similar name'] },
     ])
-    expect(page.getSupplierName(2)).toBe('Hop-Malt')
+    expect(page.getSupplierName(2)).toBe('Other Example Shop')
     expect(page.getSupplierName(undefined)).toBe('Unknown')
     expect(page.inventorySummary.value).toEqual({ totalStock: 37500, unit: 'g', nearestExpiry: '2027-03-15' })
     expect(page.editableAliases.value).toEqual(['Pils'])

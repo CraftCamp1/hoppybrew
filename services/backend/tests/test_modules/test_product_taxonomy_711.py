@@ -1,7 +1,7 @@
 """Our own product categories and tags for the supplier catalogue (#711).
 
-The paths and names are the shops' own, as the scrapers store them (live
-Pivozdomu rows, the other shops' sitemaps and breadcrumbs).
+The paths and names are the shops' own, as the scrapers store them (one
+shop's live rows, the other shops' sitemaps and breadcrumbs).
 """
 
 import pytest
@@ -67,7 +67,7 @@ def test_stems_match_at_a_word_start_only():
 
 
 @pytest.mark.parametrize("path, expected", [
-    # Pivozdomu (Slovak), live paths
+    # A Slovak shop, live paths
     ("Varenie piva > Chmeľ", "hops"),
     ("Varenie piva > Kvasinky", "yeast"),
     ("Varenie piva > Slady", "malts"),
@@ -119,7 +119,7 @@ def test_stems_match_at_a_word_start_only():
     ("Plničky KEG a PET fliaš", "bottle-fillers"),
     ("Sanitácia", "cleaners-sanitisers"),
     ("Darčekové poukazy", "gifts"),
-    # brewing.hu (Hungarian)
+    # A Hungarian shop
     ("Alapanyagok > Komlók", "hops"),
     ("Alapanyagok > Maláták és pelyhek", "malts"),
     ("Alapanyagok > Sörélesztők", "yeast"),
@@ -136,14 +136,14 @@ def test_stems_match_at_a_word_start_only():
     ("Vízkezelés", "water-treatment"),
     ("Sör- és borszűrők", "filtration"),
     ("Sörsűrítmények (Beer Kitek)", "beer-kits"),
-    # BAHNIK.cz (Czech)
+    # A Czech shop
     ("Sanitace > Přípravky", "cleaners-sanitisers"),
     ("Tlakování > Manometry", "pressure-gauges"),
     ("Sudy a kyvety > Příslušenství pro kyvety", "keg-accessories"),
     ("Výčepní zařízení > Kegerátory", "kegerators"),
     ("Spojovací materiál > Kulové kohouty", "valves"),
     ("Těsnění > Plochá", "seals"),
-    # Brouwland (English, from its category slugs)
+    # An English-language shop, from its category slugs
     ("Yeast and bacteria", "yeast"),
     ("Fermentation vessels", "fermenters"),
     ("Crown caps", "caps-closures"),
@@ -159,12 +159,12 @@ def test_stems_match_at_a_word_start_only():
     ("Starter kits", "starter-kits"),
     ("Press bags accessories", "wine-cider-crafts"),
     ("Books magazines", "books-courses"),
-    # MiniKeg (Slovak, from its category slugs)
+    # Another Slovak shop, from its category slugs
     ("Minikegy", "kegs"),
     ("Nitro cold brew", "soda-cold-brew"),
     ("Dzbany", "glassware"),
     ("Bombicky", "co2-regulators"),
-    # Farmárik (Slovak, from its category URLs)
+    # A third Slovak shop, from its category URLs
     ("Pre vyrobcov > Vyroba piva > Chmel chmelove pelety", "hops"),
     ("Pre vyrobcov > Vyroba piva > Mlyny na slad a prislusenstvo", "milling"),
     ("Pre vyrobcov > Korkove stuple zatky > Korunkove uzavery > 26 mm pre pivove flase", "caps-closures"),
@@ -239,13 +239,13 @@ def test_broad_and_specific_sections():
     ("Something unheard of", None, "hop", "hops"),
     ("Something unheard of", None, "equipment", "other-misc"),
     ("Something unheard of", None, None, "other-misc"),
-    # An equipment row in a shop's "Doplnky" (MiniKeg: accessories) is not
+    # An equipment row in a shop's "Doplnky" (at one shop: accessories) is not
     # a brewing additive.
     ("Redukčný ventil CO2 mini", "Doplnky", "equipment", "co2-regulators"),
     ("Grilovací kameň", "Doplnky", "equipment", "other-misc"),
     # ... while the malt basket of a brewing system is not malt.
     ("Kôš na Slad Brewster Beacon 40", None, "equipment", "mashing-lautering"),
-    # brewing.hu (Hungarian) calls every row equipment: a specific ingredient
+    # The Hungarian shop calls every row equipment: a specific ingredient
     # section still wins when nothing else fits.
     ("Fermentis SafAle F-2 palackos utóerjesztő élesztő, 20 g", "Alapanyagok > Sörélesztők",
      "equipment", "yeast"),
@@ -257,7 +257,7 @@ def test_broad_and_specific_sections():
     ("Brewferm Booster mágneses hajtású szivattyú", "Sörfőző gépek és eszközök > Sörléhűtők és szivattyúk",
      "equipment", "pumps"),
     ("LalBrew CBC-1 élesztő 11 g", None, None, "yeast"),
-    # brewing.hu's mixed sections: the Hungarian name decides.
+    # The Hungarian shop's mixed sections: the Hungarian name decides.
     ("Egész fahéjrúd (Cinnamomum cassia) 100 g", "Alapanyagok > Fűszerek, cukrok és derítőszerek",
      "fermentable", "additives"),
     ("Sörfőző cukor: laktóz / tejcukor 500 g", "Alapanyagok > Fűszerek, cukrok és derítőszerek",

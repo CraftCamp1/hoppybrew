@@ -119,7 +119,7 @@ const withSetup = <T>(fn: () => T): T => {
 }
 let sent: Array<{ method: string; url: string }>
 let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> }
-const SUPPLIERS = [{ id: 1, name: 'Maroma', website_url: 'https://maroma.example', country_code: 'SK', currency: 'EUR', is_active: true }]
+const SUPPLIERS = [{ id: 1, name: 'Example Homebrew Shop', website_url: 'https://shop.example.com', country_code: 'SK', currency: 'EUR', is_active: true }]
 const RESULT = { total: 4, matched: 3, auto_linked: 3, needs_review: 0, no_match: 1 }
 
 beforeEach(() => {
@@ -176,7 +176,7 @@ describe('Match All on Supplier Management', () => {
     await flushPromises()
     page.handleMatchAll(page.suppliers.value[0])
     expect(page.showMatchAllDialog.value).toBe(true)
-    expect(page.matchAllSupplier.value?.name).toBe('Maroma')
+    expect(page.matchAllSupplier.value?.name).toBe('Example Homebrew Shop')
     expect(matchAllRequests()).toEqual([])
   })
 

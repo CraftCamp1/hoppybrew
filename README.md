@@ -129,8 +129,8 @@ or a NAS.
 ### First steps in the app
 
 While the install is new (no batch yet and fewer than five recipes), the
-dashboard shows a brewer or an admin a **Getting started** card with these
-steps, until they hide it.
+dashboard shows a brewer or an admin a **Getting started** card with the first
+steps; hiding it is remembered in that browser. The full list:
 
 - Change the admin password under **My Account**.
 - Under **Users**, add an account for yourself (role brewer) and for anyone who
@@ -140,7 +140,8 @@ steps, until they hide it.
 - Load the beer styles: on the empty **Beer Styles** page, click **Load
   styles** (this needs an internet connection).
 - A new install starts with a library of common ingredients (malts, hops,
-  yeasts and more) to build your recipes from.
+  yeasts and more) to build your recipes from. It is not browsable yet: its
+  ingredients appear as suggestions when you add ingredients to a recipe.
 - Create a recipe under **Recipes**. It opens on its own page, where you choose
   **Edit** to add malts, hops, yeast and other ingredients; OG, FG, ABV, IBU
   and colour are estimated as you go. Or import your recipes from Brewfather or

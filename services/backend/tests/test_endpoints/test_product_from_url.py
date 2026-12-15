@@ -20,7 +20,7 @@ class _FakeResponse:
 
 def _make_supplier(db_session):
     supplier = ScrapingSupplier(
-        name="Pivozdomu", website_url="https://pivozdomu.example",
+        name="Example Homebrew Shop", website_url="https://shop.example.com",
         country_code="SK", currency="EUR",
     )
     db_session.add(supplier)
@@ -38,7 +38,7 @@ def test_create_from_url_scrapes_and_creates(client, db_session, monkeypatch):
         "/supplier-products/from-url",
         json={
             "supplier_id": supplier.id,
-            "product_url": "https://pivozdomu.example/hop-sock",
+            "product_url": "https://shop.example.com/hop-sock",
             "category": "equipment",
         },
     )
@@ -55,7 +55,7 @@ def test_create_from_url_is_idempotent(client, db_session, monkeypatch):
     db_session.add(
         SupplierProduct(
             supplier_id=supplier.id,
-            product_url="https://pivozdomu.example/filter",
+            product_url="https://shop.example.com/filter",
             name="Existing Filter",
             category="equipment",
             product_data={},
@@ -72,7 +72,7 @@ def test_create_from_url_is_idempotent(client, db_session, monkeypatch):
         "/supplier-products/from-url",
         json={
             "supplier_id": supplier.id,
-            "product_url": "https://pivozdomu.example/filter",
+            "product_url": "https://shop.example.com/filter",
         },
     )
     assert resp.status_code == 200

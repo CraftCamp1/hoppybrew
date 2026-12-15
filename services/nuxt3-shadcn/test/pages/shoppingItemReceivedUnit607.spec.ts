@@ -88,7 +88,7 @@ beforeEach(() => {
   vi.stubGlobal('useRoute', () => ({ params: { id: '7' }, query: {} }))
   vi.stubGlobal('useUploadLimits', () => ({ checkUploadSize: vi.fn(async () => null) }))
   vi.stubGlobal('useSupplierScraper', () => ({
-    suppliers: ref([{ id: 1, name: 'Maroma' }]),
+    suppliers: ref([{ id: 1, name: 'Example Homebrew Shop' }]),
     products: ref([HOPS]),
     fetchSuppliers: vi.fn(async () => []),
     fetchProducts: vi.fn(async () => [HOPS]),

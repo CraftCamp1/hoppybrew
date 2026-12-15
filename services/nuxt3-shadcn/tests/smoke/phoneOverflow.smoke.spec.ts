@@ -29,10 +29,7 @@ const { staticRoutes } = discoverRoutes()
 
 /** Swept signed out: a seeded token redirects /login away. */
 const LOGIN_ROUTE = '/login'
-/** A 404 in a production build (#243); nothing to measure. */
-const DEV_ONLY_ROUTES = ['/debug-api']
-
-const routes = staticRoutes.filter((route) => !DEV_ONLY_ROUTES.includes(route))
+const routes = staticRoutes
 
 const VIEWPORT = { width: 375, height: 667 }
 /** Sub-pixel rounding is not a cut-off button. */

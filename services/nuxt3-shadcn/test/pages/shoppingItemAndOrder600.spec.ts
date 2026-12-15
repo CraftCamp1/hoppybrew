@@ -58,7 +58,7 @@ const STUBS = {
 const COMPONENTS = { Select, SelectContent, SelectItem, SelectTrigger, SelectValue }
 
 const HOPS = { id: 4, name: 'Cascade 100 g', price: 5.9, package_size: '100g', package_unit: 'g', package_size_value: 100 }
-const SUPPLIERS = [{ id: 1, name: 'Maroma' }, { name: 'No id yet' }]
+const SUPPLIERS = [{ id: 1, name: 'Example Homebrew Shop' }, { name: 'No id yet' }]
 
 const row = (over: Partial<WantedItem>): WantedItem => ({
   id: 7,
@@ -171,13 +171,13 @@ describe('the shopping-list item page', () => {
   it('offers only the suppliers with an id (#595 item 6)', async () => {
     stubData([row({})])
     const page = await mountPage(ItemPage)
-    expect(await optionsAfter(page, 'Supplier')).toEqual(['Maroma'])
+    expect(await optionsAfter(page, 'Supplier')).toEqual(['Example Homebrew Shop'])
   })
 
   it('shows the row’s supplier when it has one', async () => {
     stubData([row({ ordered_from_supplier_id: 1 })])
     const page = await mountPage(ItemPage)
-    expect(triggerAfter(page, 'Supplier')).toBe('Maroma')
+    expect(triggerAfter(page, 'Supplier')).toBe('Example Homebrew Shop')
   })
 
   it('pre-fills receiving 2 packs of 100 g as 200 g (#595 item 3)', async () => {
@@ -214,7 +214,7 @@ describe('the order page', () => {
     const page = await mountPage(OrderPage)
     await clickButton(page, 'Edit Order')
     expect(triggerAfter(page, 'Supplier')).toBe('Select supplier')
-    expect(await optionsAfter(page, 'Supplier')).toEqual(['Maroma'])
+    expect(await optionsAfter(page, 'Supplier')).toEqual(['Example Homebrew Shop'])
   })
 
   it('words one item in the singular (#600 item 4)', async () => {

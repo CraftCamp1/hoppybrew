@@ -63,7 +63,7 @@ def test_the_expressions_send_fork_prs_to_github_hosted_runners(checker):
 @pytest.mark.parametrize(
     "runs_on",
     [
-        "[self-hosted, homelab]",
+        "[self-hosted, linux]",
         "[self-hosted, hoppybrew]",
         "self-hosted",
         "ubuntu-latest",
@@ -110,6 +110,6 @@ def test_main_exit_codes(checker, tmp_path, capsys):
     assert checker.main(["x", str(tmp_path)]) == 1  # no files
     (tmp_path / "ok.yml").write_text(_workflow(checker.RUNS_ON_PINNED), encoding="utf-8")
     assert checker.main(["x", str(tmp_path)]) == 0
-    (tmp_path / "bad.yml").write_text(_workflow("[self-hosted, homelab]"), encoding="utf-8")
+    (tmp_path / "bad.yml").write_text(_workflow("[self-hosted, linux]"), encoding="utf-8")
     assert checker.main(["x", str(tmp_path)]) == 1
     assert "bad.yml" in capsys.readouterr().out

@@ -83,7 +83,7 @@ const DEXTRIN: SupplierProductLite[] = [
 const common = {
   catalogLoading: false,
   catalogError: null as string | null,
-  supplierName: (id: number) => (id === 2 ? 'Maroma' : `Supplier ${id}`),
+  supplierName: (id: number) => (id === 2 ? 'Example Homebrew Shop' : `Supplier ${id}`),
   estimatedCost: null as EstimatedCost | null,
   selectedProduct: null as SupplierProductLite | null,
   open: true,

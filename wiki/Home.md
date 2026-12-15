@@ -71,7 +71,7 @@ Outputs are written to `wiki/diagrams`. See [Diagram Catalog](Diagram-Catalog.md
 
 ## Maintainers & Contributions
 
-- Use `ROADMAP.md`, `TODO.md`, and GitHub Projects for prioritization.
+- Use `ROADMAP.md` and GitHub issues for prioritization.
 - Follow the coding standards captured in `CONTRIBUTING.md` and `TESTING_STRATEGY.md`.
 - Prefer documentation pull requests that update both the textual guidance and the relevant PlantUML diagram.
 - When touching the database schema, add or update Alembic migrations plus ERD exports.

@@ -26,8 +26,10 @@ try:
     from fuzzywuzzy import fuzz
     FUZZY_AVAILABLE = True
 except ImportError:  # pragma: no cover - exercised only when dep is missing
+    # fuzzywuzzy is optional and not in requirements.txt, so this is the usual
+    # case: the built-in token matcher below is what normally runs.
     FUZZY_AVAILABLE = False
-    logger.warning("fuzzywuzzy not available - using basic string matching")
+    logger.debug("fuzzywuzzy not installed - using the built-in token matcher")
 
 # Standalone packaging / unit noise that should not influence a name match.
 _NOISE_TOKENS = {

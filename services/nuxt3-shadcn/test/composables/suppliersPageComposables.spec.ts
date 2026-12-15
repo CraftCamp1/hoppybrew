@@ -25,8 +25,8 @@ let sent: Sent[]
 let replies: Array<{ method: string; path: string; status: number; body?: unknown }>
 
 const SUPPLIERS = [
-  { id: 1, name: 'Maroma', website_url: 'https://maroma.example', country_code: 'SK', currency: 'EUR', is_active: true },
-  { id: 2, name: 'Pivoteka', website_url: 'https://pivoteka.example', country_code: 'CZ', currency: 'CZK', is_active: false },
+  { id: 1, name: 'Example Homebrew Shop', website_url: 'https://shop.example.com', country_code: 'SK', currency: 'EUR', is_active: true },
+  { id: 2, name: 'Second Example Shop', website_url: 'https://second-shop.example.com', country_code: 'CZ', currency: 'CZK', is_active: false },
 ]
 const LIMITS = {
   attachment: 100, xml_import: 100, brewfather_import: 100, supplier_import: 10,
@@ -82,7 +82,7 @@ describe('useSuppliersPage', () => {
       'http://localhost:8000/api/suppliers',
       'http://localhost:8000/api/supplier-products?limit=1',
     ])
-    expect(page.suppliers.value.map((s) => s.name)).toEqual(['Maroma', 'Pivoteka'])
+    expect(page.suppliers.value.map((s) => s.name)).toEqual(['Example Homebrew Shop', 'Second Example Shop'])
     expect(page.stats.value).toMatchObject({ totalSuppliers: 2, activeSuppliers: 1, totalProducts: 249, pendingReview: 7 })
     expect(page.viewMode.value).toBe('table')
     expect(page.currencyOptions.value[0]).toEqual({ value: 'EUR', label: '€ EUR' })
@@ -94,13 +94,13 @@ describe('useSuppliersPage', () => {
     page.openAddDialog()
     expect(page.showAddDialog.value).toBe(true)
     expect(page.newSupplier.value.name).toBe('')
-    page.newSupplier.value.name = 'Brouwland'
-    page.newSupplier.value.website_url = 'https://brouwland.example'
+    page.newSupplier.value.name = 'Other Example Shop'
+    page.newSupplier.value.website_url = 'https://other-shop.example.com'
     replies.push({ method: 'POST', path: '/api/suppliers', status: 201, body: { id: 3, ...page.newSupplier.value } })
     await page.handleAddSupplier()
     const post = sent.find((s) => s.method === 'POST')!
     expect(post.url).toBe('http://localhost:8000/api/suppliers')
-    expect(post.body).toMatchObject({ name: 'Brouwland', country_code: 'SK', currency: 'EUR', is_active: true })
+    expect(post.body).toMatchObject({ name: 'Other Example Shop', country_code: 'SK', currency: 'EUR', is_active: true })
     expect(page.showAddDialog.value).toBe(false)
   })
 
@@ -111,7 +111,7 @@ describe('useSuppliersPage', () => {
     page.selectedSupplier.value!.notes = 'Malt'
     replies.push({ method: 'PUT', path: '/api/suppliers/1', status: 200, body: { ...SUPPLIERS[0], notes: 'Malt' } })
     await page.handleUpdateSupplier()
-    expect(sent.find((s) => s.method === 'PUT')).toMatchObject({ url: 'http://localhost:8000/api/suppliers/1', body: { name: 'Maroma', notes: 'Malt' } })
+    expect(sent.find((s) => s.method === 'PUT')).toMatchObject({ url: 'http://localhost:8000/api/suppliers/1', body: { name: 'Example Homebrew Shop', notes: 'Malt' } })
     expect(page.showEditDialog.value).toBe(false)
   })
 
@@ -149,10 +149,10 @@ describe('useSuppliersPage', () => {
 describe('useSupplierConfigDialog (through the page)', () => {
   it('loads an existing configuration and updates it', async () => {
     const page = await mountPage()
-    replies.push({ method: 'GET', path: '/scraper-config', status: 200, body: { scraper_type: 'maroma', base_url: 'https://maroma.example/shop', rate_limit_seconds: 5 } })
+    replies.push({ method: 'GET', path: '/scraper-config', status: 200, body: { scraper_type: 'sitemap_shop', base_url: 'https://shop.example.com/shop', rate_limit_seconds: 5 } })
     await page.openConfigDialog(page.suppliers.value[0])
     expect(page.configExists.value).toBe(true)
-    expect(page.scraperConfig.value.scraper_type).toBe('maroma')
+    expect(page.scraperConfig.value.scraper_type).toBe('sitemap_shop')
     page.scraperConfig.value.rate_limit_seconds = 7
     sent = []
     await page.handleSaveConfig()
@@ -167,7 +167,7 @@ describe('useSupplierConfigDialog (through the page)', () => {
     replies.push({ method: 'GET', path: '/scraper-config', status: 404, body: { detail: 'not found' } })
     await page.openConfigDialog(page.suppliers.value[1])
     expect(page.configExists.value).toBe(false)
-    expect(page.scraperConfig.value).toMatchObject({ scraper_type: 'generic', base_url: 'https://pivoteka.example', rate_limit_seconds: 3 })
+    expect(page.scraperConfig.value).toMatchObject({ scraper_type: 'generic', base_url: 'https://second-shop.example.com', rate_limit_seconds: 3 })
     expect(page.showConfigDialog.value).toBe(true)
     sent = []
     replies.push({ method: 'POST', path: '/scraper-config', status: 201, body: { id: 9 } })

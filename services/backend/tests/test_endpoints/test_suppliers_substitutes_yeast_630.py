@@ -36,30 +36,30 @@ def _supplier(client, name, **fields):
 
 
 def test_renaming_a_supplier_onto_a_taken_name_is_a_409(client):
-    _supplier(client, "Maroma")
-    other = _supplier(client, "Hop-Malt")
+    _supplier(client, "Example Homebrew Shop")
+    other = _supplier(client, "Other Example Shop")
 
-    resp = client.put(f"/suppliers/{other['id']}", json={"name": "Maroma"})
+    resp = client.put(f"/suppliers/{other['id']}", json={"name": "Example Homebrew Shop"})
 
     assert resp.status_code == 409
-    assert resp.json()["detail"] == "Supplier with name 'Maroma' already exists"
-    assert client.get(f"/suppliers/{other['id']}").json()["name"] == "Hop-Malt"
+    assert resp.json()["detail"] == "Supplier with name 'Example Homebrew Shop' already exists"
+    assert client.get(f"/suppliers/{other['id']}").json()["name"] == "Other Example Shop"
 
 
 def test_creating_a_supplier_with_a_taken_name_is_a_409(client):
-    _supplier(client, "Maroma")
+    _supplier(client, "Example Homebrew Shop")
 
     resp = client.post("/suppliers", json={
-        "name": "Maroma", "website_url": "https://x.example", "country_code": "SK"})
+        "name": "Example Homebrew Shop", "website_url": "https://x.example", "country_code": "SK"})
 
     assert resp.status_code == 409
-    assert resp.json()["detail"] == "Supplier with name 'Maroma' already exists"
+    assert resp.json()["detail"] == "Supplier with name 'Example Homebrew Shop' already exists"
 
 
 def test_a_supplier_keeps_its_own_name_on_update(client):
-    supplier = _supplier(client, "Maroma")
+    supplier = _supplier(client, "Example Homebrew Shop")
 
-    resp = client.put(f"/suppliers/{supplier['id']}", json={"name": "Maroma", "notes": "x"})
+    resp = client.put(f"/suppliers/{supplier['id']}", json={"name": "Example Homebrew Shop", "notes": "x"})
 
     assert resp.status_code == 200
     assert resp.json()["notes"] == "x"
@@ -168,7 +168,7 @@ def test_a_parent_harvest_of_another_strain_is_refused(client):
 
 
 def test_a_failed_import_commit_saves_no_products(client, db_session, monkeypatch):
-    supplier = _supplier(client, "Maroma")
+    supplier = _supplier(client, "Example Homebrew Shop")
     real_commit = Session.commit
 
     def commit(self):

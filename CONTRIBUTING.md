@@ -155,9 +155,9 @@ After bumping, update `CHANGELOG.md`, commit, tag `vX.Y.Z`, and push the tag.
 
 This project supports multi-agent AI collaboration. If you're an AI agent:
 
-1. Review [`AI_AGENT_MANIFEST.md`](AI_AGENT_MANIFEST.md) for collaboration guidelines
+1. Review [`AGENTS.md`](AGENTS.md) for collaboration guidelines
 2. Check [`ROADMAP.md`](ROADMAP.md) for project direction
-3. Review [`TODO.md`](TODO.md) for actionable tasks
+3. Look at the open [GitHub issues](https://github.com/hoppybrew/hoppybrew/issues) for actionable tasks
 4. Follow the same coding standards as human contributors
 5. Include detailed commit messages explaining your changes
 6. Run all tests before committing

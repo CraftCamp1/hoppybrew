@@ -150,8 +150,9 @@ def row_amounts(item: WantedItem) -> Optional[Tuple[Decimal, Decimal]]:
 # =============================================================================
 
 def _fold(text: Optional[str]) -> str:
-    """Lower case, no accents, letters and digits only: "Pivo z domu" is
-    "pivozdomu", "Farmárik" is "farmarik", "brewing.hu" is "brewinghu"."""
+    """Lower case, no accents, letters and digits only: "Example Homebrew Shop"
+    is "examplehomebrewshop", "Chmeľ & Slad" is "chmelslad", "shop.example"
+    is "shopexample"."""
     if not text:
         return ""
     plain = unicodedata.normalize("NFKD", text)
@@ -171,7 +172,8 @@ def _domain(text: Optional[str]) -> str:
 
 
 def _domain_name(host: str) -> str:
-    """The part of a domain before its top-level suffix: "pivozdomu"."""
+    """The part of a domain before its top-level suffix, folded: "shopexample"
+    for shop.example.com."""
     return _fold(host.rsplit(".", 1)[0]) if "." in host else ""
 
 
@@ -182,7 +184,7 @@ def find_supplier(
 
     In this order: the same website domain; the same name with case, spaces,
     punctuation and accents ignored; a name that is the existing supplier's
-    domain without its suffix ("Pivo z domu" for pivozdomu.sk).
+    domain without its suffix ("Brew Shop" for brewshop.example).
     """
     suppliers = db.query(ScrapingSupplier).order_by(ScrapingSupplier.id).all()
     wanted_domain = _domain(website) or _domain(name)

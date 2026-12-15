@@ -75,7 +75,7 @@ curl -4 -I http://localhost:3000
 - [ ] IPv4 binding: `ss -tlnp | grep :3000` shows `0.0.0.0:3000` (NOT `[::1]:3000`)
 - [ ] IPv4 binding: `ss -tlnp | grep :8000` shows `0.0.0.0:8000`
 - [ ] Browser: Open http://localhost:3000 - Dashboard loads without network errors
-- [ ] API connectivity: Open http://localhost:3000/debug-api and confirm ✅ on Health/Recipes/Batches
+- [ ] API connectivity: Open http://localhost:3000/recipes and http://localhost:3000/batches - both lists load
 
 ---
 
@@ -141,10 +141,9 @@ Open Developer Tools (F12) and check Console tab for:
 - CORS errors (red flag: backend not running)
 - Network tab shows failed requests (status 0 or "Failed to fetch")
 
-#### Step 6: Use the API Debug Page
-- Navigate to `http://localhost:3000/debug-api`
-- Health, recipes, and batches checks run automatically
-- If any box is red, confirm the backend is running on port 8000
+#### Step 6: Check the API directly
+- `curl http://localhost:8000/health` should answer `{"status":"ok",...}`
+- If it does not, confirm the backend is running on port 8000
 
 ---
 

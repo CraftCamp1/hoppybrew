@@ -1,10 +1,10 @@
 """Adopt the supplier-product uniqueness rules (#384, design finding F3).
 
 These two partial unique indexes are the scraper's dedupe guarantee. They
-existed only in the pre-#219 chain (revision 0027), which live was never on, so
-the guarantee has never actually applied to live's 249 products.
+existed only in the pre-#219 chain (revision 0027), so a database built on the
+current chain never had the guarantee.
 
-A supplier like Maroma puts several package-size variants behind a single
+A supplier may put several package-size variants behind a single
 product page URL, so uniqueness cannot be ``(supplier_id, product_url)`` for
 every row. The rules are therefore split:
 

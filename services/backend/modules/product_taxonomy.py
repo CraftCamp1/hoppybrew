@@ -18,7 +18,7 @@ module adds a finer, shop-like layer on top:
      of that thing.
   2. A *specific* path section (hops, kegs, couplers, thermometers...)
      decides. A *broad* one (a shop's "Accessories", "Bottle fillers",
-     "Connecting material", Brouwland's "Other") lets the product name
+     "Connecting material", another shop's "Other") lets the product name
      choose first, and is the answer only when the name says nothing.
   3. Without a path, the name; then the coarse category (a hop row is
      *Hops*); then *Other*.
@@ -394,7 +394,7 @@ _PATH_RULES: Tuple[Tuple[Tuple[str, ...], str, bool], ...] = (
     (("nahradn diel", "nahradni dil", "spare", "service material"), "spare-parts", False),
     (("chladenie", "chlazeni", "*hutes", "cooling", "chill"), "wort-chilling", False),
     (("spojovac", "kotoanyag"), "threaded-fittings", False),
-    # Bare "Doplnky": brewing additives at Farmárik, serving accessories at MiniKeg.
+    # Bare "Doplnky": brewing additives at one shop, serving accessories at another.
     (("doplnk",), "additives", False),
 )
 
@@ -636,7 +636,7 @@ def classify(
     source = "none"
 
     # A specific ingredient section on a row the scraper called equipment
-    # (brewing.hu's "Sörélesztők" yeasts): used when nothing else fits.
+    # (a Hungarian shop's "Sörélesztők" yeasts): used when nothing else fits.
     path_fallback: Optional[str] = None
 
     path_rule = classify_path(shop_category_path)

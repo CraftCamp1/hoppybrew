@@ -249,7 +249,7 @@ describe('the grouped view in sections (#711)', () => {
     mount(ProductGroupedView, {
       props: {
         groupedProducts: groups, loading: false, error: null, formatters, taxonomy: TAXONOMY,
-        suppliers: [{ id: 1, name: 'Pivozdomu', country_code: 'SK' }] as ScrapingSupplier[],
+        suppliers: [{ id: 1, name: 'Example Homebrew Shop', country_code: 'SK' }] as ScrapingSupplier[],
         ...extra,
       },
       global,
@@ -277,7 +277,7 @@ describe('the grouped view in sections (#711)', () => {
     expect(picture.attributes('href')).toBe('/products/21')
     expect(picture.get('img').classes()).toEqual(expect.arrayContaining(['w-full', 'aspect-square', 'object-contain']))
     expect(card.get('[data-testid="grouped-card-name"]').attributes('href')).toBe('/products/21')
-    expect(card.text()).toContain('KegLand · Pivozdomu')
+    expect(card.text()).toContain('KegLand · Example Homebrew Shop')
     // At most three tags, by their labels.
     expect(card.text()).toContain('Ball lock')
     expect(card.text()).toContain('TC 1.5"')

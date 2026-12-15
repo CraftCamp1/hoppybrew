@@ -3,8 +3,14 @@
 # =============================================================================
 # Build context is the REPO ROOT (both services are needed):
 #
-#   docker build -t hoppybrew .
+#   docker build -t hoppybrew \
+#     --build-arg GIT_SHA="$(git rev-parse HEAD)" \
+#     --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" .
 #   docker run --rm -p 8000:8000 --env-file .env hoppybrew
+#
+# GIT_SHA and BUILD_DATE are optional. Without them the image still works, but
+# /health reports the revision as "unknown" and the version badge shows no
+# build. The published images get both from .github/workflows/docker-publish.yml.
 #
 # The image answers /api/** and /health exactly as the backend always has, and
 # serves the generated Nuxt SPA on the same port, so there is one origin and no

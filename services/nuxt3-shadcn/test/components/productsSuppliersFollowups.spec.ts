@@ -38,7 +38,7 @@ const stubs = {
 }
 
 const SUPPLIERS = [
-  { id: 1, name: 'Maroma', website_url: 'https://maroma.example', country_code: 'SK', currency: 'EUR', is_active: true },
+  { id: 1, name: 'Example Homebrew Shop', website_url: 'https://shop.example.com', country_code: 'SK', currency: 'EUR', is_active: true },
 ]
 
 describe('ProductDetailHeader (#591 item 5)', () => {

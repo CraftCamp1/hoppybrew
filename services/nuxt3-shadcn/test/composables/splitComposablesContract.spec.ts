@@ -487,8 +487,8 @@ describe('useSupplierScraper', () => {
       ['fetchSuppliers', () => s.fetchSuppliers()],
       ['fetchSuppliers(active)', () => s.fetchSuppliers(true)],
       ['getSupplier', () => s.getSupplier(7)],
-      ['createSupplier', () => s.createSupplier({ name: 'Maroma', website_url: 'https://m.example', is_active: true } as never)],
-      ['updateSupplier', () => s.updateSupplier(7, { id: 7, name: 'Maroma 2', created_at: 'x' } as never)],
+      ['createSupplier', () => s.createSupplier({ name: 'Example Homebrew Shop', website_url: 'https://m.example', is_active: true } as never)],
+      ['updateSupplier', () => s.updateSupplier(7, { id: 7, name: 'Example Homebrew Shop 2', created_at: 'x' } as never)],
       ['getScraperConfig', () => s.getScraperConfig(7)],
       ['createScraperConfig', () => s.createScraperConfig(7, { scraper_type: 'html', selectors: {} } as never)],
       ['saveScraperConfig', () => s.saveScraperConfig(7, { id: 1, supplier_id: 7, selectors: { a: 'b' } } as never)],
@@ -548,7 +548,7 @@ describe('useSupplierScraper', () => {
     out.list = await settle(() => s.fetchSuppliers())
     out.listError = s.error.value
     out.one = await settle(() => s.getSupplier(7))
-    out.create = await settle(() => s.createSupplier({ name: 'Maroma' } as never))
+    out.create = await settle(() => s.createSupplier({ name: 'Example Homebrew Shop' } as never))
     out.config = await settle(() => s.getScraperConfig(7))
     out.createConfig = await settle(() => s.createScraperConfig(7, {} as never))
     out.createConfigError = s.error.value

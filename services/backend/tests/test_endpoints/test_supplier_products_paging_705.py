@@ -69,8 +69,8 @@ def _names(response):
 
 
 def test_every_product_can_be_paged_through_with_a_true_total(client, db_session):
-    a = _supplier(db_session, "Pivozdomu")
-    b = _supplier(db_session, "Brouwland")
+    a = _supplier(db_session, "Example Homebrew Shop")
+    b = _supplier(db_session, "Other Example Shop")
     _bulk(db_session, a.id, 1139)
     _bulk(db_session, b.id, 300)
 

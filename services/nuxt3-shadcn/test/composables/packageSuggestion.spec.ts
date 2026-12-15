@@ -7,8 +7,8 @@
  * services/backend/modules/product_variants.py) and the cheapest set of them
  * that covers the shortfall; the fixed rule is the labelled fallback.
  *
- * The catalogue rows below are copied from the live database (Maroma, the
- * supplier whose sizes are separate rows), ids included.
+ * The catalogue rows below are copied from a real catalogue (a supplier
+ * whose sizes are separate rows), ids included.
  */
 import { describe, expect, it } from 'vitest'
 import {

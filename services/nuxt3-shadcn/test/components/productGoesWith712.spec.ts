@@ -48,7 +48,7 @@ beforeEach(() => {
     const url = new URL(String(input))
     let status = 200
     let body: unknown = []
-    if (url.pathname === '/api/suppliers') body = { suppliers: [{ id: 2, name: 'Pivozdomu', country_code: 'SK' }] }
+    if (url.pathname === '/api/suppliers') body = { suppliers: [{ id: 2, name: 'Example Homebrew Shop', country_code: 'SK' }] }
     else if (url.pathname === '/api/supplier-products/5') body = PRODUCT
     else if (url.pathname === '/api/supplier-products/5/goes-with') {
       status = goesWithStatus
@@ -82,7 +82,7 @@ const STUBS = {
 describe('ProductGoesWithCard', () => {
   const mountCard = (props: Partial<InstanceType<typeof ProductGoesWithCard>['$props']> = {}) =>
     mount(ProductGoesWithCard, {
-      props: { items: [item(7)], loading: false, error: null, supplierName: () => 'Pivozdomu', ...props },
+      props: { items: [item(7)], loading: false, error: null, supplierName: () => 'Example Homebrew Shop', ...props },
       global: { stubs: STUBS },
     })
 
@@ -94,7 +94,7 @@ describe('ProductGoesWithCard', () => {
     expect(rows[0].findAll('a').map((a) => a.attributes('href'))).toEqual(['/products/7', '/products/7'])
     const price = rows[0].findAll('p').find((p) => p.text().includes('7.00'))!
     expect(price.element.closest('a')).toBeNull()
-    expect(rows[0].text()).toContain('Pivozdomu')
+    expect(rows[0].text()).toContain('Example Homebrew Shop')
     expect(rows[1].text()).toContain('Out of stock')
   })
 

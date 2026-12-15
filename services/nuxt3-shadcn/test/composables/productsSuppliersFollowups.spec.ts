@@ -38,7 +38,7 @@ let push: ReturnType<typeof vi.fn>
 let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> }
 
 const SUPPLIERS = [
-  { id: 1, name: 'Maroma', website_url: 'https://maroma.example', country_code: 'SK', currency: 'EUR', is_active: true },
+  { id: 1, name: 'Example Homebrew Shop', website_url: 'https://shop.example.com', country_code: 'SK', currency: 'EUR', is_active: true },
 ]
 const PRODUCT = {
   id: 1, supplier_id: 1, name: 'Pilsner Malt', category: 'malt', price: 38.9, currency: 'EUR',
@@ -187,9 +187,9 @@ describe('a refused scrape (#591 item 6)', () => {
 
   it('says a scrape started when it did', async () => {
     const page = await loadSuppliers()
-    replies.push({ method: 'POST', path: '/api/suppliers/1/scrape', status: 200, body: { message: 'Scraping started for Maroma', status: 'started' } })
+    replies.push({ method: 'POST', path: '/api/suppliers/1/scrape', status: 200, body: { message: 'Scraping started for Example Homebrew Shop', status: 'started' } })
     await page.handleScrape(page.suppliers.value[0])
-    expect(toast.success).toHaveBeenCalledWith('Scraping started for Maroma')
+    expect(toast.success).toHaveBeenCalledWith('Scraping started for Example Homebrew Shop')
     expect(page.error.value).toBeNull()
   })
 })

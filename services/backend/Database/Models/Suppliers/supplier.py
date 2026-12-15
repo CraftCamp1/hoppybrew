@@ -32,7 +32,7 @@ class ScrapingSupplier(Base):
     """
     Represents a supplier of brewing ingredients for web scraping.
 
-    Examples: Maroma (SK), Hop-Malt (SK), Pivotéka Tábor (CZ), Castle Malting (BE)
+    Examples: "Example Homebrew Shop" (SK), "Other Example Shop" (CZ)
 
     Note: Named ScrapingSupplier to avoid conflict with the existing Supplier
     model in ingredient_library.py. The table is named 'scraping_suppliers'.
@@ -41,7 +41,7 @@ class ScrapingSupplier(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), nullable=False,
-                  unique=True)  # "Maroma", "Hop-Malt"
+                  unique=True)  # "Example Homebrew Shop"
     website_url = Column(String(500), nullable=False)  # Base website URL
     country_code = Column(String(3), nullable=False)  # "SK", "CZ", "BE"
     currency = Column(String(3), nullable=False, default="EUR")  # "EUR", "CZK"
@@ -103,7 +103,7 @@ class ScraperConfiguration(Base):
         "scraping_suppliers.id", ondelete="CASCADE"), nullable=False, unique=True)
 
     # Scraper identification
-    # "maroma", "hopmalt", "pivoteka", "castlemalting"
+    # A registered scraper's type, e.g. "sitemap_shop"
     scraper_type = Column(String(100), nullable=False)
     base_url = Column(String(500), nullable=False)  # Starting URL for scraping
 
@@ -207,7 +207,7 @@ class SupplierProduct(Base):
     """
     __tablename__ = "supplier_products"
 
-    # The scraper's dedupe guarantee. A supplier like Maroma puts several
+    # The scraper's dedupe guarantee. A supplier may put several
     # package-size variants behind one product URL, so uniqueness cannot be
     # (supplier_id, product_url) for every row. Instead:
     #   - external_product_id present -> unique (supplier_id, external_product_id)

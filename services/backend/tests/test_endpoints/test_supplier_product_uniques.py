@@ -17,7 +17,7 @@ every write path that can hit them:
 from Database.Models.Suppliers import ScrapingSupplier, SupplierProduct
 
 
-def _supplier(db_session, name="Maroma"):
+def _supplier(db_session, name="Example Homebrew Shop"):
     supplier = ScrapingSupplier(
         name=name,
         website_url=f"https://{name.lower()}.example",
@@ -48,14 +48,14 @@ def _product(db_session, supplier, url, external_id=None, name="Pale Malt"):
 def test_moving_a_product_onto_another_url_is_a_409(client, db_session):
     """uq_sp_sid_url_noext. Not a 500 - the caller picked the URL."""
     supplier = _supplier(db_session)
-    _product(db_session, supplier, "https://maroma.example/pilsner")
+    _product(db_session, supplier, "https://shop.example.com/pilsner")
     mine = _product(
-        db_session, supplier, "https://maroma.example/munich", name="Munich"
+        db_session, supplier, "https://shop.example.com/munich", name="Munich"
     )
 
     response = client.put(
         f"/supplier-products/{mine.id}",
-        json={"product_url": "https://maroma.example/pilsner"},
+        json={"product_url": "https://shop.example.com/pilsner"},
     )
     assert response.status_code == 409, response.text
     assert "product URL or external product ID" in response.json()["detail"]
@@ -63,20 +63,20 @@ def test_moving_a_product_onto_another_url_is_a_409(client, db_session):
     db_session.expire_all()
     assert (
         db_session.query(SupplierProduct).filter_by(id=mine.id).one().product_url
-        == "https://maroma.example/munich"
+        == "https://shop.example.com/munich"
     )
 
 
 def test_taking_another_products_external_id_is_a_409(client, db_session):
     """uq_sp_sid_extid, the other half of the partial pair."""
-    supplier = _supplier(db_session, name="Pivoteka")
+    supplier = _supplier(db_session, name="Other Example Shop")
     _product(
-        db_session, supplier, "https://pivoteka.example/a", external_id="SKU-1"
+        db_session, supplier, "https://other-shop.example.com/a", external_id="SKU-1"
     )
     mine = _product(
         db_session,
         supplier,
-        "https://pivoteka.example/b",
+        "https://other-shop.example.com/b",
         external_id="SKU-2",
         name="Other",
     )

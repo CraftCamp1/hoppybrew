@@ -50,7 +50,6 @@ The following files intentionally contain `localhost:8000` as fallback defaults:
 - `composables/useApiConfig.ts` - source of truth for API config
 - `composables/useApiUrl.ts` - alternative composable
 - `nuxt.config.ts` - environment variable fallback
-- `pages/debug-api.vue` - documentation text
 - `test/*.ts` - test mocks
 
 ## Migration Patterns

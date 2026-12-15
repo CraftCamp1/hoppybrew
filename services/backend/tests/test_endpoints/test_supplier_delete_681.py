@@ -39,7 +39,7 @@ def _lenient_client():
         app, base_url="http://testserver/api", raise_server_exceptions=False)
 
 
-def _supplier_with_history(db, *, name="Maroma", products=2, records_each=2):
+def _supplier_with_history(db, *, name="Example Homebrew Shop", products=2, records_each=2):
     supplier = ScrapingSupplier(
         name=name, website_url="https://malt.example", country_code="SK")
     db.add(supplier)
@@ -84,7 +84,7 @@ def test_delete_impact_counts_what_a_delete_takes(client, db_session):
     assert resp.status_code == 200
     assert resp.json() == {
         "supplier_id": supplier_id,
-        "name": "Maroma",
+        "name": "Example Homebrew Shop",
         "is_active": True,
         "products": 3,
         "price_records": 6,
@@ -117,7 +117,7 @@ def test_deleting_a_supplier_with_price_history_is_a_409_naming_it(db_session):
 
     assert resp.status_code == 409
     assert resp.json()["detail"] == (
-        "Maroma has 2 products with 6 price records, which a delete would "
+        "Example Homebrew Shop has 2 products with 6 price records, which a delete would "
         "lose. Deactivate the supplier to keep them, or delete it together "
         "with its price history."
     )
@@ -224,11 +224,11 @@ def test_a_product_without_price_history_deletes_as_before(client, db_session):
 
 def test_the_refusal_words_single_counts(db_session):
     supplier_id = _supplier_with_history(
-        db_session, name="Hop-Malt", products=1, records_each=1)
+        db_session, name="Other Example Shop", products=1, records_each=1)
 
     with _lenient_client() as lenient:
         resp = lenient.delete(f"/suppliers/{supplier_id}")
 
     assert resp.status_code == 409
     assert resp.json()["detail"].startswith(
-        "Hop-Malt has 1 product with 1 price record, which a delete would lose.")
+        "Other Example Shop has 1 product with 1 price record, which a delete would lose.")

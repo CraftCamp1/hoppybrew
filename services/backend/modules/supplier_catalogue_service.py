@@ -12,8 +12,8 @@ supplier and keeps the table in step with the shop:
 * **Price history.** A new product with a price gets its first
   ``product_price_history`` row; a changed price gets another
   (``source="scraper"``). An unchanged price writes nothing.
-* **Availability** follows the shop. A shop that does not say (Brouwland)
-  leaves it as it was.
+* **Availability** follows the shop. A shop that does not say leaves it
+  as it was.
 * **Gone, not deleted.** After a complete run, the supplier's products the
   run did not see get ``disappeared_at`` and ``in_stock = False``; a product
   that comes back is listed again (``disappeared_at`` cleared). An incomplete
@@ -62,7 +62,7 @@ _WIDTH = {
 
 
 def normalize_url(url: Optional[str]) -> str:
-    """``maroma.sk/slad-plzensky`` for ``https://www.maroma.sk/slad-plzensky/?x=1``."""
+    """``shop.example.com/pale-malt`` for ``https://www.shop.example.com/pale-malt/?x=1``."""
     if not url:
         return ""
     parsed = urlparse(url.strip())

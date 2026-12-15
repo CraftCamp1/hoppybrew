@@ -80,7 +80,7 @@ export const useApiConfig = () => {
    * Log current API configuration (useful for debugging)
    */
   const logConfig = () => {
-    /* eslint-disable no-console -- intentional debug output, used by /debug-api */
+    /* eslint-disable no-console -- intentional debug output, called by hand while debugging */
     console.group('🔧 API Configuration')
     console.log('Base URL:', apiBaseUrl)
     console.log('Runtime Config API_URL:', config.public.API_URL)

@@ -1,6 +1,6 @@
 """Allow supplier products to have multiple variants per URL.
 
-Maroma (and other suppliers) often uses a single product page URL with multiple
+Some suppliers use a single product page URL with multiple
 package-size variants. We therefore cannot enforce uniqueness on
 (supplier_id, product_url) for all rows.
 

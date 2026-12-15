@@ -150,13 +150,13 @@ def test_secure_is_left_off_for_a_plain_http_page_by_default(client, db_session)
 
     A browser refuses to store a ``Secure`` cookie that a plain-HTTP page asked
     for, so an always-Secure cookie would make signing in on
-    ``http://<host>:3022`` look like it worked and then bounce straight back
+    ``http://<host>:3010`` look like it worked and then bounce straight back
     to the login page.
     """
     _make_user(db_session)
 
     response = _login(
-        client, headers={CSRF_HEADER: "1", "Origin": "http://192.168.1.10:3022"}
+        client, headers={CSRF_HEADER: "1", "Origin": "http://192.168.1.10:3010"}
     )
 
     attributes = [p.strip().lower() for p in _session_cookie(response).split(";")]
@@ -167,7 +167,7 @@ def test_secure_is_left_off_for_a_plain_http_page_by_default(client, db_session)
 @pytest.mark.parametrize(
     "setting,origin,expected",
     [
-        ("true", "http://192.168.1.10:3022", True),
+        ("true", "http://192.168.1.10:3010", True),
         ("false", "https://hoppybrew.example", False),
         ("auto", "https://hoppybrew.example", True),
         ("auto", "http://localhost:3000", False),
@@ -353,7 +353,7 @@ def _call_middleware(path, method="POST", headers=None):
         "scheme": "http",
         "headers": raw_headers,
         "client": ("192.0.2.50", 54321),
-        "server": ("192.0.2.10", 3022),
+        "server": ("192.0.2.10", 3010),
     }
     reached = {}
 

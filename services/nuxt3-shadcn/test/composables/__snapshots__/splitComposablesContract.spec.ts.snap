@@ -1782,7 +1782,7 @@ exports[`useSupplierScraper > handles a refusal the same way 1`] = `
     },
     {
       "body": {
-        "name": "Maroma",
+        "name": "Example Homebrew Shop",
       },
       "method": "POST",
       "url": "/api/suppliers",
@@ -1965,7 +1965,7 @@ exports[`useSupplierScraper > sends the same request from every function and lea
       {
         "body": {
           "is_active": true,
-          "name": "Maroma",
+          "name": "Example Homebrew Shop",
           "website_url": "https://m.example",
         },
         "method": "POST",
@@ -2902,7 +2902,7 @@ exports[`useSupplierScraper > sends the same request from every function and lea
     "sent": [
       {
         "body": {
-          "name": "Maroma 2",
+          "name": "Example Homebrew Shop 2",
         },
         "method": "PUT",
         "url": "/api/suppliers/7",

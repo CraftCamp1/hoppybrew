@@ -203,7 +203,7 @@ def _call_middleware(path, method="POST", headers=None):
         "scheme": "http",
         "headers": raw_headers,
         "client": ("192.0.2.50", 54321),
-        "server": ("192.0.2.225", 3022),
+        "server": ("192.0.2.10", 3010),
     }
     reached = {}
 

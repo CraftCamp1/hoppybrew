@@ -272,7 +272,7 @@ class WantedItem(Base):
         "recipes.id", ondelete="SET NULL"), nullable=True)
 
     # Price comparison notes
-    # "Cheapest at Maroma", comparison notes
+    # "Cheapest at Example Homebrew Shop", comparison notes
     price_notes = Column(Text, nullable=True)
     estimated_cost = Column(Numeric(10, 2), nullable=True)
 

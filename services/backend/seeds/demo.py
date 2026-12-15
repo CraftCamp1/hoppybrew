@@ -160,7 +160,7 @@ def seed_on_first_boot(db: Session, logger=None) -> Optional[Dict[str, int]]:
         return None
     made = seed_demo(db, announce=lambda text: print(text, file=sys.stderr, flush=True))
     if logger:
-        logger.warning(
+        logger.info(
             "Demo data seeded (%s). Remove it with: python -m seeds demo --remove",
             _summary(made),
         )

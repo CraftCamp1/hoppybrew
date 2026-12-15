@@ -1,10 +1,10 @@
 """Who is on the other end of a request, and did it arrive over HTTPS (#574).
 
-HoppyBrew runs behind proxies (Cloudflare -> cloudflared -> Traefik -> the app),
-so the TCP peer is usually a proxy, not the browser. The proxies say who the
+HoppyBrew often runs behind proxies (for example Cloudflare -> cloudflared ->
+a reverse proxy -> the app), so the TCP peer is usually a proxy, not the browser. The proxies say who the
 browser was in headers -- ``CF-Connecting-IP``, ``X-Forwarded-For`` -- and how
 it connected -- ``CF-Visitor``, ``X-Forwarded-Proto``. Anybody can send those
-headers, though: a LAN client talking to port 3022 directly can claim to be any
+headers, though: a LAN client talking to port 3010 directly can claim to be any
 address it likes. So they are believed only when the TCP peer is one of the
 configured trusted proxies (``settings.TRUSTED_PROXIES``); from anybody else
 the socket peer is the answer.

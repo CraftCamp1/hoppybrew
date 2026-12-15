@@ -32,7 +32,7 @@ describe('emptySupplierForm', () => {
 
   it('hands out a new object each time', () => {
     const a = emptySupplierForm()
-    a.name = 'Maroma'
+    a.name = 'Example Homebrew Shop'
     expect(emptySupplierForm().name).toBe('')
   })
 })

@@ -69,7 +69,7 @@ async function mountPage(status: WantedItem['status'] = 'wanted') {
     fetchWantedItem: vi.fn(async () => ({ ...ITEM, status })),
   }))
   vi.stubGlobal('useSupplierScraper', () => ({
-    suppliers: ref([{ id: 1, name: 'Maroma' }]),
+    suppliers: ref([{ id: 1, name: 'Example Homebrew Shop' }]),
     products: ref([]),
     fetchSuppliers,
     fetchProducts: vi.fn(async () => []),
@@ -138,7 +138,7 @@ describe('the shopping-list item page for a brewer', () => {
 describe('the order header row', () => {
   const row = (count: number) =>
     mount(ShoppingListOrderRow, {
-      props: { orderRef: 'ORD-1', info: { total: 0, count, supplier_name: 'Maroma' }, collapsed: false },
+      props: { orderRef: 'ORD-1', info: { total: 0, count, supplier_name: 'Example Homebrew Shop' }, collapsed: false },
       global: { stubs: { Icon: true } },
       attachTo: document.createElement('tbody'),
     }).text()

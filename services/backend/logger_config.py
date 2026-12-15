@@ -99,6 +99,13 @@ class LoggerManager:
             # on the root logger, so LOG_LEVEL always applies.
             logger.setLevel(level)
 
+            # Alembic logs one INFO line per revision, some 75 on a fresh
+            # database, which drowns the Activity Log. Its warnings and errors
+            # still come through, and the schema step logs its own outcome
+            # ("Database schema ready (...)"). LOG_LEVEL=DEBUG shows them all.
+            if level > logging.DEBUG:
+                logging.getLogger("alembic").setLevel(logging.WARNING)
+
             formatter = logging.Formatter(
                 "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
             )

@@ -20,7 +20,7 @@ from modules.product_taxonomy_service import apply_taxonomy
 from modules.supplier_product_service import ProductNotFound
 
 
-def _supplier(db, name="Pivozdomu"):
+def _supplier(db, name="Example Homebrew Shop"):
     supplier = models.ScrapingSupplier(name=name, website_url=f"https://{name}.example", country_code="SK")
     db.add(supplier)
     db.commit()
@@ -147,7 +147,7 @@ KEGS = "Kegging > Kegy"
 
 def _keg_shop(db):
     shop = _supplier(db)
-    other = _supplier(db, "Maroma")
+    other = _supplier(db, "Other Example Shop")
     keg = _product(db, shop, "Keg 19 l ball lock Cornelius", path=KEGS)
     return shop, other, keg
 
@@ -275,7 +275,7 @@ def test_a_tri_clamp_gets_one_gasket_and_one_valve(db_session):
     near-identical valves: now one of each, and the clamp itself at another
     shop is not offered as "a clamp of the same size"."""
     shop = _supplier(db_session)
-    other = _supplier(db_session, "Brewing.hu")
+    other = _supplier(db_session, "Third Example Shop")
     clamp = _product(db_session, shop, "Nerezová objímka Tri-CLAMP 50,5mm (1,5″)", price="4")
     # The same clamp elsewhere, cheaper: the best-ranked "tri-clamp" candidate.
     same_clamp = _product(db_session, other, "Nerezova objimka TRI-CLAMP 50,5 mm (1,5″)", price="2")

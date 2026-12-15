@@ -334,9 +334,9 @@ def test_two_listings_cannot_share_a_url_without_an_external_id(db_session):
 def test_variants_may_share_a_url_when_they_have_external_ids(db_session):
     """The reason the rule is partial: one page, several package sizes.
 
-    Maroma lists 500 g and 1 kg of the same malt behind one URL. Issue #384.
+    A shop lists 500 g and 1 kg of the same malt behind one URL. Issue #384.
     """
-    url = "http://example.com/maroma/pale-malt"
+    url = "http://shop.example.com/pale-malt"
     for external_id in ("SKU-500G", "SKU-1KG"):
         db_session.add(
             SupplierProduct(

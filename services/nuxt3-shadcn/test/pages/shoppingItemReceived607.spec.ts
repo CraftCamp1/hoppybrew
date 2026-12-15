@@ -61,7 +61,7 @@ const row = (over: Partial<WantedItem> = {}): WantedItem => ({
   product_name: 'Cascade 100 g',
   // The product comes with the row (#722.1).
   linked_product: HOPS,
-  supplier_name: 'Maroma',
+  supplier_name: 'Example Homebrew Shop',
   ordered_from_supplier_id: 1,
   quantity: 2,
   unit: 'pkg',
@@ -157,7 +157,7 @@ beforeEach(() => {
   vi.stubGlobal('useNuxtApp', () => ({ $toast: toast }))
   vi.stubGlobal('useRoute', () => ({ params: { id: '7' }, query: {} }))
   vi.stubGlobal('useSupplierScraper', () => ({
-    suppliers: ref([{ id: 1, name: 'Maroma' }]),
+    suppliers: ref([{ id: 1, name: 'Example Homebrew Shop' }]),
     products: ref([HOPS]),
     fetchSuppliers: vi.fn(async () => []),
     fetchProducts: vi.fn(async () => [HOPS]),
@@ -353,7 +353,7 @@ describe('the other steps', () => {
     expect(text).toContain('Cascade 100 g')
     expect(text).not.toContain('Shopping List Item')
     expect(text).toContain('Mark as Shipped')
-    expect(page.findAll('dd').map((d) => d.text())).toContain('Maroma')
+    expect(page.findAll('dd').map((d) => d.text())).toContain('Example Homebrew Shop')
   })
 
   it('keeps them after Mark as Shipped and after Save Changes', async () => {
@@ -379,7 +379,7 @@ describe('the other steps', () => {
 
     expect(ledger.fetchWantedItem).toHaveBeenCalledTimes(1)
     expect(page.find('h1').text()).toBe('Cascade 100 g')
-    expect(page.findAll('dd').map((d) => d.text())).toContain('Maroma')
+    expect(page.findAll('dd').map((d) => d.text())).toContain('Example Homebrew Shop')
   })
 
   it('shows the estimate the save answers with (#613)', async () => {
