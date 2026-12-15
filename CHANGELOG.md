@@ -12,6 +12,61 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-15
+
+Polish from the first fresh-install tests: clearer recipe pages, a VAT rate
+you choose yourself, more currencies, one date format, and documentation that
+matches the app. No database migration: pull the new image and restart.
+
+### Added
+
+- **VAT rate setting** under Settings > User Preferences, blank by default.
+  The shopping list no longer assumes a fixed 20 %. Each order keeps the rate
+  it was placed at, and an install with older orders keeps its numbers: it
+  reads as 20 % until you change it. (#27)
+- **USD and CHF** as currencies. (#27)
+
+### Changed
+
+- **Recipe pages**: a visible Edit button; the create form asks for the recipe
+  type and a target OG and FG, shows units, and no longer asks for ABV, IBU and
+  colour (they are worked out from the ingredients); the "Unlinked" badge only
+  appears once you have stock items; an empty recipe shows a neutral glass and
+  "--" instead of zeros. (#25)
+- **Dates and times** use one format everywhere, in your browser's locale, with
+  the month written as a word. (#27)
+- **Beer Styles**: missing ABV, IBU and colour values are hidden, long names
+  wrap, and the refresh status is a plain sentence. (#27)
+- Opening `/docs` or `/redoc` in a browser while signed out shows a "Sign in to
+  HoppyBrew first" page instead of raw JSON. (#27)
+- **Quieter logs**: database migration steps are only listed with
+  `LOG_LEVEL=DEBUG`; warnings and errors still show. (#26)
+
+### Fixed
+
+- Dashboard batch tiles no longer repeat the batch number ("#1 #1"). (#27)
+- Viewers no longer get a 403 in the browser console on the Beer Styles page.
+  (#27)
+- The server's fallback exchange rates (used when the ECB cannot be reached)
+  now include CHF, DKK, SEK and NOK instead of converting them 1:1. (#27)
+
+### Removed
+
+- The `/debug-api` page, which was a 404 in every release build. (#26)
+
+### Documentation
+
+- The API docs, authentication guide and wiki describe sign-in as it works:
+  every API route except sign-in, sign-out, the health checks and device
+  ingest needs a token; the roles are viewer, brewer and admin; `/docs` needs
+  a sign-in unless `API_DOCS=public`. The Home Assistant guide explains how to
+  turn its endpoints on and send a token. (#28)
+- The wiki's install, operations, troubleshooting and onboarding pages follow
+  the README quick start. (#28)
+- ROADMAP.md is now a short public roadmap; ideas are welcome in GitHub
+  Discussions. (#28)
+- Examples throughout use generic shop names and addresses. (#26)
+
 ## [2.1.0] - 2026-12-15
 
 Makes a brand-new install usable on its own: you can now build a recipe from
