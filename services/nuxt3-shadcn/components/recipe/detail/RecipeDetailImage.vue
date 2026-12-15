@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { recipeDetailSrmColor } from '@/composables/recipeDetail'
 import type { Recipe } from '@/types/recipe'
 
 const open = defineModel<boolean>('open', { default: false })
@@ -51,7 +52,11 @@ const emit = defineEmits<{
       <img
 v-if="hasCustomImage" :src="recipe.image_url" alt="Recipe image" class="w-full h-full object-cover"
         loading="lazy" @error="emit('image-error')" />
-      <BeerGlass v-else :srm="recipe.est_color || recipe.color || 10" :size="80" />
+      <!-- The recipe page's one colour (`recipeDetailSrmColor`): grey until
+           the recipe has a colour, rather than a placeholder amber. -->
+      <BeerGlass
+        v-else :fill-color="recipeDetailSrmColor(recipe.est_color ?? recipe.color)" :size="80"
+        data-testid="recipe-image-glass" />
     </div>
 
     <!-- Image Edit Button (small); a snapshot's image is part of the

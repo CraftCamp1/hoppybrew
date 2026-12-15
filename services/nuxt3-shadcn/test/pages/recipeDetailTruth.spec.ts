@@ -484,11 +484,13 @@ describe('#422: a stored 0 reads as 0 on both cards, and NULL as a dash', () => 
     installFetch(STORED_NULLS)
     const page = await mountDetail()
 
-    expect(brewParameter(page, 'Batch Size')).toBe('BatchSize--L')
-    expect(brewParameter(page, 'Boil Time')).toBe('BoilTime--min')
-    expect(brewParameter(page, 'Efficiency')).toBe('Efficiency--%')
-    expect(brewParameter(page, 'Color')).toBe('Color--EBC')
-    expect(vital(page, 'ABV')).toBe('--%ABV')
+    // A plain "--" with no unit after it (fresh-install test).
+    expect(brewParameter(page, 'Batch Size')).toBe('BatchSize--')
+    expect(brewParameter(page, 'Boil Time')).toBe('BoilTime--')
+    expect(brewParameter(page, 'Efficiency')).toBe('Efficiency--')
+    expect(brewParameter(page, 'Color')).toBe('Color--')
+    // No "%" after a dash: "--%" read as a figure (fresh-install test).
+    expect(vital(page, 'ABV')).toBe('--ABV')
     expect(vital(page, 'IBU')).toBe('--IBU')
     expect(vital(page, 'EBC')).toBe('--EBC')
   })

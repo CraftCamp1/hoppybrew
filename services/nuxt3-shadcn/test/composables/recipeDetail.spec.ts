@@ -11,6 +11,7 @@ import {
   brewedSnapshotBatchLabel,
   emptyRecipeEditForm,
   formatRecipeGravity,
+  RECIPE_NO_COLOUR_HEX,
   recipeDetailSrmColor,
   recipeDetailStyleId,
   recipeDetailStyleName,
@@ -21,6 +22,7 @@ import {
   recipeStartBatchPrefill,
   recipeStockLinkPairs,
 } from '@/composables/recipeDetail'
+import { getBeerHexFromColor } from '@/lib/beerColor'
 import type { BeerStyle } from '@/types/beer-style'
 import type { Recipe } from '@/types/recipe'
 
@@ -37,18 +39,23 @@ const RECIPE = {
 } as Recipe
 
 describe('recipeDetailSrmColor', () => {
-  it('is grey when there is no colour', () => {
-    expect(recipeDetailSrmColor(null)).toBe('#888888')
-    expect(recipeDetailSrmColor(undefined)).toBe('#888888')
+  it('is a neutral grey when there is no colour', () => {
+    expect(recipeDetailSrmColor(null)).toBe(RECIPE_NO_COLOUR_HEX)
+    expect(recipeDetailSrmColor(undefined)).toBe(RECIPE_NO_COLOUR_HEX)
+    expect(recipeDetailSrmColor(Number.NaN)).toBe(RECIPE_NO_COLOUR_HEX)
+  })
+
+  it('is the beer glass colour, so the dot and the glass are one shade', () => {
+    for (const srm of [1, 4.4, 9.6, 17, 40]) {
+      expect(recipeDetailSrmColor(srm)).toBe(getBeerHexFromColor(srm))
+    }
   })
 
   it('rounds to the nearest step and clamps to 1..40', () => {
-    expect(recipeDetailSrmColor(1)).toBe('#FFE699')
-    expect(recipeDetailSrmColor(9.6)).toBe('#DE7C00')
-    expect(recipeDetailSrmColor(0)).toBe('#FFE699')
-    expect(recipeDetailSrmColor(-3)).toBe('#FFE699')
-    expect(recipeDetailSrmColor(40)).toBe('#36080A')
-    expect(recipeDetailSrmColor(250)).toBe('#36080A')
+    expect(recipeDetailSrmColor(9.6)).toBe(getBeerHexFromColor(10))
+    expect(recipeDetailSrmColor(0)).toBe(getBeerHexFromColor(1))
+    expect(recipeDetailSrmColor(-3)).toBe(getBeerHexFromColor(1))
+    expect(recipeDetailSrmColor(250)).toBe(getBeerHexFromColor(40))
   })
 })
 

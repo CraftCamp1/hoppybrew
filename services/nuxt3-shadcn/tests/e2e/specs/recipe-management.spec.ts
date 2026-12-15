@@ -15,10 +15,10 @@ test.describe('Recipe management', () => {
     await expect(page).toHaveURL(/\/recipes\/newRecipe$/)
 
     await page.getByLabel('Recipe Name').fill(name)
-    await page.getByLabel('Recipe Type').fill('All Grain')
+    await page.getByLabel('Recipe Type').selectOption('All Grain')
     await page.getByLabel('Batch Size').fill('23')
     await page.getByLabel('Boil Time').fill('75')
-    await page.getByLabel('OG').fill('1.044')
+    await page.getByLabel('Target OG').fill('1.044')
     await page.getByRole('button', { name: 'Save Recipe' }).click()
 
     // Saving opens the new recipe, where its ingredients are added.
@@ -51,7 +51,7 @@ test.describe('Recipe management', () => {
     })
 
     await page.goto('/recipes/newRecipe')
-    await page.getByLabel('Recipe Type').fill('All Grain')
+    await page.getByLabel('Recipe Type').selectOption('All Grain')
     await page.getByRole('button', { name: 'Save Recipe' }).click()
 
     // The browser stops the submit on the empty required name.
@@ -68,7 +68,7 @@ test.describe('Recipe management', () => {
 
     await page.goto('/recipes/newRecipe')
     await page.getByLabel('Recipe Name').fill(existing.name)
-    await page.getByLabel('Recipe Type').fill('All Grain')
+    await page.getByLabel('Recipe Type').selectOption('All Grain')
     await page.getByLabel('Batch Size').fill('20')
     await page.getByLabel('Boil Time').fill('60')
     await page.getByRole('button', { name: 'Save Recipe' }).click()
@@ -92,7 +92,7 @@ test.describe('Recipe management', () => {
     ).toBeVisible()
     await expect(page.getByText('Batch Volume:20 L')).toBeVisible()
     await expect(page.getByText('Boil Duration:60 min')).toBeVisible()
-    await expect(page.getByText('Brew Yield:72%')).toBeVisible()
+    await expect(page.getByText('Efficiency:72%')).toBeVisible()
     await expect(page.getByText('1.052').first()).toBeVisible()
 
     await expect(page.getByText('Maris Otter')).toBeVisible()
@@ -140,8 +140,8 @@ test.describe('Recipe management', () => {
     const renamed = unique('E2E Renamed Mild')
 
     await page.goto(`/recipes/${recipe.id}`)
-    await page.getByRole('button', { name: 'Recipe actions' }).click()
-    await page.getByRole('menuitem', { name: 'Edit' }).click()
+    // Edit is a visible button of its own, not in the actions menu.
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
 
     await page.locator('#recipe-name').fill(renamed)
     await page.getByRole('button', { name: 'Save', exact: true }).click()

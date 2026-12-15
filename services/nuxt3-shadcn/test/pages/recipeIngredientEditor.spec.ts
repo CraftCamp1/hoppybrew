@@ -609,7 +609,7 @@ describe('creating a recipe', () => {
     expect(wrapper.find('[data-testid="new-recipe-ingredients-note"]').exists()).toBe(true)
 
     await wrapper.find('input#name').setValue('Fresh Pale')
-    await wrapper.find('input#type').setValue('All Grain')
+    await wrapper.find('select#type').setValue('All Grain')
     await wrapper.find('input#batch_size').setValue('20')
     await wrapper.find('input#boil_time').setValue('60')
     const save = wrapper.findAll('button').find((b) => /Save Recipe/.test(b.text()))

@@ -18,6 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useRecipes } from '@/composables/useRecipes'
 import { useViewMode } from '@/composables/useViewMode'
+import { RECIPE_DETAIL_TYPES } from '@/composables/recipeDetail'
 import RecipeList from '@/pages/recipes/index.vue'
 import legacyRecipeEdit from '@/middleware/legacy-recipe-edit.global'
 import { specGlobals } from '../utils/specGlobals'
@@ -489,5 +490,14 @@ describe('#419: the old /recipes/{id}/edit link still lands somewhere', () => {
     ]) {
       expect(visit(path), `${path} was redirected`).toBeUndefined()
     }
+  })
+})
+
+describe('the type filter offers the four types the forms write', () => {
+  it('is the create and edit forms\' list, BIAB included', async () => {
+    installFetch([])
+    const page = await mountList()
+    expect(page.vm.recipeTypes).toEqual(RECIPE_DETAIL_TYPES)
+    expect(page.vm.recipeTypes).toContain('BIAB')
   })
 })

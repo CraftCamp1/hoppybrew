@@ -19,11 +19,12 @@ import { specGlobals } from '../utils/specGlobals'
 
 const mocks = vi.hoisted(() => ({
   getStockItem: vi.fn(),
+  hasAnyStockItem: vi.fn(),
   checkUploadSize: vi.fn(),
   startBatch: vi.fn(),
 }))
 vi.mock('@/composables/useInventory', () => ({
-  useInventory: () => ({ getStockItem: mocks.getStockItem }),
+  useInventory: () => ({ getStockItem: mocks.getStockItem, hasAnyStockItem: mocks.hasAnyStockItem }),
 }))
 vi.mock('@/composables/useUploadLimits', () => ({
   useUploadLimits: () => ({ checkUploadSize: mocks.checkUploadSize }),
@@ -68,6 +69,8 @@ let navigateTo: ReturnType<typeof vi.fn>
 beforeEach(() => {
   mocks.getStockItem.mockReset()
   mocks.getStockItem.mockImplementation(async (id: number) => ({ id, name: `Stock ${id}` }))
+  mocks.hasAnyStockItem.mockReset()
+  mocks.hasAnyStockItem.mockResolvedValue(false)
   mocks.checkUploadSize.mockReset()
   mocks.checkUploadSize.mockResolvedValue(null)
   mocks.startBatch.mockReset()
@@ -116,6 +119,59 @@ describe('useRecipeStockLinks', () => {
     expect(links.linkedHops.value.size).toBe(0)
     expect(links.linkedFermentables.value.size).toBe(1)
     expect(toast.error).not.toHaveBeenCalled()
+  })
+
+  describe('is there any stock to link to? (the "unlinked" badge)', () => {
+    const unlinkedOnly = (): Recipe =>
+      ({ ...recipeWithLines(), fermentables: [{ id: 2, name: 'Munich Malt' }], hops: [], yeasts: [], miscs: [] }) as Recipe
+
+    it('is false on an install with no stock items, and asks only once', async () => {
+      const { links } = setup(ref(unlinkedOnly()))
+      expect(links.hasStock.value).toBe(false)
+      await links.refreshLinkedInventoryItems()
+      expect(links.hasStock.value).toBe(false)
+      expect(mocks.hasAnyStockItem).toHaveBeenCalledTimes(1)
+      mocks.hasAnyStockItem.mockResolvedValue(true)
+      await links.refreshLinkedInventoryItems()
+      expect(mocks.hasAnyStockItem).toHaveBeenCalledTimes(1)
+    })
+
+    it('is true when the install has a stock item', async () => {
+      mocks.hasAnyStockItem.mockResolvedValue(true)
+      const { links } = setup(ref(unlinkedOnly()))
+      await links.refreshLinkedInventoryItems()
+      expect(links.hasStock.value).toBe(true)
+    })
+
+    it('is true without asking when a line is linked already', async () => {
+      const { links } = setup()
+      await links.refreshLinkedInventoryItems()
+      expect(links.hasStock.value).toBe(true)
+      expect(mocks.hasAnyStockItem).not.toHaveBeenCalled()
+    })
+
+    it('stays false when the question fails, and asks again next time', async () => {
+      mocks.hasAnyStockItem.mockRejectedValueOnce(new Error('offline'))
+      const { links } = setup(ref(unlinkedOnly()))
+      await links.refreshLinkedInventoryItems()
+      expect(links.hasStock.value).toBe(false)
+      mocks.hasAnyStockItem.mockResolvedValue(true)
+      await links.refreshLinkedInventoryItems()
+      expect(links.hasStock.value).toBe(true)
+    })
+
+    it('does not ask for a recipe with no ingredients', async () => {
+      const { links } = setup(ref({ ...unlinkedOnly(), fermentables: [] } as Recipe))
+      await links.refreshLinkedInventoryItems()
+      expect(mocks.hasAnyStockItem).not.toHaveBeenCalled()
+    })
+
+    it('becomes true once a line is linked', async () => {
+      const { links } = setup(ref(unlinkedOnly()))
+      await links.refreshLinkedInventoryItems()
+      await links.handleFermentableLink(2, 77)
+      expect(links.hasStock.value).toBe(true)
+    })
   })
 
   it('reads nothing while there is no recipe', async () => {

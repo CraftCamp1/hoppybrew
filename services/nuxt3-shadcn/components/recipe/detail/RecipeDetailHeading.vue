@@ -73,7 +73,7 @@ const recipeTypes = RECIPE_DETAIL_TYPES
           <div class="space-y-2">
             <Label for="recipe-type">Type</Label>
             <Select v-model="form.type">
-              <SelectTrigger>
+              <SelectTrigger id="recipe-type">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
               <SelectContent>

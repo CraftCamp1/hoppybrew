@@ -7,29 +7,32 @@
  * are auto-imported, so every name here says it belongs to the recipe page.
  */
 import { gravityBoxValue } from '@/composables/recipeVitals'
+import { getBeerHexFromColor } from '@/lib/beerColor'
 import type { BeerStyle } from '~/types/beer-style'
 import type { BrewedBatchRef, Recipe } from '~/types/recipe'
 
-/** The recipe types the edit form offers. */
+/** The recipe types: the edit card, the create form and the list filter all offer these. */
 export const RECIPE_DETAIL_TYPES = ['All Grain', 'Partial Mash', 'Extract', 'BIAB']
 
-// SRM color mapping
-const SRM_COLORS: Record<number, string> = {
-  1: '#FFE699', 2: '#FFD878', 3: '#FFCA5A', 4: '#FFBF42', 5: '#FBB123',
-  6: '#F8A600', 7: '#F39C00', 8: '#EA8F00', 9: '#E58500', 10: '#DE7C00',
-  11: '#D77200', 12: '#CF6900', 13: '#CB6200', 14: '#C35900', 15: '#BB5100',
-  16: '#B54C00', 17: '#B04500', 18: '#A63E00', 19: '#A13700', 20: '#9B3200',
-  21: '#952D00', 22: '#8E2900', 23: '#882300', 24: '#821E00', 25: '#7B1A00',
-  26: '#771900', 27: '#701400', 28: '#6A0E00', 29: '#660D00', 30: '#5E0B00',
-  31: '#5A0A02', 32: '#560A05', 33: '#520907', 34: '#4C0505', 35: '#470606',
-  36: '#440607', 37: '#3F0708', 38: '#3B0607', 39: '#3A070B', 40: '#36080A',
-}
+/**
+ * The colour shown before a recipe has one: a neutral grey, for the swatch and
+ * the glass alike. An empty recipe used to get an amber glass (SRM 10, a
+ * placeholder) next to a grey swatch, which read as a colour it does not have.
+ */
+export const RECIPE_NO_COLOUR_HEX = '#A3A3A3'
 
-/** The swatch colour of a stored colour value, grey when there is none. */
+/**
+ * The one colour of a stored colour value (SRM) on the recipe pages: the
+ * swatch dot, the coloured figure and the beer glass all take it from here,
+ * so they are the same shade at the same EBC. The scale is the glass's own
+ * (`getBeerHexFromColor`); this page had a second SRM table of its own, so
+ * the dot and the glass beside it were different shades. Grey when there is
+ * no colour.
+ */
 export const recipeDetailSrmColor = (srm: number | null | undefined): string => {
-  if (srm === null || srm === undefined) return '#888888'
-  const clampedSrm = Math.max(1, Math.min(40, Math.round(srm)))
-  return SRM_COLORS[clampedSrm] || '#36080A'
+  if (typeof srm !== 'number' || !Number.isFinite(srm)) return RECIPE_NO_COLOUR_HEX
+  // Clamped up to SRM 1: `getBeerHexFromColor` treats 0 as "no colour".
+  return getBeerHexFromColor(Math.max(1, srm))
 }
 
 /** The style's name, from a style that can be an object or a string. */

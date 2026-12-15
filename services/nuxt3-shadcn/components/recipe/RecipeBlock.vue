@@ -60,8 +60,10 @@
               >{{ recipe.boil_time }} min</span
             >
           </div>
+          <!-- `efficiency` is the brewhouse efficiency (BeerXML EFFICIENCY),
+               the one the OG estimate uses; it was labelled "Brew Yield". -->
           <div v-if="recipe.efficiency">
-            <span class="text-sm text-muted-foreground">Brew Yield:</span>
+            <span class="text-sm text-muted-foreground">Efficiency:</span>
             <span class="ml-2 text-sm font-medium text-card-foreground"
               >{{ recipe.efficiency }}%</span
             >
@@ -69,8 +71,9 @@
         </div>
       </div>
 
-      <!-- Calculated Values -->
-      <div class="space-y-3">
+      <!-- Calculated Values: the heading only when there is a figure under
+           it (a new recipe has none until it has ingredients). -->
+      <div v-if="hasCalculated" class="space-y-3" data-testid="recipe-overview-calculated">
         <h3
           class="text-sm font-medium text-card-foreground uppercase tracking-wide"
         >
@@ -121,6 +124,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { Recipe } from '@/composables/useRecipes'
 import { numberOrDash } from '@/composables/numberOrDash'
 import { colourUnitLabel, useColourUnit } from '@/composables/useColourUnit'
@@ -130,8 +134,15 @@ interface Props {
   recipe: Recipe
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
 
 // `est_color` is SRM; shown in the brewer's EBC/SRM setting.
 const colourUnit = useColourUnit()
+
+// Is there anything for the "Calculated" column to show? The same tests as
+// its rows' `v-if`s.
+const hasCalculated = computed(() => {
+  const r = props.recipe
+  return !!(r.est_abv || r.abv || r.ibu || r.est_color || r.calories)
+})
 </script>

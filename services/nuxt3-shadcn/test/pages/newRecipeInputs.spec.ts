@@ -98,7 +98,7 @@ const mountOptions = {
 
 async function fillRequired(wrapper: VueWrapper) {
   await wrapper.find('input#name').setValue('Test IPA')
-  await wrapper.find('input#type').setValue('All Grain')
+  await wrapper.find('select#type').setValue('All Grain')
   await wrapper.find('input#batch_size').setValue('20')
   await wrapper.find('input#boil_time').setValue('60')
 }

@@ -81,6 +81,9 @@ interface Props {
     // Distinctive character traits detected in the recipe's ingredients
     // (e.g. ['sour']) — cross-checked against each style's own character.
     characterSignals?: string[] | null
+    // May this user load styles? A writer gets a link to the Beer Styles
+    // page (its "Load styles" button) when none are loaded; a viewer, text.
+    canWrite?: boolean
 }
 
 const props = defineProps<Props>()
@@ -94,6 +97,16 @@ const error = ref<string | null>(null)
 const matches = ref<StyleMatch[]>([])
 const expanded = ref(false)
 const selectedMatch = ref<StyleMatch | null>(null)
+// No match at all can mean the styles table is empty (a fresh install before
+// "Load styles"), which "No matching styles found" put down to the recipe.
+// Asked only when a search comes back empty.
+const noStylesLoaded = ref(false)
+
+async function checkStylesLoaded() {
+    const response = await api.get<unknown[]>('/beer-styles?limit=1')
+    noStylesLoaded.value =
+        !response.error.value && Array.isArray(response.data.value) && response.data.value.length === 0
+}
 
 // Fetch style matches
 async function fetchMatches() {
@@ -137,6 +150,8 @@ async function fetchMatches() {
                 character: m.character,
                 parameters: m.parameters
             }))
+            noStylesLoaded.value = false
+            if (matches.value.length === 0) await checkStylesLoaded()
         }
     } catch (err) {
         error.value = errorMessage(err, 'Failed to fetch style matches')
@@ -308,6 +323,18 @@ const declaredFitNote = computed(() => {
             <div v-else-if="!recipeOg && !recipeAbv && !recipeIbu"
                 class="text-sm text-muted-foreground text-center py-4">
                 Add recipe parameters (OG, ABV, IBU) to see style matches
+            </div>
+
+            <!-- No styles to match against: the table is empty -->
+            <div
+                v-else-if="matches.length === 0 && noStylesLoaded"
+                class="text-sm text-muted-foreground text-center py-4" data-testid="style-match-no-styles">
+                No beer styles loaded yet.
+                <NuxtLink
+                    v-if="canWrite" to="/beer-styles"
+                    class="text-primary underline-offset-4 hover:underline pointer-coarse:inline-block pointer-coarse:min-h-10 pointer-coarse:py-2">
+                    Load them on the Beer Styles page
+                </NuxtLink>
             </div>
 
             <!-- No matches found -->

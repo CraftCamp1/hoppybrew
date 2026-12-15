@@ -23,6 +23,7 @@ import { numberOrDash } from '@/composables/numberOrDash'
 import { recipeDisplayAbv } from '@/composables/recipeAbv'
 import { storedColourIn } from '@/lib/colour'
 import { recipeVitals } from '@/composables/recipeVitals'
+import { RECIPE_DETAIL_TYPES, recipeDetailSrmColor } from '@/composables/recipeDetail'
 import { colourUnitLabel, useColourUnit } from '@/composables/useColourUnit'
 import ListPage from '@/components/list/ListPage.vue'
 import ListStatCard from '@/components/list/ListStatCard.vue'
@@ -98,8 +99,9 @@ const markImageFailed = (url: string | null | undefined) => {
 const hasUsableImage = (url: string | null | undefined): boolean =>
   isRenderableImageUrl(url) && !failedImageUrls.value.has(url as string)
 
-// Recipe types
-const recipeTypes = ['All Grain', 'Partial Mash', 'Extract']
+// Recipe types: the edit form's and the create form's list, so a BIAB recipe
+// can be filtered for too.
+const recipeTypes = RECIPE_DETAIL_TYPES
 
 // Get unique style categories from recipes
 const styleCategories = computed(() => {
@@ -412,7 +414,7 @@ onMounted(async () => {
                     loading="lazy"
                     @error="markImageFailed(recipe.image_url)"
                   />
-                  <BeerGlass v-else :srm="recipe.est_color" :size="44" />
+                  <BeerGlass v-else :fill-color="recipeDetailSrmColor(recipe.est_color)" :size="44" />
                 </div>
               </TableCell>
               <TableCell class="font-medium">
@@ -505,7 +507,7 @@ onMounted(async () => {
                   loading="lazy"
                   @error="markImageFailed(recipe.image_url)"
                 />
-                <BeerGlass v-else :srm="recipe.est_color" :size="48" />
+                <BeerGlass v-else :fill-color="recipeDetailSrmColor(recipe.est_color)" :size="48" />
               </div>
               <div>
                 <CardTitle class="text-lg line-clamp-1">{{ recipe.name }}</CardTitle>

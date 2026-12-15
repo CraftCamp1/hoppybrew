@@ -363,6 +363,18 @@ export const useInventory = () => {
     return await $fetch(buildUrl(`/inventory/items/${id}`))
   }
 
+  /**
+   * Does the install have a stock item at all (active or not)? The recipe
+   * page asks before calling an ingredient "unlinked": with no stock there is
+   * nothing to link it to. One row is enough to tell.
+   */
+  async function hasAnyStockItem(): Promise<boolean> {
+    const items = await $fetch<unknown[]>(
+      buildUrl('/inventory/items?limit=1&active_only=false')
+    )
+    return Array.isArray(items) && items.length > 0
+  }
+
   // Force a refetch of every inventory category (e.g. after a mutation).
   const refresh = () =>
     Promise.all([fetchHops(), fetchFermentables(), fetchYeasts(), fetchMiscs()])
@@ -408,6 +420,7 @@ export const useInventory = () => {
 
     // Utility
     getLowStockItems,
+    hasAnyStockItem,
     checkInventoryAvailability,
     consumeIngredients,
     getIngredientTracking,

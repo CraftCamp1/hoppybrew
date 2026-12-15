@@ -23,7 +23,6 @@ import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import NewRecipe from '@/pages/recipes/newRecipe.vue'
-import { EBC_PER_SRM } from '@/lib/colour'
 import { specGlobals } from '../utils/specGlobals'
 
 vi.mock('vue-router', () => ({
@@ -90,7 +89,7 @@ const postBody = (recorded: Recorded[]) => {
 /** The five boxes the task's acceptance check fills in, and nothing else. */
 async function fillTheMinimum(wrapper: VueWrapper) {
   await wrapper.find('input#name').setValue('Only What Was Entered')
-  await wrapper.find('input#type').setValue('All Grain')
+  await wrapper.find('select#type').setValue('All Grain')
   await wrapper.find('input#batch_size').setValue('20')
   await wrapper.find('input#boil_time').setValue('60')
   await wrapper.find('input#og').setValue('1.05')
@@ -102,11 +101,8 @@ const EVERY_NUMBER: Record<string, string> = {
   boil_size: '26',
   boil_time: '60',
   efficiency: '72',
-  abv: '6.4',
   og: '1.058',
   fg: '1.011',
-  ibu: '55',
-  est_color: '18',
 }
 
 beforeEach(() => {
@@ -263,7 +259,7 @@ describe('a box that was filled in is still saved', () => {
     await flushPromises()
 
     await wrapper.find('input#name').setValue('Everything Filled In')
-    await wrapper.find('input#type').setValue('All Grain')
+    await wrapper.find('select#type').setValue('All Grain')
     for (const [id, value] of Object.entries(EVERY_NUMBER)) {
       await wrapper.find(`input#${id}`).setValue(value)
     }
@@ -274,26 +270,25 @@ describe('a box that was filled in is still saved', () => {
     for (const [key, value] of Object.entries(EVERY_NUMBER)) {
       // A number, not the string the input binds: these are float and integer
       // columns, and `RecipeBase` declares them as such.
-      // The colour box is EBC and `est_color` is stored in SRM (#427).
-      const expected = key === 'est_color' ? Number(value) / EBC_PER_SRM : Number(value)
-      expect(body[key], `${key} did not reach the request`).toBeCloseTo(expected, 10)
+      expect(body[key], `${key} did not reach the request`).toBeCloseTo(Number(value), 10)
       expect(typeof body[key], `${key} was sent as a string`).toBe('number')
     }
     expect(body.notes).toBe('As brewed in March.')
   })
 
   it('sends a real zero the brewer actually typed', async () => {
-    // "Not recorded" and "measured 0" are different claims. Typing 0 into the
-    // IBU box of a no-hop recipe means the second one, and it has to survive.
+    // "Not recorded" and "measured 0" are different claims. A 0 typed into a
+    // box is the second one, and it has to survive. (The IBU box this was
+    // shown with is gone: the IBU is worked out from the hops.)
     const recorded = installFetch()
     const wrapper = mount(NewRecipe, mountOptions)
     await flushPromises()
 
     await fillTheMinimum(wrapper)
-    await wrapper.find('input#ibu').setValue('0')
+    await wrapper.find('input#boil_size').setValue('0')
     await save(wrapper)
 
-    expect(postBody(recorded).ibu).toBe(0)
+    expect(postBody(recorded).boil_size).toBe(0)
   })
 
   it('still refuses to save without the required boxes', async () => {
@@ -302,7 +297,7 @@ describe('a box that was filled in is still saved', () => {
     await flushPromises()
 
     await wrapper.find('input#name').setValue('No batch size')
-    await wrapper.find('input#type').setValue('All Grain')
+    await wrapper.find('select#type').setValue('All Grain')
     await save(wrapper)
 
     expect(recorded.some((r) => r.method === 'POST')).toBe(false)

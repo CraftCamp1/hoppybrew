@@ -165,7 +165,7 @@ describe('authenticated write flows (GitHub #365)', () => {
   describe('create recipe', () => {
     const fill = async (wrapper: VueWrapper) => {
       await wrapper.find('input#name').setValue('Test IPA')
-      await wrapper.find('input#type').setValue('All Grain')
+      await wrapper.find('select#type').setValue('All Grain')
       await wrapper.find('input#batch_size').setValue('20')
       await wrapper.find('input#boil_time').setValue('60')
     }

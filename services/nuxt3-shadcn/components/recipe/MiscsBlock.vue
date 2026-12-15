@@ -18,7 +18,11 @@
             <Icon name="lucide:link" class="w-3 h-3 mr-1" />
             {{ linkedCount }} linked
           </Badge>
-          <Badge v-if="unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300">
+          <!-- "Unlinked" only when there is stock to link to: on an install
+               without stock items it pointed at nothing. -->
+          <Badge
+            v-if="hasStock && unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300"
+            title="Not linked to an inventory item" data-testid="unlinked-badge-miscs">
             <Icon name="lucide:unlink" class="w-3 h-3 mr-1" />
             {{ unlinkedCount }} unlinked
           </Badge>
@@ -143,6 +147,8 @@ interface Props {
   miscs: Misc[]
   showLinkingControls?: boolean
   linkedItems?: Map<number, LinkedStockItem>
+  /** Is there any stock item to link to? Without one, no "unlinked" count. */
+  hasStock?: boolean
   /** Add, edit and remove controls: a writer editing the recipe. */
   editable?: boolean
 }
@@ -150,6 +156,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   showLinkingControls: false,
   editable: false,
+  hasStock: true,
   linkedItems: () => new Map()
 })
 

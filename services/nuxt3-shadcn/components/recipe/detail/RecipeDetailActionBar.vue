@@ -58,52 +58,58 @@ to="/recipes"
         </Button>
       </template>
 
-      <!-- VIEW MODE: all actions consolidated into a single three-dot menu,
+      <!-- VIEW MODE: Edit, then the other actions in a three-dot menu,
            for a brewer or an admin only: each of them writes (#638) -->
-      <DropdownMenu v-else-if="canWrite">
-        <DropdownMenuTrigger as-child>
-          <Button variant="ghost" size="icon" title="Recipe actions" data-testid="recipe-actions-menu">
-            <Icon name="mdi:dots-vertical" class="h-5 w-5" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" class="w-56">
-          <DropdownMenuLabel>Recipe Actions</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <!-- A snapshot is brewed already; a new batch starts from the
-               recipe it came from, linked in the banner (#552). -->
-          <template v-if="!isSnapshot">
-            <DropdownMenuItem data-testid="start-batch-action" @click="emit('start-batch')">
-              <Icon name="lucide:play" class="mr-2 h-4 w-4" />
-              Start Batch
-            </DropdownMenuItem>
+      <template v-else-if="canWrite">
+        <Button
+          v-if="!isSnapshot" variant="outline" size="sm"
+          data-testid="edit-recipe-action" @click="emit('toggle-mode')">
+          <Icon name="lucide:edit" class="h-4 w-4 mr-2" />
+          Edit
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button
+              variant="ghost" size="icon" title="Recipe actions" aria-label="Recipe actions"
+              data-testid="recipe-actions-menu">
+              <Icon name="mdi:dots-vertical" class="h-5 w-5" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" class="w-56">
+            <DropdownMenuLabel>Recipe Actions</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem data-testid="edit-recipe-action" @click="emit('toggle-mode')">
-              <Icon name="lucide:edit" class="mr-2 h-4 w-4" />
-              Edit
+            <!-- A snapshot is brewed already; a new batch starts from the
+                 recipe it came from, linked in the banner (#552). -->
+            <template v-if="!isSnapshot">
+              <DropdownMenuItem data-testid="start-batch-action" @click="emit('start-batch')">
+                <Icon name="lucide:play" class="mr-2 h-4 w-4" />
+                Start Batch
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </template>
+            <DropdownMenuItem data-testid="clone-recipe-action" @click="emit('clone')">
+              <Icon name="lucide:copy" class="mr-2 h-4 w-4" />
+              Clone
             </DropdownMenuItem>
-          </template>
-          <DropdownMenuItem data-testid="clone-recipe-action" @click="emit('clone')">
-            <Icon name="lucide:copy" class="mr-2 h-4 w-4" />
-            Clone
-          </DropdownMenuItem>
-          <DropdownMenuItem data-testid="scale-recipe-action" @click="emit('scale')">
-            <Icon name="lucide:scaling" class="mr-2 h-4 w-4" />
-            Scale to another batch size
-          </DropdownMenuItem>
-          <!-- A snapshot goes when its batch is deleted, not before. -->
-          <template v-if="!isSnapshot">
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              data-testid="delete-recipe-action"
-              class="text-destructive focus:text-destructive"
-              @click="emit('delete')"
-            >
-              <Icon name="lucide:trash-2" class="mr-2 h-4 w-4" />
-              Delete
+            <DropdownMenuItem data-testid="scale-recipe-action" @click="emit('scale')">
+              <Icon name="lucide:scaling" class="mr-2 h-4 w-4" />
+              Scale to another batch size
             </DropdownMenuItem>
-          </template>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            <!-- A snapshot goes when its batch is deleted, not before. -->
+            <template v-if="!isSnapshot">
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                data-testid="delete-recipe-action"
+                class="text-destructive focus:text-destructive"
+                @click="emit('delete')"
+              >
+                <Icon name="lucide:trash-2" class="mr-2 h-4 w-4" />
+                Delete
+              </DropdownMenuItem>
+            </template>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </template>
     </div>
   </div>
 </template>

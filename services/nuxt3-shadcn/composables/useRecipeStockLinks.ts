@@ -52,7 +52,27 @@ export interface RecipeStockLinksOptions {
 
 export function useRecipeStockLinks(options: RecipeStockLinksOptions) {
   const { recipeId, recipe, linkIngredient, unlinkIngredient, toast } = options
-  const { getStockItem } = useInventory()
+  const { getStockItem, hasAnyStockItem } = useInventory()
+
+  // Is there any stock to link an ingredient to? The blocks count their
+  // "unlinked" lines only when there is: on an install without stock items
+  // every ingredient picked from the library carried an orange "N unlinked"
+  // badge that pointed at nothing (found in a fresh-install test). False until
+  // known, so the badge does not flash; asked once per page, and true as soon
+  // as a line is linked.
+  const hasStock = ref(false)
+  let stockChecked = false
+
+  async function checkForStock() {
+    if (stockChecked) return
+    try {
+      hasStock.value = await hasAnyStockItem()
+      stockChecked = true
+    } catch {
+      // Unknown: leave the badge hidden and ask again on the next load.
+      hasStock.value = false
+    }
+  }
 
   // Linked inventory item lookups (keyed by recipe-ingredient id)
   const linkedFermentables = ref<LinkedItems>(new Map())
@@ -94,6 +114,13 @@ export function useRecipeStockLinks(options: RecipeStockLinksOptions) {
       }
     }
 
+    if (tasks.length) {
+      hasStock.value = true
+      stockChecked = true
+    } else if (kinds.some((kind) => linesOf(kind)?.length)) {
+      tasks.push(checkForStock())
+    }
+
     await Promise.all(tasks)
     for (const kind of kinds) linked[kind].value = maps.get(kind)!
   }
@@ -108,6 +135,8 @@ export function useRecipeStockLinks(options: RecipeStockLinksOptions) {
         const line = linesOf(kind)!.find(l => l.id === ingredientId)
         if (line) {
           line.stock_item_id = stockItemId
+          hasStock.value = true
+          stockChecked = true
           const item = await fetchStockItem(stockItemId)
           linked[kind].value.set(ingredientId, item)
           linked[kind].value = new Map(linked[kind].value)
@@ -148,6 +177,7 @@ export function useRecipeStockLinks(options: RecipeStockLinksOptions) {
     }
 
   return {
+    hasStock,
     linkedFermentables,
     linkedHops,
     linkedYeasts,

@@ -57,6 +57,7 @@ const {
   onImageUrlSave,
   removeImage,
   onFileSelected,
+  hasStock,
   linkedFermentables,
   linkedHops,
   linkedYeasts,
@@ -206,7 +207,7 @@ useHead({
         :recipe-abv="recipe.abv || recipe.est_abv" :recipe-ibu="recipe.ibu"
         :recipe-ebc="storedColourToEbc(recipe.est_color || recipe.color)" :current-style-name="recipeDetailStyleName(recipe.style)"
         :current-style-id="recipeDetailStyleId(recipe)"
-        :character-signals="recipeCharacter" />
+        :character-signals="recipeCharacter" :can-write="canWrite" />
 
       <!-- Recipe Overview Block -->
       <RecipeBlock v-if="recipe" :recipe="recipe" />
@@ -244,7 +245,7 @@ useHead({
         <!-- Fermentables -->
         <FermentablesBlock
           v-if="recipe.fermentables?.length || ingredientsEditable"
-          :fermentables="recipe.fermentables || []" :show-linking-controls="isEditMode" :linked-items="linkedFermentables"
+          :fermentables="recipe.fermentables || []" :show-linking-controls="isEditMode" :linked-items="linkedFermentables" :has-stock="hasStock"
           :editable="ingredientsEditable"
           @link="handleFermentableLink" @unlink="handleFermentableUnlink" @create-new="handleCreateNewFermentable"
           @add="openAddIngredient('fermentable')" @edit="(row) => openEditIngredient('fermentable', row)"
@@ -253,7 +254,7 @@ useHead({
         <!-- Hops -->
         <HopsBlock
           v-if="recipe.hops?.length || ingredientsEditable" :hops="recipe.hops || []" :show-linking-controls="isEditMode"
-          :linked-items="linkedHops" :editable="ingredientsEditable"
+          :linked-items="linkedHops" :has-stock="hasStock" :editable="ingredientsEditable"
           @link="handleHopLink" @unlink="handleHopUnlink" @create-new="handleCreateNewHop"
           @add="openAddIngredient('hop')" @edit="(row) => openEditIngredient('hop', row)"
           @remove="(row) => removeIngredient('hop', row)" />
@@ -262,7 +263,7 @@ useHead({
         <YeastBlock
           v-if="recipe.yeasts?.length || ingredientsEditable" :yeasts="recipe.yeasts || []"
           :batch-size="recipe.batch_size || 20" :og="recipe.og || recipe.est_og || 1.050"
-          :show-linking-controls="isEditMode" :linked-items="linkedYeasts" :editable="ingredientsEditable"
+          :show-linking-controls="isEditMode" :linked-items="linkedYeasts" :has-stock="hasStock" :editable="ingredientsEditable"
           @link="handleYeastLink" @unlink="handleYeastUnlink" @create-new="handleCreateNewYeast"
           @add="openAddIngredient('yeast')" @edit="(row) => openEditIngredient('yeast', row)"
           @remove="(row) => removeIngredient('yeast', row)" />
@@ -270,7 +271,7 @@ useHead({
         <!-- Miscs -->
         <MiscsBlock
           v-if="recipe.miscs?.length || ingredientsEditable" :miscs="recipe.miscs || []"
-          :show-linking-controls="isEditMode" :linked-items="linkedMiscs" :editable="ingredientsEditable"
+          :show-linking-controls="isEditMode" :linked-items="linkedMiscs" :has-stock="hasStock" :editable="ingredientsEditable"
           @link="handleMiscLink" @unlink="handleMiscUnlink" @create-new="handleCreateNewMisc"
           @add="openAddIngredient('misc')" @edit="(row) => openEditIngredient('misc', row)"
           @remove="(row) => removeIngredient('misc', row)" />

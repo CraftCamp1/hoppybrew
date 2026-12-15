@@ -32,6 +32,10 @@ const props = defineProps<{
 const colourUnit = useColourUnit()
 const vitals = computed(() => recipeVitals(props.recipe))
 const storedColour = computed(() => props.recipe.est_color ?? props.recipe.color ?? null)
+
+// A unit only after a figure: an empty value is a plain "--", not "-- %",
+// as the ABV in Vital Statistics.
+const hasValue = (value: number | string | null | undefined): boolean => numberOrDash(value) !== '--'
 </script>
 
 <template>
@@ -48,17 +52,17 @@ const storedColour = computed(() => props.recipe.est_color ?? props.recipe.color
         <div class="space-y-1">
           <div class="text-sm text-muted-foreground">Batch Size</div>
           <div class="text-2xl font-bold">{{ numberOrDash(recipe.batch_size) }} <span
-              class="text-base font-normal text-muted-foreground">L</span></div>
+              v-if="hasValue(recipe.batch_size)" class="text-base font-normal text-muted-foreground">L</span></div>
         </div>
         <div class="space-y-1">
           <div class="text-sm text-muted-foreground">Boil Time</div>
           <div class="text-2xl font-bold">{{ numberOrDash(recipe.boil_time) }} <span
-              class="text-base font-normal text-muted-foreground">min</span></div>
+              v-if="hasValue(recipe.boil_time)" class="text-base font-normal text-muted-foreground">min</span></div>
         </div>
         <div class="space-y-1">
           <div class="text-sm text-muted-foreground">Efficiency</div>
           <div class="text-2xl font-bold">{{ numberOrDash(recipe.efficiency) }} <span
-              class="text-base font-normal text-muted-foreground">%</span></div>
+              v-if="hasValue(recipe.efficiency)" class="text-base font-normal text-muted-foreground">%</span></div>
         </div>
         <div class="space-y-1">
           <div class="text-sm text-muted-foreground">
@@ -79,7 +83,7 @@ const storedColour = computed(() => props.recipe.est_color ?? props.recipe.color
 class="w-4 h-4 rounded-full border border-border"
               :style="{ backgroundColor: recipeDetailSrmColor(storedColour) }"></span>
             {{ numberOrDash(storedColourIn(storedColour, colourUnit), 0) }} <span
-              class="text-base font-normal text-muted-foreground">{{ colourUnitLabel(colourUnit) }}</span>
+              v-if="hasValue(storedColour)" class="text-base font-normal text-muted-foreground">{{ colourUnitLabel(colourUnit) }}</span>
           </div>
         </div>
       </div>

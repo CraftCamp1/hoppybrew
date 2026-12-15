@@ -6,7 +6,10 @@
  * OG, FG and ABV are the recipe's own figures when it has them and the
  * estimates otherwise (`recipeVitals`), marked "est." -- since 2.1.0 the
  * server works those out from the ingredients. The colour is in the brewer's
- * EBC/SRM setting (`useColourUnit`, `storedColourIn`).
+ * EBC/SRM setting (`useColourUnit`, `storedColourIn`). The glass and Brew
+ * Parameters' dot share one colour (`recipeDetailSrmColor`), grey until the
+ * recipe has a colour; the colour figure stays in the text colour, for
+ * contrast. An ABV it does not have is "--", not "--%".
  */
 import { computed } from 'vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -51,7 +54,7 @@ const storedColour = computed(() => props.recipe.est_color ?? props.recipe.color
         </div>
         <div class="text-center p-4 bg-muted/30 rounded-lg" data-testid="vital-abv">
           <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">
-            {{ numberOrDash(recipeDisplayAbv(recipe), 1) }}<span class="text-lg">%</span>
+            {{ numberOrDash(recipeDisplayAbv(recipe), 1) }}<span v-if="recipeDisplayAbv(recipe) !== null" class="text-lg">%</span>
           </div>
           <div class="text-sm text-muted-foreground mt-1">ABV<span v-if="vitals.abv.estimated" :title="estimateNote" data-testid="vital-abv-est"> (est.)</span></div>
         </div>
@@ -62,14 +65,16 @@ const storedColour = computed(() => props.recipe.est_color ?? props.recipe.color
           <div class="text-sm text-muted-foreground mt-1">IBU</div>
         </div>
         <div class="text-center p-4 bg-muted/30 rounded-lg" data-testid="vital-colour">
-          <div class="text-3xl font-bold" :style="{ color: recipeDetailSrmColor(storedColour) }">
+          <!-- The figure keeps the text colour: a pale beer's light yellow on a
+               light card fails contrast. The glass shows the beer colour. -->
+          <div class="text-3xl font-bold" data-testid="vital-colour-figure">
             {{ numberOrDash(storedColourIn(storedColour, colourUnit), 0) }}
           </div>
           <div class="text-sm text-muted-foreground mt-1">{{ colourUnitLabel(colourUnit) }}</div>
         </div>
         <div class="text-center p-4 bg-muted/30 rounded-lg">
           <div class="flex items-center justify-center gap-2">
-            <BeerGlass :srm="recipe.est_color || recipe.color || 10" :size="48" />
+            <BeerGlass :fill-color="recipeDetailSrmColor(storedColour)" :size="48" data-testid="vital-glass" />
           </div>
           <div class="text-sm text-muted-foreground mt-1">Color Preview</div>
         </div>
