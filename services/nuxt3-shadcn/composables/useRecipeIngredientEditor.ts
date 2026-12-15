@@ -18,7 +18,7 @@
 import { computed, ref, type Ref } from 'vue'
 import { requestApiJson, useApi } from '@/composables/useApi'
 import { useToast } from '@/composables/useToast'
-import { useUserPreferences } from '@/composables/useUserPreferences'
+import { useColourUnit } from '@/composables/useColourUnit'
 import {
   INGREDIENT_NOUN,
   INGREDIENT_SEGMENT,
@@ -57,8 +57,7 @@ export function useRecipeIngredientEditor(options: RecipeIngredientEditorOptions
   const api = useApi()
   const toast = useToast()
   const { buildUrl } = useApiConfig()
-  const { preferences } = useUserPreferences()
-  const colourUnit = computed(() => preferences.value.colorUnit ?? 'ebc')
+  const colourUnit = useColourUnit()
 
   const open = ref(false)
   const kind = ref<IngredientKind>('hop')

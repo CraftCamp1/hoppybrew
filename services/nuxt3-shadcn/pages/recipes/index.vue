@@ -21,7 +21,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { numberOrDash } from '@/composables/numberOrDash'
 import { recipeDisplayAbv } from '@/composables/recipeAbv'
-import { storedColourToEbc } from '@/lib/colour'
+import { storedColourIn } from '@/lib/colour'
+import { recipeVitals } from '@/composables/recipeVitals'
+import { colourUnitLabel, useColourUnit } from '@/composables/useColourUnit'
 import ListPage from '@/components/list/ListPage.vue'
 import ListStatCard from '@/components/list/ListStatCard.vue'
 import ListToolbar from '@/components/list/ListToolbar.vue'
@@ -57,6 +59,9 @@ definePageMeta({
 })
 
 const router = useRouter()
+// Colour in the brewer's EBC/SRM setting, as on the recipe page.
+const colourUnit = useColourUnit()
+const colourLabel = computed(() => colourUnitLabel(colourUnit.value))
 const { startBatch } = useBatches()
 const { recipes, loading, error, fetchAll, remove } = useRecipes()
 
@@ -231,7 +236,7 @@ async function startBatchFromRecipe(recipe: Recipe) {
 }
 
 // Colour class for the swatch, from `est_color`, which is SRM (the number
-// beside it is shown in EBC: `storedColourToEbc`, #427).
+// beside it is shown in the brewer's EBC/SRM setting: `storedColourIn`, #427).
 function getColorIntensity(color: number | undefined | null): string {
   if (!color) return 'bg-amber-200'
   if (color < 6) return 'bg-yellow-200'
@@ -387,7 +392,7 @@ onMounted(async () => {
                   <Icon v-if="sortBy === 'ibu'" :name="sortOrder === 'asc' ? 'lucide:chevron-up' : 'lucide:chevron-down'" class="w-4 h-4" />
                 </div>
               </TableHead>
-              <TableHead class="text-right">EBC</TableHead>
+              <TableHead class="text-right">{{ colourLabel }}</TableHead>
               <TableHead class="text-right">OG</TableHead>
               <TableHead class="w-[100px]"></TableHead>
             </TableRow>
@@ -437,12 +442,12 @@ onMounted(async () => {
               </TableCell>
               <TableCell class="text-right">
                 <div class="flex items-center justify-end gap-2">
-                  <div :class="['w-4 h-4 rounded', getColorIntensity(recipe.est_color)]" :title="`${formatNumber(storedColourToEbc(recipe.est_color), 0)} EBC`"></div>
-                  <span class="font-mono text-sm">{{ formatNumber(storedColourToEbc(recipe.est_color), 0) }}</span>
+                  <div :class="['w-4 h-4 rounded', getColorIntensity(recipe.est_color)]" :title="`${formatNumber(storedColourIn(recipe.est_color, colourUnit), 0)} ${colourLabel}`"></div>
+                  <span class="font-mono text-sm">{{ formatNumber(storedColourIn(recipe.est_color, colourUnit), 0) }}</span>
                 </div>
               </TableCell>
               <TableCell class="text-right">
-                <span class="font-mono text-sm">{{ recipe.est_og?.toFixed(3) || recipe.og?.toFixed(3) || '—' }}</span>
+                <span class="font-mono text-sm">{{ recipeVitals(recipe).og.value?.toFixed(3) ?? '—' }}</span>
               </TableCell>
               <TableCell>
                 <DropdownMenu>
@@ -522,12 +527,12 @@ onMounted(async () => {
               <p class="font-semibold text-sm">{{ formatNumber(recipe.ibu, 0) }}</p>
             </div>
             <div>
-              <p class="text-xs text-muted-foreground">EBC</p>
-              <p class="font-semibold text-sm">{{ formatNumber(storedColourToEbc(recipe.est_color), 0) }}</p>
+              <p class="text-xs text-muted-foreground">{{ colourLabel }}</p>
+              <p class="font-semibold text-sm">{{ formatNumber(storedColourIn(recipe.est_color, colourUnit), 0) }}</p>
             </div>
             <div>
               <p class="text-xs text-muted-foreground">OG</p>
-              <p class="font-semibold text-sm">{{ recipe.est_og?.toFixed(3) || '—' }}</p>
+              <p class="font-semibold text-sm">{{ recipeVitals(recipe).og.value?.toFixed(3) ?? '—' }}</p>
             </div>
           </div>
           <div class="flex gap-2 mt-4 opacity-0 group-hover:opacity-100 transition-opacity">

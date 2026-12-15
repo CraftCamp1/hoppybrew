@@ -166,6 +166,9 @@ FRONTEND_KEYS = [
     "efficiency",
     "notes",
     "brewer",
+    # The recipe page's edit form since 2.1.0 (OG and FG boxes).
+    "og",
+    "fg",
 ]
 
 

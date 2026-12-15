@@ -92,7 +92,8 @@
           <div v-if="recipe.est_color">
             <span class="text-sm text-muted-foreground">Color:</span>
             <span class="ml-2 text-sm font-medium text-card-foreground"
-              >{{ recipe.est_color.toFixed(0) }} SRM</span
+              >{{ numberOrDash(storedColourIn(recipe.est_color, colourUnit), 0) }}
+              {{ colourUnitLabel(colourUnit) }}</span
             >
           </div>
           <div v-if="recipe.calories">
@@ -121,10 +122,16 @@
 
 <script setup lang="ts">
 import type { Recipe } from '@/composables/useRecipes'
+import { numberOrDash } from '@/composables/numberOrDash'
+import { colourUnitLabel, useColourUnit } from '@/composables/useColourUnit'
+import { storedColourIn } from '@/lib/colour'
 
 interface Props {
   recipe: Recipe
 }
 
 defineProps<Props>()
+
+// `est_color` is SRM; shown in the brewer's EBC/SRM setting.
+const colourUnit = useColourUnit()
 </script>

@@ -1,10 +1,13 @@
 <script setup lang="ts">
 /**
  * "Brew Parameters": batch size, boil time, efficiency, gravities and colour
- * when viewing; the size, time, efficiency and notes boxes when editing.
+ * when viewing; the size, time, efficiency, OG, FG and notes boxes when
+ * editing. A gravity the recipe does not state is the estimate, marked so;
+ * the colour is in the brewer's EBC/SRM setting.
  * Extracted from pages/recipes/[id]/index.vue (#66). The boxes write straight
  * into the page's form, as before.
  */
+import { computed } from 'vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -15,14 +18,20 @@ import {
   recipeDetailSrmColor,
   type RecipeEditForm,
 } from '@/composables/recipeDetail'
-import { storedColourToEbc } from '@/lib/colour'
+import { RECIPE_ESTIMATE_NOTE as estimateNote, recipeVitals } from '@/composables/recipeVitals'
+import { colourUnitLabel, useColourUnit } from '@/composables/useColourUnit'
+import { storedColourIn } from '@/lib/colour'
 import type { Recipe } from '@/types/recipe'
 
-defineProps<{
+const props = defineProps<{
   recipe: Recipe
   isEditMode: boolean
   form: RecipeEditForm
 }>()
+
+const colourUnit = useColourUnit()
+const vitals = computed(() => recipeVitals(props.recipe))
+const storedColour = computed(() => props.recipe.est_color ?? props.recipe.color ?? null)
 </script>
 
 <template>
@@ -52,21 +61,25 @@ defineProps<{
               class="text-base font-normal text-muted-foreground">%</span></div>
         </div>
         <div class="space-y-1">
-          <div class="text-sm text-muted-foreground">OG</div>
-          <div class="text-2xl font-bold">{{ formatRecipeGravity(recipe.og || recipe.est_og) }}</div>
+          <div class="text-sm text-muted-foreground">
+            OG<span v-if="vitals.og.estimated" :title="estimateNote"> (est.)</span>
+          </div>
+          <div class="text-2xl font-bold">{{ formatRecipeGravity(vitals.og.value) }}</div>
         </div>
         <div class="space-y-1">
-          <div class="text-sm text-muted-foreground">FG</div>
-          <div class="text-2xl font-bold">{{ formatRecipeGravity(recipe.fg || recipe.est_fg) }}</div>
+          <div class="text-sm text-muted-foreground">
+            FG<span v-if="vitals.fg.estimated" :title="estimateNote"> (est.)</span>
+          </div>
+          <div class="text-2xl font-bold">{{ formatRecipeGravity(vitals.fg.value) }}</div>
         </div>
         <div class="space-y-1">
           <div class="text-sm text-muted-foreground">Color</div>
-          <div class="text-2xl font-bold flex items-center gap-2">
+          <div class="text-2xl font-bold flex items-center gap-2" data-testid="parameters-colour">
             <span
 class="w-4 h-4 rounded-full border border-border"
-              :style="{ backgroundColor: recipeDetailSrmColor(recipe.est_color || recipe.color) }"></span>
-            {{ numberOrDash(storedColourToEbc(recipe.est_color ?? recipe.color), 0) }} <span
-              class="text-base font-normal text-muted-foreground">EBC</span>
+              :style="{ backgroundColor: recipeDetailSrmColor(storedColour) }"></span>
+            {{ numberOrDash(storedColourIn(storedColour, colourUnit), 0) }} <span
+              class="text-base font-normal text-muted-foreground">{{ colourUnitLabel(colourUnit) }}</span>
           </div>
         </div>
       </div>
@@ -84,6 +97,22 @@ class="w-4 h-4 rounded-full border border-border"
         <div class="space-y-2">
           <Label>Efficiency (%)</Label>
           <Input v-model="form.efficiency" type="number" step="1" placeholder="75" />
+        </div>
+        <!--
+          The recipe's own OG and FG. Empty unsets them, and the estimate from
+          the ingredients is shown instead -- its figure is the placeholder.
+        -->
+        <div class="space-y-2">
+          <Label for="recipe-og">OG</Label>
+          <Input
+            id="recipe-og" v-model="form.og" type="text" inputmode="decimal" data-testid="recipe-edit-og"
+            :placeholder="recipe.est_og ? `${formatRecipeGravity(recipe.est_og)} (est.)` : '1.050'" />
+        </div>
+        <div class="space-y-2">
+          <Label for="recipe-fg">FG</Label>
+          <Input
+            id="recipe-fg" v-model="form.fg" type="text" inputmode="decimal" data-testid="recipe-edit-fg"
+            :placeholder="recipe.est_fg ? `${formatRecipeGravity(recipe.est_fg)} (est.)` : '1.010'" />
         </div>
         <div class="space-y-2">
           <Label for="recipe-notes">Notes</Label>

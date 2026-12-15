@@ -85,7 +85,9 @@ in ``implausible_pct`` rather than as a measurement.
 The same extract maths (:func:`extract_points`) also splits a recipe's
 planned OG into the part that moves with the efficiency and the part kettle
 sugar gives (:func:`planned_og_basis`), so the batch planner can show the OG
-at the efficiency the pot measured beside the recipe's own.
+at the efficiency the pot measured beside the recipe's own -- and, run the
+other way, estimates a recipe's OG from its grain bill (:func:`estimated_og`,
+which ``modules.recipe_estimates`` uses for the recipe's ``est_og``).
 
 Pure: nothing here touches the database. ``derive_for_batch`` reads an ORM
 batch; everything else takes plain values.
@@ -396,17 +398,19 @@ def _figure(
             "missing": [], "basis": basis}
 
 
-def extract_points(
+def bill_points(
     grain_bill: Optional[Sequence[Fermentable]],
 ) -> Tuple[float, float, bool]:
-    """``(grain points, kettle points, known)`` of a grain bill, in points x L.
+    """``(grain points, kettle points, every row known)`` of a grain bill, in points x L.
 
     What the bill can give at 100 %: the mashed rows (grains, adjuncts) and the
     kettle rows (sugar, extract) kept apart, because only the mashed rows
     depend on how well the mash did. Fermentables added after the boil are
-    left out. ``known`` is
-    False when a row's amount or strength is unknown -- leaving it out would
-    inflate any figure divided by the total -- or when nothing is mashed.
+    left out. The flag is False when a row's amount or strength is unknown.
+
+    Shared by :func:`extract_points` (measured efficiency, which also needs
+    something mashed) and :func:`estimated_og` (an all-extract bill has an OG
+    too), so both read a malt's strength the same way.
     """
     grain_points = 0.0
     kettle_points = 0.0
@@ -422,6 +426,20 @@ def extract_points(
             kettle_points += row.amount_kg * per_kg
         else:
             grain_points += row.amount_kg * per_kg
+    return grain_points, kettle_points, known
+
+
+def extract_points(
+    grain_bill: Optional[Sequence[Fermentable]],
+) -> Tuple[float, float, bool]:
+    """``(grain points, kettle points, known)`` of a grain bill, in points x L.
+
+    :func:`bill_points`, with ``known`` also False when nothing is mashed: an
+    efficiency is a share of the grain's points, so a bill without grain has
+    none -- leaving an unknown row out would inflate any figure divided by the
+    total.
+    """
+    grain_points, kettle_points, known = bill_points(grain_bill)
     if grain_points <= 0:
         known = False
     return grain_points, kettle_points, known
@@ -794,6 +812,44 @@ def kettle_sugar_share(
         return None
     planned_points = grain_points * planned_efficiency_pct / 100.0 + kettle_points
     return round(kettle_points / planned_points, 4)
+
+
+def estimated_og(
+    grain_bill: Optional[Sequence[Fermentable]],
+    batch_size_l: Optional[float],
+    efficiency_pct: Optional[float],
+) -> Optional[float]:
+    """The OG a grain bill should give in ``batch_size_l`` at a brewhouse efficiency.
+
+    The brewhouse efficiency formula of :func:`efficiencies` solved for the
+    OG, with the same extract maths (:func:`bill_points`)::
+
+        OG points = (grain points x efficiency + kettle points) / batch L
+
+    Mashed rows count at the efficiency; kettle sugar and extract dissolve
+    completely and count at 100 %. Fermentables added after the boil are left
+    out, as everywhere in this module. ``batch_size_l`` is the volume into the
+    fermenter -- BeerXML's ``BATCH_SIZE`` and Brewfather's ``batchSize`` --
+    which is the volume a brewhouse efficiency is measured at.
+
+    Worked through: 5 kg of pale malt at 1.037 (37 ppg) in 20 L at 75 % is
+    5 x 37 x 8.3454 x 0.75 / 20 = 57.9 points, an OG of 1.058.
+
+    None, never a guess, when a row's amount or strength is unknown (leaving it
+    out would understate the OG), when the bill gives nothing, or when the
+    volume or the efficiency is missing or impossible.
+    """
+    if batch_size_l is None or batch_size_l <= 0:
+        return None
+    if efficiency_pct is None or not 0 < efficiency_pct <= 100:
+        return None
+    grain_points, kettle_points, known = bill_points(grain_bill)
+    if not known:
+        return None
+    points = grain_points * efficiency_pct / 100.0 + kettle_points
+    if points <= 0:
+        return None
+    return 1.0 + points / batch_size_l / 1000.0
 
 
 def planned_og_basis(

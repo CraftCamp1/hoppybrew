@@ -219,8 +219,10 @@ describe('#416: the two boxes that threw input away', () => {
       'batch_size',
       'boil_time',
       'efficiency',
+      'fg',
       'name',
       'notes',
+      'og',
       'style_id',
       'type',
     ])

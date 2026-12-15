@@ -80,3 +80,18 @@ export function srmToEbcOrNull(srm: number | null | undefined): number | null {
 export function storedColourToEbc(stored: number | null | undefined): number | null {
   return srmToEbcOrNull(stored)
 }
+
+/**
+ * A stored colour (SRM: a fermentable's `color`, a recipe's `est_color`) on
+ * the scale the brewer reads, `'ebc'` or `'srm'` (the Settings colour unit,
+ * `useColourUnit`). `null` in, `null` out. The recipe page, the recipe list
+ * and the ingredient dialog all show colour through this, so a brewer who
+ * picked SRM never sees an EBC figure there.
+ */
+export function storedColourIn(
+  stored: number | null | undefined,
+  unit: 'ebc' | 'srm'
+): number | null {
+  if (typeof stored !== 'number' || !Number.isFinite(stored)) return null
+  return unit === 'srm' ? stored : srmToEbc(stored)
+}

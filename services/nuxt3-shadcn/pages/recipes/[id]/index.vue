@@ -78,8 +78,8 @@ const {
 // Adding, editing and removing ingredients (useRecipeIngredientEditor). Offered
 // while a writer edits an ordinary recipe -- never to a viewer, never on a
 // brewed snapshot (`isEditMode` is false for both). Each change is saved at
-// once and the recipe re-read, so the IBU and colour the server recomputes
-// show straight away.
+// once and the recipe re-read, so the estimated OG, FG and ABV, the IBU and
+// the colour the server recomputes show straight away.
 const confirmDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
 const ingredientsEditable = computed(() => isEditMode.value && canWrite.value)
 const hasIngredients = computed(() => {
@@ -231,8 +231,14 @@ useHead({
         </Button>
       </div>
       <p v-if="ingredientsEditable" class="text-sm text-muted-foreground" data-testid="ingredients-edit-note">
-        Ingredient changes are saved as you make them; the IBU and colour are worked out again from them.
-        <template v-if="!recipe.og">This recipe has no OG, so its IBU cannot be worked out.</template>
+        Ingredient changes are saved as you make them; the estimated OG, FG and ABV, the IBU and the colour are
+        worked out again from them.
+        <template v-if="!recipe.efficiency && !recipe.equipment?.brewhouse_efficiency">
+          No efficiency is set, so the OG is estimated at 75%.
+        </template>
+        <template v-if="!recipe.og && !recipe.est_og">
+          The OG is estimated once there are malts with a yield or potential; until then the hops have no IBU.
+        </template>
       </p>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Fermentables -->

@@ -174,8 +174,15 @@ export const useRecipes = () => {
   /**
    * Partial update existing recipe (preserves ingredients)
    * Use this for updating metadata like name, notes, etc.
+   *
+   * A box's text may ride along where a number belongs (the recipe page's OG
+   * and FG, `gravityBoxValue`): the server's 422 then names the field, rather
+   * than a NaN becoming `null` in the JSON and quietly unsetting it.
    */
-  async function update(id: string, recipeData: Partial<Recipe>) {
+  async function update(
+    id: string,
+    recipeData: Partial<Recipe> | Partial<Record<keyof Recipe, unknown>>
+  ) {
     loading.value = true
     error.value = null
 

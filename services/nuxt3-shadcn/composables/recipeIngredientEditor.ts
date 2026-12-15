@@ -13,7 +13,7 @@
  * a 422) and lays the form over it -- an imported hop keeps its origin, notes and
  * stock link when its amount is changed here.
  */
-import { ebcToSrm, lovibondToSrm, srmToEbc, STORED_MALT_COLOUR_UNIT } from '@/lib/colour'
+import { ebcToSrm, lovibondToSrm, storedColourIn, STORED_MALT_COLOUR_UNIT } from '@/lib/colour'
 import type { ColorUnit } from '@/composables/userPreferences/options'
 import type { RecipeIngredientKind } from '@/composables/useRecipes'
 import { pickWriteFields, type WriteSchemaName } from '@/composables/writePayload'
@@ -139,7 +139,7 @@ export function colourForForm(stored: unknown, unit: ColorUnit): string {
   if (stored === null || stored === undefined || stored === '') return ''
   const srm = Number(stored)
   if (!Number.isFinite(srm)) return String(stored)
-  return numberText(unit === 'ebc' ? srmToEbc(srm) : srm, 1)
+  return numberText(storedColourIn(srm, unit), 1)
 }
 
 /**

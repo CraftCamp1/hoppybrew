@@ -86,7 +86,7 @@
               </span>
               <span v-if="fermentable.color" class="flex items-center gap-1">
                 <Icon name="lucide:palette" class="w-3 h-3" />
-                {{ Math.round(maltEbc(fermentable.color) ?? 0) }} EBC
+                {{ Math.round(storedColourIn(fermentable.color, colourUnit) ?? 0) }} {{ colourUnitLabel(colourUnit) }}
               </span>
             </div>
           </div>
@@ -135,8 +135,10 @@
 <script setup lang="ts">
 import type { RecipeFermentable as Fermentable } from '~/types/recipe'
 import type { LinkedStockItem } from '~/types/inventory'
-// `color` is stored in SRM; it is shown, and swatched, in EBC (#427).
-import { storedColourToEbc as maltEbc } from '@/lib/colour'
+// `color` is stored in SRM; it is swatched in EBC (#427) and shown in the
+// brewer's EBC/SRM setting.
+import { storedColourIn, storedColourToEbc as maltEbc } from '@/lib/colour'
+import { colourUnitLabel, useColourUnit } from '@/composables/useColourUnit'
 
 interface Props {
   fermentables: Fermentable[]
@@ -151,6 +153,8 @@ const props = withDefaults(defineProps<Props>(), {
   editable: false,
   linkedItems: () => new Map()
 })
+
+const colourUnit = useColourUnit()
 
 const emit = defineEmits<{
   (e: 'link', fermentableId: number, stockItemId: number): void

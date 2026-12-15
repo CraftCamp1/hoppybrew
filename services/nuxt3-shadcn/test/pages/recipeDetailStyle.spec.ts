@@ -262,6 +262,8 @@ describe('the recipe detail Style box', () => {
       'batch_size',
       'boil_time',
       'efficiency',
+      'og',
+      'fg',
       'notes',
     ]
     expect(Object.keys(patchBody(recorded)).sort()).toEqual([...DECLARED].sort())

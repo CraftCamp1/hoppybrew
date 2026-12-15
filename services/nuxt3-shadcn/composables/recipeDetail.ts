@@ -6,6 +6,7 @@
  * Extracted from the page with the logic unchanged (#66). Top-level composables
  * are auto-imported, so every name here says it belongs to the recipe page.
  */
+import { gravityBoxValue } from '@/composables/recipeVitals'
 import type { BeerStyle } from '~/types/beer-style'
 import type { BrewedBatchRef, Recipe } from '~/types/recipe'
 
@@ -72,6 +73,9 @@ export interface RecipeEditForm {
   batchSizeUnit: string
   boilTime: string
   efficiency: string
+  /** The recipe's own OG and FG (SG); empty unsets them. Never the estimates. */
+  og: string
+  fg: string
   notes: string
 }
 
@@ -83,6 +87,8 @@ export const emptyRecipeEditForm = (): RecipeEditForm => ({
   batchSizeUnit: 'liters',
   boilTime: '',
   efficiency: '',
+  og: '',
+  fg: '',
   notes: '',
 })
 
@@ -94,6 +100,8 @@ export const recipeEditFormFrom = (r: Recipe): RecipeEditForm => ({
   batchSizeUnit: 'liters',
   boilTime: r.boil_time ? String(r.boil_time) : '',
   efficiency: r.efficiency ? String(r.efficiency) : '',
+  og: typeof r.og === 'number' ? String(r.og) : '',
+  fg: typeof r.fg === 'number' ? String(r.fg) : '',
   notes: r.notes || '',
 })
 
@@ -107,7 +115,10 @@ export const recipeEditStyleId = (r: Recipe): string =>
  * Every key here is declared on `RecipePatch`, which now refuses an
  * undeclared one with a 422 instead of dropping it (#413). `style` used to be
  * in this list and was dropped on every save; it is `style_id` now. An empty
- * style is sent as null, which clears it; an empty number is left out.
+ * style is sent as null, which clears it; an empty number is left out --
+ * except the OG and FG, where an empty box is sent as null and unsets the
+ * figure (`Gravity` refuses 0 with a 422, so there is no "0" for empty), and
+ * the server's estimate is shown in its place.
  */
 export const recipeEditPatch = (form: RecipeEditForm, styleId: string) => ({
   name: form.name,
@@ -116,6 +127,8 @@ export const recipeEditPatch = (form: RecipeEditForm, styleId: string) => ({
   batch_size: form.batchSize ? Number(form.batchSize) : undefined,
   boil_time: form.boilTime ? Number(form.boilTime) : undefined,
   efficiency: form.efficiency ? Number(form.efficiency) : undefined,
+  og: gravityBoxValue(form.og),
+  fg: gravityBoxValue(form.fg),
   notes: form.notes,
 })
 
