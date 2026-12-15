@@ -149,6 +149,25 @@ def test_public_allowlist_excludes_docs_in_production():
     # ...and only under /api: the root mount of the router is gone (#378).
     assert "/auth/token" not in prod
 
+    # Outside production the docs need a sign-in by default (2.1.0) and are
+    # public only with API_DOCS=public.
     dev = _build_public_auth_paths(False)
-    assert "/docs" in dev
-    assert "/openapi.json" in dev
+    assert "/docs" not in dev
+    assert "/openapi.json" not in dev
+    public = _build_public_auth_paths(False, "public")
+    assert "/docs" in public
+    assert "/openapi.json" in public
+
+
+def test_api_docs_off_disables_them_outside_production():
+    assert _docs_config(False, "off") == {
+        "docs_url": None, "redoc_url": None, "openapi_url": None
+    }
+    assert _docs_config(False, "signed-in")["openapi_url"] == "/openapi.json"
+    assert _docs_config(True, "public")["openapi_url"] is None
+
+
+def test_api_docs_rejects_an_unknown_value(monkeypatch):
+    monkeypatch.setenv("API_DOCS", "everyone")
+    with pytest.raises(ValueError, match="API_DOCS"):
+        config.Settings()

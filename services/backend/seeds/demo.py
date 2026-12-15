@@ -2,8 +2,12 @@
 
 ``python -m seeds demo`` fills a database with it; ``python -m seeds demo
 --remove`` deletes exactly what it made. With ``HOPPYBREW_DEMO_DATA=true`` the
-app also seeds it on startup when the database has no recipes at all. Off by
-default: an install that never set the variable never gets a demo row.
+app also seeds it on startup when the database has no recipes at all, and
+only once per database: seeding records a marker in the database
+(``modules/install_state.DEMO_SEEDED``) that ``--remove`` leaves in place, so
+a restart after removing the demo does not bring it back, with or without
+the variable. Off by default: an install that never set the variable never
+gets a demo row.
 
 What it makes (every name is made up; the shop is on example.com):
 
@@ -27,7 +31,7 @@ What it makes (every name is made up; the shop is on example.com):
 How a demo row is recognised (what ``--remove`` deletes): a ``[Demo] `` name
 prefix on recipes, batches, profiles, devices and stock items; the guideline
 source ``DEMO``; the shop by its ``shop.example.com`` address; the two demo
-usernames. Nothing else is touched.
+usernames. Nothing else is touched (the seeded-once marker stays, on purpose).
 """
 
 from __future__ import annotations
@@ -47,6 +51,7 @@ from sqlalchemy.orm import Session
 
 import Database.Models as models
 from Database.Models.users import UserRole
+from modules import install_state
 
 DEMO_PREFIX = "[Demo] "
 DEMO_FLAG_ENV = "HOPPYBREW_DEMO_DATA"
@@ -124,11 +129,30 @@ def demo_flag_on() -> bool:
 def seed_on_first_boot(db: Session, logger=None) -> Optional[Dict[str, int]]:
     """Startup hook: seed when ``HOPPYBREW_DEMO_DATA`` is on and there are no recipes.
 
-    Returns what was made, or None when nothing was done. The passwords of the
-    demo users are written to stderr (the container output), never to the log
-    file the Activity Log shows.
+    At most once per database: once the demo has been seeded here (the
+    install-state marker), a later start does nothing, even after
+    ``--remove`` emptied the database again. Returns what was made, or None
+    when nothing was done. The passwords of the demo users are written to
+    stderr (the container output), never to the log file the Activity Log
+    shows.
     """
     if not demo_flag_on():
+        return None
+    if install_state.get_marker(db, install_state.DEMO_SEEDED) is None and demo_present(db):
+        # Seeded before the marker existed (2.0.0) and still there: record it
+        # now, so removing it later does not bring it back on the next start.
+        install_state.set_marker(db, install_state.DEMO_SEEDED)
+        db.commit()
+    seeded_at = install_state.get_marker(db, install_state.DEMO_SEEDED)
+    if seeded_at is not None:
+        if logger:
+            logger.info(
+                "%s is set, but the demo data was already seeded on this database "
+                "(%s); it is seeded only once. You can set %s=false.",
+                DEMO_FLAG_ENV,
+                seeded_at,
+                DEMO_FLAG_ENV,
+            )
         return None
     if db.query(models.Recipes.id).first() is not None:
         if logger:
@@ -182,6 +206,9 @@ def seed_demo(
     shop, products = _seed_shop(db, now)
     orders = _seed_orders(db, shop, today)
     stock = _seed_stock(db, shop, now)
+    # Seeded once: the startup hook never seeds this database again, even
+    # after --remove, which keeps this marker (modules/install_state.py).
+    install_state.set_marker(db, install_state.DEMO_SEEDED)
     db.commit()
     return {
         "users": len(users),

@@ -14,11 +14,15 @@
  * 4. **Key figures** -- year to date, next ready, hitting the plan, stock;
  * 5. **System health** -- sensors, phone alerts, version.
  *
+ * A new install (no batch yet, a few recipes at most) gets a **Getting
+ * started** card above all of it, for a brewer or an admin until they hide it
+ * (`lib/gettingStarted.ts`), and is welcomed rather than welcomed back.
+ *
  * Ongoing batches only (the owner's rule): complete and archived batches stay
  * on the Batches page. One request, `GET /dashboard/summary`, refreshed every
  * five minutes -- the iSpindels report every fifteen.
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   Card,
   CardContent,
@@ -33,6 +37,12 @@ import UpcomingStrip from '@/components/dashboard/UpcomingStrip.vue'
 import PipelineBoard from '@/components/dashboard/PipelineBoard.vue'
 import KeyFigures from '@/components/dashboard/KeyFigures.vue'
 import SystemHealthFooter from '@/components/dashboard/SystemHealthFooter.vue'
+import GettingStartedCard from '@/components/dashboard/GettingStartedCard.vue'
+import {
+  dismissGettingStarted,
+  isGettingStartedDismissed,
+  isNewInstall,
+} from '@/lib/gettingStarted'
 import {
   useDashboardSummary,
   type DashboardSummary,
@@ -72,6 +82,36 @@ const isEmptyInstall = computed(
     !!summary.value &&
     summary.value.counts.recipes === 0 &&
     summary.value.counts.batches === 0
+)
+
+// The Getting started card: writers only (a viewer can do none of its steps),
+// on a new install, until hidden. Hidden is kept per account in this browser.
+const { user, loaded: userLoaded, readOnly, load: loadCurrentUser } = useCurrentUser()
+const newInstall = computed(() => isNewInstall(summary.value?.counts))
+const account = computed(() => user.value?.id ?? null)
+const gettingStartedHidden = ref(false)
+watch(
+  account,
+  (id) => {
+    gettingStartedHidden.value = isGettingStartedDismissed(id)
+  },
+  { immediate: true }
+)
+const showGettingStarted = computed(
+  () => newInstall.value && userLoaded.value && !readOnly.value && !gettingStartedHidden.value
+)
+// The Brewfather prompt is step 3 of the card; on its own only once the card
+// is hidden, and only for someone who can import.
+const showBrewfatherPrompt = computed(
+  () => isEmptyInstall.value && userLoaded.value && !readOnly.value && !showGettingStarted.value
+)
+function hideGettingStarted() {
+  dismissGettingStarted(account.value)
+  gettingStartedHidden.value = true
+}
+
+const welcome = computed(() =>
+  newInstall.value ? 'Welcome to HoppyBrew!' : 'Welcome back to HoppyBrew!'
 )
 
 const updatedAt = computed(() =>
@@ -115,6 +155,8 @@ async function load(initial = false) {
 }
 
 onMounted(() => {
+  // Cached after the route guard's first call; the card waits for it.
+  loadCurrentUser()
   load(true)
   timer = setInterval(() => load(false), REFRESH_MS)
 })
@@ -129,7 +171,14 @@ onBeforeUnmount(() => {
     <!-- Header -->
     <header class="flex flex-col gap-4 sm:flex-row sm:items-start justify-between">
       <div class="grow">
-        <p class="text-ha-sm text-muted-foreground">Welcome back to HoppyBrew!</p>
+        <!-- Invisible, not absent, until the summary says which: no jump. -->
+        <p
+          class="text-ha-sm text-muted-foreground"
+          :class="{ invisible: !summary }"
+          data-testid="dashboard-welcome"
+        >
+          {{ welcome }}
+        </p>
         <h1 class="text-ha-2xl font-bold">Brewery control room</h1>
       </div>
       <div v-if="summary" class="flex items-center gap-2 text-xs text-muted-foreground">
@@ -174,7 +223,9 @@ onBeforeUnmount(() => {
 
     <!-- Main Content -->
     <main v-else-if="summary" class="grid w-full gap-ha-md">
-      <Card v-if="isEmptyInstall" class="border-primary/30 bg-primary/5">
+      <GettingStartedCard v-if="showGettingStarted" @dismiss="hideGettingStarted" />
+
+      <Card v-if="showBrewfatherPrompt" class="border-primary/30 bg-primary/5">
         <CardHeader>
           <CardTitle>Import Existing Brewfather Data</CardTitle>
           <CardDescription>

@@ -8,7 +8,9 @@
  * - The pipeline lists what it is given, by phase, with litres.
  * - Figures with nothing behind them say "no data yet", never 0, and averages
  *   state their sample size.
- * - An empty install gets the Brewfather import prompt; a full one does not.
+ * - A new install gets the Getting started card (writers only, until hidden)
+ *   and "Welcome" instead of "Welcome back"; once the card is hidden an empty
+ *   install still gets the Brewfather import prompt; a full one gets neither.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -21,6 +23,9 @@ import Sparkline from '@/components/dashboard/Sparkline.vue'
 import SystemHealthFooter from '@/components/dashboard/SystemHealthFooter.vue'
 import UpcomingStrip from '@/components/dashboard/UpcomingStrip.vue'
 import Dashboard from '@/pages/dashboard.vue'
+import GettingStartedCard from '@/components/dashboard/GettingStartedCard.vue'
+import { GETTING_STARTED_DISMISSED_KEY, isNewInstall } from '@/lib/gettingStarted'
+import { specGlobals } from '../utils/specGlobals'
 import type {
   DashboardFigures,
   DashboardSummary,
@@ -329,6 +334,9 @@ describe('the page', () => {
   let originalFetch: typeof fetch
   beforeEach(() => {
     originalFetch = window.fetch
+    // A fresh identity and a fresh browser for every test.
+    specGlobals.clearNuxtState?.()
+    localStorage.clear()
     ;(globalThis as any).definePageMeta = () => undefined
     ;(globalThis as any).useApiConfig = () => ({ buildUrl: (p: string) => `/api${p}` })
   })
@@ -337,14 +345,25 @@ describe('the page', () => {
     vi.restoreAllMocks()
   })
 
-  const mountWith = async (summary: DashboardSummary) => {
-    window.fetch = vi.fn(async () =>
-      new Response(JSON.stringify(summary), { status: 200, headers: { 'content-type': 'application/json' } })
+  const json = (body: unknown) =>
+    new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+  const account = (role: 'admin' | 'brewer' | 'viewer', id = 1) => ({
+    id, username: role, email: `${role}@example.com`, full_name: role, role,
+    is_active: true, is_verified: true, created_at: '2026-12-01T00:00:00Z',
+  })
+
+  const mountWith = async (
+    summary: DashboardSummary,
+    who: ReturnType<typeof account> = account('admin')
+  ) => {
+    window.fetch = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes('/auth/me') ? json(who) : json(summary)
     ) as unknown as typeof fetch
     const wrapper = mount(Dashboard, { global })
     await flushPromises()
     return wrapper
   }
+  const newInstall = () => base({ counts: { recipes: 0, batches: 0 } })
 
   it('leaves out "Needs attention" and the vessels when there are none', async () => {
     const wrapper = await mountWith(base())
@@ -354,10 +373,96 @@ describe('the page', () => {
     wrapper.unmount()
   })
 
-  it('offers the Brewfather import only on an empty install', async () => {
-    const wrapper = await mountWith(base({ counts: { recipes: 0, batches: 0 } }))
+  it('offers the Brewfather import on an empty install once Getting started is hidden', async () => {
+    localStorage.setItem(`${GETTING_STARTED_DISMISSED_KEY}:1`, '1')
+    const wrapper = await mountWith(newInstall())
+    expect(wrapper.find('[data-testid="getting-started"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('Import Existing Brewfather Data')
     wrapper.unmount()
+  })
+
+  describe('Getting started', () => {
+    it('shows on a new install for an admin, with the four steps as links', async () => {
+      const wrapper = await mountWith(newInstall())
+      const card = wrapper.find('[data-testid="getting-started"]')
+      expect(card.exists()).toBe(true)
+      expect(card.findAll('[data-testid="getting-started-step"]')).toHaveLength(4)
+      expect(linkTargets(card)).toEqual([
+        '/account',
+        '/profiles/equipment',
+        '/recipes',
+        '/imports/brewfather',
+        '/ImportXML',
+        '/batches/newBatch',
+        '/beer-styles',
+      ])
+      expect(card.find('a[href*="#try-it-with-demo-data"]').exists()).toBe(true)
+      // Words between the links keep their spaces.
+      expect(card.text()).toContain('Create a recipe, or import yours from Brewfather or BeerXML.')
+      // Step 3 carries the import, so the separate prompt is not shown too.
+      expect(wrapper.text()).not.toContain('Import Existing Brewfather Data')
+      expect(wrapper.get('[data-testid="dashboard-welcome"]').text()).toBe('Welcome to HoppyBrew!')
+      wrapper.unmount()
+    })
+
+    it('shows for a brewer with a couple of recipes and no batch yet', async () => {
+      const wrapper = await mountWith(base({ counts: { recipes: 2, batches: 0 } }), account('brewer', 7))
+      expect(wrapper.find('[data-testid="getting-started"]').exists()).toBe(true)
+      wrapper.unmount()
+    })
+
+    it('hides after dismiss, and stays hidden for that account after a reload', async () => {
+      const wrapper = await mountWith(newInstall())
+      await wrapper.get('[data-testid="getting-started-dismiss"]').trigger('click')
+      expect(wrapper.find('[data-testid="getting-started"]').exists()).toBe(false)
+      expect(localStorage.getItem(`${GETTING_STARTED_DISMISSED_KEY}:1`)).toBe('1')
+      wrapper.unmount()
+
+      specGlobals.clearNuxtState?.()
+      const again = await mountWith(newInstall())
+      expect(again.find('[data-testid="getting-started"]').exists()).toBe(false)
+      again.unmount()
+
+      // Another account in the same browser still gets it.
+      specGlobals.clearNuxtState?.()
+      const other = await mountWith(newInstall(), account('brewer', 2))
+      expect(other.find('[data-testid="getting-started"]').exists()).toBe(true)
+      other.unmount()
+    })
+
+    it('is hidden for a viewer, who gets no import prompt either', async () => {
+      const wrapper = await mountWith(newInstall(), account('viewer', 3))
+      expect(wrapper.find('[data-testid="getting-started"]').exists()).toBe(false)
+      expect(wrapper.text()).not.toContain('Import Existing Brewfather Data')
+      // A viewer on a new install is still welcomed, not welcomed back.
+      expect(wrapper.get('[data-testid="dashboard-welcome"]').text()).toBe('Welcome to HoppyBrew!')
+      wrapper.unmount()
+    })
+
+    it('is gone once the install is not new: a batch, or enough recipes', async () => {
+      for (const counts of [{ recipes: 1, batches: 1 }, { recipes: 5, batches: 0 }]) {
+        specGlobals.clearNuxtState?.()
+        const wrapper = await mountWith(base({ counts }))
+        expect(wrapper.find('[data-testid="getting-started"]').exists()).toBe(false)
+        expect(wrapper.get('[data-testid="dashboard-welcome"]').text()).toBe('Welcome back to HoppyBrew!')
+        wrapper.unmount()
+      }
+    })
+
+    it('defines a new install as no batches and fewer than five recipes', () => {
+      expect(isNewInstall({ recipes: 0, batches: 0 })).toBe(true)
+      expect(isNewInstall({ recipes: 4, batches: 0 })).toBe(true)
+      expect(isNewInstall({ recipes: 5, batches: 0 })).toBe(false)
+      expect(isNewInstall({ recipes: 0, batches: 1 })).toBe(false)
+      expect(isNewInstall(null)).toBe(false)
+    })
+
+    it('emits dismiss from its Hide button', async () => {
+      const card = mount(GettingStartedCard, { global })
+      await card.get('[data-testid="getting-started-dismiss"]').trigger('click')
+      expect(card.emitted('dismiss')).toHaveLength(1)
+      card.unmount()
+    })
   })
 
   it('a failed refresh keeps the last good summary on screen', async () => {

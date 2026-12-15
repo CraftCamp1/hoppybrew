@@ -74,9 +74,12 @@ or a NAS.
 
    ```bash
    mkdir hoppybrew && cd hoppybrew
-   curl -O https://raw.githubusercontent.com/hoppybrew/hoppybrew/main/docker-compose.example.yml
-   curl -o .env https://raw.githubusercontent.com/hoppybrew/hoppybrew/main/.env.example
+   curl -fsSLO https://raw.githubusercontent.com/hoppybrew/hoppybrew/main/docker-compose.example.yml
+   curl -fsSL -o .env https://raw.githubusercontent.com/hoppybrew/hoppybrew/main/.env.example
    ```
+
+   `-f` makes `curl` stop with an error if a download fails, instead of
+   saving the error page as the file.
 
 2. Open `.env` and fill in the two required values, `SECRET_KEY` and
    `DATABASE_PASSWORD`. Any long random string works; this prints one:
@@ -103,22 +106,43 @@ or a NAS.
    would rather choose it yourself, set `HOPPYBREW_ADMIN_PASSWORD` (at least 8
    characters) in `.env` before the first start.
 
-5. Open <http://localhost:3010/> and sign in as `admin`.
+5. Open HoppyBrew and sign in as `admin`. In a browser **on the server
+   itself**, the address is <http://localhost:3010/> (or the `HOPPYBREW_PORT`
+   you set).
 
-By default the app only listens on the machine itself (`127.0.0.1`). To reach
-it from other devices, put a reverse proxy with HTTPS in front of it, as
-[Running HoppyBrew behind a reverse proxy](docs/deployment/reverse-proxy.md)
-explains, or change the `ports:` line in the compose file as its comment
-says. HoppyBrew's own sign-in protects every page.
+   The compose file publishes the port on `127.0.0.1` only, so that address
+   does not work from another computer or a phone yet. To reach HoppyBrew
+   from other devices, either:
+
+   - put a reverse proxy with HTTPS in front of it, as
+     [Running HoppyBrew behind a reverse proxy](docs/deployment/reverse-proxy.md)
+     explains; or
+   - change the `ports:` line in `docker-compose.example.yml` to
+     `"${HOPPYBREW_PORT:-3010}:8000"`, as the comment above it says, run
+     `docker compose -f docker-compose.example.yml up -d` again, and open
+     `http://<server address>:3010/`.
+
+   HoppyBrew's own sign-in protects every page either way. To look before you
+   open the port, an SSH tunnel works too: `ssh -L 3010:localhost:3010
+   <you>@<server>`, then open <http://localhost:3010/> on your own computer.
 
 ### First steps in the app
+
+While the install is new (no batch yet and fewer than five recipes), the
+dashboard shows a brewer or an admin a **Getting started** card with these
+steps, until they hide it.
 
 - Change the admin password under **My Account**.
 - Under **Users**, add an account for yourself (role brewer) and for anyone who
   should only look (role viewer).
 - Add your equipment under **Profiles > Equipment**, so recipes use your
   volumes and efficiency.
-- Create a recipe, or import your recipes from Brewfather or BeerXML (see
+- Load the beer styles: on the empty **Beer Styles** page, click **Load
+  styles** (this needs an internet connection).
+- A new install starts with a library of common ingredients (malts, hops,
+  yeasts and more) to build your recipes from.
+- Create a recipe and add its ingredients on the recipe's own page, or import
+  your recipes from Brewfather or BeerXML (see
   [Optional integrations](#optional-integrations)).
 - Start a batch from the recipe and follow it through brew day.
 
@@ -130,6 +154,10 @@ recipes, six batches (one in each phase), a fermenting batch with iSpindel
 readings, an example shop with products and orders, and some stock. It also
 creates the users `demo-brewer` and `demo-viewer`, whose passwords are printed
 once in the log, like the admin's.
+
+The demo is seeded **once** per database. Later starts never add it again,
+also not after you have removed it, so once it is in you can set
+`HOPPYBREW_DEMO_DATA` back to `false` (leaving it on does no harm).
 
 All demo names start with `[Demo]`. To remove the demo data and keep anything
 you added yourself:
@@ -150,7 +178,7 @@ description and its default. Most people only need these:
 | `HOPPYBREW_TAG` | The release to run. Leave it unset for the version the compose file came with. |
 | `HOPPYBREW_PORT` | Port on the host, default `3010`. |
 | `HOPPYBREW_ADMIN_PASSWORD` | Choose the first admin's password (at least 8 characters) instead of getting a random one. Only used on the very first start. |
-| `HOPPYBREW_DEMO_DATA` | `true` adds the demo brewery to an empty database. |
+| `HOPPYBREW_DEMO_DATA` | `true` adds the demo brewery to an empty database, once. |
 | `LOG_LEVEL` | `INFO` by default; `DEBUG` when you are chasing a problem. |
 
 Uploaded pictures and attachments are kept in the `uploads` volume, and the
@@ -200,6 +228,10 @@ source.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to propose a change.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) applies to everyone taking part.
 
+The interactive API docs are at `/docs` on your HoppyBrew address. Sign in to
+the app in the same browser first; `API_DOCS` in [`.env.example`](.env.example)
+makes them public or turns them off.
+
 Questions and bug reports go to the
 [issue tracker](https://github.com/hoppybrew/hoppybrew/issues); see
 [SUPPORT.md](SUPPORT.md) first.
@@ -222,6 +254,10 @@ Third-party components keep their own licences; see [NOTICE](NOTICE). Each
 GitHub Release lists every dependency in CycloneDX SBOMs.
 
 ## Support
+
+HoppyBrew is maintained in spare time; issues are usually looked at about once
+a week, often at the weekend. Bugs with clear steps to reproduce come first.
+See [SUPPORT.md](SUPPORT.md) for where to ask.
 
 HoppyBrew is free and keeps your brewing data on your own server. Donations
 help keep it maintained.

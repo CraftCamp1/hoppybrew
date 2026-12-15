@@ -48,7 +48,7 @@ Settings worth changing for an exposed install:
 | Setting | Value | Why |
 |---|---|---|
 | `AUTH_COOKIE_SECURE` | `true` | The session cookie is only ever sent over HTTPS. The default `auto` decides per sign-in from the page's address, which is right while you still use plain HTTP on the LAN. |
-| `PRODUCTION` | `true` | Turns off `/docs`, `/redoc` and `/openapi.json`, which are otherwise readable without signing in. |
+| `PRODUCTION` | `true` | Turns off `/docs`, `/redoc` and `/openapi.json` completely. Without it they are only readable after signing in (`API_DOCS=signed-in`, the default since 2.1.0). |
 | `CORS_ORIGINS` | leave unset | The browser calls the API on the page's own address, so no cross-origin access is needed. Never use `*`. |
 
 ## Caddy
@@ -214,9 +214,9 @@ private, and rotate them.
 
 ```sh
 curl -sI https://hoppybrew.example.com/ | grep -iE 'strict-transport|x-frame|x-content-type'
-curl -s https://hoppybrew.example.com/health
+curl -fsS https://hoppybrew.example.com/health
 # Must be 401: the API needs a sign-in.
 curl -s -o /dev/null -w '%{http_code}\n' https://hoppybrew.example.com/api/recipes
-# Must be 404 once PRODUCTION=true.
+# Must be 404 once PRODUCTION=true (401 without it: the docs need a sign-in).
 curl -s -o /dev/null -w '%{http_code}\n' https://hoppybrew.example.com/openapi.json
 ```

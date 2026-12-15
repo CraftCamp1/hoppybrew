@@ -41,7 +41,8 @@ yarn dev
 Access the application:
 - Whole app, API included: http://localhost:3010/
 - Health check: http://localhost:3010/health
-- API docs (non-production only): http://localhost:3010/docs
+- API docs: http://localhost:3010/docs (sign in to the app in the same browser
+  first; `API_DOCS` in `.env.example` makes them public or turns them off)
 - Frontend dev server, when running: http://localhost:3000
 
 ---

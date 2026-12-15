@@ -25,6 +25,9 @@ logger = get_logger(__name__)
 
 # The built-in placeholder secret. Public in the repo, so it must never sign
 # real tokens — startup fails fast if it's still in use with auth enabled (#214).
+#: Values of API_DOCS: who may read /docs, /redoc and /openapi.json.
+API_DOCS_MODES = ("signed-in", "public", "off")
+
 DEFAULT_SECRET_KEY = "dev-secret-key-change-in-production-must-be-32-chars-minimum"
 
 
@@ -296,9 +299,18 @@ class Settings:
         # The file logger_config writes to and the Activity Log reads (#236).
         self.LOG_FILE: str = os.getenv("LOG_FILE", DEFAULT_LOG_FILE)
 
-        # Production Security
+        # Production Security. PRODUCTION=true turns the API docs off
+        # (whatever API_DOCS says). The session cookie's Secure flag
+        # (AUTH_COOKIE_SECURE) and HSTS (HSTS_MAX_AGE) have their own settings
+        # and do not read it.
         self.PRODUCTION: bool = os.getenv(
             "PRODUCTION", "false").lower() == "true"
+        # The interactive API docs (/docs, /redoc, /openapi.json):
+        # "signed-in" (default) serves them to a signed-in browser only,
+        # "public" to anybody who can reach the app (the behaviour before
+        # 2.1.0), "off" not at all. Signed-in rather than off by default, so a
+        # developer or an integrator can still read them in their own install.
+        self.API_DOCS: str = os.getenv("API_DOCS", "signed-in").strip().lower()
         # SSL_REDIRECT, SMTP_*, HOMEBREWING_API_KEY, WEATHER_API_KEY and
         # BACKUP_* were read here and never used by anything; they are gone so
         # .env.example documents only knobs that do something (release phase 3).
@@ -350,6 +362,11 @@ class Settings:
                 "any website could use a signed-in visitor's session. List the "
                 "origins instead (the app itself is same-origin and needs none)."
             )
+        if self.API_DOCS not in API_DOCS_MODES:
+            raise ValueError(
+                "API_DOCS must be signed-in, public or off, not "
+                f"{self.API_DOCS!r}."
+            )
         if self.AUTH_COOKIE_SECURE not in ("auto", "true", "false"):
             raise ValueError(
                 "AUTH_COOKIE_SECURE must be auto, true or false, not "
@@ -389,6 +406,11 @@ class Settings:
             f"postgresql+psycopg://{user}:{password}"
             f"@{self.DATABASE_HOST}:{self.DATABASE_PORT}/{self.DATABASE_NAME}"
         )
+
+    @property
+    def api_docs_mode(self) -> str:
+        """``off``, ``signed-in`` or ``public``: API_DOCS, with PRODUCTION forcing off."""
+        return "off" if self.PRODUCTION else self.API_DOCS
 
     @property
     def is_production(self) -> bool:

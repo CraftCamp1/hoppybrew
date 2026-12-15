@@ -9,8 +9,10 @@
 #   docker compose -f docker-compose.example.yml up -d
 #   docker compose -f docker-compose.example.yml logs app   # the first-run
 #                               # admin password, if you did not set one
-#   curl -s localhost:3010/health
-#   open http://localhost:3010/   (sign in as HOPPYBREW_ADMIN_USERNAME, default admin)
+#   curl -fsS localhost:3010/health
+#   open http://localhost:3010/   (in a browser on this machine; sign in as
+#                               # HOPPYBREW_ADMIN_USERNAME, default admin. From
+#                               # other devices: see the ports: comment below)
 #
 # docker-compose.yml next to this file is the one to use when you work on the
 # code: it builds the image from source instead of pulling it.
@@ -29,9 +31,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # Loopback only by default: put a reverse proxy (with TLS) in front of it.
-    # To reach it from other machines on your network, change this to
-    # "${HOPPYBREW_PORT:-3010}:8000" - the app's own sign-in then guards it.
+    # Loopback only by default: http://localhost:3010/ works in a browser on
+    # this machine and nowhere else. To reach it from other devices, put a
+    # reverse proxy (with TLS) in front of it, or change this to
+    # "${HOPPYBREW_PORT:-3010}:8000" and open http://<this machine>:3010/ -
+    # the app's own sign-in then guards it.
     ports:
       - 127.0.0.1:${HOPPYBREW_PORT:-3010}:8000
     env_file:

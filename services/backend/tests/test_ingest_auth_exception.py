@@ -72,8 +72,36 @@ def test_the_production_allowlist_is_exactly_this():
     assert main._build_public_auth_paths(True) == ALWAYS_PUBLIC
 
 
-def test_the_development_allowlist_is_exactly_this_plus_docs():
-    assert main._build_public_auth_paths(False) == ALWAYS_PUBLIC | DOCS_PATHS
+def test_the_development_allowlist_is_exactly_this_by_default():
+    """2.1.0: the docs need a sign-in unless API_DOCS=public says otherwise."""
+    assert main._build_public_auth_paths(False) == ALWAYS_PUBLIC
+    assert main._build_public_auth_paths(False, "signed-in") == ALWAYS_PUBLIC
+    assert main._build_public_auth_paths(False, "off") == ALWAYS_PUBLIC
+
+
+def test_api_docs_public_adds_the_docs_and_nothing_else():
+    assert main._build_public_auth_paths(False, "public") == ALWAYS_PUBLIC | DOCS_PATHS
+    # Production wins over API_DOCS=public.
+    assert main._build_public_auth_paths(True, "public") == ALWAYS_PUBLIC
+
+
+def test_the_running_app_does_not_publish_its_docs(middleware_enforcing):
+    """The default settings: /docs and /openapi.json answer 401 to a stranger."""
+    assert config.settings.API_DOCS == "signed-in"
+    for path in sorted(DOCS_PATHS):
+        assert path not in main._PUBLIC_AUTH_PATHS
+        assert _call_middleware(path, method="GET") == 401, path
+
+
+def test_a_signed_in_browser_reads_the_docs(middleware_enforcing):
+    """The session cookie the app's own sign-in set is enough to open /docs."""
+    from auth import AUTH_COOKIE_NAME, create_access_token
+
+    token = create_access_token({"sub": "admin"})
+    for path in sorted(DOCS_PATHS):
+        assert _call_middleware(
+            path, method="GET", headers={"Cookie": f"{AUTH_COOKIE_NAME}={token}"}
+        ) == "passed", path
 
 
 def test_the_ingest_exception_is_one_path_and_no_more():

@@ -11,6 +11,11 @@ class AppSettings(Base):
     volume/weight units) — not per-user data — so a single row is sufficient and
     keeps them consistent across browsers/devices instead of living only in each
     browser's localStorage.
+
+    Row 2 is not preferences: it holds the install's own markers, such as
+    "the demo data was seeded once" (``modules/install_state.py``). No
+    endpoint serves it, so ``PUT /api/settings`` replacing row 1 cannot
+    touch it.
     """
 
     __tablename__ = "app_settings"

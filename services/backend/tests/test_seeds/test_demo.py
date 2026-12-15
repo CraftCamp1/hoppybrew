@@ -14,6 +14,7 @@ from sqlalchemy import inspect, text
 
 import Database.Models as models
 from conftest import engine
+from modules import install_state
 from seeds import demo
 from seeds.__main__ import main as seeds_main
 
@@ -102,7 +103,12 @@ def test_seed_fills_every_page_and_remove_puts_the_database_back(client, db_sess
 
     removed = demo.remove_demo(db_session)
     assert removed["recipes"] == 10 and removed["batches"] == 6
-    assert _row_counts() == before
+    # Exactly as before, except the one install-state row that remembers the
+    # demo was seeded here (it stays, so a restart does not seed it again).
+    after = _row_counts()
+    assert after.pop("app_settings") == before.pop("app_settings") + 1
+    assert after == before
+    assert install_state.get_marker(db_session, install_state.DEMO_SEEDED)
 
 
 def test_every_phase_has_a_batch_and_dates_follow_today(db_session):
@@ -284,6 +290,89 @@ def test_first_boot_never_touches_a_database_with_recipes(db_session, monkeypatc
     assert demo.seed_on_first_boot(db_session) is None
     assert db_session.query(models.Recipes).count() == 1
     assert db_session.query(models.Users).count() == 0
+
+
+def test_first_boot_seeds_once_and_a_restart_after_remove_does_not_reseed(
+    db_session, monkeypatch, capsys
+):
+    """Seed, remove, restart with the flag still on: nothing comes back."""
+    from auth import get_password_hash
+
+    monkeypatch.setenv(demo.DEMO_FLAG_ENV, "true")
+    assert demo.seed_on_first_boot(db_session)["recipes"] == 10
+    capsys.readouterr()
+
+    demo.remove_demo(db_session)
+    db_session.expire_all()
+    assert db_session.query(models.Recipes).count() == 0
+    assert db_session.query(models.Users).count() == 0
+
+    # "Restart": the same hook, on the same database, flag still true.
+    assert demo.seed_on_first_boot(db_session) is None
+    assert db_session.query(models.Recipes).count() == 0
+    assert db_session.query(models.Users).count() == 0  # no new demo logins
+    assert "demo-brewer" not in capsys.readouterr().err
+
+    # ...and again with the brewer's own (non-demo) account present.
+    db_session.add(models.Users(
+        username="brewer", email="brewer@example.com",
+        hashed_password=get_password_hash("x" * 12),
+    ))
+    db_session.commit()
+    assert demo.seed_on_first_boot(db_session) is None
+    assert db_session.query(models.Recipes).count() == 0
+
+
+def test_the_marker_is_only_set_by_seeding(db_session, monkeypatch):
+    monkeypatch.setenv(demo.DEMO_FLAG_ENV, "false")
+    assert demo.seed_on_first_boot(db_session) is None
+    assert install_state.get_marker(db_session, install_state.DEMO_SEEDED) is None
+    _seed(db_session)
+    assert install_state.get_marker(db_session, install_state.DEMO_SEEDED)
+
+
+def test_a_demo_seeded_before_the_marker_is_recorded_and_not_reseeded(db_session, monkeypatch):
+    """A 2.0.0 install with the demo still in it: the first start records it."""
+    _seed(db_session)
+    db_session.query(models.AppSettings).filter(
+        models.AppSettings.id == install_state.INSTALL_STATE_ID
+    ).delete()
+    db_session.commit()
+    monkeypatch.setenv(demo.DEMO_FLAG_ENV, "true")
+
+    assert demo.seed_on_first_boot(db_session) is None
+    assert install_state.get_marker(db_session, install_state.DEMO_SEEDED)
+    demo.remove_demo(db_session)
+    assert demo.seed_on_first_boot(db_session) is None
+    assert db_session.query(models.Recipes).count() == 0
+
+
+def test_remove_after_restart_is_still_exact(db_session, monkeypatch):
+    """--remove takes only demo rows, also when the marker blocks a reseed."""
+    own = models.Recipes(name="My own stout", version=1, type="All Grain", batch_size=20)
+    monkeypatch.setenv(demo.DEMO_FLAG_ENV, "true")
+    assert demo.seed_on_first_boot(db_session)
+    db_session.add(own)
+    db_session.commit()
+    before_remove = _row_counts()
+
+    removed = demo.remove_demo(db_session)
+    assert demo.seed_on_first_boot(db_session) is None
+    db_session.expire_all()
+    assert [r.name for r in db_session.query(models.Recipes).all()] == ["My own stout"]
+    after = _row_counts()
+    assert removed["recipes"] == 10 and removed["users"] == 2
+    assert after["app_settings"] == before_remove["app_settings"]
+    # A second --remove finds nothing.
+    assert all(count == 0 for count in demo.remove_demo(db_session).values())
+
+
+def test_the_preferences_endpoint_cannot_touch_the_marker(client, db_session):
+    _seed(db_session)
+    assert client.put("/settings", json={"currency": "EUR"}).status_code == 200
+    assert client.get("/settings").json() == {"currency": "EUR"}
+    db_session.expire_all()
+    assert install_state.get_marker(db_session, install_state.DEMO_SEEDED)
 
 
 @pytest.mark.parametrize(
