@@ -231,7 +231,7 @@ jobs:
     steps:
       - name: Wait for docker-publish.yml to push the image
         id: wait
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           VERSION: ${{ needs.validate-artifacts.outputs.version }}
           IMAGE: ${{ needs.validate-artifacts.outputs.image }}
