@@ -7,12 +7,15 @@
  */
 import { ref } from 'vue'
 import { batchSeedTaskBodies, batchSubtasksOf, replaceBatchTask } from '~/composables/batchSchedule'
+import type { ScheduleHop } from '~/composables/batchSchedule'
 import type { BatchTask, BatchTaskCreate, BatchTaskUpdate } from '~/composables/useBatches'
 
 export interface BatchTasksOptions {
   batchId: string
   /** The batch's brew date, which dates the default tasks. */
   brewDate: () => string | Date | null | undefined
+  /** The batch's hop additions: the default Dry Hop is only added for a dry hop. */
+  hops?: () => readonly ScheduleHop[] | null | undefined
   fetchTasks: (batchId: string | number) => Promise<BatchTask[]>
   createTask: (batchId: string | number, data: BatchTaskCreate) => Promise<BatchTask | null>
   updateTask: (
@@ -24,7 +27,7 @@ export interface BatchTasksOptions {
 }
 
 export function useBatchTasks(options: BatchTasksOptions) {
-  const { batchId, brewDate, fetchTasks, createTask, updateTask, deleteTask } = options
+  const { batchId, brewDate, hops, fetchTasks, createTask, updateTask, deleteTask } = options
 
   // ── Inline task list ───────────────────────────────────────────────────────────
   const tasks        = ref<BatchTask[]>([])
@@ -83,7 +86,7 @@ export function useBatchTasks(options: BatchTasksOptions) {
   async function seedDefaults() {
     seeding.value = true
     const results = await Promise.all(
-      batchSeedTaskBodies(brewDate(), tasks.value.length).map(body => createTask(batchId, body))
+      batchSeedTaskBodies(brewDate(), tasks.value.length, hops?.()).map(body => createTask(batchId, body))
     )
     tasks.value.push(...results.filter(Boolean) as BatchTask[])
     seeding.value = false

@@ -90,6 +90,7 @@ export function useBatchDetail() {
   const taskList = useBatchTasks({
     batchId,
     brewDate: () => batch.value?.brew_date,
+    hops: () => batch.value?.inventory_hops,
     fetchTasks,
     createTask,
     updateTask,

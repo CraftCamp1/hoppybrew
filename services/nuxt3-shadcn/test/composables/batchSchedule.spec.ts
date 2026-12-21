@@ -9,6 +9,7 @@ import {
   BATCH_MILESTONE_TYPES,
   BATCH_SEED_TASKS,
   batchCompletedTaskCount,
+  batchDryHopOffset,
   batchMilestoneColor,
   batchMilestoneIcon,
   batchMilestoneLabel,
@@ -77,7 +78,7 @@ describe('batchTaskOffsetDate', () => {
 
 describe('batchSeedTaskBodies', () => {
   it('is one body per default task, dated from the brew day and ordered after the existing tasks', () => {
-    const bodies = batchSeedTaskBodies('2026-12-20', 4)
+    const bodies = batchSeedTaskBodies('2026-12-20', 4, [{ use: 'Dry Hop', time: 9 }])
     expect(bodies).toHaveLength(BATCH_SEED_TASKS.length)
     expect(bodies).toHaveLength(11)
     expect(bodies[0]).toEqual({
@@ -113,7 +114,35 @@ describe('batchSeedTaskBodies', () => {
   it('leaves the dates null when the batch has no brew date', () => {
     const bodies = batchSeedTaskBodies(null, 0)
     expect(bodies.every((b) => b.scheduled_date === null)).toBe(true)
-    expect(bodies.map((b) => b.sort_order)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    expect(bodies.map((b) => b.sort_order)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+  })
+
+  it('leaves Dry Hop out when no hop addition is a dry hop', () => {
+    for (const hops of [undefined, null, [], [{ use: 'Boil', time: 60 }, { use: 'Aroma', time: 0 }]]) {
+      const titles = batchSeedTaskBodies('2026-12-20', 0, hops).map((b) => b.title)
+      expect(titles).not.toContain('Dry Hop')
+      expect(titles).toHaveLength(10)
+    }
+  })
+
+  it('dates Dry Hop so the longest addition comes out at the cold crash', () => {
+    const dryHop = (hops: Array<{ use?: string; time?: number | string | null }>) =>
+      batchSeedTaskBodies('2026-12-20', 0, hops).find((b) => b.milestone_type === 'dry_hop')
+    // 5 days in, cold crash on day 14: in on day 9 (29 Dec).
+    expect(dryHop([{ use: 'Dry Hop', time: 5 }])?.scheduled_date).toBe('2026-12-29')
+    // The longest of two additions decides; the spelling of the use does not.
+    expect(dryHop([{ use: 'dry hop', time: 3 }, { use: 'Dry-hop', time: '7' }])?.scheduled_date).toBe('2026-12-27')
+    // No time given: the old day 5.
+    expect(dryHop([{ use: 'Dry Hop', time: null }])?.scheduled_date).toBe('2026-12-25')
+  })
+})
+
+describe('batchDryHopOffset', () => {
+  it('is null without a dry hop, and never earlier than day 2', () => {
+    expect(batchDryHopOffset([{ use: 'Boil', time: 60 }])).toBeNull()
+    expect(batchDryHopOffset([{ use: 'Dry Hop', time: 4 }])).toBe(10)
+    expect(batchDryHopOffset([{ use: 'Dry Hop', time: 30 }])).toBe(2)
+    expect(batchDryHopOffset([{ use: 'Dry Hop', time: 0 }])).toBe(5)
   })
 })
 

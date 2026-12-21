@@ -16,6 +16,8 @@ export interface InventoryHop {
   type: string // pellet, leaf, plug
   form?: string
   use?: string
+  /** Minutes in the boil, or days for a dry hop. */
+  time?: number | string | null
   origin?: string
   supplier?: string
   cost_per_unit?: number

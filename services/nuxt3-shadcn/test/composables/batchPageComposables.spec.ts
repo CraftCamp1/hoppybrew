@@ -62,8 +62,14 @@ describe('useBatchTasks', () => {
     task(id, { ...data, title: data.title ?? `Task ${id}` }))
   const deleteTask = vi.fn(async () => undefined)
 
-  const setup = (brewDate: string | null = '2026-12-20') =>
-    useBatchTasks({ batchId: '7', brewDate: () => brewDate, fetchTasks, createTask, updateTask, deleteTask })
+  const setup = (
+    brewDate: string | null = '2026-12-20',
+    hops: Array<{ use?: string; time?: number }> = [{ use: 'Boil', time: 60 }]
+  ) =>
+    useBatchTasks({
+      batchId: '7', brewDate: () => brewDate, hops: () => hops,
+      fetchTasks, createTask, updateTask, deleteTask,
+    })
 
   beforeEach(() => {
     nextId = 100
@@ -178,14 +184,15 @@ describe('useBatchTasks', () => {
     expect(updateTask).not.toHaveBeenCalled()
   })
 
-  it('seeds the eleven default tasks, dated from the brew day, after the existing ones', async () => {
+  it('seeds the ten default tasks (no Dry Hop for an all-boil batch), dated from the brew day, after the existing ones', async () => {
     const list = setup('2026-12-20')
     await list.loadTasks()
     const seeding = list.seedDefaults()
     expect(list.seeding.value).toBe(true)
     await seeding
 
-    expect(createTask).toHaveBeenCalledTimes(11)
+    expect(createTask).toHaveBeenCalledTimes(10)
+    expect(createTask.mock.calls.map((c) => c[1].title)).not.toContain('Dry Hop')
     expect(createTask.mock.calls[0]).toEqual(['7', {
       title: 'Preparation Day',
       is_milestone: false,
@@ -194,8 +201,8 @@ describe('useBatchTasks', () => {
       duration_days: 1,
       sort_order: 3,
     }])
-    expect(createTask.mock.calls[10][1]).toMatchObject({ title: 'Ready to Drink', scheduled_date: '2027-01-19', sort_order: 13 })
-    expect(list.tasks.value).toHaveLength(14)
+    expect(createTask.mock.calls[9][1]).toMatchObject({ title: 'Ready to Drink', scheduled_date: '2027-01-19', sort_order: 12 })
+    expect(list.tasks.value).toHaveLength(13)
     expect(list.seeding.value).toBe(false)
   })
 
@@ -203,8 +210,27 @@ describe('useBatchTasks', () => {
     const list = setup(null)
     createTask.mockImplementationOnce(async () => null)
     await list.seedDefaults()
-    expect(list.tasks.value).toHaveLength(10)
+    expect(list.tasks.value).toHaveLength(9)
     expect(createTask.mock.calls.every((c) => c[1].scheduled_date === null)).toBe(true)
+  })
+})
+
+describe('useBatchTasks Dry Hop', () => {
+  it('adds Dry Hop when the batch has a dry-hop addition, timed from it', async () => {
+    const created: unknown[] = []
+    const list = useBatchTasks({
+      batchId: '7',
+      brewDate: () => '2026-12-20',
+      hops: () => [{ use: 'Boil', time: 60 }, { use: 'Dry Hop', time: 4 }],
+      fetchTasks: async () => [],
+      createTask: async (_id, body) => { created.push(body); return { id: created.length, ...body } as never },
+      updateTask: async () => null,
+      deleteTask: async () => null,
+    })
+    await list.seedDefaults()
+    expect(created).toHaveLength(11)
+    // Four days in, out at the cold crash (day 14): in on day 10.
+    expect(created).toContainEqual(expect.objectContaining({ title: 'Dry Hop', scheduled_date: '2026-12-30' }))
   })
 })
 
