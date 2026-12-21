@@ -419,18 +419,19 @@ def update_batch_status(
 @router.post(
     "/batches/{batch_id}/package",
     response_model=schemas.BatchPackageResponse,
-    summary="Record a packaging run and move the batch to packaging",
+    summary="Record how the batch was kegged or bottled, and move it to conditioning",
 )
 def package_batch(
     batch_id: int,
     request: schemas.BatchPackageRequest,
     db: Session = Depends(get_db),
 ):
-    """Write the packaging record and make the transition, in one transaction.
+    """Write the packaging record, in one transaction.
 
-    Design note 4.3; see ``batch_service.record_packaging``. Only a batch in
-    ``conditioning`` can be packaged here: any other status is a 400 that
-    leaves no field changed and no history row behind.
+    See ``batch_service.record_packaging``. A ``fermenting`` batch is moved to
+    ``conditioning`` by the same save; a ``conditioning`` batch has the record
+    written and keeps its status. Any other status is a 400 that leaves no
+    field changed and no history row behind.
 
     Devices still assigned to the batch are unassigned by the same save (the
     beer is out of the fermenter they measure); the answer names them in

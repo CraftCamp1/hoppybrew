@@ -4,7 +4,9 @@ This document describes the comprehensive batch workflow system inspired by Brew
 
 ## 🔄 Batch Phases
 
-The system tracks batches through seven distinct phases:
+The system tracks batches through five phases. Packaging is not a phase:
+kegging or bottling is the step from fermentation into conditioning, and the
+beer conditions in the keg or the bottle.
 
 ### 1. **Planning** 📋
 - Recipe overview with stats (ABV, IBU, OG, FG, Color)
@@ -21,36 +23,32 @@ The system tracks batches through seven distinct phases:
 - Real-time brew log and notes
 - Step-by-step brewing checklist
 
-### 3. **Primary Fermentation** 🧪
+### 3. **Fermentation** 🧪
 - Gravity and temperature tracking
 - Fermentation progress charts
 - Sensor integration (Tilt, iSpindel support)
-- Fermentation profile management
+- The fermentation plan, with its dry hop and cold crash steps
 - Daily readings and logs
+- A move to secondary is a timeline note (an action) or a "Secondary" step
+  in the fermentation plan
+- **Keg or bottle it**: records how the beer was packaged and moves the batch
+  into conditioning. **Move to conditioning** moves it now and leaves the
+  record for later.
 
-### 4. **Secondary Fermentation** 🌡️
-- Extended fermentation monitoring
-- Clarity and flavor development tracking
-- Transfer to secondary vessel
-- Continued gravity monitoring
+### 4. **Conditioning** 🍾
+- A summary: kegs or bottles, the start date (the packaging date), days in
+  conditioning, temperature, ready-to-drink date and notes
+- Kegs: the carbonation guide (regulator pressure and keg temperature)
+- Bottles: the priming record, and when to chill one and test it
+- The trend, with readings added by hand
+- With no packaging record yet: "How did you package it? Kegs / Bottles"
+- **Finish** moves the batch to complete
 
-### 5. **Conditioning** ❄️
-- Cold conditioning phase
-- Clarity improvement tracking
-- Final gravity stabilization
-- Preparation for packaging
-
-### 6. **Packaged** 🍾
-- Bottling or kegging tracking
-- Carbonation monitoring
-- Packaging date and method
-- Conditioning timeline
-
-### 7. **Completed** ✅
+### 5. **Completed** ✅
 - Final beer evaluation
+- The packaging record
 - Tasting notes and ratings
 - Batch archival
-- Recipe feedback and improvements
 
 ## 🖥️ User Interface
 
@@ -70,8 +68,7 @@ Each phase has its own specialized component:
 - `BatchPlanningPhase.vue` - Recipe overview and preparation
 - `BatchBrewingPhase.vue` - Interactive brew day interface  
 - `BatchFermentationPhase.vue` - Fermentation tracking and charts
-- `BatchConditioningPhase.vue` - Conditioning monitoring
-- `BatchPackagedPhase.vue` - Packaging and carbonation
+- `BatchConditioningPhase.vue` - Conditioning in the keg or the bottle
 - `BatchCompletedPhase.vue` - Final evaluation and archival
 
 ## 📊 Data Tracking
@@ -163,8 +160,8 @@ components/batch/
 ├── BatchPlanningPhase.vue      # Planning interface
 ├── BatchBrewingPhase.vue       # Brew day interface
 ├── BatchFermentationPhase.vue  # Fermentation tracking
-├── BatchConditioningPhase.vue  # Conditioning phase
-├── BatchPackagedPhase.vue      # Packaging tracking
+├── BatchConditioningPhase.vue  # Conditioning phase (kegs or bottles)
+├── BatchPackagingSheet.vue     # Keg or bottle it: the packaging record
 ├── BatchCompletedPhase.vue     # Completion interface
 ├── BatchEditDialog.vue         # Batch editing
 └── BatchAnnotationDialog.vue   # A timeline note (header menu, Brew Log, fermentation chart)
@@ -195,14 +192,13 @@ interface Batch {
   notes?: string
 }
 
-type BatchStatus = 
+type BatchStatus =
   | 'planning'
-  | 'brew_day' 
-  | 'primary_fermentation'
-  | 'secondary_fermentation'
+  | 'brewing'
+  | 'fermenting'
   | 'conditioning'
-  | 'packaged'
-  | 'completed'
+  | 'packaging' // legacy: nothing moves into it
+  | 'complete'
   | 'archived'
 ```
 

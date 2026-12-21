@@ -46,7 +46,7 @@ async function duplicateRecipe(recipeId: string) {
 | --- | --- |
 | `/` Dashboard | Cards for total recipes, active batches, low inventory, and fermenter timeline. Embed `GravityChart` + `BatchStatusBadge`. |
 | `/recipes` | List + card views, filters (style, ABV range, last brewed), clone button, import BeerXML. Detail view shows ingredients, mash schedule, hop timeline, fermentation profile, and action to start batch. |
-| `/batches` | Kanban by state (Planning → Brew Day → Fermentation → Conditioning → Packaged → Completed). Each card shows stage timers, fermentation logs, and direct links to record gravity readings. |
+| `/batches` | Kanban by state (Planning → Brewing → Fermentation → Conditioning → Complete). Kegging or bottling moves a batch from Fermentation into Conditioning. Each card shows stage timers, fermentation logs, and direct links to record gravity readings. |
 | `/inventory` | Tabs for fermentables/hops/yeast/misc. Provide low-stock badges, unit conversions, and quick adjust modals. |
 | `/tools` | Calculators (ABV, IBU, SRM, strike water, priming sugar, dilution, yeast starter, water chemistry). Keep formulas in `lib/calculators.ts`. |
 
@@ -54,7 +54,7 @@ async function duplicateRecipe(recipeId: string) {
 
 - **Unit tests** – composables and utility libs (`vitest`).
 - **Component tests** – mount recipe/batch cards with mocked composables.
-- **E2E** – Playwright specs cover “design recipe → schedule batch → record fermentation → mark packaged”. Launch with `yarn test:e2e`.
+- **E2E** – Playwright specs cover “design recipe → schedule batch → record fermentation → keg or bottle it → finish”. Launch with `yarn test:e2e`.
 - **Linting** – `yarn lint` (ESLint + stylelint). Tailwind class sorting enforced via configured plugin.
 - **Accessibility** – Run `npx @axe-core/playwright` during CI to keep contrast, ARIA, and tab order compliant.
 

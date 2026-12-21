@@ -29,7 +29,7 @@ import pytest
 import Database.Models as models
 
 
-def create_batch(client, db_session, status="packaging", name="Taste Recipe"):
+def create_batch(client, db_session, status="conditioning", name="Taste Recipe"):
     """A batch in ``status``, created through the API like its neighbours do."""
     recipe_payload = {
         "name": name,
@@ -402,7 +402,7 @@ def test_archiving_goes_through_the_status_endpoint_and_writes_history(
     assert stored["taste_rating"] == 100
 
 
-def test_marking_complete_from_packaging_writes_history(client, db_session):
+def test_marking_complete_from_conditioning_writes_history(client, db_session):
     """The other half of design note 4.3's last two rows.
 
     Nothing more than the packaging record is required to mark a batch
@@ -411,7 +411,7 @@ def test_marking_complete_from_packaging_writes_history(client, db_session):
     next to a fermenter with wet hands and a refused transition is worse than
     a record with a gap.
     """
-    batch = create_batch(client, db_session, status="packaging")
+    batch = create_batch(client, db_session, status="conditioning")
     # Set through the session: `ready_to_drink_date` is a packaging field, and
     # `BatchUpdate` deliberately does not accept those -- they are written by
     # `POST /batches/{id}/package` so that a date and a status cannot be

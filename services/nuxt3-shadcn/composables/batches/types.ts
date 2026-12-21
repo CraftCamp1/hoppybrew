@@ -55,6 +55,13 @@ export interface BatchTaskUpdate {
   parent_id?: number | null
 }
 
+/**
+ * A batch's status. `packaging` is a legacy value (2.3.0): kegging or
+ * bottling is the step from fermenting into conditioning, not a phase, and
+ * migration 0096 moved every batch in it to conditioning. It stays here
+ * because old rows and imports may still carry it; the page shows such a
+ * batch as conditioning (`phaseOfStatus`).
+ */
 export type BatchStatus =
   | 'planning'
   | 'brewing'
@@ -299,7 +306,8 @@ export interface BatchSaveResult {
 export interface BatchConditioningPayload {
   conditioning_start_date: string | null
   conditioning_temp_c: number | string | null
-  planned_packaging_date: string | null
+  /** No longer sent by the sheet (2.3.0); the column stays for the calendar. */
+  planned_packaging_date?: string | null
   conditioning_notes: string | null
 }
 
@@ -309,6 +317,9 @@ export interface BatchConditioningPayload {
  */
 export interface BatchCarbonationPlanPayload {
   target_co2_volumes: number | null
+  /** The keg temperature, which is the conditioning temperature (2.3.0). */
+  conditioning_temp_c: number | null
+  /** The same value, for the packaging record (the achieved CO2 reads it). */
   carb_temp_c: number | null
 }
 

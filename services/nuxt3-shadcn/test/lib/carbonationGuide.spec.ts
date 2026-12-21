@@ -74,9 +74,10 @@ describe('suggestedTarget', () => {
 })
 
 describe('suggestedKegTemp', () => {
-  it('takes the carbonation temperature, then the conditioning one, then 3 °C', () => {
-    expect(suggestedKegTemp({ carb_temp_c: 4, conditioning_temp_c: 2 })).toEqual({ tempC: 4, source: 'carb' })
-    expect(suggestedKegTemp({ conditioning_temp_c: 2 })).toEqual({ tempC: 2, source: 'conditioning' })
+  it('takes the conditioning temperature, then the packaging record\'s, then 3 °C', () => {
+    // One temperature for a kegged beer (2.3.0): the keg's is the conditioning one.
+    expect(suggestedKegTemp({ carb_temp_c: 4, conditioning_temp_c: 2 })).toEqual({ tempC: 2, source: 'conditioning' })
+    expect(suggestedKegTemp({ carb_temp_c: 4 })).toEqual({ tempC: 4, source: 'carb' })
     expect(suggestedKegTemp({})).toEqual({ tempC: 3, source: 'default' })
   })
 

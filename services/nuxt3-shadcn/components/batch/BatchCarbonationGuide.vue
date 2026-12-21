@@ -77,7 +77,7 @@
           class="text-sm text-muted-foreground"
           data-testid="guide-saved"
         >
-          Saved. Package Beer starts from these.
+          Saved to this batch.
         </span>
       </div>
 
@@ -105,17 +105,19 @@
  * The carbonation guide: for beer carbonating in kegs, the pressure to set
  * on the regulator and the temperature to hold.
  *
- * Shown on the conditioning page, and on the packaged page while the batch
- * is carbonating. The target and the temperature start from the batch (its
- * `target_co2_volumes`, its `carb_temp_c` or `conditioning_temp_c`) and fall
+ * Shown on the conditioning page for a kegged beer (or one not recorded yet).
+ * The target and the temperature start from the batch (its
+ * `target_co2_volumes`, its `conditioning_temp_c` or `carb_temp_c`) and fall
  * back to the recipe style's usual level and 3 °C (`lib/carbonationGuide.ts`
  * has the table and the reasons). The pressure is asked of the backend's
  * carbonation calculator (`useCarbonationPressure`), so it is the same formula
  * the packaging sheet uses.
  *
- * "Save to batch" writes the two inputs to `target_co2_volumes` and
- * `carb_temp_c` -- the columns the packaging record writes too, so Package
- * Beer pre-fills from them. A viewer sees the guide but cannot change or save
+ * One temperature for a kegged beer (2.3.0): the keg temperature here is the
+ * conditioning temperature. "Save to batch" writes it to
+ * `conditioning_temp_c` and to the packaging record's `carb_temp_c` (the
+ * achieved CO2 is worked out from that one), and the target to
+ * `target_co2_volumes`. A viewer sees the guide but cannot change or save
  * it: the API refuses a viewer's write, so the boxes are not offered.
  */
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
@@ -231,10 +233,10 @@ const volumesHint = computed(() => {
 const tempHint = computed(() => {
   const shown = formatKegTemp(kegTemp.value.tempC, tempUnit.value)
   switch (kegTemp.value.source) {
-    case 'carb':
-      return `Saved on this batch: ${shown}.`
     case 'conditioning':
-      return `The conditioning temperature on this batch: ${shown}.`
+      return `Saved on this batch: ${shown}. This is its conditioning temperature.`
+    case 'carb':
+      return `From the packaging record: ${shown}.`
     default:
       return 'A typical keg fridge or freezer setting. Use what your controller holds.'
   }
@@ -251,6 +253,7 @@ const canSave = computed(() => {
   if (saving.value || volumes.value === null || tempC.value === null) return false
   return (
     volumes.value !== Number(props.batch?.target_co2_volumes ?? NaN) ||
+    tempC.value !== Number(props.batch?.conditioning_temp_c ?? NaN) ||
     tempC.value !== Number(props.batch?.carb_temp_c ?? NaN)
   )
 })
@@ -261,6 +264,7 @@ async function save() {
   saveError.value = null
   const { error: refused } = await updateCarbonationPlan(String(props.batch.id), {
     target_co2_volumes: volumes.value,
+    conditioning_temp_c: tempC.value,
     carb_temp_c: tempC.value,
   })
   saving.value = false

@@ -30,7 +30,7 @@ const fmtLitres = (value: number) => `${Number.isInteger(value) ? value : value.
       </CardDescription>
     </CardHeader>
     <CardContent>
-      <div class="grid gap-2 sm:grid-cols-5">
+      <div class="grid gap-2 sm:grid-cols-4">
         <section
           v-for="lane in lanes"
           :key="lane.status"

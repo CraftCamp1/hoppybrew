@@ -109,6 +109,7 @@
             :batch="currentBatch"
             :notes-revision="notesRevision"
             @start-conditioning="startConditioning"
+            @packaged="handlePackaged"
             @update-batch="handleBatchUpdate"
           />
         </KeepAlive>
@@ -123,25 +124,16 @@
           collapsible
         />
 
-        <!-- Conditioning Phase -->
+        <!-- Conditioning Phase: kegged or bottled. Packaging is the step into
+             it, not a phase of its own (2.3.0); a batch still in the legacy
+             `packaging` status is viewed here too (`phaseOfStatus`). -->
         <KeepAlive>
           <BatchConditioningPhase
             v-if="viewingPhase === 'conditioning'"
             :batch="currentBatch"
-            :tasks="tasks"
             @packaged="handlePackaged"
             @conditioning-saved="handleConditioningSaved"
-            @update-batch="handleBatchUpdate"
-          />
-        </KeepAlive>
-
-        <!-- Packaging Phase -->
-        <KeepAlive>
-          <BatchPackagedPhase
-            v-if="viewingPhase === 'packaging'"
-            :batch="currentBatch"
             @complete-batch="completeBatch"
-            @back-to-conditioning="startConditioning"
             @update-batch="handleBatchUpdate"
           />
         </KeepAlive>
@@ -249,7 +241,6 @@ const BatchPlanningPhase = defineAsyncComponent(batchPhaseLoaders.planning)
 const BatchBrewingPhase = defineAsyncComponent(batchPhaseLoaders.brewing)
 const BatchFermentationPhase = defineAsyncComponent(batchPhaseLoaders.fermenting)
 const BatchConditioningPhase = defineAsyncComponent(batchPhaseLoaders.conditioning)
-const BatchPackagedPhase = defineAsyncComponent(batchPhaseLoaders.packaging)
 const BatchCompletedPhase = defineAsyncComponent(batchPhaseLoaders.complete)
 const BatchBrewVolumes = defineAsyncComponent(() => import('@/components/batch/BatchBrewVolumes.vue'))
 const BatchBrewScheduleCard = defineAsyncComponent(() => import('@/components/batch/schedule/BatchBrewScheduleCard.vue'))

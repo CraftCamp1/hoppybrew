@@ -188,24 +188,24 @@ def test_complete_workflow_sequence(client, db_session):
     """Test a complete workflow from planning to complete"""
     batch = create_test_batch(client, db_session, status="planning")
 
-    # Complete workflow sequence. Packaging is the Package form's move, which
-    # writes the packaging record (#640); the rest are status changes.
+    # Complete workflow sequence. Kegging or bottling is the Package form's
+    # move from fermenting into conditioning, which writes the packaging
+    # record (#640, 2.3.0); the rest are status changes.
     workflow = [
         "brewing",
         "fermenting",
         "conditioning",
-        "packaging",
         "complete",
     ]
 
     for status in workflow:
-        if status == "packaging":
+        if status == "conditioning":
             response = client.post(
                 f"/batches/{batch['id']}/package",
                 json={
                     "packaging_date": "2024-02-01",
                     "package_type": "bottles",
-                    "notes": "Transitioning to packaging",
+                    "notes": "Bottled",
                 },
             )
             assert response.status_code == 200, response.text
@@ -225,7 +225,7 @@ def test_complete_workflow_sequence(client, db_session):
     response = client.get(f"/batches/{batch['id']}/workflow")
     assert response.status_code == 200
     history = response.json()
-    assert len(history) == 6  # Initial + 5 transitions
+    assert len(history) == 5  # Initial + 4 transitions
 
 
 def test_archive_from_any_status(client, db_session):

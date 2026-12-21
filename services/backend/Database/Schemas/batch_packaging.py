@@ -198,7 +198,7 @@ class BatchPackageResponse(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "batch": {"id": 11, "status": "packaging"},
+                "batch": {"id": 11, "status": "conditioning"},
                 "warnings": ["No measured FG, so the final ABV cannot be computed."],
                 "co2_volumes": 2.4,
                 "suggested_ready_to_drink_date": "2026-10-28",

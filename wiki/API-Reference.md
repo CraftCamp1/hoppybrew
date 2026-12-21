@@ -23,7 +23,7 @@ Typical workflow:
 | Domain | Endpoints (HTTP verbs) | Notes |
 | --- | --- | --- |
 | Recipes (`/recipes`) | `GET /recipes`, `GET /recipes/{id}`, `POST /recipes`, `PUT /recipes/{id}`, `DELETE /recipes/{id}` | CRUD plus clone-from-template, integrated fermentable/hop/yeast lists |
-| Batches (`/batches`) | Fetch all/by id, create, update status, delete | Tracks lifecycle states (planning → brew day → fermentation → conditioning → packaged) with gravity readings |
+| Batches (`/batches`) | Fetch all/by id, create, update status, record packaging (`POST /batches/{id}/package`), delete | Tracks the phases planning → brewing → fermenting → conditioning → complete, with gravity readings. Kegging or bottling is the move from fermenting into conditioning; on a conditioning batch the package call records how it was packaged without moving it |
 | Ingredients (`/hops`, `/fermentables`, `/yeasts`, `/miscs`) | Standard CRUD plus search filters | Values normalized to metric units (grams, liters, °C) with conversion helpers |
 | Inventory (`/inventory`) | Derived from ingredient tables; use `/inventory/{id}` operations | Inventory rows reference the ingredient-specific IDs; see [Database Schema](Database-Schema.md) |
 | Profiles (`/mash-profiles`, `/fermentation-profiles`, `/equipment-profiles`, `/water-profiles`) | Manage process templates | Each profile endpoint ensures dependent steps (mash steps, fermentation stages) stay consistent |

@@ -224,7 +224,7 @@ def test_a_device_without_an_assignment_row_is_still_unassigned(client, db_sessi
 
 
 def test_a_refused_packaging_leaves_the_devices_assigned(client, db_session):
-    batch = create_batch(client, db_session, status="fermenting")
+    batch = create_batch(client, db_session, status="brewing")
     device_id = assign_device(db_session, batch["id"], "iSpindel A")
 
     response = client.post(f"/batches/{batch['id']}/package", json=PACKAGED)

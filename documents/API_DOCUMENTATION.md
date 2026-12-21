@@ -304,11 +304,17 @@ Applied router by router; #233 lists the routers still to do.
 | `/batches/{id}` | PUT | Update batch |
 | `/batches/{id}` | DELETE | Delete batch (204, no body) |
 | `/batches/{id}/readings` | POST | Add fermentation reading |
+| `/batches/{id}/status` | PUT | Change status (validated) |
+| `/batches/{id}/package` | POST | Record kegging or bottling; moves a fermenting batch to conditioning |
 
 **Batch Lifecycle:**
 ```
-planning → brew_day → fermenting → conditioning → packaged → archived
+planning → brewing → fermenting → conditioning → complete → archived
 ```
+
+Kegging or bottling is the move from `fermenting` into `conditioning`.
+`packaging` is a legacy status: it is still a valid value, but nothing moves
+into it.
 
 ### Ingredients
 

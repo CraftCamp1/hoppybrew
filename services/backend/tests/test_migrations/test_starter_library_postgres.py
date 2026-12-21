@@ -22,7 +22,7 @@ from sqlalchemy.engine import make_url
 
 from modules.schema_manager import ensure_schema, log_drift_if_any
 
-from .chain import chain_head
+from .chain import chain_head, chain_revisions
 
 POSTGRES_URL = os.getenv("TEST_POSTGRES_URL")
 
@@ -89,9 +89,12 @@ def _counts(engine):
         }
 
 
-def test_this_release_is_the_head():
-    """The tripwire: the next release relaxes this to "still in the chain"."""
-    assert chain_head() == REVISION
+def test_this_revision_is_still_in_the_chain():
+    """This was the head tripwire until ``0096_packaging_into_conditioning``
+    went on top; the tripwire now lives in that revision's test."""
+    revisions = chain_revisions()
+    assert revisions[revisions.index(REVISION) - 1] == PREVIOUS
+    assert revisions.index(REVISION) <= revisions.index(chain_head())
 
 
 def test_a_fresh_database_gets_the_starter_library(pg_engine):

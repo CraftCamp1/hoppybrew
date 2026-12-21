@@ -5,7 +5,7 @@
     `pages/settings.vue` (#303) and T7b2 reused for the packaging sheet; this
     is the third user of it, not a third pattern.
 
-    Four inputs rather than the packaging sheet's dozen, so this one fits a
+    Three inputs rather than the packaging sheet's dozen, so this one fits a
     390x844 viewport without scrolling -- but the action bar is sticky all the
     same, because the notes box grows and the native date picker does not care
     how tall the form was when it was designed.
@@ -22,9 +22,9 @@
           390x844, which is what this sentence did on the first preview run.
         -->
         <AlertDialogDescription>
-          What this beer is doing while it conditions. Leave anything you have
-          not decided or not measured empty. An empty field reads "not
-          recorded", and the calendar only shows a date you actually entered.
+          How this beer is kept while it conditions in the keg or the bottle.
+          Leave anything you have not measured empty. An empty field reads
+          "not recorded".
         </AlertDialogDescription>
       </AlertDialogHeader>
 
@@ -39,8 +39,9 @@
             data-testid="conditioning-start-date"
           />
           <p class="text-xs text-muted-foreground">
-            HoppyBrew fills this in on the day you move the batch into
-            conditioning. Change it if the beer really went in on another day.
+            Conditioning starts on the day you keg or bottle the beer, and
+            HoppyBrew fills this in from the packaging date. Change it if the
+            beer really went in on another day.
           </p>
         </div>
 
@@ -59,29 +60,12 @@
         </div>
 
         <div class="space-y-2">
-          <Label for="cond-planned">Planned packaging date</Label>
-          <Input
-            id="cond-planned"
-            v-model="form.planned_packaging_date"
-            type="date"
-            class="h-11"
-            data-testid="conditioning-planned-date"
-            @update:model-value="plannedTouched = true"
-          />
-          <p class="text-xs text-muted-foreground">
-            When you expect to keg or bottle it. This is what the calendar
-            shows as "Package / Keg" until you actually package the batch, and
-            it keeps the Kegging Day task on your schedule in step.
-          </p>
-        </div>
-
-        <div class="space-y-2">
           <Label for="cond-notes">Notes</Label>
           <Textarea
             id="cond-notes"
             v-model="form.conditioning_notes"
             rows="4"
-            placeholder="Finings, dry hop, how it tastes out of the fermenter"
+            placeholder="Where the kegs or bottles are kept, how it tastes"
             data-testid="conditioning-notes"
           />
           <!--
@@ -153,19 +137,18 @@
  * split the design note asks for, and the reason this is not a second
  * always-editable form competing with `BatchConditioningPhase.vue`.
  *
- * Two things here are deliberate and easy to undo by accident:
+ * Since 2.3.0 conditioning is what happens in the keg or the bottle, after
+ * packaging, so the planned packaging date is no longer asked for here (the
+ * column stays: the calendar reads it, and the schedule's Kegging Day task is
+ * where a plan lives). For a kegged beer the temperature is the keg
+ * temperature, which the carbonation guide edits too; the server keeps the
+ * packaging record's `carb_temp_c` in step.
  *
- *  1. **The planned packaging date is seeded from the `keg_day` task when the
- *     column is empty.** The column is authoritative and saving upserts the
- *     task to match, so a blank box on a batch that already has a Kegging Day
- *     task -- live's batches 3 and 34 both do -- would clear that task's date
- *     the first time anything else on this form was saved. Seeding it instead
- *     migrates the existing plan into the column.
- *
- *  2. **A temperature box that is not a number is sent as typed.** Converting
- *     it to null here would look like a save that quietly cleared the field.
- *     The server refuses it and its sentence is shown above, which keeps one
- *     definition of a valid temperature rather than two that can disagree.
+ * One thing here is deliberate and easy to undo by accident: **a temperature
+ * box that is not a number is sent as typed.** Converting it to null here
+ * would look like a save that quietly cleared the field. The server refuses
+ * it and its sentence is shown above, which keeps one definition of a valid
+ * temperature rather than two that can disagree.
  */
 import { reactive, ref, watch } from 'vue'
 import {
@@ -185,18 +168,16 @@ import { Textarea } from '@/components/ui/textarea'
 // auto-import transform.
 import { useBatches } from '@/composables/useBatches'
 import { useToast } from '@/composables/useToast'
-import type { Batch, BatchTask } from '@/composables/useBatches'
+import type { Batch } from '@/composables/useBatches'
 
 const props = defineProps<{
   open: boolean
   batch: Batch
-  /** The batch's tasks, for the `keg_day` seeding above. */
-  tasks?: BatchTask[]
 }>()
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  /** Saved; the parent refetches the batch *and* its tasks. */
+  /** Saved; the parent refetches the batch. */
   saved: []
 }>()
 
@@ -212,7 +193,6 @@ const toast = useToast()
  */
 const form = reactive({
   conditioning_start_date: '',
-  planned_packaging_date: '',
   conditioning_notes: '',
 })
 
@@ -233,33 +213,11 @@ function toInput(value: unknown): string {
   return value === null || value === undefined ? '' : String(value)
 }
 
-/** The scheduled date of the batch's `keg_day` milestone, or ''. */
-function kegDayDate(): string {
-  const task = (props.tasks ?? []).find(
-    (t) => t.is_milestone && t.milestone_type === 'keg_day'
-  )
-  return toDateInput(task?.scheduled_date)
-}
-
-/**
- * Whether the brewer has touched the planned-date box himself.
- *
- * Until he has, it follows the seed. Once he has, it is his -- including when
- * he has deliberately *cleared* it to drop the plan, which is why this is a
- * flag and not an `if (empty)` test. Same shape as `readyDateTouched` in the
- * packaging sheet.
- */
-const plannedTouched = ref(false)
-
 function prefill() {
   const b: Partial<Batch> = props.batch ?? {}
   form.conditioning_start_date = toDateInput(b.conditioning_start_date)
-  // The column first; the existing task only when there is no column value.
-  form.planned_packaging_date =
-    toDateInput(b.planned_packaging_date) || kegDayDate()
   form.conditioning_notes = b.conditioning_notes ?? ''
   raw.conditioning_temp_c = toInput(b.conditioning_temp_c)
-  plannedTouched.value = false
   saveError.value = null
 }
 
@@ -269,30 +227,6 @@ watch(
     if (isOpen) prefill()
   },
   { immediate: true }
-)
-
-/**
- * Re-seed if the tasks arrive after the sheet is already open (a
- * non-blocking review point).
- *
- * The seed runs on open, and the batch page loads its tasks alongside the
- * batch -- so in practice they are there first. But if the sheet were opened
- * in the gap, the box would be blank, and saving would send
- * `planned_packaging_date: null` and clear a `keg_day` date the brewer had
- * set months ago. That is precisely the loss the seeding exists to prevent,
- * so it should not depend on a race being won.
- *
- * Guarded twice: only while the column itself is empty (otherwise the column
- * wins, as everywhere else), and only while he has not touched the box.
- */
-watch(
-  () => props.tasks,
-  () => {
-    if (!props.open || plannedTouched.value) return
-    if (props.batch?.planned_packaging_date) return
-    form.planned_packaging_date = kegDayDate()
-  },
-  { deep: true }
 )
 
 function onOpenChange(value: boolean) {
@@ -327,7 +261,6 @@ async function save() {
   const { data, error } = await updateConditioning(String(props.batch?.id), {
     conditioning_start_date: form.conditioning_start_date || null,
     conditioning_temp_c: temperaturePayload(),
-    planned_packaging_date: form.planned_packaging_date || null,
     conditioning_notes: form.conditioning_notes.trim() || null,
   })
 

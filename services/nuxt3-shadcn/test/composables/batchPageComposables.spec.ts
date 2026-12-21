@@ -376,11 +376,13 @@ describe('useBatchDetail', () => {
     expect(detail.archiving.value).toBe(false)
   })
 
-  it('a saved packaging or conditioning record re-reads the batch and the tasks', async () => {
+  it('a saved packaging record re-reads the batch, the tasks and the history; a conditioning one the batch', async () => {
     const detail = await setup()
     calls.length = 0
+    // No planned packaging date on the conditioning sheet any more (2.3.0),
+    // so no task can have moved.
     await detail.handleConditioningSaved()
-    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(['GET /batches/7', 'GET /batches/7/tasks'])
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(['GET /batches/7'])
     // Packaging is a transition with a history row, which dates the phase
     // (#637: the two handlers were the same function).
     calls.length = 0

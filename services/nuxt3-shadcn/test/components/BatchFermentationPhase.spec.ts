@@ -19,7 +19,12 @@ afterEach(() => {
 })
 
 /**
- * The "Package Beer" button, switched off the unvalidated write path (#399).
+ * Moving the batch on from fermentation. Kegging or bottling is the step into
+ * conditioning (2.3.0): "Keg or bottle it" opens the packaging sheet, and
+ * "Move to conditioning" is the plain move, with the record to follow.
+ *
+ * The old "Package Beer" button was switched off the unvalidated write path
+ * (#399).
  *
  * It used to emit `update-batch` with `{ status: 'packaging' }`, which went to
  * `PUT /batches/{id}` -- no state-machine check, no history row -- and made a
@@ -31,15 +36,21 @@ afterEach(() => {
  * **no** payload containing `status` leaves this component.
  */
 
-const mountPhase = () =>
+const mountPhase = (status = 'fermenting') =>
   mount(BatchFermentationPhase, {
     props: {
-      batch: asBatch({ id: 7, status: 'fermenting', fermentation_started_at: '2026-12-07T17:45:00Z' }),
+      batch: asBatch({ id: 7, status, fermentation_started_at: '2026-12-07T17:45:00Z' }),
     },
     global: {
       stubs: {
         FermentationTracker: true,
         Icon: true,
+        // Its own spec; here only whether it was opened.
+        BatchPackagingSheet: {
+          props: ['open', 'batch', 'recordOnly'],
+          template:
+            '<div data-testid="sheet" :data-open="String(open)" :data-record-only="String(recordOnly)" />',
+        },
       },
     },
   })
@@ -64,21 +75,34 @@ describe('BatchFermentationPhase', () => {
     ).toBe(false)
   })
 
-  it('asks the parent to start conditioning instead', async () => {
+  it('"Keg or bottle it" opens the packaging sheet, which moves the batch (2.3.0)', async () => {
     const wrapper = mountPhase()
+    const sheet = () => wrapper.find('[data-testid="sheet"]')
+    expect(sheet().attributes('data-open')).toBe('false')
 
-    const button = buttonLabelled(wrapper, 'Ready to Package')
+    const button = buttonLabelled(wrapper, 'Keg or bottle it')
     expect(button).toBeDefined()
     await button!.trigger('click')
 
-    expect(wrapper.emitted('start-conditioning')).toHaveLength(1)
+    expect(sheet().attributes('data-open')).toBe('true')
+    // Not record-only: from fermenting the save is the move into conditioning.
+    expect(sheet().attributes('data-record-only')).not.toBe('true')
+    expect(wrapper.emitted('start-conditioning')).toBeUndefined()
     expect(wrapper.emitted('update-batch')).toBeUndefined()
+
+    await (wrapper.findComponent('[data-testid="sheet"]') as any).vm.$emit('packaged')
+    expect(wrapper.emitted('packaged')).toHaveLength(1)
   })
 
-  it('still offers Start Conditioning on its own', async () => {
+  it('waits for a fermenting batch before it offers the sheet', () => {
+    const button = buttonLabelled(mountPhase('archived'), 'Keg or bottle it')
+    expect(button!.attributes('disabled')).toBeDefined()
+  })
+
+  it('still offers the plain move into conditioning, to record later', async () => {
     const wrapper = mountPhase()
 
-    const button = buttonLabelled(wrapper, 'Start Conditioning')
+    const button = buttonLabelled(wrapper, 'Move to conditioning')
     expect(button).toBeDefined()
     await button!.trigger('click')
 
@@ -125,11 +149,9 @@ describe('BatchFermentationPhase', () => {
     expect(tracker.props('plan')).toBeNull()
   })
 
-  it('says what the packaging button actually does', () => {
-    // Plain English, and honest: the sheet that records a packaging run is
-    // T7b2, so the label must not promise it yet.
+  it('says what comes next', () => {
     const text = mountPhase().text()
-    expect(text).toContain('Ready to Package')
-    expect(text).toContain('conditioning')
+    expect(text).toContain('Keg or bottle it')
+    expect(text).toContain('conditioning, in the keg or the bottle')
   })
 })

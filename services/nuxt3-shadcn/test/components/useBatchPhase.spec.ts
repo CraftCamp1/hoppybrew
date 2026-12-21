@@ -20,8 +20,10 @@
  */
 import { afterEach, beforeEach, describe, it, expect } from 'vitest'
 import {
+  PHASE_ORDER,
   daysInCurrentPhase,
   daysSince,
+  phaseOfStatus,
   phaseStartDate,
 } from '@/composables/useBatchPhase'
 import type { WorkflowHistoryEntry } from '@/composables/useBatches'
@@ -60,7 +62,24 @@ describe('phaseStartDate', () => {
 
     expect(phaseStartDate(batch as any, 'brewing')).toBe('2026-09-01')
     expect(phaseStartDate(batch as any, 'conditioning')).toBe('2026-10-10')
-    expect(phaseStartDate(batch as any, 'packaging')).toBe('2026-10-24')
+  })
+
+  it('starts conditioning on the packaging date when it has no date of its own', () => {
+    // Kegging or bottling is the step into conditioning (2.3.0).
+    const batch = { status: 'conditioning' as const, packaging_date: '2026-10-24' }
+    expect(phaseStartDate(batch as any, 'conditioning')).toBe('2026-10-24')
+  })
+
+  it('has five phases, without packaging', () => {
+    expect(PHASE_ORDER).toEqual(['planning', 'brewing', 'fermenting', 'conditioning', 'complete'])
+  })
+
+  it('shows a legacy packaging batch as conditioning', () => {
+    expect(phaseOfStatus('packaging')).toBe('conditioning')
+    expect(phaseOfStatus('fermenting')).toBe('fermenting')
+    expect(phaseOfStatus(null)).toBeNull()
+    const batch = { status: 'packaging' as const, packaging_date: localDay(-2) }
+    expect(daysInCurrentPhase(batch as any)).toBe(3)
   })
 
   it('falls back to the workflow history where no column dates the phase', () => {
@@ -145,8 +164,8 @@ describe('phaseStartDate', () => {
     // These are a brewer's own calendar days, not instants. Parsing
     // `2021-12-27T00:00:00` recorded in Oslo and formatting it back would show
     // the 26th to a reader in London.
-    const batch = { status: 'packaging' as const, packaging_date: '2021-12-27' }
-    expect(phaseStartDate(batch as any, 'packaging')).toBe('2021-12-27')
+    const batch = { status: 'conditioning' as const, packaging_date: '2021-12-27' }
+    expect(phaseStartDate(batch as any, 'conditioning')).toBe('2021-12-27')
   })
 })
 

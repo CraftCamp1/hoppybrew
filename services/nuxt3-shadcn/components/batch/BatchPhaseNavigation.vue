@@ -13,8 +13,8 @@
         class="absolute top-6 -translate-y-1/2 h-0.5 bg-green-600 transition-all duration-300 hidden sm:block"
         :style="{ left: trackInset, width: progressWidth }"
       />
-      <!-- 3 columns (2 rows) on mobile so the 6 labels have room; 6 across on ≥sm -->
-      <div class="grid grid-cols-3 gap-y-6 sm:grid-cols-6 sm:gap-y-0 mb-4">
+      <!-- 3 columns (2 rows) on mobile so the 5 labels have room; 5 across on ≥sm -->
+      <div class="grid grid-cols-3 gap-y-6 sm:grid-cols-5 sm:gap-y-0 mb-4">
         <div
           v-for="phase in phases"
           :key="phase.key"
@@ -80,7 +80,7 @@ import { formatDate as formatAppDate } from '@/lib/dates'
 import { computed } from 'vue'
 import { Icon } from '#components'
 import type { Batch, BatchStatus, WorkflowHistoryEntry } from '@/composables/useBatches'
-import { daysInCurrentPhase, phaseStartDate } from '@/composables/useBatchPhase'
+import { daysInCurrentPhase, phaseOfStatus, phaseStartDate } from '@/composables/useBatchPhase'
 
 const props = withDefaults(
   defineProps<{
@@ -132,14 +132,9 @@ const phases: Array<{
   {
     key: 'conditioning',
     label: 'Conditioning',
-    icon: 'mdi:snowflake',
-    description: 'Cold conditioning phase for clarity and flavor maturation.',
-  },
-  {
-    key: 'packaging',
-    label: 'Packaging',
-    icon: 'mdi:bottle-wine',
-    description: 'Beer has been packaged into bottles or kegs.',
+    icon: 'mdi:keg',
+    description:
+      'Kegged or bottled. The beer conditions and carbonates in the keg or the bottle.',
   },
   {
     key: 'complete',
@@ -150,6 +145,9 @@ const phases: Array<{
 ]
 
 // Allow clicking any phase - emit the phase change
+/** The phase the batch is in; a legacy `packaging` batch is conditioning. */
+const currentPhaseKey = computed(() => phaseOfStatus(props.currentPhase))
+
 const handlePhaseClick = (phaseKey: BatchStatus) => {
   emit('phase-change', phaseKey)
 }
@@ -160,11 +158,11 @@ const isViewingPhase = (phaseKey: BatchStatus) => {
 }
 
 const getCurrentPhaseIndex = () => {
-  return phases.findIndex((phase) => phase.key === props.currentPhase)
+  return phases.findIndex((phase) => phase.key === currentPhaseKey.value)
 }
 
 const getCurrentPhase = () => {
-  return phases.find((phase) => phase.key === props.currentPhase)
+  return phases.find((phase) => phase.key === currentPhaseKey.value)
 }
 
 const isPhaseCompleted = (phaseKey: BatchStatus) => {
@@ -174,7 +172,7 @@ const isPhaseCompleted = (phaseKey: BatchStatus) => {
 }
 
 const isCurrentPhase = (phaseKey: BatchStatus) => {
-  return phaseKey === props.currentPhase
+  return phaseKey === currentPhaseKey.value
 }
 
 const getPhaseTooltip = (phaseKey: BatchStatus) => {

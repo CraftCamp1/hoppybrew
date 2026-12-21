@@ -21,6 +21,7 @@ import { useToast } from '@/composables/useToast'
 import { usePackagingCo2 } from '@/composables/usePackagingCo2'
 import type { BatchPackageResult } from '@/composables/useBatches'
 import {
+  packagingApplyPreset,
   emptyPackagingForm,
   emptyPackagingRaw,
   packagingFormFromBatch,
@@ -29,6 +30,7 @@ import {
   packagingSuggestedReadyDate,
   packagingToday,
   type PackagingBatch,
+  type PackagingPreset,
 } from '@/composables/packagingSheet'
 
 export interface PackagingSheetEmit {
@@ -37,7 +39,12 @@ export interface PackagingSheetEmit {
 }
 
 export function usePackagingSheet(
-  props: { readonly open: boolean; readonly batch: PackagingBatch },
+  props: {
+    readonly open: boolean
+    readonly batch: PackagingBatch
+    /** "Kegs" or "Bottles" from the conditioning page's prompt. */
+    readonly preset?: PackagingPreset | null
+  },
   emit: PackagingSheetEmit
 ) {
   const { packageBatch, fetchPackageDefaults } = useBatches()
@@ -107,6 +114,7 @@ export function usePackagingSheet(
     const filled = packagingFormFromBatch(props.batch, packagingToday())
     Object.assign(form, filled.form)
     Object.assign(raw, filled.raw)
+    packagingApplyPreset(form, props.preset)
 
     // A date already on the record is his, not a suggestion to be recomputed.
     readyDateTouched.value = !!props.batch?.ready_to_drink_date
@@ -167,7 +175,7 @@ export function usePackagingSheet(
     const result = data.value
     if (!result) return
 
-    toast.success('Packaging recorded. This batch is now in packaging.')
+    toast.success('Packaging recorded. This batch is conditioning.')
     // Soft warnings are the server telling the brewer something about the record
     // it just accepted -- a missing FG, a packaging date before the brew date.
     // They are not refusals and they are not noise; swallowing them would hide

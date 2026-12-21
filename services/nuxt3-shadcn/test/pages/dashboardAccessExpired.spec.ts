@@ -209,7 +209,6 @@ describe('the dashboard behind an expired Cloudflare Access session', () => {
         { status: 'fermenting', label: 'Fermenting', litres: 50,
           batches: [{ id: 34, name: "Autumn's Amber", batch_number: 1, litres: 50, brew_date: '2026-12-06' }] },
         { status: 'conditioning', label: 'Conditioning', litres: 0, batches: [] },
-        { status: 'packaging', label: 'Packaging', litres: 0, batches: [] },
       ],
       figures: {
         year: 2026, litres_ytd: 50, batches_ytd: 1, litres_by_month: Array(12).fill(0),

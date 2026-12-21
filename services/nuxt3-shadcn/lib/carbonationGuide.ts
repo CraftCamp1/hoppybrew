@@ -217,14 +217,21 @@ export function suggestedTarget(
 
 export type KegTempSource = 'carb' | 'conditioning' | 'default'
 
-/** The keg temperature: the carbonation one, the conditioning one, or 3 °C. */
+/**
+ * The keg temperature: the conditioning one, the packaging record's, or 3 °C.
+ *
+ * One temperature for a kegged beer (2.3.0): the keg is held at the
+ * conditioning temperature, so that comes first. The packaging record's
+ * `carb_temp_c` is kept in step with it by the server, and is read here only
+ * for a batch recorded before that.
+ */
 export function suggestedKegTemp(
   batch: Pick<Batch, 'carb_temp_c' | 'conditioning_temp_c'> | null | undefined
 ): { tempC: number; source: KegTempSource } {
-  const carb = finite(batch?.carb_temp_c)
-  if (carb !== null) return { tempC: carb, source: 'carb' }
   const conditioning = finite(batch?.conditioning_temp_c)
   if (conditioning !== null) return { tempC: conditioning, source: 'conditioning' }
+  const carb = finite(batch?.carb_temp_c)
+  if (carb !== null) return { tempC: carb, source: 'carb' }
   return { tempC: DEFAULT_KEG_TEMP_C, source: 'default' }
 }
 

@@ -57,67 +57,54 @@ Returns the valid status transitions for a batch's current status.
 }
 ```
 
+### 4. Record Packaging
+**Endpoint**: `POST /batches/{id}/package`
+
+Kegging or bottling is the step from fermenting into conditioning. This
+endpoint writes the packaging record (date, kegs or bottles, volume,
+gravities, carbonation, ready-to-drink date) in one transaction:
+
+- for a **fermenting** batch it also moves the batch to `conditioning`, writes
+  a history row and starts conditioning on the packaging date;
+- for a **conditioning** batch it records how the beer was packaged and keeps
+  the status. Use it when the batch was moved on with the plain status change.
+
+Any other status is a 400. Devices still assigned to the batch are unassigned.
+
 ## State Machine
 
-The workflow enforces the following valid transitions:
+The phases are Planning, Brewing, Fermenting, Conditioning and Complete.
+The workflow enforces these transitions (moves back are allowed too):
 
 ```
 Planning → Brewing, Archived
-Brewing → Fermenting, Archived
-Fermenting → Conditioning, Archived
-Conditioning → Packaging, Archived
-Packaging → Complete, Archived
-Complete → Archived
+Brewing → Planning, Fermenting, Archived
+Fermenting → Planning, Brewing, Conditioning, Archived
+Conditioning → Planning, Brewing, Fermenting, Complete, Archived
+Complete → Conditioning, Archived
 Archived → (terminal state, no transitions)
 ```
 
-## Frontend Components
+A move to Complete needs a packaging record. `packaging` is a legacy status:
+nothing moves into it, and a batch still in it can move to Conditioning,
+Complete, Planning or Archived. Migration 0096 moved every such batch to
+Conditioning.
 
-### BatchStatusUpdate Component
+## Batch Page
 
-A component that allows users to update the batch status with validation.
+The batch page shows one page per phase:
 
-**Usage**:
-```vue
-<template>
-  <BatchStatusUpdate 
-    :batch="currentBatch" 
-    @statusUpdated="handleStatusUpdate"
-  />
-</template>
-
-<script setup>
-const handleStatusUpdate = (updatedBatch) => {
-  // Handle the updated batch
-  console.log('Batch updated:', updatedBatch)
-}
-</script>
-```
-
-**Features**:
-- Shows current status with visual indicator
-- Displays only valid next statuses in dropdown
-- Optional notes field for status changes
-- Error and success message display
-- Disabled state during updates
-
-### BatchWorkflowTimeline Component
-
-A component that displays the complete workflow history as a visual timeline.
-
-**Usage**:
-```vue
-<template>
-  <BatchWorkflowTimeline :batch-id="batchId" />
-</template>
-```
-
-**Features**:
-- Visual timeline with color-coded status dots
-- Shows transition dates and times
-- Displays transition notes
-- Most recent status at the top
-- Loading and error states
+- **Fermentation**: the trend and the fermentation plan (dry hop and cold
+  crash steps included), with **Keg or bottle it** (records the packaging and
+  moves the batch on) and **Move to conditioning** (moves it now, record
+  later). To record a move to secondary, add a timeline note (an action) or a
+  "Secondary" step in the fermentation plan.
+- **Conditioning**: a summary (kegs or bottles, start date, days, temperature,
+  ready-to-drink date, notes, **Edit** and **Finish**); for kegs the
+  carbonation guide, for bottles the priming record and when to test a
+  bottle; and the trend with readings. With no packaging record yet, it asks
+  "How did you package it? Kegs / Bottles" instead.
+- **Complete**: the results, the packaging record and the tasting notes.
 
 ## Composable Usage
 
@@ -141,35 +128,7 @@ const history = await fetchWorkflowHistory(batchId)
 const transitions = await fetchValidTransitions(batchId)
 ```
 
-## Integration Examples
-
-### Add to Batch Detail Page
-
-```vue
-<template>
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <!-- Status Update Card -->
-    <BatchStatusUpdate 
-      :batch="currentBatch" 
-      @statusUpdated="refreshBatch"
-    />
-    
-    <!-- Workflow Timeline Card -->
-    <BatchWorkflowTimeline :batch-id="currentBatch.id" />
-  </div>
-</template>
-
-<script setup>
-import BatchStatusUpdate from '@/components/batch/BatchStatusUpdate.vue'
-import BatchWorkflowTimeline from '@/components/batch/BatchWorkflowTimeline.vue'
-
-const { currentBatch, fetchOne } = useBatches()
-
-async function refreshBatch() {
-  await fetchOne(currentBatch.value.id)
-}
-</script>
-```
+## Batch List
 
 ### Filter Batches by Status
 
@@ -177,8 +136,7 @@ The batch list page has been updated with filters for all status values:
 - Planning
 - Brewing
 - Fermenting
-- Conditioning
-- Packaging
+- Conditioning (a legacy `packaging` batch is counted here)
 - Complete
 - Archived
 

@@ -14,51 +14,53 @@
     />
 
     <!-- Moving the batch on: a row of buttons, not a card (owner, 7 Dec 2026 --
-         the chart is the page, and a full card for two buttons pushed it down). -->
+         the chart is the page, and a full card for two buttons pushed it down).
+         Kegging or bottling is the step into conditioning (2.3.0): "Keg or
+         bottle it" records how, and moves the batch on in the same save. -->
     <div
       class="flex flex-wrap items-center justify-end gap-2"
       data-testid="progress-batch"
     >
       <span class="mr-auto text-xs text-muted-foreground">
-        Next stage: both buttons move this batch into conditioning.
+        Next stage: conditioning, in the keg or the bottle.
       </span>
       <Button
         size="sm"
-        variant="default"
-        title="Move this batch into conditioning"
+        variant="outline"
+        title="Move this batch into conditioning now and record how it was packaged later"
+        data-testid="start-conditioning"
         @click="$emit('start-conditioning')"
       >
-        <Icon name="mdi:snowflake" class="mr-2 h-4 w-4" />
-        Start Conditioning
+        <Icon name="mdi:arrow-right" class="mr-2 h-4 w-4" />
+        Move to conditioning
       </Button>
-      <!--
-        "Package Beer" used to jump straight to the packaging status, which
-        the workflow does not allow from fermenting and which left no audit
-        row (#399). A batch reaches packaging from conditioning, through the
-        packaging sheet (T7b2), so what this button can honestly do today is
-        start conditioning -- and that is what "Start Conditioning" above
-        already does. Kept as a second route to the same place because it is
-        the button a brewer standing at the fermenter with bottles in hand
-        reaches for, with the label saying what actually happens.
-      -->
       <Button
         size="sm"
-        variant="outline"
-        title="Packaging is recorded once the beer has conditioned; this starts conditioning"
-        @click="packageBeer"
+        variant="default"
+        title="Record the kegs or bottles and move this batch into conditioning"
+        :disabled="!canPackage"
+        data-testid="open-packaging-sheet"
+        @click="showPackagingSheet = true"
       >
         <Icon name="mdi:bottle-wine" class="mr-2 h-4 w-4" />
-        Ready to Package
+        Keg or bottle it
       </Button>
     </div>
+
+    <BatchPackagingSheet
+      v-model:open="showPackagingSheet"
+      :batch="batch"
+      @packaged="$emit('packaged')"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
 import { Icon } from '#components'
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import FermentationTracker from '@/components/batch/FermentationTracker.vue'
+import BatchPackagingSheet from '@/components/batch/BatchPackagingSheet.vue'
 import type { FermentationPlan } from '@/composables/useFermentationSeries'
 import type { Batch } from '@/composables/useBatches'
 import { useFermentationReadings } from '@/composables/useFermentationReadings'
@@ -70,6 +72,13 @@ const props = defineProps<{
 }>()
 
 const { getFermentationPlan } = useFermentationReadings()
+
+/**
+ * The packaging sheet. Viewing a phase is not being in it: the endpoint
+ * moves only a fermenting batch on, so the button waits for one.
+ */
+const showPackagingSheet = ref(false)
+const canPackage = computed(() => props.batch?.status === 'fermenting')
 
 // The plan is computed by the server from the profile and the pitch time, so
 // it is refetched whenever the batch is reloaded (the page replaces the batch
@@ -101,9 +110,12 @@ watch(
 )
 
 const emit = defineEmits<{
+  /** The plain move into conditioning; the record can follow later. */
   'start-conditioning': []
+  /** Kegged or bottled through the sheet; the parent refetches. */
+  packaged: []
   // Used for one thing only: a corrected pitch time (`updatePitchTime`). It
-  // must never carry `status` again -- see `packageBeer`.
+  // must never carry `status`: `PUT /batches/{id}` refuses it (#399).
   'update-batch': [data: Partial<Batch>]
 }>()
 
@@ -111,21 +123,5 @@ const emit = defineEmits<{
 const updatePitchTime = (value: string | null) => {
   savingPitch.value = true
   emit('update-batch', { fermentation_started_at: value })
-}
-
-/**
- * Move the batch on through the validated status endpoint, not through
- * `update-batch`.
- *
- * This used to be `emit('update-batch', { status: 'packaging' })`, which went
- * to `PUT /batches/{id}` -- a path with no state-machine check and no history
- * row -- and made a `fermenting -> packaging` jump the transitions map does
- * not allow, skipping conditioning entirely (#399). `PUT /batches/{id}` now
- * refuses `status` with a 422, so this had to move regardless; the smallest
- * correct destination today is conditioning, and the packaging sheet that
- * belongs at the end of it is T7b2.
- */
-const packageBeer = () => {
-  emit('start-conditioning')
 }
 </script>

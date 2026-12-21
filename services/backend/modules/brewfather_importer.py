@@ -1401,7 +1401,8 @@ _BATCH_STATUS_MAP = {
     "brewing": BatchStatus.BREWING.value,
     "fermenting": BatchStatus.FERMENTING.value,
     "conditioning": BatchStatus.CONDITIONING.value,
-    "packaging": BatchStatus.PACKAGING.value,
+    # Packaging is the step into conditioning (2.3.0), not a phase.
+    "packaging": BatchStatus.CONDITIONING.value,
     "completed": BatchStatus.COMPLETE.value,
     "complete": BatchStatus.COMPLETE.value,
     "archived": BatchStatus.ARCHIVED.value,

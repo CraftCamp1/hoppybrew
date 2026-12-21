@@ -39,8 +39,11 @@ While the install is new, the dashboard shows a brewer or an admin a
    suggestions while you add ingredients. OG, FG, ABV, IBU and colour are
    estimated as you go. You can also import recipes from Brewfather
    (**Tools > Brewfather Import**) or from a BeerXML file.
-4. Start a batch from the recipe and follow it through brew day,
-   fermentation, conditioning and packaging.
+4. Start a batch from the recipe and follow it through brew day and
+   fermentation. When you keg or bottle it, record how on the fermentation
+   page: the batch moves into conditioning. To record a move to secondary,
+   add a timeline note (an action) or a "Secondary" step in the fermentation
+   plan.
 5. Optional: connect an iSpindel under **Settings > External Devices**, and
    set up brew-day alarms on your phone under **Settings > Notifications**
    (ntfy).

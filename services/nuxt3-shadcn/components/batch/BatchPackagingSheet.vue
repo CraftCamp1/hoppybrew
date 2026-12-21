@@ -22,11 +22,15 @@
              sm:h-auto sm:max-h-[90dvh] sm:max-w-xl sm:rounded-lg sm:pb-6"
     >
       <AlertDialogHeader>
-        <AlertDialogTitle>Package this beer</AlertDialogTitle>
-        <AlertDialogDescription>
-          Record what you packaged, and HoppyBrew moves the batch into
-          packaging. Only the date and what you packaged into are required --
-          leave anything you did not measure empty.
+        <AlertDialogTitle>{{ recordOnly ? 'How did you package it?' : 'Keg or bottle it' }}</AlertDialogTitle>
+        <AlertDialogDescription data-testid="packaging-sheet-description">
+          {{
+            recordOnly
+              ? 'Record how this beer was kegged or bottled. The batch stays in conditioning.'
+              : 'Record how you kegged or bottled it, and HoppyBrew moves the batch into conditioning.'
+          }}
+          Only the date and what you packaged into are required -- leave
+          anything you did not measure empty.
         </AlertDialogDescription>
         <!-- POST /batches/{id}/package unassigns them (the beer is out of the
              fermenter they measure); said before the save, not only after. -->
@@ -68,11 +72,14 @@
 /**
  * The packaging sheet (T7b2, design note sections 4.3 and 5).
  *
- * Saving here is the only way a batch reaches `packaging` from the UI. The
- * button on the conditioning phase used to set the status with no record at
- * all; now it opens this, and `POST /batches/{id}/package` writes the fields,
- * makes the validated transition, logs the history row and points the
- * `keg_day` and `ready` milestone tasks at the new dates in one transaction.
+ * Kegging or bottling is the step from fermentation into conditioning
+ * (2.3.0). From the fermentation page ("Keg or bottle it") saving here makes
+ * that move: `POST /batches/{id}/package` writes the fields, makes the
+ * validated transition, logs the history row and points the `keg_day` and
+ * `ready` milestone tasks at the new dates in one transaction. From the
+ * conditioning page (`recordOnly`, the "How did you package it?" prompt) the
+ * same call writes the record and leaves the status alone; `preset` is the
+ * "Kegs" or "Bottles" the brewer picked there.
  *
  * Two things about this form are deliberate and easy to undo by accident:
  *
@@ -110,10 +117,15 @@ import PackagingActions from '@/components/batch/packaging/PackagingActions.vue'
 // transform.
 import { usePackagingSheet } from '@/composables/usePackagingSheet'
 import type { Batch, BatchPackageResult } from '@/composables/useBatches'
+import type { PackagingPreset } from '@/composables/packagingSheet'
 
 const props = defineProps<{
   open: boolean
   batch: Batch
+  /** The batch is already conditioning: the save records, it does not move. */
+  recordOnly?: boolean
+  /** "Kegs" or "Bottles" from the prompt, for a record that has none. */
+  preset?: PackagingPreset | null
 }>()
 
 const emit = defineEmits<{

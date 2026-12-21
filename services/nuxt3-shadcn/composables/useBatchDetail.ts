@@ -14,6 +14,7 @@ import { batchDeleteConfirmation } from '~/composables/batchDelete'
 import { useBatchTasks } from '~/composables/useBatchTasks'
 import type { Batch, BatchStatus, BatchUpdate, WorkflowHistoryEntry } from '~/composables/useBatches'
 import { pickWriteFields } from '~/composables/writePayload'
+import { phaseOfStatus } from '~/composables/useBatchPhase'
 
 /** The id of the Brew Schedule card, which the header's "Schedule" scrolls to. */
 export const BREW_SCHEDULE_ID = 'batch-brew-schedule'
@@ -54,7 +55,8 @@ export function useBatchDetail() {
   watch(
     () => batch.value?.status,
     (status) => {
-      if (status) viewingPhase.value = status as BatchStatus
+      // A legacy `packaging` batch is shown as conditioning (2.3.0).
+      if (status) viewingPhase.value = phaseOfStatus(status as BatchStatus)
     },
     { immediate: true }
   )
@@ -174,15 +176,16 @@ export function useBatchDetail() {
   }
 
   /**
-   * A packaging run was saved by the sheet (T7b2).
+   * A packaging run was saved by the sheet (T7b2, 2.3.0).
    *
-   * There is deliberately no `packageBatch` status call here any more. A batch
-   * reaches `packaging` only through `POST /batches/{id}/package`, which writes
-   * the record, makes the transition and logs the history row in one
-   * transaction -- so the page's job afterwards is to refetch the batch (the
-   * phase watcher follows it into its new status), the tasks (`keg_day` moved
-   * to the real date) and the history, whose new row dates the packaging
-   * phase. It used to be the same function as `handleConditioningSaved`
+   * There is deliberately no status call here. Kegging or bottling a
+   * fermenting batch goes through `POST /batches/{id}/package`, which writes
+   * the record, moves it into conditioning and logs the history row in one
+   * transaction; on a conditioning batch the same call records how it was
+   * packaged without moving it. So the page's job afterwards is to refetch
+   * the batch (the phase watcher follows it into its new status), the tasks
+   * (`keg_day` moved to the real date) and the history, whose new row dates
+   * the phase. It used to be the same function as `handleConditioningSaved`
    * (#637) and left the history, and with it the phase pips, stale.
    */
   const handlePackaged = async () => {
@@ -191,17 +194,9 @@ export function useBatchDetail() {
     await loadHistory()
   }
 
-  /**
-   * The conditioning record was saved (T7c).
-   *
-   * The tasks are refetched as well as the batch, because saving a planned
-   * packaging date upserts the `keg_day` milestone to match it -- the column is
-   * authoritative and the server keeps the task in step, so the schedule card on
-   * this page would otherwise still show the old date.
-   */
+  /** The conditioning record (or the keg temperature) was saved (T7c). */
   const handleConditioningSaved = async () => {
     await fetchBatch()
-    await loadTasks()
   }
 
   const completeBatch = async () => {

@@ -11,10 +11,8 @@
  * Four things here are worth a test because each one is a bug that has already
  * happened somewhere in this app or would be one:
  *
- *  1. **Pre-fill**, including seeding the planned packaging date from an
- *     existing `keg_day` task -- without it, saving the temperature on live's
- *     batch 3 would clear that task's date, because the column is
- *     authoritative and the server upserts the task to match.
+ *  1. **Pre-fill** from what is recorded. The planned packaging date is no
+ *     longer on this sheet (2.3.0): conditioning comes after packaging.
  *  2. **An empty box is null**, not 0 and not today.
  *  3. **A refusal keeps the sheet open** with the input kept and the server's
  *     own sentence on screen (the review rule).
@@ -27,7 +25,6 @@ import { mount, flushPromises } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createAuthFetch } from '@/lib/authFetch'
 import BatchConditioningSheet from '@/components/batch/BatchConditioningSheet.vue'
-import type { BatchTask } from '@/composables/useBatches'
 import { specGlobals } from '../utils/specGlobals'
 
 
@@ -48,21 +45,6 @@ const FILLED_BATCH = {
   planned_packaging_date: '2026-10-24',
   conditioning_notes: 'Gelatine on the 12th.',
 }
-
-const kegDayTask = (scheduled: string | null): BatchTask =>
-  ({
-    id: 7,
-    batch_id: 11,
-    parent_id: null,
-    title: 'Kegging Day',
-    is_milestone: true,
-    milestone_type: 'keg_day',
-    scheduled_date: scheduled,
-    duration_days: 1,
-    completed_at: null,
-    notes: null,
-    sort_order: 8,
-  }) as BatchTask
 
 function installFetch(
   handler: (recorded: Recorded) => { status: number; body?: unknown }
@@ -105,8 +87,8 @@ const defaultHandler = (r: Recorded) => {
   return { status: 200, body: {} }
 }
 
-const mountOptions = (batch: any, tasks: BatchTask[]) => ({
-  props: { open: true, batch, tasks },
+const mountOptions = (batch: any) => ({
+  props: { open: true, batch },
   global: {
     stubs: {
       // Radix portals its content to document.body, where `wrapper.find`
@@ -126,10 +108,9 @@ const mountOptions = (batch: any, tasks: BatchTask[]) => ({
 
 async function mountSheet(
   held: { current?: VueWrapper<any> },
-  batch: any = BLANK_BATCH,
-  tasks: BatchTask[] = []
+  batch: any = BLANK_BATCH
 ) {
-  const wrapper = mount(BatchConditioningSheet, mountOptions(batch, tasks))
+  const wrapper = mount(BatchConditioningSheet, mountOptions(batch))
   held.current = wrapper
   await flushPromises()
   return wrapper
@@ -162,11 +143,13 @@ describe('BatchConditioningSheet (T7c)', () => {
 
   // ── pre-fill ─────────────────────────────────────────────────────────────
 
-  it('opens with the four inputs, each at phone size', async () => {
+  it('opens with the three inputs, each at phone size', async () => {
     installFetch(defaultHandler)
     const wrapper = await mountSheet(held)
 
-    for (const id of ['#cond-start', '#cond-temp', '#cond-planned']) {
+    // No planned packaging date: conditioning comes after packaging (2.3.0).
+    expect(wrapper.find('#cond-planned').exists()).toBe(false)
+    for (const id of ['#cond-start', '#cond-temp']) {
       const input = wrapper.find(id)
       expect(input.exists()).toBe(true)
       // 44px targets, the T7b2 convention.
@@ -176,7 +159,6 @@ describe('BatchConditioningSheet (T7c)', () => {
     // A numeric keypad for the temperature, a native picker for the dates.
     expect(wrapper.find('#cond-temp').attributes('inputmode')).toBe('decimal')
     expect(wrapper.find('#cond-start').attributes('type')).toBe('date')
-    expect(wrapper.find('#cond-planned').attributes('type')).toBe('date')
   })
 
   it('opens empty on a batch with nothing recorded', async () => {
@@ -185,7 +167,6 @@ describe('BatchConditioningSheet (T7c)', () => {
 
     expect((wrapper.find('#cond-start').element as HTMLInputElement).value).toBe('')
     expect((wrapper.find('#cond-temp').element as HTMLInputElement).value).toBe('')
-    expect((wrapper.find('#cond-planned').element as HTMLInputElement).value).toBe('')
     expect(
       (wrapper.find('#cond-notes').element as HTMLTextAreaElement).value
     ).toBe('')
@@ -202,98 +183,8 @@ describe('BatchConditioningSheet (T7c)', () => {
       '2.5'
     )
     expect(
-      (wrapper.find('#cond-planned').element as HTMLInputElement).value
-    ).toBe('2026-10-24')
-    expect(
       (wrapper.find('#cond-notes').element as HTMLTextAreaElement).value
     ).toBe('Gelatine on the 12th.')
-  })
-
-  it('seeds the planned date from an existing keg_day task', async () => {
-    // Live's batches 3 and 34 each carry one of these and have no
-    // `planned_packaging_date`. The column is authoritative and saving upserts
-    // the task to match it, so a blank box here would clear the task's date
-    // the first time anything else on this form was saved.
-    installFetch(defaultHandler)
-    const wrapper = await mountSheet(held, BLANK_BATCH, [
-      kegDayTask('2026-06-22'),
-    ])
-
-    expect(
-      (wrapper.find('#cond-planned').element as HTMLInputElement).value
-    ).toBe('2026-06-22')
-  })
-
-  it('prefers the column over the task when both exist', async () => {
-    installFetch(defaultHandler)
-    const wrapper = await mountSheet(held, FILLED_BATCH, [
-      kegDayTask('2026-06-22'),
-    ])
-
-    expect(
-      (wrapper.find('#cond-planned').element as HTMLInputElement).value
-    ).toBe('2026-10-24')
-  })
-
-  it('ignores a keg_day task with no date', async () => {
-    installFetch(defaultHandler)
-    const wrapper = await mountSheet(held, BLANK_BATCH, [kegDayTask(null)])
-
-    expect(
-      (wrapper.find('#cond-planned').element as HTMLInputElement).value
-    ).toBe('')
-  })
-
-  it('seeds when the tasks arrive after the sheet is open', async () => {
-    // The seeding must not depend on winning a race (a non-blocking
-    // review point). If the sheet opened in the gap before the page's tasks
-    // landed, the box would be blank and saving would clear a `keg_day` date
-    // the brewer set months ago -- the exact loss the seeding prevents.
-    installFetch(defaultHandler)
-    const wrapper = await mountSheet(held, BLANK_BATCH, [])
-    expect(
-      (wrapper.find('#cond-planned').element as HTMLInputElement).value
-    ).toBe('')
-
-    await wrapper.setProps({ tasks: [kegDayTask('2026-06-22')] })
-    await flushPromises()
-
-    expect(
-      (wrapper.find('#cond-planned').element as HTMLInputElement).value
-    ).toBe('2026-06-22')
-  })
-
-  it('does not re-seed over a date the brewer has typed', async () => {
-    // Including one he deliberately cleared: that is a decision to drop the
-    // plan, not an empty box waiting to be filled in.
-    installFetch(defaultHandler)
-    const wrapper = await mountSheet(held, BLANK_BATCH, [])
-
-    await wrapper.find('#cond-planned').setValue('2026-11-02')
-    await wrapper.setProps({ tasks: [kegDayTask('2026-06-22')] })
-    await flushPromises()
-    expect(
-      (wrapper.find('#cond-planned').element as HTMLInputElement).value
-    ).toBe('2026-11-02')
-
-    await wrapper.find('#cond-planned').setValue('')
-    await wrapper.setProps({ tasks: [kegDayTask('2026-06-30')] })
-    await flushPromises()
-    expect(
-      (wrapper.find('#cond-planned').element as HTMLInputElement).value
-    ).toBe('')
-  })
-
-  it('does not re-seed when the column already has a date', async () => {
-    installFetch(defaultHandler)
-    const wrapper = await mountSheet(held, FILLED_BATCH, [])
-
-    await wrapper.setProps({ tasks: [kegDayTask('2026-06-22')] })
-    await flushPromises()
-
-    expect(
-      (wrapper.find('#cond-planned').element as HTMLInputElement).value
-    ).toBe('2026-10-24')
   })
 
   // ── saving ───────────────────────────────────────────────────────────────
@@ -312,10 +203,11 @@ describe('BatchConditioningSheet (T7c)', () => {
     expect(putCalls(recorded)[0].body).toEqual({
       conditioning_start_date: '2026-10-10',
       conditioning_temp_c: 2.5,
-      // Empty is null -- never 0, and never today's date.
-      planned_packaging_date: null,
       conditioning_notes: 'Gelatine on the 12th.',
     })
+    // The planned packaging date is not this sheet's any more, so it is not
+    // sent at all: the column keeps what it had.
+    expect(putCalls(recorded)[0].body).not.toHaveProperty('planned_packaging_date')
     // No status, by any route: since #399 this path cannot set one.
     expect(putCalls(recorded)[0].body).not.toHaveProperty('status')
   })
@@ -335,7 +227,6 @@ describe('BatchConditioningSheet (T7c)', () => {
       // Untouched fields still go, because this is a field PUT and the form
       // holds the whole record.
       conditioning_start_date: '2026-10-10',
-      planned_packaging_date: '2026-10-24',
     })
   })
 

@@ -86,10 +86,9 @@ Recipe Design → Inventory Check → Brew Day → Fermentation → Packaging �
 
 1. **Planning** - Recipe selected, not started
 2. **Brew Day** - Mashing, boiling, chilling
-3. **Fermentation** - Primary, secondary, conditioning
-4. **Conditioning** - Aging, carbonation
-5. **Packaged** - Bottled/kegged, ready
-6. **Completed** - All consumed, archived
+3. **Fermentation** - Primary, dry hop, cold crash (secondary as a note or plan step); ends with "Keg or bottle it"
+4. **Conditioning** - In the keg or the bottle: carbonation, ready to drink
+5. **Completed** - Finished, then archived
 
 **List View:**
 

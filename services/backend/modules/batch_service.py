@@ -61,7 +61,7 @@ class InvalidStatusTransition(BatchError):
 
 
 class PackagingNotAllowed(BatchError):
-    """A packaging record was sent for a batch that is not conditioning."""
+    """A packaging record was sent for a batch not fermenting or conditioning."""
 
 
 class RecipeNotFound(BatchError):
@@ -620,40 +620,31 @@ def ensure_transition_allowed(
 def ensure_packaging_recorded(
     db_batch: "models.Batches", current_status: BatchStatus, new_status: BatchStatus
 ) -> None:
-    """Raise ``InvalidStatusTransition`` for a move forward into packaging or
-    complete when the batch has no packaging record (#640).
+    """Raise ``InvalidStatusTransition`` for a move to complete when the batch
+    has no packaging record (#640).
 
-    ``PUT /batches/{id}/status`` used to accept ``conditioning -> packaging``
-    and ``packaging -> complete`` with no record at all, so a batch could be
-    "complete" with no packaging date, no package type and nothing for the
-    ready date or the ABV to go on. The record is written by
-    ``POST /batches/{id}/package`` (``record_packaging``), which makes the
-    ``conditioning -> packaging`` move itself and does not come through here.
+    ``PUT /batches/{id}/status`` used to accept a move to complete with no
+    record at all, so a batch could be "complete" with no packaging date, no
+    package type and nothing for the ready date or the ABV to go on. The
+    record is written by ``POST /batches/{id}/package`` (``record_packaging``):
+    from fermenting it is the move into conditioning, and on a batch already
+    in conditioning it records what was done without moving it.
 
     The packaging date is the record: that endpoint requires it, and the 0065
-    backfill wrote it for the batches packaged in Brewfather. A batch that
-    keeps its record moves back and forth freely.
-
-    Only the moves forward are checked. ``complete -> packaging`` stays open
-    without a record, because it is the way back for a batch that was marked
-    complete without one (an imported batch, or one from before this check):
-    on to conditioning, then the Package form. Archiving is never refused
-    here. The Brewfather import and ``POST /batches`` write the status they
-    are given, as they did.
+    backfill wrote it for the batches packaged in Brewfather. Only the move to
+    complete is checked. The plain move from fermenting to conditioning is
+    allowed without a record (the conditioning page then asks how the beer was
+    packaged), and so is every move back. Archiving is never refused here.
+    The Brewfather import and ``POST /batches`` write the status they are
+    given, as they did.
     """
     if db_batch.packaging_date is not None:
         return
-    if new_status is BatchStatus.PACKAGING and current_status is BatchStatus.CONDITIONING:
-        raise InvalidStatusTransition(
-            "This batch has no packaging record yet. Record the packaging run "
-            "with the Package form (POST /batches/{id}/package): it saves the "
-            "record and moves the batch to packaging in one step."
-        )
     if new_status is BatchStatus.COMPLETE:
         raise InvalidStatusTransition(
             "This batch has no packaging record, so it cannot be marked "
-            "complete. Move it back to conditioning and record the packaging "
-            "run with the Package form first."
+            "complete. Record how it was packaged (kegs or bottles) with the "
+            "Package form first."
         )
 
 
@@ -1233,6 +1224,39 @@ def set_owner(db: Session, batch: "models.Batches", owner_id: Optional[int]) -> 
     db.commit()
 
 
+def is_kegged(db_batch: "models.Batches") -> bool:
+    """Whether the beer is (or may be) in kegs: not bottles, not primed.
+
+    A batch with no packaging record counts as kegged, because the
+    conditioning page shows it the keg's carbonation guide until it is told
+    otherwise.
+    """
+    return (
+        db_batch.package_type != "bottles"
+        and db_batch.carbonation_method != "priming"
+    )
+
+
+def sync_keg_temperature(db_batch: "models.Batches", payload: dict) -> None:
+    """One temperature for a kegged beer (2.3.0).
+
+    The conditioning temperature (``conditioning_temp_c``) is the keg
+    temperature: the conditioning sheet and the carbonation guide both edit
+    it. The packaging record's ``carb_temp_c`` is the temperature the keg
+    pressure was held at, which for a kegged beer is the same fact -- and the
+    achieved CO2 is worked out from it -- so it follows. A write of either one
+    alone sets the other; a write of both keeps what was sent.
+    """
+    if not is_kegged(db_batch):
+        return
+    sent_conditioning = "conditioning_temp_c" in payload
+    sent_carb = "carb_temp_c" in payload
+    if sent_conditioning and not sent_carb:
+        db_batch.carb_temp_c = db_batch.conditioning_temp_c
+    elif sent_carb and not sent_conditioning:
+        db_batch.conditioning_temp_c = db_batch.carb_temp_c
+
+
 def update_batch(
     db: Session, db_batch: "models.Batches", payload: dict
 ) -> "models.Batches":
@@ -1266,6 +1290,8 @@ def update_batch(
     # Kegging Day task back off the date it really happened on.
     if planned_packaging_provided and db_batch.packaging_date is None:
         upsert_milestone(db, db_batch.id, "keg_day", db_batch.planned_packaging_date)
+
+    sync_keg_temperature(db_batch, payload)
 
     # The pitch time or the profile changed: the timeline's pitch and plan
     # notes follow, here rather than on the next read (#672).
@@ -1930,71 +1956,112 @@ def upsert_milestone(
     )
 
 
+def conditioning_start_was_automatic(db: Session, db_batch: "models.Batches") -> bool:
+    """Whether the batch's conditioning start date is only the one the plain
+    status move wrote (``change_status``), so packaging may replace it.
+
+    Nothing records who wrote ``conditioning_start_date``, so this goes by the
+    one thing that does say when the batch moved: the history rows into
+    conditioning. The status move writes the brewer's local day
+    (``brewer_day``), which is within a day of the row's UTC timestamp, so a
+    date within one day of any such row is taken as the automatic one. An
+    empty date counts as automatic too. Any other date was typed in the
+    conditioning sheet and is kept.
+    """
+    start = db_batch.conditioning_start_date
+    if start is None:
+        return True
+    moves = (
+        db.query(models.BatchWorkflowHistory.changed_at)
+        .filter(
+            models.BatchWorkflowHistory.batch_id == db_batch.id,
+            models.BatchWorkflowHistory.to_status == BatchStatus.CONDITIONING.value,
+        )
+        .all()
+    )
+    for (changed_at,) in moves:
+        if changed_at is not None and abs((start - changed_at.date()).days) <= 1:
+            return True
+    return False
+
+
 def record_packaging(
     db: Session, db_batch: "models.Batches", request
 ) -> Tuple["models.Batches", List[str]]:
-    """Write the packaging record and make the transition, in one transaction.
+    """Write the packaging record, and make the move it stands for.
 
-    Design note 4.3. Packaging gets its own endpoint rather than a field ``PUT``
-    plus a separate status call because the two are coupled: a packaging date
-    with no status, or a status with no date, is a record that cannot be read
-    back. Five things happen together or not at all --
+    Kegging or bottling is the step from fermentation into conditioning
+    (2.3.0): the beer conditions and carbonates in the keg or the bottle. So
+    this accepts two statuses --
 
-    1. the packaging fields are written,
-    2. ``conditioning -> packaging`` is validated and applied,
-    3. a ``batch_workflow_history`` row is recorded,
-    4. the ``keg_day`` and ``ready`` milestone tasks are pointed at the new
-       dates,
-    5. every device still assigned to the batch is unassigned
-       (``unassign_devices``).
+    - **fermenting**: the record and the move, in one transaction. The fields
+      are written, ``fermenting -> conditioning`` is validated and applied, a
+      ``batch_workflow_history`` row and its timeline note are recorded, and
+      conditioning starts on the packaging date.
+    - **conditioning**: the record only. The batch was moved on with the plain
+      status button (or packaged before 2.3.0), and the brewer now says how.
+      The status is not changed and no history row is written. The
+      conditioning start date becomes the packaging date when it was only the
+      date the status move filled in (``conditioning_start_was_automatic``);
+      a date the brewer typed is kept.
+
+    Either way the ``keg_day`` and ``ready`` milestone tasks are pointed at the
+    new dates, and every device still assigned to the batch is unassigned
+    (``unassign_devices``): the beer has left the fermenter they measure.
 
     Order matters: the source status is checked **before anything is written**,
-    so a request from the wrong status is a ``PackagingNotAllowed`` that leaves
-    no field changed and no history row behind.
-
-    ``conditioning`` is the only accepted source, which is narrower than the
-    state machine allows -- see the comment on the check below for why that
-    matters.
+    so a request from any other status is a ``PackagingNotAllowed`` that
+    leaves no field changed and no history row behind.
 
     ``request`` is a ``schemas.BatchPackageRequest``. Returns the refreshed
     batch and the soft warnings about the record.
     """
     batch_id = db_batch.id
 
-    # Validate first, mutate second, and validate *twice* -- the state machine
-    # is not a tight enough gate on its own here.
-    #
-    # ``BATCH_STATUS_TRANSITIONS`` allows two ways into ``packaging``:
-    # ``conditioning -> packaging`` (the one this endpoint is for) and
-    # ``complete -> packaging`` ("can go back if needed"). That second one is a
-    # sound *status* move and a disastrous *packaging* move: the write below
-    # assigns all 14 fields from the request, so every field the caller did not
-    # send becomes NULL. A complete batch sent here with only the two required
-    # fields would come back 200, move backwards, and lose the OG, ABV and
-    # carbonation method the 0065 backfill gave it. Live has 2 complete batches
-    # today and T7d turns every batch into one.
-    #
-    # So the source status is pinned to ``conditioning`` explicitly, before
-    # anything is written. Reopening a finished batch is a status change
-    # (``PUT /batches/{id}/status`` back to conditioning), after which packaging
-    # it again is an ordinary re-record through this endpoint.
+    # Validate first, mutate second. The write below assigns all 14 fields
+    # from the request, so every field the caller did not send becomes NULL.
+    # A complete batch sent here with only the two required fields would lose
+    # the OG, ABV and carbonation method the 0065 backfill gave it, so only
+    # the two statuses in which a batch is being packaged are accepted.
+    # Reopening a finished batch is a status change (``PUT
+    # /batches/{id}/status`` back to conditioning), after which its record
+    # can be written again here.
     current_status = BatchStatus(db_batch.status)
-    if current_status is not BatchStatus.CONDITIONING:
+    if current_status not in (BatchStatus.FERMENTING, BatchStatus.CONDITIONING):
         raise PackagingNotAllowed(
-            "A packaging record can only be written from the conditioning "
-            "phase; this batch is {current}. Move it back to conditioning "
-            "through PUT /batches/{{id}}/status first -- writing a "
-            "packaging record from {current} would replace the whole "
-            "record with whatever this request happened to carry.".format(
+            "A packaging record can only be written for a batch that is "
+            "fermenting or conditioning; this batch is {current}. Move it back "
+            "to conditioning through PUT /batches/{{id}}/status first -- "
+            "writing a packaging record from {current} would replace the "
+            "whole record with whatever this request happened to carry.".format(
                 current=current_status.value
             )
         )
-    # Still run the state machine, so this endpoint cannot drift away from the
-    # one definition of a legal transition if that map ever changes.
-    ensure_transition_allowed(current_status, BatchStatus.PACKAGING)
+    moves = current_status is BatchStatus.FERMENTING
+    if moves:
+        # Still run the state machine, so this endpoint cannot drift away
+        # from the one definition of a legal transition.
+        ensure_transition_allowed(current_status, BatchStatus.CONDITIONING)
+        replace_start = True
+    else:
+        replace_start = conditioning_start_was_automatic(db, db_batch)
 
     for field in PACKAGING_FIELDS:
         setattr(db_batch, field, getattr(request, field))
+
+    # One temperature for a kegged beer (2.3.0): the conditioning temperature
+    # is the keg temperature, which the carbonation guide reads and writes.
+    # The packaging record keeps its own ``carb_temp_c`` (the achieved CO2
+    # and the record read it); when the request sends one, the conditioning
+    # temperature follows it, and when it does not, it is taken from there.
+    if is_kegged(db_batch):
+        if request.carb_temp_c is not None:
+            db_batch.conditioning_temp_c = request.carb_temp_c
+        elif db_batch.conditioning_temp_c is not None:
+            db_batch.carb_temp_c = db_batch.conditioning_temp_c
+
+    if replace_start:
+        db_batch.conditioning_start_date = request.packaging_date
 
     # ABV from OG and FG, so a batch packaged through the form is always
     # consistent with its own gravities. An explicit measured_abv wins: a
@@ -2025,18 +2092,22 @@ def record_packaging(
             "computed from them."
         )
 
-    db_batch.status = BatchStatus.PACKAGING.value
     db_batch.updated_at = utc_now()
 
-    db.add(
-        models.BatchWorkflowHistory(
+    if moves:
+        db_batch.status = BatchStatus.CONDITIONING.value
+        entry = models.BatchWorkflowHistory(
             batch_id=batch_id,
             from_status=current_status.value,
-            to_status=BatchStatus.PACKAGING.value,
+            to_status=BatchStatus.CONDITIONING.value,
             changed_at=utc_now(),
             notes=request.notes,
         )
-    )
+        db.add(entry)
+        # The timeline note ``change_status`` writes for every move, keyed by
+        # the history row; ``flush`` for that row's id.
+        db.flush()
+        batch_annotations.add_status_note(db, batch_id, entry, utcnow())
 
     upsert_milestone(db, batch_id, "keg_day", db_batch.packaging_date)
     upsert_milestone(db, batch_id, "ready", db_batch.ready_to_drink_date)

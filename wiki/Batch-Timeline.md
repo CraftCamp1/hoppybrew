@@ -13,8 +13,7 @@ The Batch Timeline feature provides a Gantt-style visualization of all brewing b
   - 🔵 Planning (Gray)
   - 🟠 Brewing (Orange)
   - 🔵 Fermenting (Blue)
-  - 🟣 Conditioning (Purple)
-  - 🟢 Packaging (Green)
+  - 🟣 Conditioning (Purple): kegged or bottled, conditioning in the keg or the bottle
   - ✅ Complete (Green)
   - ⚫ Archived (Gray)
 
@@ -72,8 +71,7 @@ The timeline automatically calculates batch durations based on:
   - Planning: 7 days
   - Brewing: 1 day
   - Fermenting: 14 days
-  - Conditioning: 14 days
-  - Packaging: 1 day
+  - Conditioning: 14 days (from the day it is kegged or bottled)
   - Complete: 0 days (fixed point)
 
 For active batches, the timeline extends to the current date if it exceeds the estimated duration.
@@ -96,8 +94,7 @@ For active batches, the timeline extends to the current date if it exceeds the e
 ### Resource Management
 
 - See which batches are in fermenting stage (fermenter usage)
-- Track conditioning batches (conditioning space)
-- Monitor packaging queue
+- Track conditioning batches (kegs on gas, bottles warming)
 
 ### Brewing History
 

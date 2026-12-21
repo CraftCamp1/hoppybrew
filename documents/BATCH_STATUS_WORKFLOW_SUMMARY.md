@@ -73,7 +73,7 @@ Successfully implemented a complete batch status workflow system for HoppyBrew, 
   - Displays timestamps and transition notes
   - Loading and error states
   
-- **BatchStatusUpdate.vue** (`services/nuxt3-shadcn/components/batch/`)
+- **BatchStatusUpdate.vue** (`services/nuxt3-shadcn/components/batch/`; unused, removed in 2.3.0)
   - Dropdown showing only valid next statuses
   - Optional notes field for status changes
   - Visual current status indicator
@@ -90,15 +90,20 @@ Successfully implemented a complete batch status workflow system for HoppyBrew, 
 
 ### State Machine Rules
 
+Since 2.3.0 packaging is the step from Fermenting into Conditioning, not a
+phase (see `documents/BATCH_STATUS_WORKFLOW_GUIDE.md`):
+
 ```
 Planning → Brewing, Archived
 Brewing → Fermenting, Archived
 Fermenting → Conditioning, Archived
-Conditioning → Packaging, Archived
-Packaging → Complete, Archived
+Conditioning → Complete, Archived
 Complete → Archived
 Archived → (terminal state, no transitions allowed)
 ```
+
+Moves back are allowed as well. `packaging` stays a valid value for old rows
+and imports, but nothing moves into it.
 
 ### Documentation
 

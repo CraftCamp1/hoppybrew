@@ -8,7 +8,7 @@
  * - Table and card view modes
  */
 import type { Batch, BatchStatus } from '@/composables/useBatches'
-import { daysInCurrentPhase } from '@/composables/useBatchPhase'
+import { daysInCurrentPhase, phaseOfStatus } from '@/composables/useBatchPhase'
 import { plural } from '~/lib/plural'
 import { formatDate as formatAppDate } from '@/lib/dates'
 import ListPage from '@/components/list/ListPage.vue'
@@ -36,7 +36,7 @@ const statusOrder: Record<string, number> = {
     brewing: 2,
     fermenting: 3,
     conditioning: 4,
-    packaging: 5,
+    packaging: 4, // legacy: shown as conditioning (2.3.0)
     complete: 6,
     archived: 7,
 }
@@ -54,7 +54,8 @@ const stats = computed(() => {
     }
     
     batches.value.forEach(batch => {
-        const status = batch.status as keyof typeof statusCounts
+        // A legacy `packaging` batch counts as conditioning (2.3.0).
+        const status = phaseOfStatus(batch.status) as keyof typeof statusCounts
         if (status in statusCounts) {
             statusCounts[status]++
         }
@@ -74,7 +75,6 @@ const statusTiles: { status: Exclude<BatchStatus, 'archived'>; label: string; ic
     { status: 'brewing', label: 'Brewing', icon: 'lucide:flame', tone: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' },
     { status: 'fermenting', label: 'Fermenting', icon: 'lucide:test-tubes', tone: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400' },
     { status: 'conditioning', label: 'Conditioning', icon: 'lucide:snowflake', tone: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' },
-    { status: 'packaging', label: 'Packaging', icon: 'lucide:package', tone: 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400' },
     { status: 'complete', label: 'Complete', icon: 'lucide:check-circle', tone: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400' },
 ]
 
@@ -83,7 +83,7 @@ const filteredBatches = computed(() => {
     let result = batches.value
 
     if (filterStatus.value !== 'all') {
-        result = result.filter(batch => batch.status === filterStatus.value)
+        result = result.filter(batch => phaseOfStatus(batch.status) === filterStatus.value)
     }
 
     if (searchQuery.value) {
@@ -195,7 +195,7 @@ onMounted(async () => {
 
         <!-- Stats overview: each status tile filters the list (click again to clear) -->
         <template #stats>
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 <ListStatCard v-for="tile in statusTiles" :key="tile.status" :label="tile.label"
                     :value="stats[tile.status]" :icon="tile.icon" :tone="tile.tone" interactive
                     :active="filterStatus === tile.status"
@@ -217,7 +217,6 @@ onMounted(async () => {
                         <SelectItem value="brewing">Brewing</SelectItem>
                         <SelectItem value="fermenting">Fermenting</SelectItem>
                         <SelectItem value="conditioning">Conditioning</SelectItem>
-                        <SelectItem value="packaging">Packaging</SelectItem>
                         <SelectItem value="complete">Complete</SelectItem>
                         <SelectItem value="archived">Archived</SelectItem>
                     </SelectContent>

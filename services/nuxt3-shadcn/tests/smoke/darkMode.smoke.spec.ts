@@ -55,7 +55,7 @@ const batch = (id: number, status: string) => ({
   created_at: '2026-12-01T12:00:00Z',
   updated_at: '2026-12-01T12:00:00Z',
 })
-const STATUSES = ['planning', 'brewing', 'fermenting', 'conditioning', 'packaging', 'complete', 'archived']
+const STATUSES = ['planning', 'brewing', 'fermenting', 'conditioning', 'complete', 'archived']
 const BATCHES = STATUSES.map((status, i) => batch(i + 1, status))
 
 const fulfill = (route: Route, body: unknown) =>

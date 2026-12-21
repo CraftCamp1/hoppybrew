@@ -353,11 +353,11 @@ describe('the header menu and the phase handlers (#637)', () => {
     wrapper.findComponent(BatchConditioningPhase).vm.$emit('conditioning-saved')
     await flushPromises()
     expect(history()).toBe(before.history)
-    expect(tasks()).toBe(before.tasks + 1)
+    expect(tasks()).toBe(before.tasks)
 
     wrapper.findComponent(BatchConditioningPhase).vm.$emit('packaged')
     await flushPromises()
     expect(history()).toBe(before.history + 1)
-    expect(tasks()).toBe(before.tasks + 2)
+    expect(tasks()).toBe(before.tasks + 1)
   })
 })

@@ -6,7 +6,14 @@ from enum import Enum
 
 
 class BatchStatus(str, Enum):
-    """Batch workflow status enum"""
+    """Batch workflow status enum
+
+    ``PACKAGING`` is a legacy value (2.3.0). Packaging is no longer a phase:
+    it is the step from fermenting into conditioning, recorded by
+    ``POST /batches/{id}/package``. The value stays so old rows, imports and
+    the ``ck_batches_status`` constraint still read; migration 0096 moved
+    every batch that was in it to conditioning, and nothing moves into it.
+    """
 
     PLANNING = "planning"
     BREWING = "brewing"
@@ -19,7 +26,12 @@ class BatchStatus(str, Enum):
 
 # Valid state transitions for batch workflow
 # Allows both forward progression and backward movement for flexibility
-# (e.g., if you need to revisit a previous phase to make corrections)
+# (e.g., if you need to revisit a previous phase to make corrections).
+#
+# The phases are planning -> brewing -> fermenting -> conditioning -> complete.
+# Kegging or bottling is the move from fermenting into conditioning: the beer
+# conditions and carbonates in the keg or the bottle. ``packaging`` has no way
+# in; its way out is kept for a batch that is still in it.
 BATCH_STATUS_TRANSITIONS = {
     BatchStatus.PLANNING: [
         BatchStatus.BREWING,
@@ -33,24 +45,24 @@ BATCH_STATUS_TRANSITIONS = {
     BatchStatus.FERMENTING: [
         BatchStatus.PLANNING,      # Can reset to planning
         BatchStatus.BREWING,       # Can go back to brewing
-        BatchStatus.CONDITIONING,
+        BatchStatus.CONDITIONING,  # Kegged or bottled
         BatchStatus.ARCHIVED
     ],
     BatchStatus.CONDITIONING: [
         BatchStatus.PLANNING,      # Can reset to planning
         BatchStatus.BREWING,       # Can go back to brewing
         BatchStatus.FERMENTING,    # Can go back to fermentation
-        BatchStatus.PACKAGING,
+        BatchStatus.COMPLETE,
         BatchStatus.ARCHIVED
     ],
-    BatchStatus.PACKAGING: [
-        BatchStatus.PLANNING,      # Can reset to planning
-        BatchStatus.CONDITIONING,  # Can go back to conditioning
+    BatchStatus.PACKAGING: [       # Legacy: no way in, only out
+        BatchStatus.PLANNING,
+        BatchStatus.CONDITIONING,
         BatchStatus.COMPLETE,
         BatchStatus.ARCHIVED
     ],
     BatchStatus.COMPLETE: [
-        BatchStatus.PACKAGING,     # Can go back if needed
+        BatchStatus.CONDITIONING,  # Can go back if needed
         BatchStatus.ARCHIVED
     ],
     BatchStatus.ARCHIVED: [],  # Terminal state - no way back

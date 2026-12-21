@@ -1,0 +1,62 @@
+/**
+ * The conditioning page's rules (2.3.0): which second card it shows, how the
+ * packaging reads, and when to test a bottle.
+ */
+import { describe, it, expect } from 'vitest'
+import {
+  bottleTestDate,
+  conditioningGuide,
+  daysUntil,
+  packagedIntoText,
+} from '@/lib/conditioningPage'
+
+describe('conditioningGuide', () => {
+  it('asks how it was packaged when nothing is recorded', () => {
+    expect(conditioningGuide({ status: 'conditioning' } as any)).toBe('prompt')
+    expect(conditioningGuide({ status: 'packaging' } as any)).toBe('prompt')
+  })
+
+  it('follows the record: the keg guide, or the bottle card', () => {
+    const packaged = { status: 'conditioning', packaging_date: '2026-12-01' }
+    expect(conditioningGuide({ ...packaged, package_type: 'keg', carbonation_method: 'forced' } as any)).toBe('keg')
+    expect(conditioningGuide({ ...packaged, package_type: 'keg' } as any)).toBe('keg')
+    expect(conditioningGuide({ ...packaged, package_type: 'bottles' } as any)).toBe('bottles')
+    expect(conditioningGuide({ ...packaged, package_type: 'keg', carbonation_method: 'priming' } as any)).toBe('bottles')
+    // A still beer in a keg: nothing to carbonate, nothing to test.
+    expect(conditioningGuide({ ...packaged, package_type: 'keg', carbonation_method: 'none' } as any)).toBeNull()
+  })
+
+  it('shows nothing for a batch that is not conditioning now', () => {
+    for (const status of ['fermenting', 'complete', 'archived']) {
+      expect(conditioningGuide({ status, packaging_date: '2026-12-01', package_type: 'keg' } as any)).toBeNull()
+    }
+  })
+})
+
+describe('packagedIntoText', () => {
+  it('names the kegs or bottles and the volume', () => {
+    expect(packagedIntoText({ package_type: 'keg', packaged_volume_l: 19 } as any)).toBe('Kegs, 19 L')
+    expect(packagedIntoText({ package_type: 'both', packaged_volume_l: null } as any)).toBe('Kegs and bottles')
+    expect(packagedIntoText({ package_type: 'bottles', packaged_volume_l: 18.46 } as any)).toBe('Bottles, 18.5 L')
+    expect(packagedIntoText({ package_type: null } as any)).toBeNull()
+  })
+})
+
+describe('bottleTestDate', () => {
+  it('is the ready date, else two weeks after bottling, else nothing', () => {
+    expect(bottleTestDate({ ready_to_drink_date: '2026-12-30', packaging_date: '2026-12-01' } as any)).toBe('2026-12-30')
+    expect(bottleTestDate({ packaging_date: '2026-12-25' } as any)).toBe('2027-01-08')
+    expect(bottleTestDate({} as any)).toBeNull()
+  })
+})
+
+describe('daysUntil', () => {
+  const today = new Date('2026-12-21T10:00:00')
+
+  it('counts whole days ahead, and nothing for today or the past', () => {
+    expect(daysUntil('2026-12-24', today)).toBe(3)
+    expect(daysUntil('2026-12-21', today)).toBeNull()
+    expect(daysUntil('2026-12-01', today)).toBeNull()
+    expect(daysUntil(null, today)).toBeNull()
+  })
+})

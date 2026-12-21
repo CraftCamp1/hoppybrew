@@ -350,7 +350,9 @@ def test_suggested_ready_to_drink_date():
     assert batch_service.suggested_ready_to_drink_date(None, "forced") is None
 
 
-def test_packaging_outside_conditioning_is_refused_before_any_write(db_session):
+def test_packaging_outside_fermenting_and_conditioning_is_refused_before_any_write(
+    db_session,
+):
     batch = _batch(db_session, status=BatchStatus.COMPLETE, measured_og=1.050)
 
     with pytest.raises(PackagingNotAllowed) as caught:
@@ -363,7 +365,7 @@ def test_packaging_outside_conditioning_is_refused_before_any_write(db_session):
 
 
 def test_packaging_writes_the_record_and_the_transition(db_session):
-    batch = _batch(db_session, status=BatchStatus.CONDITIONING)
+    batch = _batch(db_session, status=BatchStatus.FERMENTING)
     request = _packaging_request(
         measured_og=1.050,
         measured_fg=1.010,
@@ -372,10 +374,11 @@ def test_packaging_writes_the_record_and_the_transition(db_session):
 
     packaged, warnings = batch_service.record_packaging(db_session, batch, request)
 
-    assert packaged.status == "packaging"
+    assert packaged.status == "conditioning"
+    assert packaged.conditioning_start_date == date(2026, 10, 21)
     assert packaged.measured_abv == pytest.approx(5.25, abs=0.1)
     [entry] = _history(db_session, batch.id)
-    assert (entry.from_status, entry.to_status) == ("conditioning", "packaging")
+    assert (entry.from_status, entry.to_status) == ("fermenting", "conditioning")
     assert _milestone(db_session, batch.id, "keg_day").scheduled_date == date(
         2026, 10, 21
     )
@@ -397,7 +400,9 @@ def test_packaging_with_og_not_above_fg_warns_instead_of_refusing(db_session):
 
     packaged, warnings = batch_service.record_packaging(db_session, batch, request)
 
-    assert packaged.status == "packaging"
+    # Already conditioning: the record only, no move.
+    assert packaged.status == "conditioning"
+    assert _history(db_session, batch.id) == []
     assert packaged.measured_abv is None
     assert warnings[-1].startswith("The measured OG is not above the measured FG")
 

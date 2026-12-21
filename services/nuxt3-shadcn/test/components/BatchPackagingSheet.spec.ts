@@ -123,8 +123,8 @@ const defaultHandler = (r: Recorded) => {
   return { status: 200, body: {} }
 }
 
-const mountOptions = (batch: any) => ({
-  props: { open: true, batch },
+const mountOptions = (batch: any, extra: Record<string, unknown> = {}) => ({
+  props: { open: true, batch, ...extra },
   global: {
     stubs: {
       // Radix portals its content to document.body, where `wrapper.find`
@@ -147,9 +147,10 @@ const mountOptions = (batch: any) => ({
 
 async function mountSheet(
   held: { current?: VueWrapper },
-  batch: any = BLANK_BATCH
+  batch: any = BLANK_BATCH,
+  extra: Record<string, unknown> = {}
 ) {
-  const wrapper = mount(BatchPackagingSheet, mountOptions(batch))
+  const wrapper = mount(BatchPackagingSheet, mountOptions(batch, extra))
   held.current = wrapper
   await flushPromises()
   return wrapper
@@ -203,6 +204,26 @@ describe('BatchPackagingSheet (GitHub #400)', () => {
     expect(bar.exists()).toBe(true)
     expect(bar.text()).toContain('Cancel')
     expect(bar.text()).toContain('Save packaging')
+  })
+
+  it('says it moves the batch into conditioning, from the fermentation page', async () => {
+    installFetch(defaultHandler)
+    const wrapper = await mountSheet(held, { id: 11, status: 'fermenting' })
+    expect(wrapper.find('h2').text()).toBe('Keg or bottle it')
+    expect(wrapper.find('[data-testid="packaging-sheet-description"]').text()).toContain(
+      'moves the batch into conditioning'
+    )
+  })
+
+  it('records only, with the prompt\'s choice filled in (2.3.0)', async () => {
+    installFetch(defaultHandler)
+    const wrapper = await mountSheet(held, BLANK_BATCH, { recordOnly: true, preset: 'bottles' })
+    expect(wrapper.find('h2').text()).toBe('How did you package it?')
+    expect(wrapper.find('[data-testid="packaging-sheet-description"]').text()).toContain(
+      'stays in conditioning'
+    )
+    expect((wrapper.find('#pkg-type').element as HTMLSelectElement).value).toBe('bottles')
+    expect(wrapper.find('[data-testid="packaging-priming-branch"]').exists()).toBe(true)
   })
 
   it('shows a numeric keypad field for every measurement', async () => {

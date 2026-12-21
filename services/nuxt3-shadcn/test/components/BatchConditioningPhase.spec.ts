@@ -1,49 +1,34 @@
 /**
- * The conditioning phase card (T7b2 and T7c).
+ * The conditioning phase (T7b2, T7c, reworked for 2.3.0).
  *
- * Two things are held in place here. The T7b2 rule: no status leaves this
- * component by any route -- "Package Beer" opens the sheet, and a batch
- * reaches `packaging` only as the result of a successful
- * `POST /batches/{id}/package`. And the T7c rules: the card shows what was
- * recorded, shows "not recorded" where nothing was, never counts days from a
- * date that does not exist, and surfaces the cold-crash and dry-hop
- * milestones it reads out of `batch_tasks` without owning them.
+ * Kegging or bottling is the step into conditioning, so the page follows how
+ * the beer was packaged, in at most three cards: the summary (with Edit and
+ * Finish), then the carbonation guide for kegs, the bottle card for bottles,
+ * or one prompt when nothing is recorded yet, then the trend. Held in place
+ * here: no status leaves this component except Finish's `complete-batch`;
+ * the record reads "not recorded" where nothing was; days are never counted
+ * from a date that does not exist; the temperature shows once; cold crash and
+ * dry hop are not here any more (they happen in the fermenter).
  */
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import BatchConditioningPhase from '@/components/batch/BatchConditioningPhase.vue'
-import type { BatchTask } from '@/composables/useBatches'
 
-const task = (over: Partial<BatchTask>): BatchTask =>
-  ({
-    id: 1,
-    batch_id: 1,
-    parent_id: null,
-    title: 'Cold Crash',
-    is_milestone: true,
-    milestone_type: 'cold_crash',
-    scheduled_date: null,
-    duration_days: null,
-    completed_at: null,
-    notes: null,
-    sort_order: 0,
-    ...over,
-  }) as BatchTask
-
-const mountPhase = (batch: any, tasks: BatchTask[] = []) =>
+const mountPhase = (batch: any) =>
   mount(BatchConditioningPhase, {
-    props: { batch, tasks },
+    props: { batch },
     global: {
       stubs: {
         Icon: true,
         // Both sheets have their own specs; here they only have to report
-        // whether they were opened.
+        // whether, and how, they were opened.
         BatchPackagingSheet: {
-          props: ['open', 'batch'],
-          template: '<div data-testid="sheet" :data-open="String(open)" />',
+          props: ['open', 'batch', 'recordOnly', 'preset'],
+          template:
+            '<div data-testid="sheet" :data-open="String(open)" :data-record-only="String(recordOnly)" :data-preset="String(preset)" />',
         },
         BatchConditioningSheet: {
-          props: ['open', 'batch', 'tasks'],
+          props: ['open', 'batch'],
           template:
             '<div data-testid="cond-sheet" :data-open="String(open)" />',
         },
@@ -61,98 +46,225 @@ const mountPhase = (batch: any, tasks: BatchTask[] = []) =>
     },
   })
 
-const sheetOpen = (wrapper: ReturnType<typeof mountPhase>) =>
-  wrapper.find('[data-testid="sheet"]').attributes('data-open')
+const sheet = (wrapper: ReturnType<typeof mountPhase>) =>
+  wrapper.find('[data-testid="sheet"]')
 
-/** Today, minus `days`, as a date column reads. */
-const daysAgo = (days: number) => {
+/** Today, plus `days` (minus for the past), as a date column reads. */
+const dayFromToday = (days: number) => {
   const d = new Date()
   d.setHours(0, 0, 0, 0)
-  d.setDate(d.getDate() - days)
+  d.setDate(d.getDate() + days)
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${d.getFullYear()}-${m}-${day}`
 }
+const daysAgo = (days: number) => dayFromToday(-days)
 
-describe('BatchConditioningPhase: packaging (T7b2)', () => {
-  it('opens the packaging sheet rather than changing the status', async () => {
-    const wrapper = mountPhase({ id: 11, status: 'conditioning' })
+const KEGGED = {
+  id: 11,
+  status: 'conditioning',
+  packaging_date: '2026-12-14',
+  package_type: 'keg',
+  packaged_volume_l: 19,
+  carbonation_method: 'forced',
+  conditioning_start_date: '2026-12-14',
+  conditioning_temp_c: 3,
+}
 
-    expect(sheetOpen(wrapper)).toBe('false')
+const BOTTLED = {
+  id: 12,
+  status: 'conditioning',
+  packaging_date: '2026-12-01',
+  package_type: 'bottles',
+  carbonation_method: 'priming',
+  priming_sugar_type: 'corn',
+  priming_sugar_g: 120,
+  target_co2_volumes: 2.4,
+  conditioning_start_date: '2026-12-01',
+  conditioning_temp_c: 20,
+}
 
-    await wrapper.find('[data-testid="open-packaging-sheet"]').trigger('click')
+/** Live's batch 34: moved here with the status button, nothing recorded. */
+const UNRECORDED = {
+  id: 34,
+  status: 'conditioning',
+  conditioning_start_date: '2026-12-21',
+  conditioning_temp_c: 3,
+}
 
-    expect(sheetOpen(wrapper)).toBe('true')
-    // No status, by any route.
-    expect(wrapper.emitted('package-batch')).toBeUndefined()
-    const payloads = (wrapper.emitted('update-batch') ?? []).flat()
-    expect(
-      payloads.some(
-        (p) => typeof p === 'object' && p !== null && 'status' in p
-      )
-    ).toBe(false)
+describe('BatchConditioningPhase: at most three cards', () => {
+  it('kegs: the summary, the carbonation guide and the trend', () => {
+    const wrapper = mountPhase(KEGGED)
+    expect(wrapper.find('[data-testid="conditioning-summary"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="guide-stub"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="bottle-conditioning"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="packaging-prompt"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="tracker-stub"]').exists()).toBe(true)
   })
 
-  it('refuses to open on a batch that is not conditioning', async () => {
-    // Viewing a phase is not being in it: the phase icons reach this card on
-    // an archived batch too, and the endpoint would refuse that save (#399).
-    // Saying so beats opening a form that cannot be saved.
-    const wrapper = mountPhase({ id: 4, status: 'archived' })
-    const button = wrapper.find('[data-testid="open-packaging-sheet"]')
-
-    expect(button.attributes('disabled')).toBeDefined()
-    expect(wrapper.text()).toContain('Move it back to conditioning')
-  })
-
-  it('passes a packaged run up to the page', async () => {
-    const wrapper = mountPhase({ id: 11, status: 'conditioning' })
-
-    // `findComponent` with a selector is typed as a `WrapperLike`, which has
-    // no `vm`; the stub is a component and does.
-    await (wrapper.findComponent('[data-testid="sheet"]') as any).vm.$emit(
-      'packaged',
-      { batch: { id: 11, status: 'packaging' } }
+  it('bottles: the summary, the bottle card and the trend', () => {
+    const wrapper = mountPhase(BOTTLED)
+    expect(wrapper.find('[data-testid="guide-stub"]').exists()).toBe(false)
+    const card = wrapper.find('[data-testid="bottle-conditioning"]')
+    expect(card.exists()).toBe(true)
+    expect(wrapper.find('[data-testid="bottle-guidance"]').text()).toBe(
+      'Keep the bottles at 18–22 °C for about 2–3 weeks, then chill one and test it.'
     )
+    const priming = wrapper.find('[data-testid="priming-record"]').text()
+    expect(priming).toContain('Corn sugar (dextrose)')
+    expect(priming).toContain('120 g')
+    expect(priming).toContain('2.4 volumes')
+  })
 
-    expect(wrapper.emitted('packaged')).toHaveLength(1)
+  it('suggests a test two weeks after bottling, or on the ready date', () => {
+    expect(
+      mountPhase(BOTTLED).find('[data-testid="bottle-test-date"]').text()
+    ).toContain('15 Dec 2026')
+    expect(
+      mountPhase({ ...BOTTLED, ready_to_drink_date: '2026-12-22' })
+        .find('[data-testid="bottle-test-date"]')
+        .text()
+    ).toContain('22 Dec 2026')
+  })
+
+  it('has no cold crash or dry hop card any more', () => {
+    const wrapper = mountPhase(KEGGED)
+    expect(wrapper.find('[data-testid="conditioning-tasks"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Cold crash')
+  })
+
+  it('has no planned packaging row any more', () => {
+    const wrapper = mountPhase({ ...UNRECORDED, planned_packaging_date: '2026-12-20' })
+    expect(wrapper.text()).not.toContain('Planned packaging')
+    expect(wrapper.text()).not.toContain('plan to package')
   })
 })
 
-describe('BatchConditioningPhase: the record (T7c)', () => {
+describe('BatchConditioningPhase: no packaging record yet', () => {
+  it('asks how it was packaged instead of a guide', () => {
+    const wrapper = mountPhase(UNRECORDED)
+    expect(wrapper.find('[data-testid="packaging-prompt"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="guide-stub"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="conditioning-headline"]').text()).toContain(
+      'not recorded yet'
+    )
+  })
+
+  it.each([
+    ['prompt-kegs', 'keg'],
+    ['prompt-bottles', 'bottles'],
+  ])('%s opens the sheet in record-only mode with %s preset', async (button, preset) => {
+    const wrapper = mountPhase(UNRECORDED)
+    expect(sheet(wrapper).attributes('data-open')).toBe('false')
+
+    await wrapper.find(`[data-testid="${button}"]`).trigger('click')
+
+    expect(sheet(wrapper).attributes('data-open')).toBe('true')
+    expect(sheet(wrapper).attributes('data-record-only')).toBe('true')
+    expect(sheet(wrapper).attributes('data-preset')).toBe(preset)
+    // No status, by any route.
+    expect(wrapper.emitted('complete-batch')).toBeUndefined()
+    const payloads = (wrapper.emitted('update-batch') ?? []).flat()
+    expect(
+      payloads.some((p) => typeof p === 'object' && p !== null && 'status' in p)
+    ).toBe(false)
+  })
+
+  it('offers no Finish without a record (the server refuses it, #640)', () => {
+    const wrapper = mountPhase(UNRECORDED)
+    expect(wrapper.find('[data-testid="finish-batch"]').exists()).toBe(false)
+  })
+
+  it('passes a recorded run up to the page', async () => {
+    const wrapper = mountPhase(UNRECORDED)
+    await (wrapper.findComponent('[data-testid="sheet"]') as any).vm.$emit(
+      'packaged',
+      { batch: { id: 34, status: 'conditioning' } }
+    )
+    expect(wrapper.emitted('packaged')).toHaveLength(1)
+  })
+
+  it('treats a legacy packaging batch as conditioning', () => {
+    const wrapper = mountPhase({ ...UNRECORDED, status: 'packaging' })
+    expect(wrapper.find('[data-testid="packaging-prompt"]').exists()).toBe(true)
+  })
+})
+
+describe('BatchConditioningPhase: Finish', () => {
+  it('asks the page to complete the batch', async () => {
+    const wrapper = mountPhase(KEGGED)
+    await wrapper.find('[data-testid="finish-batch"]').trigger('click')
+    expect(wrapper.emitted('complete-batch')).toHaveLength(1)
+  })
+
+  it('says, without blocking, when the ready date is still ahead', () => {
+    const wrapper = mountPhase({ ...KEGGED, ready_to_drink_date: dayFromToday(3) })
+    expect(wrapper.find('[data-testid="not-ready-warning"]').text()).toContain('3 days')
+    expect(wrapper.find('[data-testid="finish-batch"]').exists()).toBe(true)
+  })
+
+  it('opens the record-only sheet to edit the packaging', async () => {
+    const wrapper = mountPhase(KEGGED)
+    await wrapper.find('[data-testid="edit-packaging"]').trigger('click')
+    expect(sheet(wrapper).attributes('data-open')).toBe('true')
+    expect(sheet(wrapper).attributes('data-record-only')).toBe('true')
+  })
+
+  it('offers nothing to do on a finished batch viewed here', () => {
+    for (const status of ['complete', 'archived']) {
+      const wrapper = mountPhase({ ...KEGGED, status })
+      expect(wrapper.find('[data-testid="finish-batch"]').exists(), status).toBe(false)
+      expect(wrapper.find('[data-testid="edit-packaging"]').exists(), status).toBe(false)
+      expect(wrapper.find('[data-testid="guide-stub"]').exists(), status).toBe(false)
+      expect(wrapper.find('[data-testid="packaging-prompt"]').exists(), status).toBe(false)
+      expect(wrapper.find('[data-testid="conditioning-headline"]').text()).toBe(
+        'The conditioning record for this batch.'
+      )
+    }
+  })
+})
+
+describe('BatchConditioningPhase: the summary', () => {
   it('reads an empty record as "not recorded", never as 0', () => {
-    // Live's batch 4 on the day this ships: `0066` adds the columns and
-    // backfills nothing, so every one of the four is null.
     const wrapper = mountPhase({ id: 4, status: 'conditioning' })
 
     const record = wrapper.find('[data-testid="conditioning-record"]')
     expect(record.text()).toContain('not recorded')
     expect(record.text()).not.toContain('0')
     // No start date means no day count at all -- not day zero.
-    expect(wrapper.find('[data-testid="conditioning-days"]').exists()).toBe(
-      false
-    )
-    expect(wrapper.find('[data-testid="conditioning-notes-text"]').exists()).toBe(
-      false
+    expect(wrapper.find('[data-testid="conditioning-days"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="conditioning-notes-text"]').exists()).toBe(false)
+  })
+
+  it('shows how it was packaged, when it started, the ready date and the notes', () => {
+    const wrapper = mountPhase({
+      ...BOTTLED,
+      packaged_volume_l: 18.5,
+      ready_to_drink_date: '2026-12-15',
+      conditioning_notes: 'In the cupboard under the stairs.',
+    })
+
+    const text = wrapper.find('[data-testid="conditioning-record"]').text()
+    expect(text).toContain('Bottles, 18.5 L')
+    expect(text).toContain('1 Dec 2026')
+    expect(text).toContain('20 °C')
+    expect(text).toContain('15 Dec 2026')
+    expect(wrapper.find('[data-testid="conditioning-notes-text"]').text()).toBe(
+      'In the cupboard under the stairs.'
     )
   })
 
-  it('shows the four recorded values', () => {
-    const wrapper = mountPhase({
-      id: 11,
-      status: 'conditioning',
-      conditioning_start_date: '2026-10-10',
-      conditioning_temp_c: 2.5,
-      planned_packaging_date: '2026-10-24',
-      conditioning_notes: 'Gelatine on the 12th.',
-    })
+  it('shows the temperature once: in the guide for kegs', () => {
+    const kegged = mountPhase(KEGGED).find('[data-testid="conditioning-record"]').text()
+    expect(kegged).not.toContain('Temperature')
+    const unrecorded = mountPhase(UNRECORDED).find('[data-testid="conditioning-record"]').text()
+    expect(unrecorded).toContain('Temperature')
+    expect(unrecorded).toContain('3 °C')
+  })
 
-    const text = wrapper.text()
-    expect(text).toContain('10 Oct 2026')
-    expect(text).toContain('2.5 C')
-    expect(text).toContain('24 Oct 2026')
-    expect(
-      wrapper.find('[data-testid="conditioning-notes-text"]').text()
-    ).toBe('Gelatine on the 12th.')
+  it('starts on the packaging date when no start date is recorded', () => {
+    const wrapper = mountPhase({ ...KEGGED, conditioning_start_date: null, packaging_date: daysAgo(4) })
+    expect(wrapper.find('[data-testid="conditioning-days"]').text()).toContain('5 days')
   })
 
   it('counts the day it went in as day 1', () => {
@@ -175,119 +287,36 @@ describe('BatchConditioningPhase: the record (T7c)', () => {
       conditioning_start_date: daysAgo(13),
     })
 
-    expect(wrapper.find('[data-testid="conditioning-days"]').text()).toContain(
-      '14 days'
-    )
+    expect(wrapper.find('[data-testid="conditioning-days"]').text()).toContain('14 days')
   })
 
   it('shows no count for a start date in the future', () => {
-    // A correction in progress, not a beer that has been conditioning for
-    // minus three days.
-    const d = new Date()
-    d.setDate(d.getDate() + 3)
     const wrapper = mountPhase({
       id: 11,
       status: 'conditioning',
-      conditioning_start_date: d.toISOString().slice(0, 10),
+      conditioning_start_date: dayFromToday(3),
     })
 
-    expect(wrapper.find('[data-testid="conditioning-days"]').exists()).toBe(
-      false
-    )
+    expect(wrapper.find('[data-testid="conditioning-days"]').exists()).toBe(false)
   })
 
   it('opens the conditioning sheet and passes a save up to the page', async () => {
     const wrapper = mountPhase({ id: 11, status: 'conditioning' })
-    const sheet = () => wrapper.find('[data-testid="cond-sheet"]')
+    const condSheet = () => wrapper.find('[data-testid="cond-sheet"]')
 
-    expect(sheet().attributes('data-open')).toBe('false')
+    expect(condSheet().attributes('data-open')).toBe('false')
     await wrapper.find('[data-testid="open-conditioning-sheet"]').trigger('click')
-    expect(sheet().attributes('data-open')).toBe('true')
+    expect(condSheet().attributes('data-open')).toBe('true')
 
-    await (wrapper.findComponent('[data-testid="cond-sheet"]') as any).vm.$emit(
-      'saved'
-    )
+    await (wrapper.findComponent('[data-testid="cond-sheet"]') as any).vm.$emit('saved')
     expect(wrapper.emitted('conditioning-saved')).toHaveLength(1)
-  })
-})
-
-describe('BatchConditioningPhase: the dated actions (T7c)', () => {
-  it('lists the cold crash and dry hop milestones, dry hop first', () => {
-    const wrapper = mountPhase({ id: 11, status: 'conditioning' }, [
-      task({ id: 2, title: 'Cold Crash', milestone_type: 'cold_crash', scheduled_date: '2026-10-15' }),
-      task({ id: 1, title: 'Dry Hop', milestone_type: 'dry_hop', scheduled_date: '2026-10-06' }),
-    ])
-
-    const items = wrapper.findAll('[data-testid="conditioning-tasks"] li')
-    expect(items).toHaveLength(2)
-    // In the order they happen, not the order they arrived.
-    expect(items[0].text()).toContain('Dry Hop')
-    expect(items[0].text()).toContain('6 Oct 2026')
-    expect(items[1].text()).toContain('Cold Crash')
-  })
-
-  it('shows a milestone with no date as not scheduled', () => {
-    const wrapper = mountPhase({ id: 11, status: 'conditioning' }, [
-      task({ id: 2, scheduled_date: null }),
-    ])
-
-    expect(
-      wrapper.find('[data-testid="conditioning-tasks"]').text()
-    ).toContain('not scheduled')
-  })
-
-  it('leaves out the milestones of other phases', () => {
-    // This card is about conditioning. Brew day belongs to the brew-day card,
-    // and `keg_day` is represented by the planned packaging date instead.
-    const wrapper = mountPhase({ id: 11, status: 'conditioning' }, [
-      task({ id: 1, title: 'Brew Day', milestone_type: 'brew_day', scheduled_date: '2026-10-01' }),
-      task({ id: 2, title: 'Kegging Day', milestone_type: 'keg_day', scheduled_date: '2026-10-24' }),
-      task({ id: 3, title: 'Ready', milestone_type: 'ready', scheduled_date: '2026-11-07' }),
-      task({ id: 4, title: 'Water Collection', is_milestone: false, milestone_type: null, scheduled_date: '2026-09-30' }),
-    ])
-
-    expect(wrapper.find('[data-testid="conditioning-tasks"]').exists()).toBe(
-      false
-    )
-  })
-
-  it('hides the card entirely when there are no such milestones', () => {
-    // Live's batch 4 has no milestone tasks at all; an empty card saying so
-    // would be noise on a phone.
-    const wrapper = mountPhase({ id: 4, status: 'conditioning' })
-
-    expect(wrapper.find('[data-testid="conditioning-tasks"]').exists()).toBe(
-      false
-    )
-  })
-})
-
-describe('BatchConditioningPhase: carbonating in the keg', () => {
-  it('shows the carbonation guide while the batch is conditioning', () => {
-    const wrapper = mountPhase({ id: 11, status: 'conditioning' })
-    expect(wrapper.find('[data-testid="guide-stub"]').exists()).toBe(true)
-  })
-
-  it('leaves the guide out for bottles or a primed batch', () => {
-    for (const batch of [
-      { id: 11, status: 'conditioning', package_type: 'bottles' },
-      { id: 11, status: 'conditioning', carbonation_method: 'priming' },
-      { id: 11, status: 'archived' },
-    ]) {
-      const wrapper = mountPhase(batch)
-      expect(wrapper.find('[data-testid="guide-stub"]').exists(), JSON.stringify(batch)).toBe(false)
-    }
   })
 
   it('shows the whole-batch trend, marked from where conditioning started', () => {
-    const wrapper = mountPhase({
-      id: 11,
-      status: 'conditioning',
-      conditioning_start_date: '2026-12-14',
-    })
+    const wrapper = mountPhase(KEGGED)
     const tracker = wrapper.find('[data-testid="tracker-stub"]')
-    expect(tracker.exists()).toBe(true)
     expect(tracker.attributes('data-phase')).toBe('conditioning')
     expect(tracker.attributes('data-start')).toBe('2026-12-14')
+    expect(tracker.attributes('data-packaged')).toBe('2026-12-14')
   })
 })

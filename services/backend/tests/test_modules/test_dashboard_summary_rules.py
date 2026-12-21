@@ -256,7 +256,7 @@ def test_pipeline_lists_only_ongoing_batches_with_litres():
         ds.Batch(8, "Old", "archived", batch_size=50),
     ]
     lanes = ds.pipeline(batches)
-    assert [lane["status"] for lane in lanes] == list(ds.ONGOING_STATUSES)
+    assert [lane["status"] for lane in lanes] == list(ds.PIPELINE_LANES)
     listed = [b["id"] for lane in lanes for b in lane["batches"]]
     assert listed == [34, 4]
     fermenting = next(lane for lane in lanes if lane["status"] == "fermenting")

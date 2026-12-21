@@ -51,7 +51,11 @@ from modules.brewing_calculations import calculate_abv, calculate_attenuation
 from modules import device_quiet
 from modules.brew_losses import RECENT_BREWS
 
+# ``packaging`` is a legacy status (2.3.0): ongoing, but it has no lane of its
+# own -- a batch still in it is shown in the conditioning lane.
 ONGOING_STATUSES = ("planning", "brewing", "fermenting", "conditioning", "packaging")
+PIPELINE_LANES = ("planning", "brewing", "fermenting", "conditioning")
+LEGACY_LANE = {"packaging": "conditioning"}
 STATUS_LABELS = {
     "planning": "Planning",
     "brewing": "Brewing",
@@ -589,12 +593,13 @@ def upcoming(tasks: Iterable[Task], batch_names: Dict[int, str], today: date) ->
 
 def pipeline(batches: Iterable[Batch]) -> List[dict]:
     """Ongoing batches by phase, in phase order, with litres per phase."""
-    lanes = {status: [] for status in ONGOING_STATUSES}
+    lanes = {status: [] for status in PIPELINE_LANES}
     for batch in batches:
-        if batch.status in lanes:
-            lanes[batch.status].append(batch)
+        lane = LEGACY_LANE.get(batch.status, batch.status)
+        if lane in lanes:
+            lanes[lane].append(batch)
     result = []
-    for status in ONGOING_STATUSES:
+    for status in PIPELINE_LANES:
         members = sorted(lanes[status], key=lambda b: (b.brew_date or date.min), reverse=True)
         result.append(
             {

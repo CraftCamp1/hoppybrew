@@ -14,7 +14,6 @@ export const batchPhaseLoaders = {
   brewing: () => import('@/components/batch/BatchBrewingPhase.vue'),
   fermenting: () => import('@/components/batch/BatchFermentationPhase.vue'),
   conditioning: () => import('@/components/batch/BatchConditioningPhase.vue'),
-  packaging: () => import('@/components/batch/BatchPackagedPhase.vue'),
   complete: () => import('@/components/batch/BatchCompletedPhase.vue'),
 }
 

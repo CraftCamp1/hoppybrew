@@ -6,8 +6,9 @@
       one component that owns that (design note T7b2: extend
       `BatchMeasuredResults`, do not add a parallel summary card) -- the
       measured section with where the wort went, open, and the packaging
-      record, the same one `BatchPackagedPhase` shows. These used to sit above
-      every phase; this is now the one place they are all together.
+      record. These used to sit above every phase; this is now the one place
+      they are all together (the packaged page that also showed the record
+      is gone since 2.3.0).
     -->
     <BatchAsBrewed :as-brewed="batch?.as_brewed" :brew-losses="batch?.brew_losses" />
     <BatchMeasuredResults :batch="batch" />

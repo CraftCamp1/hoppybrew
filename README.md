@@ -46,8 +46,9 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
 - **Recipes**: fermentables, hops, yeast, extras, mash, water and fermentation,
   with OG, FG, ABV, IBU and colour calculated as you edit. Scale a recipe to a
   new batch size, and see how well it matches a beer style.
-- **Batches**: follow each batch from planning through brew day, fermentation,
-  conditioning and packaging to tasting notes.
+- **Batches**: follow each batch from planning through brew day and
+  fermentation. Keg or bottle it to move it into conditioning, where the page
+  follows the kegs or the bottles, then finish it with tasting notes.
 - **Brew day**: a guided checklist with a brew timer for the mash, boil
   additions and chilling, and a brew log.
 - **Fermentation**: log gravity, temperature and pH by hand or from a

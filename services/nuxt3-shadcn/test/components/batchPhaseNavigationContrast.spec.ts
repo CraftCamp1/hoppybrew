@@ -52,7 +52,6 @@ const PHASES = {
   brewing: 'finished',
   fermenting: 'current',
   conditioning: 'upcoming',
-  packaging: 'upcoming',
   complete: 'upcoming',
 } as const
 

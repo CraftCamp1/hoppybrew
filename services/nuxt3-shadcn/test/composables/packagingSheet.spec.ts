@@ -9,6 +9,7 @@ import {
   emptyPackagingForm,
   emptyPackagingRaw,
   packagingAddDays,
+  packagingApplyPreset,
   packagingCo2Request,
   packagingDateValue,
   packagingFormFromBatch,
@@ -112,6 +113,16 @@ describe('packagingFormFromBatch', () => {
       carb_pressure_psi: 11.5,
       carb_temp_c: 0,
     })
+  })
+
+  it('starts the keg temperature from the conditioning one (one temperature, 2.3.0)', () => {
+    const { raw: r } = packagingFormFromBatch({ conditioning_temp_c: 3 }, '2026-12-21')
+    expect(r.carb_temp_c).toBe(3)
+    const { raw: own } = packagingFormFromBatch(
+      { conditioning_temp_c: 3, carb_temp_c: 4 },
+      '2026-12-21'
+    )
+    expect(own.carb_temp_c).toBe(4)
   })
 
   it('treats a missing batch as a blank one', () => {
@@ -238,4 +249,24 @@ describe('packagingPayload', () => {
 
 it('offers the three carbonation branches in order', () => {
   expect(PACKAGING_CARBONATION_CHOICES.map((c) => c.value)).toEqual(['priming', 'forced', 'none'])
+})
+
+describe('packagingApplyPreset', () => {
+  it('fills in kegs and forced CO2, or bottles and priming', () => {
+    const kegs = form()
+    packagingApplyPreset(kegs, 'keg')
+    expect([kegs.package_type, kegs.carbonation_method]).toEqual(['keg', 'forced'])
+    const bottles = form()
+    packagingApplyPreset(bottles, 'bottles')
+    expect([bottles.package_type, bottles.carbonation_method]).toEqual(['bottles', 'priming'])
+  })
+
+  it('never overwrites what is recorded, and does nothing without a choice', () => {
+    const recorded = form({ package_type: 'both', carbonation_method: 'none' })
+    packagingApplyPreset(recorded, 'keg')
+    expect([recorded.package_type, recorded.carbonation_method]).toEqual(['both', 'none'])
+    const blank = form()
+    packagingApplyPreset(blank, null)
+    expect(blank).toEqual(form())
+  })
 })

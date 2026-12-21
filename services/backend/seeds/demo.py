@@ -18,8 +18,8 @@ What it makes (every name is made up; the shop is on example.com):
 * the ten textbook recipes, three equipment and four water profiles of
   ``seed_data.py``, on the migrated schema;
 * six batches, one in every phase (planning, brew day, fermenting with a plan,
-  conditioning, packaging, complete with tasting notes), dated relative to
-  today so the demo always looks current;
+  conditioning in kegs, conditioning in bottles, complete with tasting notes),
+  dated relative to today so the demo always looks current;
 * a demo iSpindel on the fermenting batch with a synthetic fermentation curve,
   written through the same code a real device's report goes through
   (``modules/device_ingest_service.build_reading``), calibration included;
@@ -395,18 +395,20 @@ def _seed_fermentation_profile(db: Session, owner_id: int) -> "models.Fermentati
 # When each phase starts, in days after the brew day (planning: before it).
 _PLANNED_DAYS_BEFORE_BREW = 7
 _PITCH_HOURS_AFTER_BREW = 5
+# Conditioning starts on the packaging day: kegged or bottled, the beer
+# conditions in the keg or the bottle (2.3.0).
 _CONDITIONING_DAY = 14
-_PACKAGING_DAY = 21
 _COMPLETE_DAY = 35
-_PHASES = ("planning", "brewing", "fermenting", "conditioning", "packaging", "complete")
+_PHASES = ("planning", "brewing", "fermenting", "conditioning", "complete")
 
 
 def _seed_batches(db, recipes, equipment, waters, ferm_profile, owner_id, now):
     """One batch in every phase, dated relative to ``now``.
 
     Every batch gets a timeline that runs forwards: created (planning) a week
-    before its brew day, pitched a few hours after it, then conditioning,
-    packaging and complete on fixed days after the brew, as far as its phase.
+    before its brew day, pitched a few hours after it, then kegged or bottled
+    into conditioning and complete on fixed days after the brew, as far as
+    its phase.
     The status history says the same, so the workflow strip reads left to
     right in date order.
     """
@@ -419,16 +421,16 @@ def _seed_batches(db, recipes, equipment, waters, ferm_profile, owner_id, now):
         return now - timedelta(days=days_ago)
 
     plan = [
-        # key, recipe, status, brew date (days ago), number
-        ("planning", "German Pilsner", BatchStatus.PLANNING, -7, 1),
-        ("brewing", "Hefeweizen", BatchStatus.BREWING, 0, 1),
-        ("fermenting", "American IPA", BatchStatus.FERMENTING, 4, 2),
-        ("conditioning", "Irish Dry Stout", BatchStatus.CONDITIONING, 18, 1),
-        ("packaging", "English Bitter", BatchStatus.PACKAGING, 30, 1),
-        ("complete", "American Pale Ale", BatchStatus.COMPLETE, 70, 1),
+        # key, recipe, status, brew date (days ago), number, packaged into
+        ("planning", "German Pilsner", BatchStatus.PLANNING, -7, 1, None),
+        ("brewing", "Hefeweizen", BatchStatus.BREWING, 0, 1, None),
+        ("fermenting", "American IPA", BatchStatus.FERMENTING, 4, 2, None),
+        ("conditioning", "Irish Dry Stout", BatchStatus.CONDITIONING, 18, 1, "keg"),
+        ("bottled", "English Bitter", BatchStatus.CONDITIONING, 30, 1, "bottles"),
+        ("complete", "American Pale Ale", BatchStatus.COMPLETE, 70, 1, "bottles"),
     ]
     made = {}
-    for key, recipe_name, status, days_ago, number in plan:
+    for key, recipe_name, status, days_ago, number, package in plan:
         recipe = recipes[recipe_name]
         brewed = at(days_ago)
         # The phases this batch has been through, with when each began. The
@@ -439,10 +441,9 @@ def _seed_batches(db, recipes, equipment, waters, ferm_profile, owner_id, now):
             "brewing": brewed,
             "fermenting": brewed + timedelta(hours=_PITCH_HOURS_AFTER_BREW),
             "conditioning": brewed + timedelta(days=_CONDITIONING_DAY),
-            "packaging": brewed + timedelta(days=_PACKAGING_DAY),
             "complete": brewed + timedelta(days=_COMPLETE_DAY),
         }
-        reached = _PHASES[: _PHASES.index(key) + 1]
+        reached = _PHASES[: _PHASES.index(status.value) + 1]
         request = BatchCreate(
             recipe_id=recipe.id,
             batch_name=f"{DEMO_PREFIX}{recipe_name} #{number}",
@@ -465,19 +466,29 @@ def _seed_batches(db, recipes, equipment, waters, ferm_profile, owner_id, now):
             batch.fermentation_started_at = starts["fermenting"]
             batch.measured_og = og
         if "conditioning" in reached:
+            packaged = starts["conditioning"].date()
             batch.measured_fg = fg
             batch.measured_abv = round((og - fg) * 131.25, 1)
-            batch.conditioning_start_date = starts["conditioning"].date()
-            batch.conditioning_temp_c = 12.0
-        if "packaging" in reached:
-            batch.packaging_date = starts["packaging"].date()
-            batch.package_type = "bottles"
+            batch.conditioning_start_date = packaged
+            batch.packaging_date = packaged
+            batch.package_type = package
             batch.packaged_volume_l = 18.5
-            batch.carbonation_method = "priming"
-            batch.target_co2_volumes = 2.3
-            batch.priming_sugar_type = "table"
-            batch.priming_sugar_g = 110.0
-            batch.ready_to_drink_date = starts["complete"].date()
+            if package == "keg":
+                # One temperature for a kegged beer: the keg's.
+                batch.conditioning_temp_c = 4.0
+                batch.carbonation_method = "forced"
+                batch.target_co2_volumes = 2.0
+                batch.carb_pressure_psi = 9.0
+                batch.carb_temp_c = 4.0
+                batch.ready_to_drink_date = packaged + timedelta(days=7)
+            else:
+                batch.conditioning_temp_c = 20.0
+                batch.carbonation_method = "priming"
+                batch.target_co2_volumes = 2.3
+                batch.priming_sugar_type = "table"
+                batch.priming_sugar_g = 110.0
+                batch.priming_temp_c = 18.0
+                batch.ready_to_drink_date = packaged + timedelta(days=14)
         if key == "complete":
             batch.taste_rating = 86
             batch.taste_notes = (

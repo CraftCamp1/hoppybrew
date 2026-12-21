@@ -2,8 +2,11 @@
 
 Design note sections 4.1 and 4.3. What these hold down:
 
-- the transition is validated **before** anything is written, so a request
-  from the wrong status leaves no field and no history row behind;
+- packaging is the step from fermenting into conditioning (2.3.0): from
+  fermenting the record moves the batch, from conditioning it is written
+  without a status change;
+- the source status is validated **before** anything is written, so a request
+  from any other status leaves no field and no history row behind;
 - ``packaging_date`` and ``package_type`` are the only hard requirements;
 - every unit is bounded at the schema, so the carbonation functions never see
   a value they would refuse;
@@ -21,7 +24,7 @@ from datetime import date, datetime
 import Database.Models as models
 
 
-def create_batch(client, db_session, status="conditioning", name="Packaging Recipe"):
+def create_batch(client, db_session, status="fermenting", name="Packaging Recipe"):
     """A batch in ``status``, created through the API like its neighbours do."""
     recipe_payload = {
         "name": name,
@@ -90,7 +93,9 @@ def test_packaging_writes_the_record_and_makes_the_transition(client, db_session
     body = response.json()
 
     saved = body["batch"]
-    assert saved["status"] == "packaging"
+    assert saved["status"] == "conditioning"
+    # Conditioning starts on the packaging date.
+    assert saved["conditioning_start_date"] == "2026-10-21"
     assert saved["packaging_date"] == "2026-10-21"
     assert saved["package_type"] == "keg"
     assert saved["packaged_volume_l"] == 19.0
@@ -103,7 +108,7 @@ def test_packaging_writes_the_record_and_makes_the_transition(client, db_session
         .filter(models.Batches.id == batch["id"])
         .one()
     )
-    assert row.status == "packaging"
+    assert row.status == "conditioning"
     assert row.packaging_date == date(2026, 10, 21)
 
 
@@ -116,7 +121,8 @@ def test_packaging_records_one_workflow_history_row(client, db_session):
     transitions = [
         (entry["from_status"], entry["to_status"]) for entry in history
     ]
-    assert transitions.count(("conditioning", "packaging")) == 1
+    assert transitions.count(("fermenting", "conditioning")) == 1
+    assert all(to != "packaging" for _, to in transitions)
 
 
 def test_the_history_row_carries_the_note(client, db_session):
@@ -128,7 +134,7 @@ def test_the_history_row_carries_the_note(client, db_session):
     )
 
     history = client.get(f"/batches/{batch['id']}/workflow").json()
-    packaging = next(e for e in history if e["to_status"] == "packaging")
+    packaging = next(e for e in history if e["to_status"] == "conditioning")
     assert packaging["notes"] == "Kegged at 10.8 psi."
 
 
@@ -142,7 +148,7 @@ def test_only_the_two_hard_fields_are_required(client, db_session):
     )
     assert response.status_code == 200, response.text
     saved = response.json()["batch"]
-    assert saved["status"] == "packaging"
+    assert saved["status"] == "conditioning"
     # Nothing invented to fill the gaps: a missing value is null, never 0.
     assert saved["packaged_volume_l"] is None
     assert saved["carbonation_method"] is None
@@ -311,7 +317,7 @@ def test_a_missing_fg_warns_and_still_saves(client, db_session):
     assert response.status_code == 200
     body = response.json()
 
-    assert body["batch"]["status"] == "packaging"
+    assert body["batch"]["status"] == "conditioning"
     assert any("FG" in warning for warning in body["warnings"])
 
 
@@ -399,27 +405,26 @@ def test_an_unknown_package_type_is_a_422_naming_the_options(client, db_session)
 def test_the_wrong_source_status_is_a_400_that_writes_nothing(client, db_session):
     """Order of operations, asserted: validate, then mutate.
 
-    ``fermenting -> packaging`` is exactly the jump the "Package Beer" button
-    used to make through the unvalidated path (#399).
+    A batch still on brew day has not been fermented, let alone packaged.
     """
-    batch = create_batch(client, db_session, status="fermenting")
+    batch = create_batch(client, db_session, status="brewing")
 
     response = client.post(f"/batches/{batch['id']}/package", json=FORCED)
     assert response.status_code == 400, response.text
-    assert "fermenting" in response.json()["detail"]
+    assert "brewing" in response.json()["detail"]
 
     row = (
         db_session.query(models.Batches)
         .filter(models.Batches.id == batch["id"])
         .one()
     )
-    assert row.status == "fermenting"
+    assert row.status == "brewing"
     assert row.packaging_date is None
     assert row.package_type is None
     assert row.carbonation_method is None
 
     history = client.get(f"/batches/{batch['id']}/workflow").json()
-    assert all(entry["to_status"] != "packaging" for entry in history)
+    assert all(entry["to_status"] == "brewing" for entry in history)
     assert (
         db_session.query(models.BatchTask)
         .filter(models.BatchTask.batch_id == batch["id"])
@@ -431,8 +436,8 @@ def test_the_wrong_source_status_is_a_400_that_writes_nothing(client, db_session
 def test_a_complete_batch_is_refused_and_keeps_its_record(client, db_session):
     """The one the state machine does **not** catch, found in review.
 
-    ``BATCH_STATUS_TRANSITIONS`` allows ``complete -> packaging`` ("can go back
-    if needed"), so ``validate_status_transition`` passes a complete batch
+    ``BATCH_STATUS_TRANSITIONS`` allowed ``complete -> packaging`` ("can go
+    back if needed"), so ``validate_status_transition`` passed a complete batch
     straight through. The write then assigns all 14 fields from the request,
     which means a complete batch sent here with only the two required fields
     gets a 200, moves backwards, and loses the OG, ABV and carbonation method
@@ -496,15 +501,17 @@ def test_a_complete_batch_is_refused_and_keeps_its_record(client, db_session):
     )
 
 
-def test_every_source_but_conditioning_is_refused(client, db_session):
-    """``conditioning`` is the only door in, which is narrower than the map.
+def test_every_source_but_fermenting_and_conditioning_is_refused(client, db_session):
+    """Fermenting (the move) and conditioning (the record only) are the two
+    statuses a batch is packaged in.
 
-    Asserted across every status rather than one at a time, so a future edit to
-    ``BATCH_STATUS_TRANSITIONS`` that opens another route into ``packaging``
-    cannot quietly widen this endpoint too.
+    Asserted across every other status rather than one at a time, so a future
+    edit to ``BATCH_STATUS_TRANSITIONS`` cannot quietly widen this endpoint.
+    The legacy ``packaging`` status is refused too: such a batch is moved to
+    conditioning first, like a complete one.
     """
     for index, status in enumerate(
-        ("planning", "brewing", "fermenting", "complete", "archived")
+        ("planning", "brewing", "packaging", "complete", "archived")
     ):
         batch = create_batch(
             client, db_session, status=status, name=f"Source {index}"
@@ -529,24 +536,21 @@ def test_reopening_a_complete_batch_through_conditioning_still_works(
 ):
     """The refusal is a redirection, not a dead end.
 
-    Re-recording a finished batch is deliberate steps on the status endpoint
-    and then a package call, rather than a side effect of a half-filled
-    request. Note the route back from ``complete`` is two hops, not one:
-    ``BATCH_STATUS_TRANSITIONS`` has no ``complete -> conditioning`` edge, so
-    it goes through ``packaging``. Moving the *status* that way is harmless --
-    it is the *record* that this endpoint refuses to rewrite blind.
+    Re-recording a finished batch is a deliberate step on the status endpoint
+    (``complete -> conditioning``) and then a package call, rather than a side
+    effect of a half-filled request. Moving the *status* that way is harmless
+    -- it is the *record* that this endpoint refuses to rewrite blind.
     """
-    batch = create_batch(client, db_session, status="conditioning")
+    batch = create_batch(client, db_session)
     client.post(f"/batches/{batch['id']}/package", json=FORCED)
     client.put(f"/batches/{batch['id']}/status", json={"status": "complete"})
 
-    for status in ("packaging", "conditioning"):
-        assert (
-            client.put(
-                f"/batches/{batch['id']}/status", json={"status": status}
-            ).status_code
-            == 200
-        ), status
+    assert (
+        client.put(
+            f"/batches/{batch['id']}/status", json={"status": "conditioning"}
+        ).status_code
+        == 200
+    )
 
     # The record survived both status moves untouched.
     reopened = client.get(f"/batches/{batch['id']}").json()
@@ -556,19 +560,157 @@ def test_reopening_a_complete_batch_through_conditioning_still_works(
     assert response.status_code == 200, response.text
 
     saved = response.json()["batch"]
-    assert saved["status"] == "packaging"
+    assert saved["status"] == "conditioning"
     assert saved["carbonation_method"] == "priming"
     # A re-record from conditioning replaces the record wholesale, which is
     # what it is for: the forced-carbonation fields are gone on purpose.
     assert saved["carb_pressure_psi"] is None
 
 
-def test_packaging_a_batch_already_in_packaging_is_a_400(client, db_session):
+def test_packaging_again_records_without_moving(client, db_session):
+    """The second save is on a conditioning batch: a record-only write."""
     batch = create_batch(client, db_session)
     assert client.post(f"/batches/{batch['id']}/package", json=FORCED).status_code == 200
 
-    again = client.post(f"/batches/{batch['id']}/package", json=FORCED)
-    assert again.status_code == 400, again.text
+    again = client.post(
+        f"/batches/{batch['id']}/package", json={**FORCED, "carb_pressure_psi": 12.0}
+    )
+    assert again.status_code == 200, again.text
+    assert again.json()["batch"]["status"] == "conditioning"
+    assert again.json()["batch"]["carb_pressure_psi"] == 12.0
+
+    history = client.get(f"/batches/{batch['id']}/workflow").json()
+    assert [e["to_status"] for e in history].count("conditioning") == 1
+
+
+# ---------------------------------------------------------------------------
+# packaging as the step into conditioning (2.3.0)
+# ---------------------------------------------------------------------------
+
+
+def _conditioning_by_status(client, db_session, today="2026-10-25"):
+    """A batch moved fermenting -> conditioning with the plain status button."""
+    batch = create_batch(client, db_session)
+    response = client.put(
+        f"/batches/{batch['id']}/status",
+        json={"status": "conditioning", "today": today},
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_the_plain_move_into_conditioning_needs_no_record(client, db_session):
+    batch = _conditioning_by_status(client, db_session)
+    assert batch["status"] == "conditioning"
+    assert batch["packaging_date"] is None
+
+
+def test_a_record_only_save_keeps_the_status_and_writes_no_history(client, db_session):
+    batch = _conditioning_by_status(client, db_session)
+    history_before = client.get(f"/batches/{batch['id']}/workflow").json()
+
+    response = client.post(f"/batches/{batch['id']}/package", json=PRIMED)
+    assert response.status_code == 200, response.text
+    saved = response.json()["batch"]
+    assert saved["status"] == "conditioning"
+    assert saved["package_type"] == "bottles"
+    assert client.get(f"/batches/{batch['id']}/workflow").json() == history_before
+
+
+def test_a_record_only_save_replaces_the_automatic_start_date(client, db_session):
+    """The status button dated conditioning; the brewer bottled four days
+    earlier. The day the button wrote was only ever a stand-in."""
+    from datetime import date as _date
+
+    today = _date.today().isoformat()
+    batch = _conditioning_by_status(client, db_session, today=today)
+    assert batch["conditioning_start_date"] == today
+
+    response = client.post(
+        f"/batches/{batch['id']}/package", json={**PRIMED, "packaging_date": "2026-10-21"}
+    )
+    assert response.json()["batch"]["conditioning_start_date"] == "2026-10-21"
+
+
+def test_a_record_only_save_keeps_a_start_date_the_brewer_typed(client, db_session):
+    batch = _conditioning_by_status(client, db_session)
+    typed = client.put(
+        f"/batches/{batch['id']}", json={"conditioning_start_date": "2020-01-05"}
+    )
+    assert typed.status_code == 200, typed.text
+
+    response = client.post(f"/batches/{batch['id']}/package", json=PRIMED)
+    assert response.json()["batch"]["conditioning_start_date"] == "2020-01-05"
+
+
+def test_an_empty_start_date_takes_the_packaging_date(client, db_session):
+    batch = _conditioning_by_status(client, db_session)
+    client.put(f"/batches/{batch['id']}", json={"conditioning_start_date": None})
+
+    response = client.post(f"/batches/{batch['id']}/package", json=PRIMED)
+    assert response.json()["batch"]["conditioning_start_date"] == "2026-10-21"
+
+
+def test_the_move_writes_the_timeline_status_note(client, db_session):
+    """As ``change_status`` does for every move (0076)."""
+    batch = create_batch(client, db_session)
+    client.post(f"/batches/{batch['id']}/package", json=FORCED)
+
+    notes = (
+        db_session.query(models.BatchAnnotation)
+        .filter(models.BatchAnnotation.batch_id == batch["id"])
+        .all()
+    )
+    assert [n.title for n in notes if n.title == "Status: conditioning"] == [
+        "Status: conditioning"
+    ]
+
+
+def test_a_record_only_save_writes_no_status_note(client, db_session):
+    batch = _conditioning_by_status(client, db_session)
+    before = (
+        db_session.query(models.BatchAnnotation)
+        .filter(models.BatchAnnotation.batch_id == batch["id"])
+        .count()
+    )
+    client.post(f"/batches/{batch['id']}/package", json=FORCED)
+    after = (
+        db_session.query(models.BatchAnnotation)
+        .filter(models.BatchAnnotation.batch_id == batch["id"])
+        .count()
+    )
+    assert after == before
+
+
+def test_a_kegged_beer_has_one_temperature(client, db_session):
+    """The keg temperature sent with the record is the conditioning one."""
+    batch = create_batch(client, db_session)
+    saved = client.post(f"/batches/{batch['id']}/package", json=FORCED).json()["batch"]
+    assert saved["carb_temp_c"] == 4.0
+    assert saved["conditioning_temp_c"] == 4.0
+
+
+def test_a_kegged_record_without_a_temperature_takes_the_conditioning_one(
+    client, db_session
+):
+    batch = _conditioning_by_status(client, db_session)
+    client.put(f"/batches/{batch['id']}", json={"conditioning_temp_c": 3.0})
+
+    record = {k: v for k, v in FORCED.items() if k != "carb_temp_c"}
+    saved = client.post(f"/batches/{batch['id']}/package", json=record).json()["batch"]
+    assert saved["carb_temp_c"] == 3.0
+    assert saved["conditioning_temp_c"] == 3.0
+
+
+def test_a_bottled_beer_keeps_its_two_temperatures_apart(client, db_session):
+    """Bottles are primed warm and conditioned wherever the cupboard is."""
+    batch = create_batch(client, db_session)
+    client.post(f"/batches/{batch['id']}/package", json=PRIMED)
+    saved = client.put(
+        f"/batches/{batch['id']}", json={"conditioning_temp_c": 21.0}
+    ).json()
+    assert saved["conditioning_temp_c"] == 21.0
+    assert saved["carb_temp_c"] is None
 
 
 def test_packaging_an_unknown_batch_is_a_404(client):

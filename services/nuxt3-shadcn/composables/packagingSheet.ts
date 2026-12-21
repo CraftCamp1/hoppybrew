@@ -49,9 +49,30 @@ export interface PackagingRaw {
  * recorded, any of which may be null (or a date-time string for the dates).
  */
 export type PackagingBatch =
-  | ({ id?: unknown } & Partial<Record<keyof PackagingForm | keyof PackagingRaw, unknown>>)
+  | ({ id?: unknown; conditioning_temp_c?: unknown } & Partial<
+      Record<keyof PackagingForm | keyof PackagingRaw, unknown>
+    >)
   | null
   | undefined
+
+/** What the conditioning page's prompt says the beer went into. */
+export type PackagingPreset = 'keg' | 'bottles'
+
+/**
+ * Fill in what the prompt already said (2.3.0): "Kegs" or "Bottles", and the
+ * carbonation that goes with it, where the record has none of its own. A
+ * recorded value always wins.
+ */
+export function packagingApplyPreset(
+  form: Pick<PackagingForm, 'package_type' | 'carbonation_method'>,
+  preset: PackagingPreset | null | undefined
+): void {
+  if (!preset) return
+  if (!form.package_type) form.package_type = preset
+  if (!form.carbonation_method) {
+    form.carbonation_method = preset === 'keg' ? 'forced' : 'priming'
+  }
+}
 
 export const PACKAGING_CARBONATION_CHOICES: {
   value: Exclude<PackagingCarbonationMethod, ''>
@@ -165,7 +186,10 @@ export function packagingFormFromBatch(
       priming_sugar_g: packagingInputValue(b.priming_sugar_g),
       priming_temp_c: packagingInputValue(b.priming_temp_c),
       carb_pressure_psi: packagingInputValue(b.carb_pressure_psi),
-      carb_temp_c: packagingInputValue(b.carb_temp_c),
+      // One temperature for a kegged beer (2.3.0): the keg is held at the
+      // conditioning temperature, so that is the starting point when the
+      // record has no keg temperature of its own.
+      carb_temp_c: packagingInputValue(b.carb_temp_c ?? b.conditioning_temp_c),
     },
   }
 }

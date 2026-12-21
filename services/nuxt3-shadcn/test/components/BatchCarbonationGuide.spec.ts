@@ -126,13 +126,15 @@ describe('BatchCarbonationGuide', () => {
     expect(answer(w)).toContain('10 psi (0.69 bar)')
   })
 
-  it('saves the target and the keg temperature onto the batch', async () => {
+  it('saves the target and the keg temperature (the conditioning one) onto the batch', async () => {
     const w = await mountGuide({ recipe: { style_name: 'American IPA' } })
     await w.get('[data-testid="guide-save"]').trigger('click')
     await flushPromises()
     const put = calls.find((c) => c.method === 'PUT')
     expect(put?.url).toContain('/batches/41')
-    expect(put?.body).toEqual({ target_co2_volumes: 2.5, carb_temp_c: 3 })
+    // One temperature for a kegged beer (2.3.0): the conditioning temperature,
+    // with the packaging record's `carb_temp_c` kept in step.
+    expect(put?.body).toEqual({ target_co2_volumes: 2.5, conditioning_temp_c: 3, carb_temp_c: 3 })
     expect(w.find('[data-testid="guide-saved"]').exists()).toBe(true)
   })
 
@@ -145,8 +147,15 @@ describe('BatchCarbonationGuide', () => {
   })
 
   it('has nothing to save when the boxes hold what the batch has', async () => {
-    const w = await mountGuide({ target_co2_volumes: 2.5, carb_temp_c: 3 })
+    const w = await mountGuide({ target_co2_volumes: 2.5, conditioning_temp_c: 3, carb_temp_c: 3 })
     expect(w.get('[data-testid="guide-save"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('pre-fills the keg temperature from the conditioning temperature', async () => {
+    const w = await mountGuide({ conditioning_temp_c: 2, carb_temp_c: 4 })
+    expect((w.get('[data-testid="guide-temp"]').element as HTMLInputElement).value).toBe('2')
+    // The packaging record's copy differs, so there is something to save.
+    expect(w.get('[data-testid="guide-save"]').attributes('disabled')).toBeUndefined()
   })
 
   it('lets a viewer read the guide but not change or save it', async () => {

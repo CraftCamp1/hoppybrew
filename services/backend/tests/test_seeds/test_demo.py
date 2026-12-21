@@ -119,8 +119,14 @@ def test_every_phase_has_a_batch_and_dates_follow_today(db_session):
         .all()
     )
     assert {b.status for b in batches} == {
-        "planning", "brewing", "fermenting", "conditioning", "packaging", "complete",
+        "planning", "brewing", "fermenting", "conditioning", "complete",
     }
+    # Packaging is the step into conditioning: one batch conditions in kegs,
+    # one in bottles, each with its packaging record.
+    conditioning = [b for b in batches if b.status == "conditioning"]
+    assert sorted(b.package_type for b in conditioning) == ["bottles", "keg"]
+    for batch in conditioning:
+        assert batch.packaging_date == batch.conditioning_start_date
     complete = next(b for b in batches if b.status == "complete")
     assert complete.taste_rating and complete.taste_notes
     brewing = next(b for b in batches if b.status == "brewing")
@@ -136,9 +142,8 @@ def test_every_phase_has_a_batch_and_dates_follow_today(db_session):
 _PHASE_COLUMN = {
     "brewing": "brew_date",
     "conditioning": "conditioning_start_date",
-    "packaging": "packaging_date",
 }
-_PHASES = ["planning", "brewing", "fermenting", "conditioning", "packaging", "complete"]
+_PHASES = ["planning", "brewing", "fermenting", "conditioning", "complete"]
 
 
 def _calendar_day(value):

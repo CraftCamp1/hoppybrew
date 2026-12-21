@@ -1,13 +1,14 @@
 /**
- * A batch in packaging with no packaging record can reach complete (#664).
+ * A batch still in the legacy `packaging` status (2.3.0).
  *
- * Since #640 the server refuses `complete` for a batch with no packaging
- * record, and Package Beer (`POST /batches/{id}/package`) only works from
- * conditioning. The packaged card's "Go to Conditioning" only switched the
- * phase being viewed, so the batch stayed in packaging and the conditioning
- * card said there was nothing to package. Its "Back to conditioning" now moves
- * the batch, through the status route that allows packaging -> conditioning,
- * and the page follows it to the phase where Package Beer is.
+ * Packaging is no longer a phase: kegging or bottling is the step from
+ * fermentation into conditioning, and migration 0096 moved every batch in
+ * `packaging` to conditioning. One that arrives later (an old import, a
+ * duplicated batch) is shown on the conditioning page, where -- with no
+ * packaging record -- the prompt asks how it was packaged. Finish there moves
+ * a recorded batch to complete through the status route.
+ *
+ * Replaces the #664 dead-end spec: the packaged page it covered is gone.
  *
  * Mounted shallow with the real `useBatches` and `useApi` over a stubbed
  * `fetch`, as `batchDetailSaves.spec.ts` does, so the request asserted is the
@@ -18,7 +19,6 @@ import { flushPromises, shallowMount } from '@vue/test-utils'
 import { useApi } from '@/composables/useApi'
 import { useBatches } from '@/composables/useBatches'
 import { useToast } from '@/composables/useToast'
-import BatchPackagedPhase from '@/components/batch/BatchPackagedPhase.vue'
 import BatchConditioningPhase from '@/components/batch/BatchConditioningPhase.vue'
 import BatchDetailPage from '@/pages/batches/[id]/index.vue'
 import { preloadBatchPhases } from '@/components/batch/phaseChunks'
@@ -31,7 +31,7 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
 }))
 
-/** In packaging, but never packaged through the form: no packaging date. */
+/** In the legacy packaging status, never packaged through the form. */
 const STUCK = {
   id: 7,
   batch_name: 'Citrus IPA',
@@ -66,7 +66,7 @@ function installFetch() {
   )
 }
 
-describe('a packaging batch with no packaging record (#664)', () => {
+describe('a batch in the legacy packaging status', () => {
   beforeEach(() => {
     specGlobals.clearNuxtState?.()
     useToast().clear()
@@ -93,21 +93,26 @@ describe('a packaging batch with no packaging record (#664)', () => {
     useToast().clear()
   })
 
-  it('"Back to conditioning" moves the batch, and the page shows Conditioning', async () => {
+  it('is shown on the conditioning page', async () => {
     routes['GET /batches/7'] = { status: 200, body: STUCK }
     const wrapper = shallowMount(BatchDetailPage, { global: { stubs: { KeepAlive: false } } })
     await flushPromises()
-    expect(wrapper.findComponent(BatchPackagedPhase).exists()).toBe(true)
+    expect(wrapper.findComponent(BatchConditioningPhase).exists()).toBe(true)
+  })
 
-    routes['PUT /batches/7/status'] = { status: 200, body: { ...STUCK, status: 'conditioning' } }
-    routes['GET /batches/7'] = { status: 200, body: { ...STUCK, status: 'conditioning' } }
-    wrapper.findComponent(BatchPackagedPhase).vm.$emit('back-to-conditioning')
+  it('Finish on the conditioning page moves a recorded batch to complete', async () => {
+    const recorded = { ...STUCK, status: 'conditioning', packaging_date: '2026-11-20' }
+    routes['GET /batches/7'] = { status: 200, body: recorded }
+    const wrapper = shallowMount(BatchDetailPage, { global: { stubs: { KeepAlive: false } } })
+    await flushPromises()
+
+    routes['PUT /batches/7/status'] = { status: 200, body: { ...recorded, status: 'complete' } }
+    routes['GET /batches/7'] = { status: 200, body: { ...recorded, status: 'complete' } }
+    wrapper.findComponent(BatchConditioningPhase).vm.$emit('complete-batch')
     await flushPromises()
 
     const moves = calls.filter((c) => c.method === 'PUT' && c.url === '/batches/7/status')
     expect(moves).toHaveLength(1)
-    expect(moves[0].body).toMatchObject({ status: 'conditioning' })
-    expect(wrapper.findComponent(BatchConditioningPhase).exists()).toBe(true)
-    expect(wrapper.findComponent(BatchPackagedPhase).exists()).toBe(false)
+    expect(moves[0].body).toMatchObject({ status: 'complete' })
   })
 })

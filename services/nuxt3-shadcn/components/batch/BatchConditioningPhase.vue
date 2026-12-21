@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
-    <!-- The record ------------------------------------------------------- -->
-    <Card>
+    <!-- 1. The summary ---------------------------------------------------- -->
+    <Card data-testid="conditioning-summary">
       <CardHeader>
         <CardTitle>Conditioning</CardTitle>
         <CardDescription data-testid="conditioning-headline">
@@ -58,102 +58,123 @@
           <p v-else class="text-sm italic text-muted-foreground">not recorded</p>
         </div>
 
-        <Button
-          variant="outline"
-          class="h-11 w-full sm:w-auto"
-          data-testid="open-conditioning-sheet"
-          @click="showConditioningSheet = true"
+        <div class="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            class="h-11 w-full sm:w-auto"
+            data-testid="open-conditioning-sheet"
+            @click="showConditioningSheet = true"
+          >
+            <Icon name="mdi:pencil" class="mr-2 h-4 w-4" />
+            Edit
+          </Button>
+          <Button
+            v-if="conditioningNow && hasRecord"
+            variant="outline"
+            class="h-11 w-full sm:w-auto"
+            data-testid="edit-packaging"
+            @click="openPackaging(null)"
+          >
+            <Icon name="mdi:bottle-wine" class="mr-2 h-4 w-4" />
+            Edit packaging
+          </Button>
+          <!--
+            Finishing needs a packaging record (#640): the server refuses
+            `complete` for a batch with no packaging date, so Finish waits for
+            one. Without it, the prompt below is the way.
+          -->
+          <Button
+            v-if="conditioningNow && hasRecord"
+            class="h-11 w-full sm:w-auto"
+            data-testid="finish-batch"
+            @click="$emit('complete-batch')"
+          >
+            <Icon name="mdi:check-circle" class="mr-2 h-4 w-4" />
+            Finish
+          </Button>
+        </div>
+        <!--
+          The ready-to-drink date is a soft warning, never a block (design
+          note 4.3): a refused transition because a date has not arrived yet
+          is worse than a record with a gap.
+        -->
+        <p
+          v-if="conditioningNow && hasRecord && daysUntilReady !== null"
+          class="text-xs text-muted-foreground"
+          data-testid="not-ready-warning"
         >
-          <Icon name="mdi:pencil" class="mr-2 h-4 w-4" />
-          Edit conditioning
-        </Button>
+          You recorded {{ readyOn }} as the ready-to-drink date, which is
+          {{ daysUntilReady }} {{ daysUntilReady === 1 ? 'day' : 'days' }}
+          away. You can still finish it now.
+        </p>
       </CardContent>
     </Card>
 
-    <!-- Carbonating in the keg: regulator pressure and keg temperature ---- -->
-    <BatchCarbonationGuide v-if="showCarbonationGuide" :batch="batch" />
-
-    <!-- The dated actions this phase already had ------------------------- -->
-    <!--
-      Cold crash and dry hop are read from `batch_tasks`, the table that
-      already drives the calendar and the schedule editor, rather than given
-      columns of their own (design note 2.1). So this card shows them; it does
-      not own them, and editing them stays where it was, on the schedule.
-    -->
-    <Card v-if="conditioningTasks.length">
+    <!-- 2. How it is packaged decides the second card --------------------- -->
+    <Card v-if="guide === 'prompt'" data-testid="packaging-prompt">
       <CardHeader>
-        <CardTitle>Cold crash and dry hop</CardTitle>
+        <CardTitle>How did you package it?</CardTitle>
         <CardDescription>
-          From this batch's schedule. Edit them on the schedule card, where
-          they live.
+          Record the kegs or bottles, and this page shows what to do next.
+          The batch stays in conditioning.
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <ul class="divide-y divide-border" data-testid="conditioning-tasks">
-          <li
-            v-for="task in conditioningTasks"
-            :key="task.id"
-            class="flex items-center justify-between gap-4 py-2"
-          >
-            <span class="flex items-center gap-2 text-sm">
-              <Icon
-                :name="task.completed_at ? 'mdi:check-circle' : milestoneIcon(task.milestone_type)"
-                class="h-4 w-4"
-                :class="task.completed_at ? 'text-green-600' : 'text-muted-foreground'"
-              />
-              {{ task.title }}
-            </span>
-            <span
-              v-if="task.scheduled_date"
-              class="text-sm font-semibold"
-              :class="task.completed_at ? 'text-green-600' : ''"
-            >
-              {{ fmtDate(task.scheduled_date) }}
-            </span>
-            <span v-else class="text-sm italic text-muted-foreground">
-              not scheduled
-            </span>
-          </li>
-        </ul>
-      </CardContent>
-    </Card>
-
-    <!-- Packaging -------------------------------------------------------- -->
-    <Card>
-      <CardHeader>
-        <CardTitle>Packaging</CardTitle>
-      </CardHeader>
-      <CardContent class="space-y-3">
-        <p class="text-sm text-muted-foreground">
-          When you keg or bottle it, record what you did and HoppyBrew moves
-          the batch into packaging.
-        </p>
+      <CardContent class="flex flex-wrap gap-2">
         <Button
           class="h-11 w-full sm:w-auto"
-          :disabled="!canPackage"
-          data-testid="open-packaging-sheet"
-          @click="showPackagingSheet = true"
+          data-testid="prompt-kegs"
+          @click="openPackaging('keg')"
+        >
+          <Icon name="mdi:keg" class="mr-2 h-4 w-4" />
+          Kegs
+        </Button>
+        <Button
+          class="h-11 w-full sm:w-auto"
+          data-testid="prompt-bottles"
+          @click="openPackaging('bottles')"
         >
           <Icon name="mdi:bottle-wine" class="mr-2 h-4 w-4" />
-          Package Beer
+          Bottles
         </Button>
-        <!--
-          Viewing a phase is not being in it: the phase icons let any batch be
-          looked at from any phase, so this button is reachable on an archived
-          batch too. The endpoint refuses that (a packaging record may only be
-          written from conditioning, #399) and saying so here beats opening a
-          form that cannot be saved.
-        -->
-        <p v-if="!canPackage" class="text-xs text-muted-foreground">
-          This batch is {{ batch?.status }}, so there is nothing to package
-          from here. Move it back to conditioning first to record a packaging
-          run.
+      </CardContent>
+    </Card>
+
+    <!-- Kegs: regulator pressure and keg temperature. -->
+    <BatchCarbonationGuide v-else-if="guide === 'keg'" :batch="batch" />
+
+    <!-- Bottles: the priming record and when to test one. -->
+    <Card v-else-if="guide === 'bottles'" data-testid="bottle-conditioning">
+      <CardHeader>
+        <CardTitle>Bottle conditioning</CardTitle>
+        <CardDescription data-testid="bottle-guidance">
+          Keep the bottles at 18–22 °C for about 2–3 weeks, then chill one and
+          test it.
+        </CardDescription>
+      </CardHeader>
+      <CardContent class="space-y-3">
+        <dl class="divide-y divide-border" data-testid="priming-record">
+          <div
+            v-for="row in primingRows"
+            :key="row.label"
+            class="flex items-baseline justify-between gap-4 py-2"
+          >
+            <dt class="text-sm text-muted-foreground">{{ row.label }}</dt>
+            <dd v-if="row.value" class="text-sm font-semibold text-right">
+              {{ row.value }}
+            </dd>
+            <dd v-else class="text-sm italic text-muted-foreground text-right">
+              not recorded
+            </dd>
+          </div>
+        </dl>
+        <p v-if="testOn" class="text-sm" data-testid="bottle-test-date">
+          Test a bottle on <strong>{{ testOn }}</strong>.
         </p>
       </CardContent>
     </Card>
 
-    <!-- The trend for the whole batch, with where conditioning began, and
-         the keg readings (temperature, regulator pressure) under it. -->
+    <!-- 3. The trend for the whole batch, with where conditioning began, and
+         the readings added by hand under it. -->
     <FermentationTracker
       :batch-id="batch.id"
       phase="conditioning"
@@ -165,13 +186,14 @@
     <BatchConditioningSheet
       v-model:open="showConditioningSheet"
       :batch="batch"
-      :tasks="tasks"
       @saved="$emit('conditioning-saved')"
     />
 
     <BatchPackagingSheet
       v-model:open="showPackagingSheet"
       :batch="batch"
+      :record-only="true"
+      :preset="packagingPreset"
       @packaged="$emit('packaged')"
     />
   </div>
@@ -179,32 +201,35 @@
 
 <script setup lang="ts">
 /**
- * The conditioning phase card (T7c, design note sections 2.1 and 4.3).
+ * The conditioning phase (T7c, reworked for 2.3.0).
  *
- * This was a sentence and two buttons, and the phase recorded nothing at all:
- * the only durable trace a conditioning batch left was the workflow-history
- * row that put it there. It now shows the four things `0066` lets the phase
- * remember, the cold-crash and dry-hop milestones it already had in
- * `batch_tasks`, and how long the beer has been in the phase.
+ * Kegging or bottling is the step from fermentation into conditioning, and
+ * the beer conditions and carbonates in the keg or the bottle. So this page
+ * follows how it was packaged, in three cards:
+ *
+ *  1. **The summary**: how it was packaged (kegs or bottles, and the volume),
+ *     when conditioning started (the packaging date), days in conditioning,
+ *     the temperature, the ready-to-drink date and the notes. Edit opens the
+ *     conditioning sheet; Finish moves the batch to complete.
+ *  2. **What to do next**, by the packaging record (`lib/conditioningPage.ts`):
+ *     for kegs the carbonation guide, for bottles the priming record and when
+ *     to test a bottle, and with no record yet one prompt -- "How did you
+ *     package it? Kegs / Bottles" -- that opens the packaging sheet in its
+ *     record-only mode. A batch moved here with the plain status button has
+ *     no record until then.
+ *  3. **The trend** for the whole batch (`FermentationTracker` with
+ *     `phase="conditioning"`), where readings are added by hand.
  *
  * What it deliberately does not do:
  *
  *  - **Invent a date.** Every empty field reads "not recorded", and the
  *    "days in conditioning" panel is absent rather than 0 when there is no
- *    start date. Every live batch is in exactly that state when this ships --
- *    `0066` adds the columns and backfills nothing.
- *  - **Own the tasks.** Cold crash and dry hop are `batch_tasks` rows,
- *    because that is the table the calendar and the schedule editor already
- *    read; this card displays them and the schedule card still edits them.
- *  - **Move the batch.** "Package Beer" opens the T7b2 sheet, and the batch
- *    reaches `packaging` only as the result of a successful
- *    `POST /batches/{id}/package`.
- *
- * Below the record: the carbonation guide (regulator pressure and keg
- * temperature, `BatchCarbonationGuide`) while the beer may still be
- * force-carbonated, and the trend for the whole batch with where
- * conditioning began (`FermentationTracker` with `phase="conditioning"`),
- * where keg readings are added by hand.
+ *    start date.
+ *  - **Show a temperature twice.** For a kegged beer the conditioning
+ *    temperature is the keg temperature, and the guide shows and edits it; the
+ *    summary row appears only when the guide does not.
+ *  - **Show cold crash and dry hop.** They happen in the fermenter, and the
+ *    fermentation page's plan already shows them.
  */
 import { formatDate } from '@/lib/dates'
 import { computed, ref } from 'vue'
@@ -221,64 +246,44 @@ import BatchConditioningSheet from '@/components/batch/BatchConditioningSheet.vu
 import BatchPackagingSheet from '@/components/batch/BatchPackagingSheet.vue'
 import BatchCarbonationGuide from '@/components/batch/BatchCarbonationGuide.vue'
 import FermentationTracker from '@/components/batch/FermentationTracker.vue'
-import { showsCarbonationGuide } from '@/lib/carbonationGuide'
-import type { Batch, BatchTask } from '@/composables/useBatches'
+import {
+  SUGAR_TEXT,
+  bottleTestDate,
+  conditioningGuide,
+  daysUntil,
+  hasPackagingRecord,
+  isConditioningNow,
+  packagedIntoText,
+} from '@/lib/conditioningPage'
+import type { PackagingPreset } from '@/composables/packagingSheet'
+import type { Batch } from '@/composables/useBatches'
 
-const props = withDefaults(
-  defineProps<{
-    batch: Batch
-    /** The batch's tasks, as the page already loads them. */
-    tasks?: BatchTask[]
-  }>(),
-  { tasks: () => [] }
-)
+const props = defineProps<{ batch: Batch }>()
 
 defineEmits<{
-  /** A packaging run was saved; the parent refetches the batch. */
+  /** A packaging record was saved; the parent refetches the batch. */
   packaged: []
-  /** The conditioning record was saved; the parent refetches batch and tasks. */
+  /** The conditioning record was saved; the parent refetches the batch. */
   'conditioning-saved': []
+  /** Finish: the parent moves the batch to complete. */
+  'complete-batch': []
   'update-batch': [data: Partial<Batch>]
 }>()
 
 const showConditioningSheet = ref(false)
 const showPackagingSheet = ref(false)
+const packagingPreset = ref<PackagingPreset | null>(null)
 
-const canPackage = computed(() => props.batch?.status === 'conditioning')
-
-const showCarbonationGuide = computed(() => showsCarbonationGuide(props.batch))
-
-/** The two milestone types this phase is about, in the order they happen. */
-const CONDITIONING_MILESTONES = ['dry_hop', 'cold_crash']
-
-const MILESTONE_ICONS: Record<string, string> = {
-  dry_hop: 'mdi:leaf',
-  cold_crash: 'mdi:snowflake',
+/** Open the record-only packaging sheet, with "Kegs" or "Bottles" if picked. */
+function openPackaging(preset: PackagingPreset | null) {
+  packagingPreset.value = preset
+  showPackagingSheet.value = true
 }
 
-/**
- * Never hand `<Icon>` an undefined name (#374).
- *
- * `milestone_type` is a free-text column, so a task carrying anything outside
- * CONDITIONING_MILESTONES used to index this map to `undefined` and pass that
- * into a `required: true` String prop. Fall back to a real glyph instead.
- */
-const milestoneIcon = (type: string | null | undefined): string =>
-  MILESTONE_ICONS[type ?? ''] ?? 'mdi:circle-small'
-
-const conditioningTasks = computed(() =>
-  (props.tasks ?? [])
-    .filter(
-      (t) =>
-        t.is_milestone &&
-        CONDITIONING_MILESTONES.includes(t.milestone_type ?? '')
-    )
-    .sort(
-      (a, b) =>
-        CONDITIONING_MILESTONES.indexOf(a.milestone_type ?? '') -
-        CONDITIONING_MILESTONES.indexOf(b.milestone_type ?? '')
-    )
-)
+/** Viewing a phase is not being in it: only a conditioning batch acts here. */
+const conditioningNow = computed(() => isConditioningNow(props.batch))
+const hasRecord = computed(() => hasPackagingRecord(props.batch))
+const guide = computed(() => conditioningGuide(props.batch))
 
 /** A date column as a brewer reads it, or null when the column is empty. */
 function fmtDate(value: unknown): string | null {
@@ -295,7 +300,7 @@ function fmtDate(value: unknown): string | null {
  * went in, which is how a brewer counts.
  */
 const daysInConditioning = computed<number | null>(() => {
-  const recorded = props.batch?.conditioning_start_date
+  const recorded = props.batch?.conditioning_start_date ?? props.batch?.packaging_date
   if (!recorded) return null
   const start = new Date(`${String(recorded).slice(0, 10)}T00:00:00`)
   if (Number.isNaN(start.getTime())) return null
@@ -305,36 +310,73 @@ const daysInConditioning = computed<number | null>(() => {
   return days >= 1 ? days : null
 })
 
+const daysUntilReady = computed(() => daysUntil(props.batch?.ready_to_drink_date))
+const readyOn = computed(() => fmtDate(props.batch?.ready_to_drink_date))
+
 const rows = computed(() => {
   const b: Partial<Batch> = props.batch ?? {}
-  return [
-    { label: 'Started', value: fmtDate(b.conditioning_start_date) },
+  const rows: { label: string; value: string | null }[] = [
+    { label: 'Packaged into', value: packagedIntoText(b) },
     {
+      label: 'Started',
+      value: fmtDate(b.conditioning_start_date) ?? fmtDate(b.packaging_date),
+    },
+  ]
+  // The keg temperature is in the guide; once on the page is enough.
+  if (guide.value !== 'keg') {
+    rows.push({
       label: 'Temperature',
       value:
-        b.conditioning_temp_c == null
-          ? null
-          : `${Number(b.conditioning_temp_c)} C`,
+        b.conditioning_temp_c == null ? null : `${Number(b.conditioning_temp_c)} °C`,
+    })
+  }
+  rows.push({ label: 'Ready to drink', value: fmtDate(b.ready_to_drink_date) })
+  return rows
+})
+
+const primingRows = computed(() => {
+  const b: Partial<Batch> = props.batch ?? {}
+  return [
+    {
+      label: 'Priming sugar',
+      value: b.priming_sugar_type ? SUGAR_TEXT[b.priming_sugar_type] ?? b.priming_sugar_type : null,
     },
     {
-      label: 'Planned packaging',
-      value: fmtDate(b.planned_packaging_date),
+      label: 'Amount',
+      value: b.priming_sugar_g == null ? null : `${Number(b.priming_sugar_g)} g`,
+    },
+    {
+      label: 'Target carbonation',
+      value: b.target_co2_volumes == null ? null : `${Number(b.target_co2_volumes)} volumes`,
     },
   ]
 })
 
+const testOn = computed(() => fmtDate(bottleTestDate(props.batch)))
+
 /**
  * The card's one-line description.
  *
- * It says what is actually known, rather than asserting "cold conditioning
- * and clarification" over a record that may be entirely empty.
+ * It says what is actually known, in the tense the batch is in: a finished
+ * batch viewed here is told what it was, not what to do.
  */
 const headline = computed(() => {
-  if (props.batch?.status !== 'conditioning') {
-    return 'The conditioning record for this batch.'
+  if (!conditioningNow.value) return 'The conditioning record for this batch.'
+  if (!hasRecord.value) {
+    return 'Conditioning. How it was packaged is not recorded yet.'
   }
-  const planned = fmtDate(props.batch?.planned_packaging_date)
-  if (planned) return `Conditioning. You plan to package it on ${planned}.`
-  return 'Conditioning. Record how it is kept and when you plan to package it.'
+  if (props.batch?.ready_to_drink_date && daysUntilReady.value === null) {
+    return 'This beer should be ready to drink.'
+  }
+  switch (props.batch?.package_type) {
+    case 'keg':
+      return 'Conditioning in kegs.'
+    case 'bottles':
+      return 'Conditioning in bottles.'
+    case 'both':
+      return 'Conditioning in kegs and bottles.'
+    default:
+      return 'Conditioning.'
+  }
 })
 </script>

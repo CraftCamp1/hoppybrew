@@ -126,18 +126,20 @@ def test_a_second_transition_does_not_overwrite_the_start_date(client, db_sessio
         json={"conditioning_start_date": "2026-09-20"},
     )
 
-    # Out to packaging and back again: two more arrivals in conditioning.
-    # Packaging is the Package form's move since #640.
+    # Recorded as packaged later (record only), then back to fermenting and
+    # on again: two more writes that must not move it.
     packaged = client.post(
         f"/batches/{batch_id}/package",
         json={"packaging_date": "2026-10-21", "package_type": "keg"},
     )
     assert packaged.status_code == 200, packaged.text
-    response = client.put(
-        f"/batches/{batch_id}/status", json={"status": "conditioning"}
-    )
+    assert packaged.json()["batch"]["conditioning_start_date"] == "2026-09-20"
+    for status in ("fermenting", "conditioning"):
+        response = client.put(
+            f"/batches/{batch_id}/status", json={"status": status}
+        )
+        assert response.status_code == 200, response.text
 
-    assert response.status_code == 200, response.text
     assert response.json()["conditioning_start_date"] == "2026-09-20"
 
 

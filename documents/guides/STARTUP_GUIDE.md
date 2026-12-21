@@ -200,6 +200,7 @@ python -c "from main import app; print('OK')"
 
 **Background:** Frontend used `brew_day` status but backend enum only accepts:
 - `planning`, `brewing`, `fermenting`, `conditioning`, `packaging`, `complete`, `archived`
+  (`packaging` is a legacy value since 2.3.0: nothing moves into it)
 
 **Fix Applied:**
 - Replaced all `brew_day` references with `brewing` across 5 frontend files
@@ -208,7 +209,7 @@ python -c "from main import app; print('OK')"
 
 **Remaining Status Mismatches:** (documented in ISSUE-006)
 - Frontend uses: `primary_fermentation`, `secondary_fermentation`, `packaged`, `completed`
-- Backend expects: `fermenting`, `fermenting`, `packaging`, `complete`
+- Backend expects: `fermenting`, `fermenting`, `conditioning`, `complete`
 - TODO: Implement status mapping in `useBatches` composable
 
 ### Issue: Database connection refused

@@ -1,22 +1,22 @@
-"""``PUT /batches/{id}/status`` and the packaging record (#640).
+"""``PUT /batches/{id}/status`` and the packaging record (#640, 2.3.0).
 
-The status route used to move a batch into ``packaging`` or ``complete`` with
-no packaging record at all: no packaging date, no package type. Such a batch
-shows a packaging phase with nothing in it, and the calendar, the
-ready-to-drink date and the ABV have nothing to go on.
+The status route used to move a batch into ``complete`` with no packaging
+record at all: no packaging date, no package type. The calendar, the
+ready-to-drink date and the ABV then have nothing to go on.
 
-A packaged beer has a packaging record, so ``packaging`` and ``complete`` are
-refused on this route while the batch has none. The record is written by
-``POST /batches/{id}/package`` (the Package form), which makes the
-``conditioning -> packaging`` move itself. What still works:
+A finished beer has a packaging record, so ``complete`` is refused on this
+route while the batch has none. Since 2.3.0 packaging is the step from
+fermenting into conditioning: ``POST /batches/{id}/package`` (the Package
+form) writes the record and makes that move, or, on a batch already in
+conditioning, writes the record only. What still works:
 
-- every other move, unchanged (the planning card, brew day, fermenting,
-  conditioning, archive);
-- ``packaging -> complete`` and ``conditioning -> packaging`` for a batch
-  that has a record (one moved back keeps it);
+- every other move (the planning card, brew day, fermenting, the plain move
+  into conditioning, archive);
+- ``conditioning -> complete`` for a batch that has a record;
 - every move back, and archiving, for a batch that has no record. A batch
   marked complete without one (an imported one) gets a record by going back
   to conditioning and through the Package form;
+- the legacy ``packaging`` status has no way in, only out;
 - the Brewfather import, which writes the batch with its status directly.
 """
 
@@ -82,35 +82,42 @@ def _history(client, batch_id):
 # ---------------------------------------------------------------------------
 
 
-def test_conditioning_to_packaging_needs_the_package_form(client, db_session):
+def test_conditioning_without_a_record_cannot_be_marked_complete(client, db_session):
     batch = _batch(client, db_session, "conditioning")
     before = len(_history(client, batch["id"]))
-
-    response = _put_status(client, batch["id"], "packaging")
-
-    assert response.status_code == 400, response.text
-    detail = response.json()["detail"]
-    assert "no packaging record" in detail
-    assert "/package" in detail
-    db_session.expire_all()
-    row = db_session.get(models.Batches, batch["id"])
-    assert row.status == "conditioning"
-    assert len(_history(client, batch["id"])) == before
-
-
-def test_packaging_without_a_record_cannot_be_marked_complete(client, db_session):
-    # A batch can be created at any status (the duplicate action), so one can
-    # sit in packaging with no record.
-    batch = _batch(client, db_session, "packaging")
 
     response = _put_status(client, batch["id"], "complete")
 
     assert response.status_code == 400, response.text
     detail = response.json()["detail"]
     assert "no packaging record" in detail
-    assert "conditioning" in detail
+    assert "Package form" in detail
+    db_session.expire_all()
+    assert db_session.get(models.Batches, batch["id"]).status == "conditioning"
+    assert len(_history(client, batch["id"])) == before
+
+
+def test_packaging_without_a_record_cannot_be_marked_complete(client, db_session):
+    # A batch can be created at any status (the duplicate action), so one can
+    # sit in the legacy packaging status with no record.
+    batch = _batch(client, db_session, "packaging")
+
+    response = _put_status(client, batch["id"], "complete")
+
+    assert response.status_code == 400, response.text
+    assert "no packaging record" in response.json()["detail"]
     db_session.expire_all()
     assert db_session.get(models.Batches, batch["id"]).status == "packaging"
+
+
+@pytest.mark.parametrize("source", ["fermenting", "conditioning", "complete"])
+def test_nothing_moves_into_packaging(client, db_session, source):
+    batch = _batch(client, db_session, source, name=f"Into packaging {source}")
+    client.post(f"/batches/{batch['id']}/package", json=FORCED)
+
+    response = _put_status(client, batch["id"], "packaging")
+
+    assert response.status_code == 400, response.text
 
 
 # ---------------------------------------------------------------------------
@@ -120,11 +127,12 @@ def test_packaging_without_a_record_cannot_be_marked_complete(client, db_session
 
 def test_the_whole_workflow_through_the_package_form(client, db_session):
     batch = _batch(client, db_session, "planning")
-    for status in ("brewing", "fermenting", "conditioning"):
+    for status in ("brewing", "fermenting"):
         assert _put_status(client, batch["id"], status).status_code == 200, status
 
     packaged = client.post(f"/batches/{batch['id']}/package", json=FORCED)
     assert packaged.status_code == 200, packaged.text
+    assert packaged.json()["batch"]["status"] == "conditioning"
 
     response = _put_status(client, batch["id"], "complete")
     assert response.status_code == 200, response.text
@@ -133,11 +141,21 @@ def test_the_whole_workflow_through_the_package_form(client, db_session):
     assert _put_status(client, batch["id"], "archived").status_code == 200
 
 
+def test_the_plain_move_and_a_record_later_reach_complete(client, db_session):
+    batch = _batch(client, db_session, "fermenting")
+    assert _put_status(client, batch["id"], "conditioning").status_code == 200
+
+    packaged = client.post(f"/batches/{batch['id']}/package", json=FORCED)
+    assert packaged.status_code == 200, packaged.text
+    assert packaged.json()["batch"]["status"] == "conditioning"
+    assert _put_status(client, batch["id"], "complete").status_code == 200
+
+
 def test_a_recorded_batch_moves_back_and_forth(client, db_session):
     batch = _batch(client, db_session, "conditioning")
     assert client.post(f"/batches/{batch['id']}/package", json=FORCED).status_code == 200
 
-    for status in ("complete", "packaging", "conditioning", "packaging", "complete"):
+    for status in ("complete", "conditioning", "fermenting", "conditioning", "complete"):
         response = _put_status(client, batch["id"], status)
         assert response.status_code == 200, (status, response.text)
 
@@ -172,9 +190,8 @@ def test_complete_without_a_record_goes_back_through_the_package_form(
     """An imported batch is complete with no record: the way to give it one."""
     batch = _batch(client, db_session, "complete")
 
-    for status in ("packaging", "conditioning"):
-        response = _put_status(client, batch["id"], status)
-        assert response.status_code == 200, (status, response.text)
+    response = _put_status(client, batch["id"], "conditioning")
+    assert response.status_code == 200, response.text
     packaged = client.post(f"/batches/{batch['id']}/package", json=FORCED)
     assert packaged.status_code == 200, packaged.text
     assert _put_status(client, batch["id"], "complete").status_code == 200

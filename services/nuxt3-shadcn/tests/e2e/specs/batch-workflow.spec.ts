@@ -288,17 +288,11 @@ test.describe('Batch workflow', () => {
     const batch = await createBatch(api, recipe.id)
     // Through the phases by the status endpoint; the brew day and fermentation
     // screens on the way are covered above.
-    for (const status of [
-      'brewing',
-      'fermenting',
-      'conditioning',
-      'packaging',
-      'complete',
-    ]) {
-      // Packaging is the Package form's move: the status route refuses it
-      // without a packaging record (#640).
+    for (const status of ['brewing', 'fermenting', 'conditioning', 'complete']) {
+      // Kegging is the Package form's move from fermenting into conditioning
+      // (2.3.0); without its record the status route refuses complete (#640).
       const moved =
-        status === 'packaging'
+        status === 'conditioning'
           ? await api.post(`/api/batches/${batch.id}/package`, {
               data: { packaging_date: '2026-10-21', package_type: 'keg' },
             })

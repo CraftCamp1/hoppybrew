@@ -101,9 +101,8 @@ describe('the batch status write path', () => {
 
     await useBatches().updateStatus('7', { status: 'packaging' })
 
-    // `BatchStatusUpdate.vue` renders this inline and the batch detail page
-    // raises its own toast; useApi toasting as well put the same sentence on
-    // screen twice in the status dialog.
+    // The batch detail page raises its own toast; useApi toasting as well
+    // put the same sentence on screen twice.
     expect(useToast().toasts.value).toHaveLength(0)
   })
 

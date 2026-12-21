@@ -152,13 +152,12 @@ export const useBatches = () => {
   /**
    * Update batch status (workflow progression)
    *
-   * `toastOnError: false` because both callers render the refusal themselves:
-   * the batch detail page raises a toast from `error.value`, and
-   * `BatchStatusUpdate.vue` shows it inline. Left on, `useApi` toasted as well,
-   * so a rejected transition arrived twice in the status dialog. The message
+   * `toastOnError: false` because the caller renders the refusal itself: the
+   * batch detail page raises a toast from `error.value`. Left on, `useApi`
+   * toasted as well, so a rejected transition arrived twice. The message
    * callers get has already been through `errorMessageFrom`, so it is the
-   * server's own sentence -- "Invalid status transition from fermenting to
-   * packaging. Valid transitions: ..." -- not `[object Object]`.
+   * server's own sentence -- "Invalid status transition from planning to
+   * complete. Valid transitions: ..." -- not `[object Object]`.
    */
   async function updateStatus(id: string, statusUpdate: BatchStatusUpdate) {
     loading.value = true

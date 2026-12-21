@@ -23,8 +23,9 @@
  * The definition, settled on this task:
  *
  * - A phase starts on the date in **its own column** where the phase owns one
- *   (`brew_date`, `conditioning_start_date`, `packaging_date`). Those are
- *   facts a brewer entered about the beer, and they stay authoritative.
+ *   (`brew_date`; `conditioning_start_date`, else `packaging_date`, since
+ *   conditioning starts when the beer is kegged or bottled). Those are facts
+ *   a brewer entered about the beer, and they stay authoritative.
  * - Otherwise it starts on the `changed_at` of the **latest
  *   `batch_workflow_history` row into that status**, read as a calendar date.
  *   That is what the history table is for, and it is why this task adds no new
@@ -46,28 +47,45 @@
 import type { Batch, BatchStatus, WorkflowHistoryEntry } from '@/composables/useBatches'
 import { calendarDay } from '@/composables/calendarDay'
 
-/** The six phases the navigation shows, in the order they happen. */
+/**
+ * The five phases the navigation shows, in the order they happen (2.3.0).
+ *
+ * Packaging is not one of them: kegging or bottling is the step from
+ * fermentation into conditioning, and the beer conditions in the keg or the
+ * bottle.
+ */
 export const PHASE_ORDER: BatchStatus[] = [
   'planning',
   'brewing',
   'fermenting',
   'conditioning',
-  'packaging',
   'complete',
 ]
 
 /**
- * The batch column that dates each phase, where one exists.
+ * The phase a status is shown as: itself, except the legacy `packaging`,
+ * which is conditioning now (migration 0096 moved every such batch there).
+ */
+export function phaseOfStatus(status: BatchStatus): BatchStatus
+export function phaseOfStatus(status: BatchStatus | null | undefined): BatchStatus | null
+export function phaseOfStatus(status: BatchStatus | null | undefined): BatchStatus | null {
+  if (!status) return null
+  return status === 'packaging' ? 'conditioning' : status
+}
+
+/**
+ * The batch columns that date each phase, where they exist, first one first.
  *
  * `fermenting` and `complete` are absent on purpose: no column dates them, and
  * the two that used to be named here never existed. `archived` is absent for
- * the same reason -- it is not one of the six phases, but a batch can be in it,
- * and the history row is the only record of when it got there.
+ * the same reason -- it is not one of the phases, but a batch can be in it,
+ * and the history row is the only record of when it got there. Conditioning
+ * falls back to the packaging date: it starts when the beer is kegged or
+ * bottled.
  */
-const PHASE_START_COLUMN: Partial<Record<BatchStatus, keyof Batch>> = {
-  brewing: 'brew_date',
-  conditioning: 'conditioning_start_date',
-  packaging: 'packaging_date',
+const PHASE_START_COLUMNS: Partial<Record<BatchStatus, (keyof Batch)[]>> = {
+  brewing: ['brew_date'],
+  conditioning: ['conditioning_start_date', 'packaging_date'],
 }
 
 /** A date, a datetime or a timestamp as a plain `YYYY-MM-DD`, or null. */
@@ -120,8 +138,7 @@ export function phaseStartDate(
 ): string | null {
   if (!batch) return null
 
-  const column = PHASE_START_COLUMN[phase]
-  if (column) {
+  for (const column of PHASE_START_COLUMNS[phase] ?? []) {
     const fromColumn = toCalendarDate((batch as Record<string, unknown>)[column])
     if (fromColumn) return fromColumn
   }
@@ -173,12 +190,13 @@ export function daysInCurrentPhase(
   history?: WorkflowHistoryEntry[]
 ): number | null {
   if (!batch?.status) return null
-  return daysSince(phaseStartDate(batch, batch.status, history))
+  return daysSince(phaseStartDate(batch, phaseOfStatus(batch.status), history))
 }
 
 /** The same three functions, for components that prefer a composable. */
 export const useBatchPhase = () => ({
   PHASE_ORDER,
+  phaseOfStatus,
   phaseStartDate,
   daysSince,
   daysInCurrentPhase,
