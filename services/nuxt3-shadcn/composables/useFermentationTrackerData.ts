@@ -6,6 +6,11 @@
  * Extracted from `FermentationTracker.vue` (#66) with the requests unchanged:
  * the tracker decides when to load (see its `refreshData`), this holds the
  * state and the three loaders.
+ *
+ * On the conditioning page (`options.conditioning`) only the readings typed
+ * in by hand since the beer was packaged are asked for, and the chart's data
+ * is made from them here (`conditioningChartData`): no chart-data request,
+ * no hydrometer series.
  */
 import { computed, ref, type Ref } from 'vue'
 import { refusedAs } from '@/composables/useApi'
@@ -22,11 +27,23 @@ import {
   type SourceLatest,
 } from '@/composables/useFermentationSeries'
 import { readingSummaryRows } from '@/composables/fermentationTracker'
+import { conditioningChartData } from '@/composables/fermentationSeries/conditioning'
 import { errorMessage } from '@/lib/errors'
+
+export interface TrackerDataOptions {
+  /**
+   * The conditioning page's narrowing, or null on the fermentation page:
+   * `since` is where conditioning started (an ISO timestamp; null lists
+   * every hand reading), `pressure` whether a pressure belongs on the chart
+   * (kegs, not bottles).
+   */
+  conditioning?: () => { since: string | null; pressure: boolean } | null
+}
 
 export function useFermentationTrackerData(
   batchId: () => number | string,
-  isDark: Ref<boolean>
+  isDark: Ref<boolean>,
+  options: TrackerDataOptions = {}
 ) {
   const { listReadings, getChartData } = useFermentationReadings()
   const { listBatchDevices } = useDevices()
@@ -37,14 +54,26 @@ export function useFermentationTrackerData(
   const chartData = ref<ChartData | null>(null)
   const feedingDevices = ref<Device[]>([])
 
-  const fetchReadings = async () => {
+  /**
+   * Load the readings. `quiet`: without the page's loading state, for a
+   * refresh that should leave the view on screen as it is.
+   */
+  const fetchReadings = async ({ quiet = false } = {}) => {
     try {
-      loading.value = true
+      if (!quiet) loading.value = true
       error.value = null
 
-      readings.value = await listReadings(batchId()).catch(
-        refusedAs('Failed to fetch readings')
-      )
+      const conditioning = options.conditioning?.() ?? null
+      readings.value = await (
+        conditioning
+          ? listReadings(batchId(), { source: 'manual', since: conditioning.since })
+          : listReadings(batchId())
+      ).catch(refusedAs('Failed to fetch readings'))
+      if (conditioning) {
+        chartData.value = conditioningChartData(readings.value, {
+          pressure: conditioning.pressure,
+        })
+      }
     } catch (err) {
       error.value = errorMessage(err, String(err))
       console.error('Error fetching readings:', err)
@@ -54,6 +83,8 @@ export function useFermentationTrackerData(
   }
 
   const fetchChartData = async () => {
+    // The conditioning page's chart data comes with its readings (above).
+    if (options.conditioning?.()) return
     try {
       chartData.value = await getChartData<ChartData>(batchId())
     } catch (err) {

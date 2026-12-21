@@ -6,12 +6,13 @@
  * beer was packaged: a kegged beer gets the carbonation guide (regulator
  * pressure and keg temperature), a bottled one the priming record and when to
  * test a bottle, and a batch with no packaging record yet one prompt asking
- * how it was packaged.
+ * how it was packaged. Those live in the page's Setup view; its header
+ * counts the days and says kegs or bottles.
  */
 import type { Batch } from '@/composables/useBatches'
 import { showsCarbonationGuide } from '@/lib/carbonationGuide'
 
-/** The second card on the conditioning page. */
+/** What the Setup view shows for the beer's carbonation. */
 export type ConditioningGuide = 'prompt' | 'keg' | 'bottles' | null
 
 type PackagingFacts = Pick<
@@ -39,7 +40,7 @@ export function isBottleConditioned(
 }
 
 /**
- * Which second card the page shows.
+ * Which carbonation section the Setup view shows.
  *
  * Nothing for a batch that is not conditioning now (a finished batch viewed
  * here): its kegs are not on the regulator and its bottles are not warming.
@@ -118,4 +119,51 @@ export function daysUntil(day: unknown, today: Date = new Date()): number | null
   start.setHours(0, 0, 0, 0)
   const days = Math.round((target.getTime() - start.getTime()) / 86400000)
   return days > 0 ? days : null
+}
+
+/**
+ * The day conditioning is counted from, as a date column (`YYYY-MM-DD`): the
+ * recorded start, or the packaging date. Null with neither.
+ */
+export function conditioningStartDay(
+  batch: Pick<Batch, 'conditioning_start_date' | 'packaging_date'> | null | undefined
+): string | null {
+  const recorded = batch?.conditioning_start_date ?? batch?.packaging_date
+  return recorded ? String(recorded).slice(0, 10) : null
+}
+
+/**
+ * Which day of conditioning today is, or null.
+ *
+ * Day 1 is the day the beer went in, which is how a brewer counts. Null --
+ * so the page says nothing rather than "day 0" -- when there is no start
+ * date, and for a start date in the future, which is a correction in
+ * progress rather than a beer that has been conditioning for minus three
+ * days.
+ */
+export function conditioningDay(
+  batch: Pick<Batch, 'conditioning_start_date' | 'packaging_date'> | null | undefined,
+  today: Date = new Date()
+): number | null {
+  const day = conditioningStartDay(batch)
+  if (!day) return null
+  const start = new Date(`${day}T00:00:00`)
+  if (Number.isNaN(start.getTime())) return null
+  const midnight = new Date(today)
+  midnight.setHours(0, 0, 0, 0)
+  const days = Math.round((midnight.getTime() - start.getTime()) / 86400000) + 1
+  return days >= 1 ? days : null
+}
+
+/**
+ * How the beer carbonates, as the page lays itself out: in kegs on gas, or
+ * in bottles on priming sugar. Null without a packaging record. A batch
+ * packaged into both follows its kegs, which are the ones with a regulator
+ * to read.
+ */
+export function conditioningMethod(
+  batch: Pick<Batch, 'package_type' | 'carbonation_method' | 'packaging_date'> | null | undefined
+): 'keg' | 'bottles' | null {
+  if (!hasPackagingRecord(batch)) return null
+  return isBottleConditioned(batch) ? 'bottles' : 'keg'
 }

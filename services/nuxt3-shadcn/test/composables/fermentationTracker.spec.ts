@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { toLocalInput } from '@/composables/batchAnnotations'
 import {
   chartTheme,
+  conditioningMetricToggles,
   deviceIcon,
   deviceIsLate,
   deviceStatusLabel,
@@ -88,6 +89,27 @@ describe('the chart toolbar', () => {
       'target',
       'notes',
     ])
+  })
+
+  it('lists what a keg has on the conditioning page, and no pressure for bottles', () => {
+    expect(conditioningMetricToggles(true).map((t) => t.key)).toEqual([
+      'temperature',
+      'pressure',
+      'carbonation',
+      'target',
+      'notes',
+    ])
+    expect(conditioningMetricToggles(false).map((t) => t.key)).toEqual([
+      'temperature',
+      'carbonation',
+      'target',
+      'notes',
+    ])
+  })
+
+  it("gives the carbonation estimate a colour of its own, whatever the fermenters", () => {
+    expect(swatchColor('carbonation', false)).toBe(METRIC_COLORS.ph)
+    expect(swatchColor('carbonation', true)).toBe(METRIC_COLORS.ph)
   })
 
   it("colours a swatch with the metric's colour only when there is one fermenter", () => {

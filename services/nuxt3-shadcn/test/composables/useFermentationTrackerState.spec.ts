@@ -70,6 +70,42 @@ describe('useFermentationTrackerData', () => {
     expect(data.excludedReadingCount.value).toBe(2)
   })
 
+  it('on the conditioning page asks for hand readings since its start and makes the chart from them', async () => {
+    const urls: string[] = []
+    specGlobals.fetch = vi.fn((url: string) => {
+      urls.push(url)
+      return respond([
+        { id: 21, device_id: null, source: 'manual', timestamp: '2026-12-15T08:00:00Z', temperature: 3.1, pressure_bar: 0.75, gravity: 1.011 },
+        { id: 22, device_id: null, source: 'manual', timestamp: '2026-12-16T08:00:00Z', temperature: 9, pressure_bar: 0.2, excluded: true },
+      ])
+    })
+    const data = withSetup(() =>
+      useFermentationTrackerData(() => 34, ref(false), {
+        conditioning: () => ({ since: '2026-12-14T00:00:00.000Z', pressure: true }),
+      })
+    )
+    await Promise.all([data.fetchReadings(), data.fetchChartData()])
+    expect(urls).toHaveLength(1)
+    expect(urls[0]).toContain('/batches/34/fermentation/readings?source=manual&since=2026-12-14T00%3A00%3A00.000Z')
+    expect(data.chartSources.value.map((s) => s.key)).toEqual(['manual'])
+    expect(data.chartData.value).toMatchObject({ temperature: [3.1], pressure_bar: [0.75], gravity: [null] })
+    expect(data.excludedReadingCount.value).toBe(1)
+    expect(data.multiSource.value).toBe(false)
+  })
+
+  it('reloads quietly when asked to, without the loading state', async () => {
+    const seen: boolean[] = []
+    const data = withSetup(() => useFermentationTrackerData(() => 34, ref(false)))
+    specGlobals.fetch = vi.fn(() => {
+      seen.push(data.loading.value)
+      return respond([])
+    })
+    await data.fetchReadings({ quiet: true })
+    await data.fetchReadings()
+    expect(seen).toEqual([false, true])
+    expect(data.loading.value).toBe(false)
+  })
+
   it('shows an error for the readings, and carries on without devices', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     specGlobals.fetch = vi.fn(() => respond({ detail: 'down' }, 500))

@@ -21,6 +21,8 @@ const props = defineProps<{
   readingCount: number
   flatReadingCount: number
   excludedReadingCount: number
+  /** Look, not change: nothing is said about editing a reading or adding a note. */
+  readOnly?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -38,15 +40,21 @@ const touch = computed(() => (canAsk.value ? coarse.value : props.compact))
   <p class="mt-1 text-xs text-muted-foreground" data-testid="chart-help">
     <template v-if="touch">
       Pinch the chart to zoom; drag the bar below it to move left and
-      right. Tap a point to edit, hide or delete that reading; tap
-      anywhere else to add a note there.
+      right.
+      <template v-if="!readOnly">
+        Tap a point to edit, hide or delete that reading; tap
+        anywhere else to add a note there.
+      </template>
     </template>
     <template v-else>
       Drag across the chart to zoom in (pinch on a phone);
       <kbd class="rounded border px-1 font-sans">Shift</kbd>+drag, or the
-      bar below it, to move left and right. Click a
-      point to edit, hide or delete that reading; click anywhere else to add
-      a note there.
+      bar below it, to move left and right.
+      <template v-if="!readOnly">
+        Click a
+        point to edit, hide or delete that reading; click anywhere else to add
+        a note there.
+      </template>
     </template>
     <button
       v-if="readingCount"

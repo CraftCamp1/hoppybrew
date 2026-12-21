@@ -72,6 +72,27 @@ describe('FermentationChartToolbar', () => {
     expect(wrapper.emitted('toggle-whole-plan')).toHaveLength(1)
   })
 
+  it('draws a spot-check metric as its marker, and the others as before', () => {
+    const toggles = [
+      { key: 'temperature' as const, label: 'Temperature' },
+      { key: 'carbonation' as const, label: 'Carbonation' },
+    ]
+    // The fermentation page: temperature is a dashed line.
+    const line = mount(FermentationChartToolbar, {
+      props: props({ compact: true, metricToggles: toggles }),
+      global,
+    })
+    expect(line.find('[data-testid="swatch-temperature"] line').exists()).toBe(true)
+    // The conditioning page: read by hand, so a marker and no line.
+    const marker = mount(FermentationChartToolbar, {
+      props: props({ compact: true, metricToggles: toggles, spotChecks: ['temperature'] }),
+      global,
+    })
+    expect(marker.find('[data-testid="swatch-temperature"] line').exists()).toBe(false)
+    expect(marker.find('[data-testid="swatch-temperature"] path').exists()).toBe(true)
+    expect(marker.find('[data-testid="swatch-carbonation"] line').exists()).toBe(true)
+  })
+
   it('lists the fermenters when there is more than one', async () => {
     const sources = [
       { key: 'device-1', deviceId: 1, name: 'iSpindel', points: [] as SeriesPoint[] },

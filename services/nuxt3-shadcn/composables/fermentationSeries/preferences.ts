@@ -71,7 +71,7 @@ export const chartFiltersKey = (batchId: number | string) =>
   `hoppybrew.fermentationChart.${batchId}`
 
 const PRESET_KEYS = new Set(RANGE_PRESETS.map((p) => p.key))
-const TOGGLE_KEYS = new Set<string>(['gravity', 'temperature', 'ph', 'pressure', 'target', 'notes'])
+const TOGGLE_KEYS = new Set<string>(['gravity', 'temperature', 'ph', 'pressure', 'target', 'notes', 'carbonation'])
 
 /**
  * The saved filters for a batch, or the defaults. What is stored is what is
@@ -158,6 +158,64 @@ export function saveFermentationView(
 ) {
   try {
     storage?.setItem(fermentationViewKey(batchId), view)
+  } catch {
+    // Not remembered; the page still works.
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The conditioning page
+// ---------------------------------------------------------------------------
+
+/**
+ * The conditioning page's time windows: the fermentation page's without
+ * "Since pitch", which is not a moment in a keg's life. "All" is from the
+ * day the beer was packaged.
+ */
+export const CONDITIONING_RANGE_PRESETS = RANGE_PRESETS.filter((p) => p.key !== 'pitch')
+
+/**
+ * The conditioning page's views. Trend is the chart; Readings the readings
+ * typed in since the beer was packaged; Notes the timeline notes since then;
+ * Setup what is set once (how it was packaged, the target, the dates).
+ */
+export type ConditioningView = 'trend' | 'readings' | 'notes' | 'setup'
+
+export const CONDITIONING_VIEWS: { key: ConditioningView; label: string; icon: string }[] = [
+  { key: 'trend', label: 'Trend', icon: 'mdi:chart-line' },
+  { key: 'readings', label: 'Readings', icon: 'mdi:table' },
+  { key: 'notes', label: 'Notes', icon: 'mdi:note-text-outline' },
+  { key: 'setup', label: 'Setup', icon: 'mdi:tune' },
+]
+
+/** Kept apart from the fermentation page's choice for the same batch. */
+export const conditioningViewKey = (batchId: number | string) =>
+  `hoppybrew.conditioningView.${batchId}`
+
+/** The view last chosen for this batch; Trend when none (or an unknown one). */
+export function loadConditioningView(
+  batchId: number | string,
+  storage: Pick<Storage, 'getItem'> | null | undefined = typeof localStorage !== 'undefined'
+    ? localStorage
+    : null
+): ConditioningView {
+  try {
+    const value = storage?.getItem(conditioningViewKey(batchId))
+    return CONDITIONING_VIEWS.some((v) => v.key === value) ? (value as ConditioningView) : 'trend'
+  } catch {
+    return 'trend'
+  }
+}
+
+export function saveConditioningView(
+  batchId: number | string,
+  view: ConditioningView,
+  storage: Pick<Storage, 'setItem'> | null | undefined = typeof localStorage !== 'undefined'
+    ? localStorage
+    : null
+) {
+  try {
+    storage?.setItem(conditioningViewKey(batchId), view)
   } catch {
     // Not remembered; the page still works.
   }

@@ -36,6 +36,14 @@ export interface FermentationReading {
   created_at?: string
 }
 
+/** What `listReadings` can narrow the list to (query parameters). */
+export interface ReadingsFilter {
+  /** Only readings written this way. */
+  source?: 'manual' | 'device' | 'import'
+  /** Only readings at or after this moment (an ISO timestamp). */
+  since?: string | null
+}
+
 export interface ReadingsChangeResult {
   /** How many readings the request changed. */
   count: number
@@ -52,9 +60,21 @@ export const useFermentationReadings = () => {
       body: JSON.stringify(body),
     })
 
-  /** Every reading of a batch. */
-  const listReadings = <T = FermentationReading>(batchId: number | string) =>
-    requestApiJson<T[]>(buildUrl(`/batches/${batchId}/fermentation/readings`))
+  /**
+   * Every reading of a batch, or with a `filter` only those of one source
+   * and from a moment on (the conditioning page: typed in by hand, since the
+   * beer was packaged).
+   */
+  const listReadings = <T = FermentationReading>(
+    batchId: number | string,
+    filter: ReadingsFilter = {}
+  ) => {
+    const query = new URLSearchParams()
+    if (filter.source) query.set('source', filter.source)
+    if (filter.since) query.set('since', filter.since)
+    const suffix = query.toString() ? `?${query.toString()}` : ''
+    return requestApiJson<T[]>(buildUrl(`/batches/${batchId}/fermentation/readings`) + suffix)
+  }
 
   /** The chart's series for a batch. */
   const getChartData = <T = unknown>(batchId: number | string) =>

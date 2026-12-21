@@ -17,19 +17,33 @@ import {
 } from '@/composables/useFermentationSeries'
 import { swatchColor, swatchDash } from '@/composables/fermentationTracker'
 
-defineProps<{
-  filters: ChartFilters
-  zoomed: boolean
-  pitchedAt: string | null
-  showWholePlanToggle: boolean
-  wholePlanOn: boolean
-  metricToggles: { key: ChartToggleKey; label: string }[]
-  /** Laid out for a phone. */
-  compact: boolean
-  multiSource: boolean
-  sources: ReadingSource[]
-  colors: Record<string, string>
-}>()
+withDefaults(
+  defineProps<{
+    filters: ChartFilters
+    zoomed: boolean
+    pitchedAt: string | null
+    showWholePlanToggle: boolean
+    wholePlanOn: boolean
+    metricToggles: { key: ChartToggleKey; label: string }[]
+    /** Laid out for a phone. */
+    compact: boolean
+    multiSource: boolean
+    sources: ReadingSource[]
+    colors: Record<string, string>
+    /**
+     * The time windows offered; the fermentation page's by default. The
+     * conditioning page leaves out "Since pitch".
+     */
+    presets?: { key: RangePreset; label: string }[]
+    /**
+     * Metrics drawn as markers without a line, so their swatch is the marker.
+     * None on the fermentation page (pH and pressure are markers there
+     * already); the conditioning page's temperature, which is read by hand.
+     */
+    spotChecks?: ChartToggleKey[]
+  }>(),
+  { presets: () => RANGE_PRESETS, spotChecks: () => [] }
+)
 
 const emit = defineEmits<{
   'set-preset': [preset: RangePreset]
@@ -45,7 +59,7 @@ const emit = defineEmits<{
     <!-- Time window -->
     <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Time window">
       <Button
-        v-for="preset in RANGE_PRESETS"
+        v-for="preset in presets"
         :key="preset.key"
         size="sm"
         :variant="!zoomed && filters.preset === preset.key ? 'default' : 'outline'"
@@ -108,13 +122,16 @@ const emit = defineEmits<{
           :data-testid="`swatch-${toggle.key}`"
         >
           <line
-            v-if="toggle.key === 'gravity' || toggle.key === 'temperature' || toggle.key === 'target'"
+            v-if="
+              !spotChecks.includes(toggle.key) &&
+              (toggle.key === 'gravity' || toggle.key === 'temperature' || toggle.key === 'target' || toggle.key === 'carbonation')
+            "
             x1="1"
             y1="6"
             x2="19"
             y2="6"
             :stroke="swatchColor(toggle.key, multiSource)"
-            :stroke-width="toggle.key === 'gravity' ? 2.5 : 2"
+            :stroke-width="toggle.key === 'gravity' || toggle.key === 'carbonation' ? 2.5 : 2"
             :stroke-dasharray="swatchDash(toggle.key)"
           />
           <rect

@@ -6,14 +6,14 @@
        deleted -- one at a time, ticked in bulk, or for a stretch of time on
        one fermenter ("A was in my hand from 10:05 to 10:40"). -->
   <div class="space-y-3" data-testid="readings-view">
-      <p class="text-sm text-muted-foreground">
+      <p v-if="!readOnly" class="text-sm text-muted-foreground">
         Edit a reading, hide it from the chart (it stays here and can be put
         back), or delete it for good.
       </p>
 
       <!-- Filters -->
       <div class="flex flex-wrap items-end gap-3 text-sm">
-        <div>
+        <div v-if="!conditioning">
           <label for="readings-source" class="block text-xs text-muted-foreground">Fermenter</label>
           <select
             id="readings-source"
@@ -50,7 +50,7 @@
           Show hidden
         </label>
         <Button
-          v-if="fromFilter && toFilter"
+          v-if="fromFilter && toFilter && !readOnly"
           size="sm"
           variant="outline"
           data-testid="readings-exclude-window"
@@ -62,7 +62,7 @@
         </Button>
         <!-- The same, with a note on the timeline saying why (0076). -->
         <Button
-          v-if="fromFilter && toFilter"
+          v-if="fromFilter && toFilter && !readOnly"
           size="sm"
           variant="outline"
           data-testid="readings-exclude-window-note"
@@ -76,7 +76,7 @@
 
       <!-- Bulk actions for ticked rows -->
       <div
-        v-if="selected.size > 0"
+        v-if="selected.size > 0 && !readOnly"
         class="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 p-2 text-sm"
         data-testid="readings-bulk-bar"
       >
@@ -101,41 +101,43 @@
         <table class="w-full text-sm" data-testid="readings-table">
           <thead>
             <tr class="sticky top-0 z-10 border-b bg-background text-left text-xs text-muted-foreground">
-              <th class="p-2 w-8">
-                <input
-                  type="checkbox"
-                  aria-label="Select all shown"
-                  data-testid="readings-select-all"
-                  :checked="allShownSelected"
-                  @change="toggleAll"
-                />
-              </th>
-              <th class="p-2">
-                <button type="button" class="font-medium" data-testid="sort-time" @click="toggleSort('time')">
-                  Time {{ sortIndicator('time') }}
-                </button>
-              </th>
-              <th class="p-2">Fermenter</th>
-              <th class="p-2">
-                <button type="button" class="font-medium" @click="toggleSort('gravity')">
-                  Gravity {{ sortIndicator('gravity') }}
-                </button>
-              </th>
-              <th class="p-2">
-                <button type="button" class="font-medium" @click="toggleSort('temperature')">
-                  Temp {{ sortIndicator('temperature') }}
-                </button>
-              </th>
-              <th class="p-2">pH</th>
-              <th class="p-2">Pressure</th>
-              <th class="p-2">Flags</th>
-              <th class="p-2">Notes</th>
-              <th class="p-2 text-right">Actions</th>
+              <template v-for="column in columns" :key="column">
+                <th v-if="column === 'select'" class="p-2 w-8">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all shown"
+                    data-testid="readings-select-all"
+                    :checked="allShownSelected"
+                    @change="toggleAll"
+                  />
+                </th>
+                <th v-else-if="column === 'time'" class="p-2">
+                  <button type="button" class="font-medium" data-testid="sort-time" @click="toggleSort('time')">
+                    Time {{ sortIndicator('time') }}
+                  </button>
+                </th>
+                <th v-else-if="column === 'fermenter'" class="p-2">Fermenter</th>
+                <th v-else-if="column === 'gravity'" class="p-2">
+                  <button type="button" class="font-medium" @click="toggleSort('gravity')">
+                    Gravity {{ sortIndicator('gravity') }}
+                  </button>
+                </th>
+                <th v-else-if="column === 'temperature'" class="p-2">
+                  <button type="button" class="font-medium" @click="toggleSort('temperature')">
+                    Temp {{ sortIndicator('temperature') }}
+                  </button>
+                </th>
+                <th v-else-if="column === 'ph'" class="p-2">pH</th>
+                <th v-else-if="column === 'pressure'" class="p-2">Pressure</th>
+                <th v-else-if="column === 'flags'" class="p-2">Flags</th>
+                <th v-else-if="column === 'notes'" class="p-2">Notes</th>
+                <th v-else-if="column === 'actions'" class="p-2 text-right">Actions</th>
+              </template>
             </tr>
           </thead>
           <tbody>
             <tr v-if="shown.length === 0">
-              <td colspan="10" class="p-6 text-center text-muted-foreground">No readings match.</td>
+              <td :colspan="columns.length" class="p-6 text-center text-muted-foreground">No readings match.</td>
             </tr>
             <tr
               v-for="r in shown"
@@ -144,69 +146,71 @@
               :class="r.excluded ? 'opacity-60' : ''"
               :data-reading-id="r.id"
             >
-              <td class="p-2">
-                <input
-                  type="checkbox"
-                  :aria-label="`Select reading ${r.id}`"
-                  :checked="selected.has(r.id)"
-                  @change="toggleOne(r.id)"
-                />
-              </td>
-              <td class="p-2 whitespace-nowrap">{{ formatDateTime(r.timestamp) }}</td>
-              <td class="p-2 whitespace-nowrap">
-                <span
-                  class="mr-1 inline-block h-2.5 w-2.5 rounded-full align-middle"
-                  :style="{ backgroundColor: colorFor(r) }"
-                  aria-hidden="true"
-                ></span>
-                {{ sourceName(sourceKey(r)) }}
-                <span v-if="r.source === 'manual'" class="text-xs text-muted-foreground">(by hand)</span>
-              </td>
-              <td class="p-2 whitespace-nowrap">
-                {{ r.gravity != null ? r.gravity.toFixed(3) : '–' }}
-                <span v-if="deviceValue(r)" class="block text-xs text-muted-foreground" data-testid="device-value">
-                  device: {{ deviceValue(r) }}
-                </span>
-              </td>
-              <td class="p-2 whitespace-nowrap">{{ r.temperature != null ? `${r.temperature.toFixed(1)} °C` : '–' }}</td>
-              <td class="p-2">{{ r.ph != null ? r.ph.toFixed(2) : '–' }}</td>
-              <td class="p-2 whitespace-nowrap" data-testid="reading-pressure-cell">{{ formatPressureFromBar(r.pressure_bar, pressureFirst) ?? '–' }}</td>
-              <td class="p-2">
-                <div class="flex flex-wrap gap-1">
-                  <span v-if="isFlat(r)" class="rounded bg-amber-100 px-1.5 text-xs text-amber-900 dark:bg-amber-900/40 dark:text-amber-200" title="Tilt above 80°: lying flat, not floating. Gravity not charted.">lying flat</span>
-                  <span v-if="r.raw?.calibrated" class="rounded bg-sky-100 px-1.5 text-xs text-sky-900 dark:bg-sky-900/40 dark:text-sky-200" title="Gravity calculated from the tilt with this iSpindel's calibration.">calibrated</span>
-                  <span v-if="r.excluded" class="rounded bg-slate-200 px-1.5 text-xs text-slate-800 dark:bg-slate-700 dark:text-slate-200" data-testid="flag-excluded">hidden</span>
-                </div>
-              </td>
-              <td class="p-2 max-w-[14rem] text-xs text-muted-foreground">{{ r.notes }}</td>
-              <td class="p-2">
-                <div class="flex justify-end gap-1">
-                  <Button size="sm" variant="ghost" :aria-label="`Edit reading ${r.id}`" data-testid="row-edit" @click="emit('edit', r)">
-                    <Icon name="mdi:pencil" class="h-4 w-4" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    :aria-label="r.excluded ? `Show reading ${r.id} on the chart` : `Hide reading ${r.id} from the chart`"
-                    :title="r.excluded ? 'Show on chart' : 'Hide from chart'"
-                    data-testid="row-exclude"
-                    :disabled="busy"
-                    @click="setExcluded([r.id], !r.excluded)"
-                  >
-                    <Icon :name="r.excluded ? 'mdi:eye' : 'mdi:eye-off'" class="h-4 w-4" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    :aria-label="`Delete reading ${r.id}`"
-                    data-testid="row-delete"
-                    :disabled="busy"
-                    @click="deleteIds([r.id])"
-                  >
-                    <Icon name="mdi:delete" class="h-4 w-4 text-red-500" />
-                  </Button>
-                </div>
-              </td>
+              <template v-for="column in columns" :key="column">
+                <td v-if="column === 'select'" class="p-2">
+                  <input
+                    type="checkbox"
+                    :aria-label="`Select reading ${r.id}`"
+                    :checked="selected.has(r.id)"
+                    @change="toggleOne(r.id)"
+                  />
+                </td>
+                <td v-else-if="column === 'time'" class="p-2 whitespace-nowrap">{{ formatDateTime(r.timestamp) }}</td>
+                <td v-else-if="column === 'fermenter'" class="p-2 whitespace-nowrap">
+                  <span
+                    class="mr-1 inline-block h-2.5 w-2.5 rounded-full align-middle"
+                    :style="{ backgroundColor: colorFor(r) }"
+                    aria-hidden="true"
+                  ></span>
+                  {{ sourceName(sourceKey(r)) }}
+                  <span v-if="r.source === 'manual'" class="text-xs text-muted-foreground">(by hand)</span>
+                </td>
+                <td v-else-if="column === 'gravity'" class="p-2 whitespace-nowrap">
+                  {{ r.gravity != null ? r.gravity.toFixed(3) : '–' }}
+                  <span v-if="deviceValue(r)" class="block text-xs text-muted-foreground" data-testid="device-value">
+                    device: {{ deviceValue(r) }}
+                  </span>
+                </td>
+                <td v-else-if="column === 'temperature'" class="p-2 whitespace-nowrap">{{ r.temperature != null ? `${r.temperature.toFixed(1)} °C` : '–' }}</td>
+                <td v-else-if="column === 'ph'" class="p-2">{{ r.ph != null ? r.ph.toFixed(2) : '–' }}</td>
+                <td v-else-if="column === 'pressure'" class="p-2 whitespace-nowrap" data-testid="reading-pressure-cell">{{ formatPressureFromBar(r.pressure_bar, pressureFirst) ?? '–' }}</td>
+                <td v-else-if="column === 'flags'" class="p-2">
+                  <div class="flex flex-wrap gap-1">
+                    <span v-if="isFlat(r)" class="rounded bg-amber-100 px-1.5 text-xs text-amber-900 dark:bg-amber-900/40 dark:text-amber-200" title="Tilt above 80°: lying flat, not floating. Gravity not charted.">lying flat</span>
+                    <span v-if="r.raw?.calibrated" class="rounded bg-sky-100 px-1.5 text-xs text-sky-900 dark:bg-sky-900/40 dark:text-sky-200" title="Gravity calculated from the tilt with this iSpindel's calibration.">calibrated</span>
+                    <span v-if="r.excluded" class="rounded bg-slate-200 px-1.5 text-xs text-slate-800 dark:bg-slate-700 dark:text-slate-200" data-testid="flag-excluded">hidden</span>
+                  </div>
+                </td>
+                <td v-else-if="column === 'notes'" class="p-2 max-w-[14rem] text-xs text-muted-foreground">{{ r.notes }}</td>
+                <td v-else-if="column === 'actions'" class="p-2">
+                  <div class="flex justify-end gap-1">
+                    <Button size="sm" variant="ghost" :aria-label="`Edit reading ${r.id}`" data-testid="row-edit" @click="emit('edit', r)">
+                      <Icon name="mdi:pencil" class="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      :aria-label="r.excluded ? `Show reading ${r.id} on the chart` : `Hide reading ${r.id} from the chart`"
+                      :title="r.excluded ? 'Show on chart' : 'Hide from chart'"
+                      data-testid="row-exclude"
+                      :disabled="busy"
+                      @click="setExcluded([r.id], !r.excluded)"
+                    >
+                      <Icon :name="r.excluded ? 'mdi:eye' : 'mdi:eye-off'" class="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      :aria-label="`Delete reading ${r.id}`"
+                      data-testid="row-delete"
+                      :disabled="busy"
+                      @click="deleteIds([r.id])"
+                    >
+                      <Icon name="mdi:delete" class="h-4 w-4 text-red-500" />
+                    </Button>
+                  </div>
+                </td>
+              </template>
             </tr>
           </tbody>
         </table>
@@ -234,7 +238,46 @@ const props = defineProps<{
   colors?: Record<string, string>
   /** chart-data's flat_reading_id: readings whose gravity is not charted. */
   flatIds?: number[]
+  /**
+   * `conditioning`: the conditioning page's table. The readings are a keg's
+   * or a bottle's, typed in by hand: temperature and pressure first, no
+   * fermenter, and gravity and pH only when a reading has one.
+   */
+  layout?: 'fermentation' | 'conditioning'
+  /** Look, not change: no ticks, no bulk actions, no row buttons. */
+  readOnly?: boolean
 }>()
+
+type Column =
+  | 'select'
+  | 'time'
+  | 'fermenter'
+  | 'gravity'
+  | 'temperature'
+  | 'ph'
+  | 'pressure'
+  | 'flags'
+  | 'notes'
+  | 'actions'
+
+const conditioning = computed(() => props.layout === 'conditioning')
+
+/** The table's columns, in order. */
+const columns = computed<Column[]>(() => {
+  const any = (key: 'gravity' | 'ph') => props.readings.some((r) => r[key] != null)
+  const middle: Column[] = conditioning.value
+    ? [
+        'time',
+        'temperature',
+        'pressure',
+        ...(any('gravity') ? (['gravity'] as const) : []),
+        ...(any('ph') ? (['ph'] as const) : []),
+        'flags',
+        'notes',
+      ]
+    : ['time', 'fermenter', 'gravity', 'temperature', 'ph', 'pressure', 'flags', 'notes']
+  return props.readOnly ? middle : ['select', ...middle, 'actions']
+})
 
 // A gauge reading in psi and bar, the preferred unit first (`lib/pressure`).
 const pressureFirst = usePressureUnit()
@@ -453,7 +496,9 @@ const windowSelection = () => {
     end: new Date(end).toISOString(),
     excluded: true,
   }
-  if (sourceFilter.value === 'manual') body.manual_only = true
+  // The conditioning page lists hand readings only, and hides only those: a
+  // hydrometer's readings from the same hours are the fermentation page's.
+  if (sourceFilter.value === 'manual' || conditioning.value) body.manual_only = true
   else if (sourceFilter.value !== 'all') body.device_id = Number(sourceFilter.value.slice(7))
   return { body, start, end }
 }

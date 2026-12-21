@@ -1,103 +1,103 @@
 <template>
-  <Card data-testid="carbonation-guide">
-    <CardHeader>
-      <CardTitle>Carbonating in the keg</CardTitle>
-      <CardDescription>
+  <!-- A section of the conditioning page's Setup view, not a card of its
+       own: the page is one header and one view. -->
+  <section class="space-y-4" data-testid="carbonation-guide">
+    <div>
+      <h3 class="text-sm font-semibold">Carbonating in the keg</h3>
+      <p class="text-xs text-muted-foreground">
         The pressure to set on the regulator and the temperature to keep the
         kegs at.
-      </CardDescription>
-    </CardHeader>
-    <CardContent class="space-y-4">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="space-y-1">
-          <Label for="guide-volumes">Target carbonation (volumes of CO2)</Label>
-          <Input
-            id="guide-volumes"
-            v-model="volumesText"
-            type="number"
-            inputmode="decimal"
-            step="0.1"
-            min="1"
-            max="6"
-            class="h-11"
-            :disabled="!canWrite"
-            data-testid="guide-volumes"
-          />
-          <p class="text-xs text-muted-foreground" data-testid="guide-volumes-hint">
-            {{ volumesHint }}
-          </p>
-        </div>
-        <div class="space-y-1">
-          <Label for="guide-temp">Keg temperature (°C)</Label>
-          <Input
-            id="guide-temp"
-            v-model="tempText"
-            type="number"
-            inputmode="decimal"
-            step="0.5"
-            class="h-11"
-            :disabled="!canWrite"
-            data-testid="guide-temp"
-          />
-          <p class="text-xs text-muted-foreground" data-testid="guide-temp-hint">
-            {{ tempHint }}
-          </p>
-        </div>
-      </div>
-
-      <!-- The answer, in one sentence. Dimmed while a new one is on its way. -->
-      <div
-        class="rounded-lg border border-border bg-muted/30 p-4 text-sm transition-opacity"
-        :class="loading ? 'opacity-60' : ''"
-        data-testid="guide-answer"
-      >
-        <p v-if="sentence" class="font-medium">{{ sentence }}</p>
-        <p v-else-if="error" class="text-destructive">{{ error }}</p>
-        <p v-else class="italic text-muted-foreground">
-          Fill in a target and a temperature to see the pressure.
+      </p>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1">
+        <Label for="guide-volumes">Target carbonation (volumes of CO2)</Label>
+        <Input
+          id="guide-volumes"
+          v-model="volumesText"
+          type="number"
+          inputmode="decimal"
+          step="0.1"
+          min="1"
+          max="6"
+          class="h-11"
+          :disabled="!canWrite"
+          data-testid="guide-volumes"
+        />
+        <p class="text-xs text-muted-foreground" data-testid="guide-volumes-hint">
+          {{ volumesHint }}
         </p>
       </div>
-
-      <div v-if="canWrite" class="flex flex-wrap items-center gap-3">
-        <Button
-          variant="outline"
-          class="h-11 w-full sm:w-auto"
-          :disabled="!canSave"
-          data-testid="guide-save"
-          @click="save"
-        >
-          <Icon name="mdi:content-save" class="mr-2 h-4 w-4" />
-          {{ saving ? 'Saving...' : 'Save to batch' }}
-        </Button>
-        <span v-if="saveError" class="text-sm text-destructive" data-testid="guide-save-error">
-          {{ saveError }}
-        </span>
-        <span
-          v-else-if="savedNote"
-          class="text-sm text-muted-foreground"
-          data-testid="guide-saved"
-        >
-          Saved to this batch.
-        </span>
+      <div class="space-y-1">
+        <Label for="guide-temp">Keg temperature (°C)</Label>
+        <Input
+          id="guide-temp"
+          v-model="tempText"
+          type="number"
+          inputmode="decimal"
+          step="0.5"
+          class="h-11"
+          :disabled="!canWrite"
+          data-testid="guide-temp"
+        />
+        <p class="text-xs text-muted-foreground" data-testid="guide-temp-hint">
+          {{ tempHint }}
+        </p>
       </div>
+    </div>
 
-      <ul class="list-disc space-y-1 pl-5 text-xs text-muted-foreground" data-testid="guide-notes">
-        <li>
-          The regulator's gauge shows pressure above the air around it (gauge
-          pressure). The figures here are gauge pressure too.
-        </li>
-        <li>
-          A CO2 cylinder in the cold freezer shows a lower reading on its
-          contents gauge: roughly 35–40 bar near 3 °C, against about 57 bar at
-          20 °C. That is the cold, not an empty cylinder.
-        </li>
-        <li>
-          Regulators can drift as they cool. Once everything is cold, check the
-          output pressure again and reset it if it has moved.
-        </li>
-      </ul>
-    </CardContent>
-  </Card>
+    <!-- The answer, in one sentence. Dimmed while a new one is on its way. -->
+    <div
+      class="rounded-lg border border-border bg-muted/30 p-4 text-sm transition-opacity"
+      :class="loading ? 'opacity-60' : ''"
+      data-testid="guide-answer"
+    >
+      <p v-if="sentence" class="font-medium">{{ sentence }}</p>
+      <p v-else-if="error" class="text-destructive">{{ error }}</p>
+      <p v-else class="italic text-muted-foreground">
+        Fill in a target and a temperature to see the pressure.
+      </p>
+    </div>
+
+    <div v-if="canWrite" class="flex flex-wrap items-center gap-3">
+      <Button
+        variant="outline"
+        class="h-11 w-full sm:w-auto"
+        :disabled="!canSave"
+        data-testid="guide-save"
+        @click="save"
+      >
+        <Icon name="mdi:content-save" class="mr-2 h-4 w-4" />
+        {{ saving ? 'Saving...' : 'Save to batch' }}
+      </Button>
+      <span v-if="saveError" class="text-sm text-destructive" data-testid="guide-save-error">
+        {{ saveError }}
+      </span>
+      <span
+        v-else-if="savedNote"
+        class="text-sm text-muted-foreground"
+        data-testid="guide-saved"
+      >
+        Saved to this batch.
+      </span>
+    </div>
+
+    <ul class="list-disc space-y-1 pl-5 text-xs text-muted-foreground" data-testid="guide-notes">
+      <li>
+        The regulator's gauge shows pressure above the air around it (gauge
+        pressure). The figures here are gauge pressure too.
+      </li>
+      <li>
+        A CO2 cylinder in the cold freezer shows a lower reading on its
+        contents gauge: roughly 35–40 bar near 3 °C, against about 57 bar at
+        20 °C. That is the cold, not an empty cylinder.
+      </li>
+      <li>
+        Regulators can drift as they cool. Once everything is cold, check the
+        output pressure again and reset it if it has moved.
+      </li>
+    </ul>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -105,7 +105,8 @@
  * The carbonation guide: for beer carbonating in kegs, the pressure to set
  * on the regulator and the temperature to hold.
  *
- * Shown on the conditioning page for a kegged beer (or one not recorded yet).
+ * Shown in the conditioning page's Setup view for a kegged beer (or one not
+ * recorded yet).
  * The target and the temperature start from the batch (its
  * `target_co2_volumes`, its `conditioning_temp_c` or `carb_temp_c`) and fall
  * back to the recipe style's usual level and 3 °C (`lib/carbonationGuide.ts`
@@ -121,13 +122,6 @@
  * it: the API refuses a viewer's write, so the boxes are not offered.
  */
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'

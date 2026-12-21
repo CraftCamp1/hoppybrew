@@ -1,6 +1,6 @@
 /**
- * The conditioning page's rules (2.3.0): which second card it shows, how the
- * packaging reads, and when to test a bottle.
+ * The conditioning page's rules: which carbonation section its Setup view
+ * shows, how the packaging reads, when to test a bottle, and the day count.
  */
 import { describe, it, expect } from 'vitest'
 import {
@@ -8,6 +8,9 @@ import {
   conditioningGuide,
   daysUntil,
   packagedIntoText,
+  conditioningDay,
+  conditioningMethod,
+  conditioningStartDay,
 } from '@/lib/conditioningPage'
 
 describe('conditioningGuide', () => {
@@ -58,5 +61,48 @@ describe('daysUntil', () => {
     expect(daysUntil('2026-12-21', today)).toBeNull()
     expect(daysUntil('2026-12-01', today)).toBeNull()
     expect(daysUntil(null, today)).toBeNull()
+  })
+})
+
+describe('conditioningStartDay', () => {
+  it('is the recorded start, else the packaging date, else nothing', () => {
+    expect(conditioningStartDay({ conditioning_start_date: '2026-12-14', packaging_date: '2026-12-16' })).toBe('2026-12-14')
+    expect(conditioningStartDay({ packaging_date: '2026-12-16T00:00:00' })).toBe('2026-12-16')
+    expect(conditioningStartDay({})).toBeNull()
+    expect(conditioningStartDay(null)).toBeNull()
+  })
+})
+
+describe('conditioningDay', () => {
+  const today = new Date('2026-12-21T15:00:00')
+
+  it('counts the day the beer went in as day 1', () => {
+    expect(conditioningDay({ conditioning_start_date: '2026-12-21' }, today)).toBe(1)
+    expect(conditioningDay({ conditioning_start_date: '2026-12-14' }, today)).toBe(8)
+  })
+
+  it('counts from the packaging date when no start is recorded', () => {
+    expect(conditioningDay({ packaging_date: '2026-12-20' }, today)).toBe(2)
+  })
+
+  it('is nothing without a date, or for one still ahead', () => {
+    expect(conditioningDay({}, today)).toBeNull()
+    expect(conditioningDay({ conditioning_start_date: '2026-12-24' }, today)).toBeNull()
+    expect(conditioningDay({ conditioning_start_date: 'soon' }, today)).toBeNull()
+  })
+})
+
+describe('conditioningMethod', () => {
+  it('is nothing without a packaging record', () => {
+    expect(conditioningMethod({ package_type: 'keg' })).toBeNull()
+    expect(conditioningMethod(null)).toBeNull()
+  })
+
+  it('is bottles for a bottled or primed beer, kegs otherwise', () => {
+    const packaged = { packaging_date: '2026-12-14' }
+    expect(conditioningMethod({ ...packaged, package_type: 'bottles' })).toBe('bottles')
+    expect(conditioningMethod({ ...packaged, package_type: 'keg', carbonation_method: 'priming' })).toBe('bottles')
+    expect(conditioningMethod({ ...packaged, package_type: 'keg', carbonation_method: 'forced' })).toBe('keg')
+    expect(conditioningMethod({ ...packaged, package_type: 'both' })).toBe('keg')
   })
 })

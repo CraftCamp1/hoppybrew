@@ -6,7 +6,7 @@
   <div class="space-y-3" data-testid="notes-view">
     <div class="flex flex-wrap items-end justify-between gap-3 text-sm">
       <div class="flex flex-wrap items-end gap-3">
-        <div>
+        <div v-if="!plain">
           <label for="notes-fermenter" class="block text-xs text-muted-foreground">Fermenter</label>
           <select
             id="notes-fermenter"
@@ -32,7 +32,7 @@
           </select>
         </div>
       </div>
-      <Button size="sm" data-testid="notes-add" @click="emit('add')">
+      <Button v-if="!readOnly" size="sm" data-testid="notes-add" @click="emit('add')">
         <Icon name="mdi:plus" class="mr-1 h-4 w-4" />
         Add note
       </Button>
@@ -66,11 +66,11 @@
             <span class="rounded bg-muted px-1.5 text-xs text-muted-foreground" data-testid="note-kind">
               {{ kindLabel(note.kind) }}
             </span>
-            <span class="text-xs text-muted-foreground">{{ fermenterOf(note) }}</span>
+            <span v-if="!plain" class="text-xs text-muted-foreground">{{ fermenterOf(note) }}</span>
           </div>
           <p v-if="note.body" class="whitespace-pre-line text-muted-foreground">{{ note.body }}</p>
         </div>
-        <div class="flex shrink-0 gap-1">
+        <div v-if="!readOnly" class="flex shrink-0 gap-1">
           <Button
             size="sm"
             variant="ghost"
@@ -116,6 +116,13 @@ const props = defineProps<{
   dark?: boolean
   /** The empty list's sentence, where there is no chart to click (the Brew Log). */
   emptyHint?: string
+  /**
+   * No fermenters to tell apart (the conditioning page: the beer is in kegs
+   * or bottles): no fermenter filter and no fermenter on each row.
+   */
+  plain?: boolean
+  /** Look, not change: no Add, Edit or Delete. */
+  readOnly?: boolean
 }>()
 
 const emit = defineEmits<{

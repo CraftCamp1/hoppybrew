@@ -7,7 +7,7 @@
  * `v-model:open` and `v-model:form`; the boxes edit the form in place, as
  * before. Save and Delete are events.
  */
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -34,11 +34,18 @@ const props = withDefaults(
     /**
      * Which page asks. On the conditioning and packaged pages the beer is in
      * kegs: the reading is a temperature off the controller and a pressure
-     * off the regulator, so those two come first and gravity is optional.
+     * off the regulator, so those two come first. Gravity and pH are tucked
+     * away behind "Gravity or pH" until asked for (or until the reading
+     * being edited has one).
      */
     phase?: 'fermentation' | 'conditioning'
+    /**
+     * The beer is in bottles: there is no regulator to read, so the reading
+     * is the temperature the bottles are kept at.
+     */
+    bottles?: boolean
   }>(),
-  { phase: 'fermentation' }
+  { phase: 'fermentation', bottles: false }
 )
 
 const keg = computed(() => props.phase === 'conditioning')
@@ -50,6 +57,14 @@ const emit = defineEmits<{
   save: []
   delete: [readingId: number]
 }>()
+
+// The conditioning page: gravity and pH stay folded away unless there is
+// one to show. Decided each time the dialog opens.
+const showMore = ref(false)
+watch(open, (isOpen) => {
+  if (isOpen) showMore.value = formData.value.gravity !== '' || formData.value.ph !== ''
+})
+const tucked = computed(() => keg.value && !showMore.value)
 </script>
 
 <template>
@@ -60,9 +75,11 @@ const emit = defineEmits<{
           >{{ editingReading ? 'Edit' : 'Add' }} Reading</DialogTitle
         >
         <DialogDescription data-testid="reading-dialog-description">{{
-          keg
-            ? 'Temperature from your controller, pressure from the regulator; gravity is optional.'
-            : 'Record fermentation measurements'
+          bottles
+            ? 'The temperature where the bottles are kept.'
+            : keg
+              ? 'Temperature from your controller, pressure from the regulator; gravity is optional.'
+              : 'Record fermentation measurements'
         }}</DialogDescription>
       </DialogHeader>
 
@@ -95,7 +112,16 @@ const emit = defineEmits<{
           <label class="text-sm font-medium">Reading Date & Time</label>
           <Input v-model="formData.timestamp" type="datetime-local" />
         </div>
-        <div :class="keg ? 'order-3' : ''">
+        <button
+          v-if="tucked"
+          type="button"
+          class="order-3 self-start text-sm text-muted-foreground underline pointer-coarse:min-h-10"
+          data-testid="reading-more"
+          @click="showMore = true"
+        >
+          Add a gravity or pH
+        </button>
+        <div v-show="!tucked" :class="keg ? 'order-3' : ''" data-testid="reading-gravity-box">
           <label class="text-sm font-medium">{{ keg ? 'Gravity (SG, optional)' : 'Gravity (SG)' }}</label>
           <Input
             v-model="formData.gravity"
@@ -113,7 +139,7 @@ const emit = defineEmits<{
             placeholder="20.5"
           />
         </div>
-        <div :class="keg ? 'order-3' : ''">
+        <div v-show="!tucked" :class="keg ? 'order-3' : ''">
           <label class="text-sm font-medium">pH (optional)</label>
           <Input
             v-model="formData.ph"
@@ -125,7 +151,7 @@ const emit = defineEmits<{
         <!-- The spunding valve's gauge, read by hand (0074). Stored in bar,
              like the FermZilla gauge; typed in psi or bar, whichever the
              gauge in hand reads, with the other unit shown under the box. -->
-        <div :class="keg ? 'order-2' : ''">
+        <div v-if="!bottles" :class="keg ? 'order-2' : ''">
           <label for="reading-pressure" class="text-sm font-medium">{{
             keg ? 'Pressure on the regulator (optional)' : 'Pressure (optional)'
           }}</label>

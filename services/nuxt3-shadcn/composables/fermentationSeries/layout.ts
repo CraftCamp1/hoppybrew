@@ -11,9 +11,10 @@ import type { PressureUnit } from '~/lib/pressure'
 export type ChartMetricKey = 'gravity' | 'temperature' | 'ph' | 'pressure'
 /**
  * What the chart's filter toggles switch: the four metrics, the plan's target,
- * and the timeline notes (`composables/batchAnnotations`, 0076).
+ * the timeline notes (`composables/batchAnnotations`, 0076) and, on the
+ * conditioning page, the estimated carbonation curve.
  */
-export type ChartToggleKey = ChartMetricKey | 'target' | 'notes'
+export type ChartToggleKey = ChartMetricKey | 'target' | 'notes' | 'carbonation'
 
 /**
  * The chart's colours per mode (`chartTheme` in composables/fermentationTracker),
@@ -70,6 +71,14 @@ export interface ChartView {
   short?: boolean
   /** The pressure unit said first in the tooltip (`usePressureUnit`). */
   pressureUnit?: PressureUnit
+  /**
+   * The smallest span a value axis may be fitted to, by axis id. None by
+   * default: a fermentation's readings move enough on their own. The
+   * conditioning page sets one for temperature, where a keg in a fridge reads
+   * the same to a tenth of a degree for weeks and the fit would otherwise
+   * stretch that tenth over the whole height.
+   */
+  minSpan?: Record<string, number>
 }
 
 // ---------------------------------------------------------------------------

@@ -31,7 +31,6 @@ import {
   type ChartData,
   type ChartToggleKey,
   type FermentationPlan,
-  type FermentationView,
   type RangePreset,
   type ReadingSource,
 } from '@/composables/useFermentationSeries'
@@ -55,7 +54,8 @@ export interface FermentationChartOptions {
   chartSources: ComputedRef<ReadingSource[]>
   annotations: Ref<BatchAnnotation[]>
   loading: Ref<boolean>
-  view: Ref<FermentationView>
+  /** The view shown; the chart is in the page while it is `trend`. */
+  view: Ref<string>
   colorMode: Ref<string>
   isDark: Ref<boolean>
   /** `drawChart(el, options)` (lib/echarts.ts). */
@@ -71,6 +71,32 @@ export interface FermentationChartOptions {
    * off with them. Optional: none by default.
    */
   phaseMarks?: () => PhaseMarks
+  /**
+   * The toolbar's switches, when the page has its own list (the conditioning
+   * page: no gravity or pH, and the carbonation estimate). The fermentation
+   * page's by default.
+   */
+  metricToggles?: () => { key: ChartToggleKey; label: string }[]
+  /**
+   * A last pass over the chart's options before the notes are merged in (the
+   * conditioning page adds its carbonation curve here). Must not change the
+   * options it is given.
+   */
+  decorate?: (
+    options: Record<string, unknown>,
+    view: { dark: boolean; compact: boolean; hiddenMetrics: ChartToggleKey[] }
+  ) => Record<string, unknown>
+  /**
+   * Whether a phone's open-ended window ends a little after now
+   * (`compactRange`), with "Show whole plan" to undo it. On by default; off
+   * on the conditioning page, whose chart is a week or two and is shown whole.
+   */
+  compactWindow?: () => boolean
+  /**
+   * The smallest span each value axis may be fitted to, by axis id
+   * (`ChartView.minSpan`). None by default.
+   */
+  minSpan?: () => Record<string, number> | undefined
 }
 
 export function useFermentationChart(o: FermentationChartOptions) {
@@ -152,9 +178,13 @@ export function useFermentationChart(o: FermentationChartOptions) {
   /** Readings' and plan's span, for a phone's default window. */
   const extent = computed(() => chartExtent(o.chartSources.value, o.plan()))
 
+  const compactWindow = () => o.compactWindow?.() ?? true
+  const metricToggles = () => o.metricToggles?.() ?? METRIC_TOGGLES
+
   // Offered on a phone when the plan runs on past the phone's window.
   const showWholePlanToggle = computed(
     () =>
+      compactWindow() &&
       compact.value &&
       (wholePlan.value ||
         compactRange({ min: null, max: null }, extent.value, Date.now()).max != null)
@@ -163,14 +193,16 @@ export function useFermentationChart(o: FermentationChartOptions) {
   // On a phone, only the switches for what this batch has (no pH button on a
   // batch without a pH reading); on a desktop, all of them, as before.
   const shownMetricToggles = computed(() => {
-    if (!compact.value) return METRIC_TOGGLES
+    if (!compact.value) return metricToggles()
     const axes = chartAxes(o.chartSources.value, o.plan(), true)
     const has: Record<ChartToggleKey, boolean> = {
       ...axes,
       target: !!o.plan()?.target?.length,
       notes: o.annotations.value.length > 0,
+      // Only on a page that lists it, and that page always has it.
+      carbonation: true,
     }
-    return METRIC_TOGGLES.filter((t) => has[t.key])
+    return metricToggles().filter((t) => has[t.key])
   })
 
   /**
@@ -182,7 +214,9 @@ export function useFermentationChart(o: FermentationChartOptions) {
     if (zoomRange.value) return zoomRange.value
     const now = Date.now()
     const range = rangeForPreset(filters.value.preset, now, pitchedAt.value)
-    return compact.value && !wholePlan.value ? compactRange(range, extent.value, now) : range
+    return compactWindow() && compact.value && !wholePlan.value
+      ? compactRange(range, extent.value, now)
+      : range
   }
 
   const renderCharts = () => {
@@ -197,7 +231,7 @@ export function useFermentationChart(o: FermentationChartOptions) {
     const height = el.clientHeight
     if (height > 0) short.value = isShortChart(height)
     const range = visibleRange()
-    const options = buildFermentationChartOptions(
+    const built = buildFermentationChartOptions(
       o.chartSources.value,
       chartTheme(o.colorMode.value === 'dark'),
       o.plan(),
@@ -211,6 +245,7 @@ export function useFermentationChart(o: FermentationChartOptions) {
         compact: compact.value,
         short: short.value,
         pressureUnit: pressureFirst.value,
+        minSpan: o.minSpan?.(),
         onPointClick: o.onPointClick,
         onZoom: (next) => {
           zoomRange.value = next
@@ -224,6 +259,13 @@ export function useFermentationChart(o: FermentationChartOptions) {
         },
       }
     )
+    const options = o.decorate
+      ? o.decorate(built, {
+          dark: o.isDark.value,
+          compact: compact.value,
+          hiddenMetrics: filters.value.hiddenMetrics,
+        })
+      : built
     // The timeline notes on top (0076), unless switched off in the toolbar.
     // Merged in rather than built in: see composables/batchAnnotations.
     const notesOn = !filters.value.hiddenMetrics.includes('notes')

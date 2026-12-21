@@ -55,6 +55,24 @@ describe('planOverlay', () => {
     expect(temperature.data[3][0] - rampStart).toBe(day)
   })
 
+  it('draws both ends of a temperature range, named apart', () => {
+    const range = batch34Plan({
+      steps: [],
+      target: [
+        { time: '2026-12-01T00:00:00Z', temperature_c: 18, temperature_max_c: 22, pressure_psi: null, pressure_bar: null, step_index: 0 },
+        { time: '2026-12-15T00:00:00Z', temperature_c: 18, temperature_max_c: 22, pressure_psi: null, pressure_bar: null, step_index: 0 },
+      ],
+    })
+    const { series, hasPressure } = planOverlay(range, NOW_ON_PITCH_EVENING)
+    expect(series.map((s) => [s.id, s.name])).toEqual([
+      ['target-temperature', 'Target temperature, lowest'],
+      ['target-temperature-max', 'Target temperature, highest'],
+    ])
+    expect(series[1].data.map((p: [number, number]) => p[1])).toEqual([22, 22])
+    expect(series[1].yAxisId).toBe('temperature-axis')
+    expect(hasPressure).toBe(false)
+  })
+
   it('adds a stepped target pressure, in bar, when the profile has pressure', () => {
     const overlay = planOverlay(batch34Plan(), NOW_ON_PITCH_EVENING)
     expect(overlay.hasPressure).toBe(true)

@@ -109,12 +109,16 @@ interface FitSeries {
  *
  * The chart's own autoscale would fit all the data, not the window; this is
  * what makes a zoom into a day show that day's gravity at full height.
+ *
+ * `minSpan` (by axis id) keeps an axis from being fitted tighter than that:
+ * values closer together are centred in a span of that size.
  */
 export function fitValueAxes(
   series: FitSeries[],
   axisIds: string[],
   window: { min: number | null; max: number | null },
-  off: Set<string> = new Set()
+  off: Set<string> = new Set(),
+  minSpan: Record<string, number> = {}
 ): ChartRecord[] {
   // The first axis with something to show sets the grid lines; the others
   // take as many steps, so their ticks sit on the same lines.
@@ -142,6 +146,12 @@ export function fitValueAxes(
       }
     }
     if (id === AXIS_IDS.pressure && Number.isFinite(lo)) lo = Math.min(lo, 0)
+    const least = minSpan[id]
+    if (least && Number.isFinite(lo) && hi - lo < least) {
+      const middle = (lo + hi) / 2
+      lo = middle - least / 2
+      hi = middle + least / 2
+    }
     const ends = intervals ? alignedExtent(lo, hi, intervals) : niceExtent(lo, hi)
     if (!ends) return { id, min: null, max: null, interval: null }
     if (!intervals) intervals = Math.round((ends.max - ends.min) / ends.interval)
@@ -296,7 +306,7 @@ export function buildFermentationChartOptions(
   const axisIds = yAxis.map((a) => a.id as string)
   const window = { min: view.xMin ?? null, max: view.xMax ?? null }
   const fit = (range: { min: number | null; max: number | null }, off: Set<string>) =>
-    fitValueAxes(series, axisIds, range, off)
+    fitValueAxes(series, axisIds, range, off, view.minSpan)
   for (const ends of fit(window, new Set())) {
     const target = yAxis.find((a) => a.id === ends.id)!
     if (ends.min != null) Object.assign(target, { min: ends.min, max: ends.max, interval: ends.interval })

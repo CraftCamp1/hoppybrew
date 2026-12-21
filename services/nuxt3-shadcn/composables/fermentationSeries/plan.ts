@@ -32,6 +32,12 @@ export interface PlanStep {
 export interface PlanTargetPoint {
   time: string
   temperature_c: number | null
+  /**
+   * The top of a temperature range, when the target is a range rather than
+   * one value (bottles carbonating at 18-22 C); `temperature_c` is then its
+   * bottom. Never sent by the fermentation plan endpoint.
+   */
+  temperature_max_c?: number | null
   pressure_psi: number | null
   pressure_bar: number | null
   step_index: number
@@ -99,23 +105,39 @@ export function planOverlay(
     .map((p) => [ms(p.time), num(p.pressure_bar)] as [number | null, number | null])
     .filter(([t]) => t != null) as [number, number | null][]
   const hasPressure = pressure.some(([, v]) => v != null)
+  // A range (the conditioning page's 18-22 C for bottles): its top as a
+  // second line, and the two named apart.
+  const temperatureMax = plan.target
+    .map((p) => [ms(p.time), num(p.temperature_max_c)] as [number | null, number | null])
+    .filter(([t]) => t != null) as [number, number | null][]
+  const hasRange = temperatureMax.some(([, v]) => v != null)
 
+  const temperatureLine = (id: string, name: string, data: [number, number | null][]): ChartRecord => ({
+    type: 'line',
+    id,
+    name,
+    data,
+    yAxisId: AXIS_IDS.temperature,
+    itemStyle: { color: targetTemperatureColor },
+    // Long dashes: the measured temperature is short-dashed.
+    lineStyle: { color: targetTemperatureColor, width: 2, type: dashType('longDash', 2) },
+    showSymbol: false,
+    // A gap where a step has no temperature, never a line to zero.
+    connectNulls: false,
+    z: 2,
+  })
   const series: ChartRecord[] = [
-    {
-      type: 'line',
-      id: 'target-temperature',
-      name: 'Target temperature',
-      data: temperature,
-      yAxisId: AXIS_IDS.temperature,
-      itemStyle: { color: targetTemperatureColor },
-      // Long dashes: the measured temperature is short-dashed.
-      lineStyle: { color: targetTemperatureColor, width: 2, type: dashType('longDash', 2) },
-      showSymbol: false,
-      // A gap where a step has no temperature, never a line to zero.
-      connectNulls: false,
-      z: 2,
-    },
+    temperatureLine(
+      'target-temperature',
+      hasRange ? 'Target temperature, lowest' : 'Target temperature',
+      temperature
+    ),
   ]
+  if (hasRange) {
+    series.push(
+      temperatureLine('target-temperature-max', 'Target temperature, highest', temperatureMax)
+    )
+  }
   if (hasPressure) {
     series.push({
       type: 'line',

@@ -150,6 +150,11 @@ export interface Batch {
   carb_pressure_psi?: number
   carb_temp_c?: number
   ready_to_drink_date?: string
+  /**
+   * The CO2 in the beer when it was packaged, in volumes, as the brewer
+   * entered it on the conditioning page. Null leaves it to the estimate.
+   */
+  packaged_co2_volumes?: number | null
   /** Derived from the inputs above by the backend, never stored. */
   co2_volumes?: number
 
@@ -324,6 +329,15 @@ export interface BatchCarbonationPlanPayload {
   conditioning_temp_c: number | null
   /** The same value, for the packaging record (the achieved CO2 reads it). */
   carb_temp_c: number | null
+}
+
+/**
+ * The conditioning page's "CO2 in the beer at packaging": the brewer's own
+ * figure for where the carbonation estimate starts. Null hands it back to
+ * the estimate.
+ */
+export interface BatchPackagedCo2Payload {
+  packaged_co2_volumes: number | null
 }
 
 /**

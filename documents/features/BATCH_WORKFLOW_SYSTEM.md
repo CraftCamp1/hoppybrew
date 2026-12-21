@@ -36,12 +36,17 @@ beer conditions in the keg or the bottle.
   record for later.
 
 ### 4. **Conditioning** 🍾
-- A summary: kegs or bottles, the start date (the packaging date), days in
-  conditioning, temperature, ready-to-drink date and notes
-- Kegs: the carbonation guide (regulator pressure and keg temperature)
-- Bottles: the priming record, and when to chill one and test it
-- The trend, with readings added by hand
-- With no packaging record yet: "How did you package it? Kegs / Bottles"
+- One header: the day of conditioning, kegs or bottles, the target
+  temperature and pressure, the latest reading, and the estimated
+  carbonation as a keg that fills up
+- Trend: temperature and pressure added by hand since packaging, their
+  targets, and the estimated carbonation curve up to the day it should be
+  ready (an estimate: nothing measures the CO2 in a keg)
+- Readings and Notes: those since conditioning started
+- Setup: the packaging record, the dates and notes, and
+  - Kegs: the carbonation guide (regulator pressure and keg temperature)
+  - Bottles: the priming record, and when to chill one and test it
+  - With no packaging record yet: "How did you package it? Kegs / Bottles"
 - **Finish** moves the batch to complete
 
 ### 5. **Completed** ✅

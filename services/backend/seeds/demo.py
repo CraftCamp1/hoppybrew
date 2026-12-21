@@ -203,6 +203,7 @@ def seed_demo(
         db, recipes, equipment, waters, ferm_profile, brewer.id, now
     )
     readings = _seed_ispindel(db, batches["fermenting"], now, rng)
+    _seed_conditioning_readings(db, batches, now)
     shop, products = _seed_shop(db, now)
     orders = _seed_orders(db, shop, today)
     stock = _seed_stock(db, shop, now)
@@ -517,6 +518,34 @@ def _write_history(db: Session, batch, steps) -> None:
             notes="Demo data",
         ))
         previous = phase
+
+
+# What the brewer typed in on the conditioning page since packaging: days
+# after it, the temperature (C) and, for the kegs, the regulator (bar).
+_KEG_READINGS = ((0.05, 4.0, 0.62), (1.0, 4.2, 0.62), (3.0, 4.0, 0.62))
+_BOTTLE_READINGS = ((0.05, 20.5, None), (5.0, 19.5, None), (11.0, 20.0, None))
+
+
+def _seed_conditioning_readings(db: Session, batches, now: datetime) -> None:
+    """A few readings by hand on the kegged and the bottled batch, so the
+    conditioning page's trend has the kegs' and the bottles' own points."""
+    for key, rows in (("conditioning", _KEG_READINGS), ("bottled", _BOTTLE_READINGS)):
+        batch = batches[key]
+        packaged = batch.brew_date + timedelta(days=_CONDITIONING_DAY)
+        for days_after, temperature, pressure_bar in rows:
+            moment = packaged + timedelta(days=days_after)
+            if moment > now:
+                continue
+            db.add(
+                models.FermentationReadings(
+                    batch_id=batch.id,
+                    timestamp=moment,
+                    temperature=temperature,
+                    pressure_bar=pressure_bar,
+                    source="manual",
+                )
+            )
+    db.flush()
 
 
 def _logistic_sg(hours: float, og: float, fg: float) -> float:

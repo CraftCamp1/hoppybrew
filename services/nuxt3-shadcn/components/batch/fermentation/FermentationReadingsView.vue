@@ -19,6 +19,12 @@ defineProps<{
   deviceNames: Record<string, string>
   colors: Record<string, string>
   flatIds: number[]
+  /** `conditioning`: the conditioning page's list (see the table). */
+  layout?: 'fermentation' | 'conditioning'
+  /** Look, not change. */
+  readOnly?: boolean
+  /** Conditioning: one line saying which readings these are. */
+  note?: string
 }>()
 
 const emit = defineEmits<{
@@ -36,14 +42,24 @@ const emit = defineEmits<{
 <template>
   <Card>
     <CardContent class="space-y-3 p-3 sm:p-4">
+      <p v-if="note" class="text-sm text-muted-foreground" data-testid="readings-note">{{ note }}</p>
       <p
         v-if="readings.length === 0"
         class="py-4 text-center text-muted-foreground"
+        data-testid="readings-empty"
       >
-        No readings recorded yet. Add your first reading to start tracking!
+        {{
+          layout === 'conditioning'
+            ? 'No readings yet. Add the temperature (and for kegs the regulator pressure) to follow the carbonation.'
+            : 'No readings recorded yet. Add your first reading to start tracking!'
+        }}
       </p>
       <template v-else>
-        <ul class="flex flex-wrap gap-x-6 gap-y-1 text-sm" data-testid="readings-summary">
+        <ul
+          v-if="layout !== 'conditioning'"
+          class="flex flex-wrap gap-x-6 gap-y-1 text-sm"
+          data-testid="readings-summary"
+        >
           <li v-for="row in summary" :key="row.key" class="flex flex-wrap items-center gap-x-2">
             <span
               class="inline-block h-2.5 w-2.5 rounded-full"
@@ -66,6 +82,8 @@ const emit = defineEmits<{
           :device-names="deviceNames"
           :colors="colors"
           :flat-ids="flatIds"
+          :layout="layout"
+          :read-only="readOnly"
           @edit="emit('edit', $event)"
           @changed="emit('changed')"
           @hide-with-note="emit('hide-with-note', $event)"

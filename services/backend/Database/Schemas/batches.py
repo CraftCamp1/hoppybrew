@@ -443,6 +443,15 @@ class BatchUpdate(WriteModel):
         le=MAX_TEMP_C,
         description="Keg temperature in Celsius while it carbonates",
     )
+    # The CO2 already in the beer at packaging (``0098``): the brewer's own
+    # figure for where the conditioning page's carbonation estimate starts.
+    # An explicit null clears it, and the estimate is used again.
+    packaged_co2_volumes: Optional[float] = Field(
+        None,
+        ge=0,
+        le=6,
+        description="Volumes of CO2 in the beer when it was kegged or bottled",
+    )
     # When the yeast was pitched (``0074``). Defaulted by the status transition
     # into fermenting; this is how the brewer corrects it to the real pitch
     # time (batch 34, 7 Dec 2026: the button at 09:38 UTC, the yeast at about
@@ -753,6 +762,9 @@ class Batch(BatchBase):
     carb_pressure_psi: Optional[float] = None
     carb_temp_c: Optional[float] = None
     ready_to_drink_date: Optional[date] = None
+    # The brewer's own figure for the CO2 in the beer at packaging (``0098``);
+    # null means the carbonation estimate works it out.
+    packaged_co2_volumes: Optional[float] = None
     # Derived from the inputs above by ``Batches.co2_volumes`` and never
     # stored, so it cannot drift away from what justifies it. Null, not 0,
     # when the record cannot support an answer.

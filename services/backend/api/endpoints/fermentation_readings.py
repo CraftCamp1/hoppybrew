@@ -1,13 +1,16 @@
 # api/endpoints/fermentation_readings.py
 
-from fastapi import APIRouter, HTTPException, Depends
+from datetime import datetime
+
+from fastapi import APIRouter, HTTPException, Depends, Query
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from database import get_db
 import Database.Models as models
 import Database.Schemas as schemas
-from typing import List
+from typing import List, Literal, Optional
 from Database.Models.fermentation_readings import SOURCE_MANUAL
+from Database.timestamps import as_utc
 from modules.brewing_calculations import calculate_abv, calculate_attenuation
 from modules import batch_annotations
 from logger_config import get_logger
@@ -98,26 +101,41 @@ def create_fermentation_reading(
     summary="Get all fermentation readings for a batch",
     response_description="List of fermentation readings ordered by timestamp",
 )
-def get_fermentation_readings(batch_id: int, db: Session = Depends(get_db)):
+def get_fermentation_readings(
+    batch_id: int,
+    source: Optional[Literal["manual", "device", "import"]] = Query(
+        None, description="Only readings written this way"
+    ),
+    since: Optional[datetime] = Query(
+        None,
+        description="Only readings taken at or after this time (taken as UTC without a zone)",
+    ),
+    db: Session = Depends(get_db),
+):
     """
-    Retrieve all fermentation readings for a specific batch.
+    Retrieve the fermentation readings of a batch.
 
-    Returns readings in chronological order (oldest to newest).
+    Returns readings in chronological order (oldest to newest). All of them
+    by default; ``source`` and ``since`` narrow the list, which is how the
+    conditioning page asks for the readings typed in since the beer was
+    kegged or bottled without also loading every reading a hydrometer sent
+    during fermentation.
     """
     # Verify batch exists
     batch = db.query(models.Batches).filter(models.Batches.id == batch_id).first()
     if not batch:
         raise HTTPException(status_code=404, detail="Batch not found")
 
-    # Get readings ordered by timestamp
-    readings = (
-        db.query(models.FermentationReadings)
-        .filter(models.FermentationReadings.batch_id == batch_id)
-        .order_by(models.FermentationReadings.timestamp)
-        .all()
+    query = db.query(models.FermentationReadings).filter(
+        models.FermentationReadings.batch_id == batch_id
     )
+    if source is not None:
+        query = query.filter(models.FermentationReadings.source == source)
+    if since is not None:
+        query = query.filter(models.FermentationReadings.timestamp >= as_utc(since))
 
-    return readings
+    # Readings ordered by timestamp
+    return query.order_by(models.FermentationReadings.timestamp).all()
 
 
 @router.put(

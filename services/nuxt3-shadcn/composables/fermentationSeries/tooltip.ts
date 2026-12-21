@@ -206,6 +206,8 @@ export interface ChartSeriesLike {
 const VALUE_FORMAT: Record<string, { decimals: number; suffix: string }> = {
   gravity: { decimals: 3, suffix: '' },
   temperature: { decimals: 1, suffix: ' °C' },
+  // The top of a target range (`target-temperature-max`).
+  'temperature-max': { decimals: 1, suffix: ' °C' },
   ph: { decimals: 2, suffix: '' },
   pressure: { decimals: 2, suffix: ' bar' },
 }

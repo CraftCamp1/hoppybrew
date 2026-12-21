@@ -210,6 +210,13 @@ class Batches(Base):
     carb_pressure_psi = Column(Float, nullable=True)
     carb_temp_c = Column(Float, nullable=True)
     ready_to_drink_date = Column(Date, nullable=True)
+    # The CO2 already in the beer when it was kegged or bottled, in volumes
+    # (``0098``): the brewer's own figure for where the conditioning page's
+    # carbonation estimate starts. NULL, on every batch until somebody sets
+    # it, means "use the estimate" (``modules/carbonation_estimate``). Not one
+    # of the packaging record's fields: ``record_packaging`` rewrites those
+    # together, and this one is set afterwards on the conditioning page.
+    packaged_co2_volumes = Column(Float, nullable=True)
 
     # ------------------------------------------------------------------
     # Brew-day volumes (#457). 4 nullable columns, added by ``0082``.

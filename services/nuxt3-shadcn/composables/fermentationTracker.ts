@@ -124,10 +124,27 @@ export const METRIC_TOGGLES: { key: ChartToggleKey; label: string }[] = [
   { key: 'notes', label: 'Notes' },
 ]
 
+/**
+ * The conditioning page's switches: what a keg or a bottle has. No gravity
+ * and no pH (the fermentation page's), and the carbonation estimate. Bottles
+ * have no pressure to read.
+ */
+export const conditioningMetricToggles = (
+  pressure: boolean
+): { key: ChartToggleKey; label: string }[] => [
+  { key: 'temperature', label: 'Temperature' },
+  ...(pressure ? [{ key: 'pressure' as const, label: 'Pressure' }] : []),
+  { key: 'carbonation', label: 'Carbonation' },
+  { key: 'target', label: 'Target' },
+  { key: 'notes', label: 'Notes' },
+]
+
 /** A toggle's swatch: the metric's colour with one fermenter, else neutral. */
 export const swatchColor = (key: ChartToggleKey, multiSource: boolean) => {
   if (key === 'target') return '#94a3b8'
   if (key === 'notes') return 'currentColor'
+  // The estimate's own colour (`carbonationColour`): the palette's aqua.
+  if (key === 'carbonation') return METRIC_COLORS.ph
   return multiSource ? 'currentColor' : METRIC_COLORS[key]
 }
 

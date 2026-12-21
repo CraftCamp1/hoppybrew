@@ -99,11 +99,15 @@ The batch page shows one page per phase:
   moves the batch on) and **Move to conditioning** (moves it now, record
   later). To record a move to secondary, add a timeline note (an action) or a
   "Secondary" step in the fermentation plan.
-- **Conditioning**: a summary (kegs or bottles, start date, days, temperature,
-  ready-to-drink date, notes, **Edit** and **Finish**); for kegs the
-  carbonation guide, for bottles the priming record and when to test a
-  bottle; and the trend with readings. With no packaging record yet, it asks
-  "How did you package it? Kegs / Bottles" instead.
+- **Conditioning**: one header (the day, kegs or bottles, the target, the
+  latest reading, the estimated carbonation, **Add reading** and **Finish**)
+  and one view at a time. **Trend** charts the temperature and pressure typed
+  in since packaging with the estimated carbonation curve; **Readings** and
+  **Notes** list those since conditioning started; **Setup** holds the
+  packaging record, for kegs the carbonation guide, for bottles the priming
+  record and when to test a bottle, and the dates and notes. With no
+  packaging record yet, Setup asks "How did you package it? Kegs / Bottles".
+  The carbonation figures are an estimate, and are marked as one.
 - **Complete**: the results, the packaging record and the tasting notes.
 
 ## Composable Usage

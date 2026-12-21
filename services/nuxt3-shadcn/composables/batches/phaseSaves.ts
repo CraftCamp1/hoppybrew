@@ -15,6 +15,7 @@ import type {
   BatchConditioningPayload,
   BatchIngredientKind,
   BatchPackagePayload,
+  BatchPackagedCo2Payload,
   BatchPackageResult,
   BatchSaveResult,
   BatchTastePayload,
@@ -145,10 +146,14 @@ export function batchPhaseSaves({ api, batches, currentBatch, adoptSaved }: Batc
   /**
    * Save the carbonation guide's target volumes and keg temperature
    * (conditioning page). The same two columns the packaging record writes, so
-   * the packaging sheet pre-fills from what was saved here. `toastOnError:
-   * false`: the guide shows the server's sentence under its Save button.
+   * the packaging sheet pre-fills from what was saved here. Also the Setup
+   * view's "CO2 in the beer at packaging". `toastOnError: false`: the page
+   * shows the server's sentence under its Save button.
    */
-  async function updateCarbonationPlan(id: string, payload: BatchCarbonationPlanPayload) {
+  async function updateCarbonationPlan(
+    id: string,
+    payload: BatchCarbonationPlanPayload | BatchPackagedCo2Payload
+  ) {
     const response = await api.put<Batch>(`/batches/${id}`, payload, {
       toastOnError: false,
     })

@@ -29,6 +29,7 @@ from .endpoints import (
     fermentation_profiles,
     fermentation_readings,
     fermentation_plan,
+    carbonation_estimate,
     batch_annotations,
     users,
     trigger_beer_styles_processing,
@@ -141,6 +142,11 @@ router.include_router(
 # the same guard, so a viewer sees both.
 router.include_router(
     fermentation_plan.router, tags=["fermentation"], dependencies=_READ_WRITE
+)
+# The carbonation estimate only reads too, from the same readings: the same
+# guard, so a viewer sees the conditioning page whole.
+router.include_router(
+    carbonation_estimate.router, tags=["fermentation"], dependencies=_READ_WRITE
 )
 # Notes on the fermentation timeline (0076): the same guard as the readings
 # they explain. Reading them writes nothing (#672).
