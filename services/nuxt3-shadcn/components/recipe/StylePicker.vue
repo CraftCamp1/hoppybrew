@@ -70,6 +70,9 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const { getStyles } = useBeerStyles()
 
+/** The most `/beer-styles` returns in one answer (its `limit` maximum). */
+const STYLE_LIST_LIMIT = 1000
+
 const styles = ref<BeerStyle[]>([])
 const stylesError = ref(false)
 
@@ -80,9 +83,13 @@ function styleLabel(style: BeerStyle): string {
 
 async function loadStyles() {
   stylesError.value = false
-  const { data, error } = await getStyles(
-    props.beverageType ? { beverage_type: props.beverageType } : undefined
-  )
+  // The API answers with 100 styles unless asked for more, and a full set of
+  // guidelines is several hundred: ask for the most it gives, as the batch
+  // planning picker does, or the styles past the first hundred cannot be chosen.
+  const { data, error } = await getStyles({
+    ...(props.beverageType ? { beverage_type: props.beverageType } : {}),
+    limit: STYLE_LIST_LIMIT,
+  })
   // `Array.isArray` rather than a truthiness check: a proxy, an error envelope
   // or a paginated object would all be truthy and none of them is a list, and
   // spreading one of those throws inside `onMounted` -- where it takes the

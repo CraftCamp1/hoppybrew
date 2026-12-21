@@ -132,7 +132,7 @@ describe('the new-recipe form', () => {
     for (const id of ['select#type', 'input#boil_size', 'input#boil_time', 'input#efficiency']) {
       expect(form.find(id).exists(), id).toBe(true)
     }
-    expect(styleRequests()).toEqual(['/api/beer-styles?beverage_type=beer'])
+    expect(styleRequests()).toEqual(['/api/beer-styles?beverage_type=beer&limit=1000'])
   })
 
   it('posts a beer without a beverage type, as before', async () => {
@@ -165,7 +165,10 @@ describe('the new-recipe form', () => {
     for (const id of ['input#name', 'input#batch_size', 'input#og', 'input#fg', 'select#style_id']) {
       expect(form.find(id).exists(), id).toBe(true)
     }
-    expect(styleRequests()).toEqual(['/api/beer-styles?beverage_type=beer', '/api/beer-styles?beverage_type=cider'])
+    expect(styleRequests()).toEqual([
+      '/api/beer-styles?beverage_type=beer&limit=1000',
+      '/api/beer-styles?beverage_type=cider&limit=1000',
+    ])
     expect(form.get('[data-testid="new-recipe-ingredients-note"]').text()).toContain('juice, sugars, additives and yeast')
   })
 

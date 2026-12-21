@@ -241,14 +241,14 @@ describe('styles of the recipe\'s own drink', () => {
   it('the picker asks for the styles of the given type', async () => {
     const wrapper = mount(StylePicker, { props: { modelValue: '', beverageType: 'cider' } })
     await flushPromises()
-    expect(asked).toEqual(['/api/beer-styles?beverage_type=cider'])
+    expect(asked).toEqual(['/api/beer-styles?beverage_type=cider&limit=1000'])
     expect(wrapper.findAll('option').map((o) => o.text())).toEqual(['No style', 'Common Cider'])
   })
 
   it('the picker asks for every style when no type is given, as before', async () => {
     const wrapper = mount(StylePicker, { props: { modelValue: '' } })
     await flushPromises()
-    expect(asked).toEqual(['/api/beer-styles'])
+    expect(asked).toEqual(['/api/beer-styles?limit=1000'])
     expect(wrapper.findAll('option').map((o) => o.text())).toEqual(['No style', '21A - American IPA'])
   })
 
@@ -259,7 +259,10 @@ describe('styles of the recipe\'s own drink', () => {
 
     await wrapper.setProps({ beverageType: 'cider' })
     await flushPromises()
-    expect(asked).toEqual(['/api/beer-styles?beverage_type=beer', '/api/beer-styles?beverage_type=cider'])
+    expect(asked).toEqual([
+      '/api/beer-styles?beverage_type=beer&limit=1000',
+      '/api/beer-styles?beverage_type=cider&limit=1000',
+    ])
     expect(wrapper.emitted('update:modelValue')).toEqual([['']])
     expect(wrapper.findAll('option').map((o) => o.text())).toEqual(['No style', 'Common Cider'])
   })
