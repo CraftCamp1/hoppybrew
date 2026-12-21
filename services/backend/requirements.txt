@@ -34,7 +34,7 @@ python-dotenv==1.2.4
 # (pandas and pdfplumber used to be listed here; nothing in the backend imports
 # either.)
 requests==2.34.2
-beautifulsoup4==4.14.3
+beautifulsoup4==4.15.0
 # XML from users (BeerXML recipe import, references import) is parsed through
 # defusedxml: no entity expansion, no external entities or DTDs.
 defusedxml==0.7.1
