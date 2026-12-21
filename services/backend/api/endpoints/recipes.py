@@ -51,6 +51,7 @@ _HTTP_STATUS = {
     recipe_service.RecipeNotScalable: 400,
     recipe_service.BrewedRecipeReadOnly: 409,
     recipe_service.BeverageTypeFixed: 409,
+    recipe_service.NotExportableAsBeerXML: 409,
     recipe_service.InvalidBeerXML: 400,
     recipe_service.NoRecipeIds: 400,
     recipe_service.NoRecipesFound: 404,

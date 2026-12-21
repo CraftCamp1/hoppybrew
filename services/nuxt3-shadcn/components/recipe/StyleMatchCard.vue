@@ -81,6 +81,9 @@ interface Props {
     // Distinctive character traits detected in the recipe's ingredients
     // (e.g. ['sour']) — cross-checked against each style's own character.
     characterSignals?: string[] | null
+    // What the recipe makes ('beer', 'cider'): only styles of that drink are
+    // matched. Absent, every style is, as before.
+    beverageType?: string | null
     // May this user load styles? A writer gets a link to the Beer Styles
     // page (its "Load styles" button) when none are loaded; a viewer, text.
     canWrite?: boolean
@@ -129,6 +132,8 @@ async function fetchMatches() {
         if (props.currentStyleId) params.append('declared_style_id', props.currentStyleId.toString())
         // Ingredient-derived character (sour/roast/smoke) disambiguates numeric twins.
         if (props.characterSignals?.length) params.append('character_signals', props.characterSignals.join(','))
+        // Only the styles of the recipe's own drink (a cider against cider styles).
+        if (props.beverageType) params.append('beverage_type', props.beverageType)
         params.append('limit', '10')
 
         const response = await api.get<StyleMatchResponse[]>(`/beer-styles/match-detailed?${params.toString()}`)
@@ -163,7 +168,7 @@ async function fetchMatches() {
 
 // Auto-fetch on mount and when props change
 watch(
-    () => [props.recipeOg, props.recipeFg, props.recipeAbv, props.recipeIbu, props.recipeEbc, props.currentStyleId, (props.characterSignals || []).join(',')],
+    () => [props.recipeOg, props.recipeFg, props.recipeAbv, props.recipeIbu, props.recipeEbc, props.currentStyleId, (props.characterSignals || []).join(','), props.beverageType],
     () => {
         fetchMatches()
     },

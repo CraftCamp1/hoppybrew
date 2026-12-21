@@ -22,6 +22,13 @@ defineProps<{
    * refuses every action in the menu, so there is no menu.
    */
   canWrite: boolean
+  /**
+   * Why a batch cannot be started from this recipe, or '' when it can. A
+   * beverage type whose batch screens do not exist yet says so here
+   * (`brewHint` in lib/beverageTypes.ts); "Start Batch" is then disabled
+   * with this beside it.
+   */
+  brewBlockedHint?: string
 }>()
 const emit = defineEmits<{
   'toggle-mode': []
@@ -81,9 +88,17 @@ to="/recipes"
             <!-- A snapshot is brewed already; a new batch starts from the
                  recipe it came from, linked in the banner (#552). -->
             <template v-if="!isSnapshot">
-              <DropdownMenuItem data-testid="start-batch-action" @click="emit('start-batch')">
+              <DropdownMenuItem
+                v-if="!brewBlockedHint" data-testid="start-batch-action" @click="emit('start-batch')">
                 <Icon name="lucide:play" class="mr-2 h-4 w-4" />
                 Start Batch
+              </DropdownMenuItem>
+              <DropdownMenuItem v-else disabled data-testid="start-batch-blocked" class="items-start">
+                <Icon name="lucide:play" class="mr-2 mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  Start Batch
+                  <span class="block text-xs text-muted-foreground">{{ brewBlockedHint }}</span>
+                </span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </template>

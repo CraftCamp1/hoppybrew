@@ -56,6 +56,7 @@ import { isRenderableImageUrl } from '@/composables/useRecipeImage'
 import { useBatches } from '@/composables/useBatches'
 import { useBeverageTypeFilter } from '@/composables/useBeverageTypeFilter'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
+import { beverageTypeDefinition } from '@/lib/beverageTypes'
 
 definePageMeta({
   layout: 'default',
@@ -227,8 +228,16 @@ function formatNumber(value: number | undefined | null, decimals: number = 1): s
   return numberOrDash(value, decimals, '—')
 }
 
+// Why a batch cannot be started from this recipe, or '' when it can: a type
+// whose batch screens do not exist yet says so (lib/beverageTypes.ts).
+function brewBlockedHint(recipe: Recipe): string {
+  const definition = beverageTypeDefinition(recipe.beverage_type)
+  return definition.brewable ? '' : definition.brewHint
+}
+
 // Create batch directly and navigate to planning phase
 async function startBatchFromRecipe(recipe: Recipe) {
+  if (brewBlockedHint(recipe)) return
   try {
     const newBatch = {
       recipe_id: Number(recipe.id),
@@ -451,7 +460,7 @@ onMounted(async () => {
               </TableCell>
               <TableCell>
                 <BeverageTypeBadge v-if="showBeverage" :type="recipe.beverage_type" class="mr-1" />
-                <Badge variant="outline" class="text-xs">{{ recipe.type }}</Badge>
+                <Badge v-if="recipe.type" variant="outline" class="text-xs">{{ recipe.type }}</Badge>
               </TableCell>
               <TableCell>
                 <span v-if="recipe.style" class="text-sm">{{ getStyleName(recipe.style) }}</span>
@@ -497,7 +506,19 @@ onMounted(async () => {
                       Edit Recipe
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem @click="startBatchFromRecipe(recipe)" class="text-green-600">
+                    <DropdownMenuItem
+                      v-if="brewBlockedHint(recipe)"
+                      disabled
+                      class="flex-col items-start gap-0.5"
+                      :data-testid="`start-batch-blocked-${recipe.id}`"
+                    >
+                      <span class="flex items-center">
+                        <Icon name="lucide:play" class="w-4 h-4 mr-2" />
+                        Start Batch
+                      </span>
+                      <span class="text-xs">{{ brewBlockedHint(recipe) }}</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem v-else @click="startBatchFromRecipe(recipe)" class="text-green-600">
                       <Icon name="lucide:play" class="w-4 h-4 mr-2" />
                       Start Batch
                     </DropdownMenuItem>
@@ -540,7 +561,7 @@ onMounted(async () => {
               </div>
             </div>
             <div class="flex shrink-0 flex-col items-end gap-1">
-              <Badge variant="outline" class="text-xs">{{ recipe.type }}</Badge>
+              <Badge v-if="recipe.type" variant="outline" class="text-xs">{{ recipe.type }}</Badge>
               <BeverageTypeBadge v-if="showBeverage" :type="recipe.beverage_type" />
             </div>
           </div>
@@ -565,7 +586,13 @@ onMounted(async () => {
             </div>
           </div>
           <div class="flex gap-2 mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
-            <Button variant="default" size="sm" class="flex-1" @click.stop="startBatchFromRecipe(recipe)">
+            <Button
+              variant="default" size="sm" class="flex-1"
+              :disabled="!!brewBlockedHint(recipe)"
+              :title="brewBlockedHint(recipe) || undefined"
+              :data-testid="`brew-${recipe.id}`"
+              @click.stop="startBatchFromRecipe(recipe)"
+            >
               <Icon name="lucide:play" class="w-3 h-3 mr-1" />
               Brew
             </Button>

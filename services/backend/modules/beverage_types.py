@@ -93,6 +93,26 @@ BEVERAGE_TYPE_DEFINITIONS: Dict[str, BeverageTypeDefinition] = {
 }
 
 
+#: Words in a style guideline's category heading ("Cider Styles") that make
+#: the styles under it cider styles. Lower case; matched anywhere in it.
+#: Migration ``0099_cider_recipes`` tags the styles already stored with the
+#: same words.
+CIDER_STYLE_HEADING_WORDS = ("cider", "perry")
+
+
+def style_beverage_type(heading: Optional[str]) -> str:
+    """The beverage type of a style, from the category heading it came under.
+
+    Guideline sources group their styles under headings; the World Beer Cup's
+    "Cider Styles" is the one that is not beer. A style with no heading, or
+    any other, is a beer style.
+    """
+    text = (heading or "").lower()
+    if any(word in text for word in CIDER_STYLE_HEADING_WORDS):
+        return "cider"
+    return DEFAULT_BEVERAGE_TYPE
+
+
 def is_beverage_type(value: object) -> bool:
     return isinstance(value, str) and value in BEVERAGE_TYPES
 

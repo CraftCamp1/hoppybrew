@@ -183,9 +183,15 @@ describe('cider', () => {
     ])
   })
 
-  it('cannot be created in the app yet', () => {
-    expect(cider.creatable).toBe(false)
-    expect(creatableBeverageTypes().map((type) => type.key)).toEqual(['beer'])
+  it('can be created as a recipe, and not brewed yet', () => {
+    expect(cider.creatable).toBe(true)
+    expect(creatableBeverageTypes().map((type) => type.key)).toEqual(['beer', 'cider'])
+    // Until the cider batch screens exist, the app says so and offers no
+    // "Start Batch"; beer has no such hint.
+    expect(cider.brewable).toBe(false)
+    expect(cider.brewHint).toMatch(/next release/)
+    expect(beverageTypeDefinition('beer').brewable).toBe(true)
+    expect(beverageTypeDefinition('beer').brewHint).toBe('')
   })
 })
 

@@ -25,6 +25,7 @@ from sqlalchemy.orm import Query, Session, joinedload
 import Database.Models as models
 import Database.Schemas as schemas
 from Database.timestamps import utc_now
+from modules.beverage_types import style_beverage_type
 from modules.colour import ebc_to_srm
 from Services.style_scrapers.mapping import beer_style_fields
 from Services.style_scrapers.models import ScrapedStyle, StyleRange
@@ -172,6 +173,7 @@ def suggest_styles(
     ibu: Optional[float] = None,
     srm: Optional[float] = None,
     guideline_source_id: Optional[int] = None,
+    beverage_type: Optional[str] = None,
     limit: int = 10,
 ) -> List[schemas.BeerStyleMatch]:
     """
@@ -179,6 +181,8 @@ def suggest_styles(
     Lower score = closer match. Any subset of vitals may be provided.
     """
     query = db.query(models.BeerStyle)
+    if beverage_type is not None:
+        query = query.filter(models.BeerStyle.beverage_type == beverage_type)
     if guideline_source_id is not None:
         query = query.filter(
             models.BeerStyle.guideline_source_id == guideline_source_id
@@ -224,6 +228,7 @@ def detailed_style_matches(
     style_id: Optional[int] = None,
     declared_style_id: Optional[int] = None,
     character_signals: Optional[str] = None,
+    beverage_type: Optional[str] = None,
     limit: int = 10,
 ) -> List[dict]:
     """
@@ -246,6 +251,9 @@ def detailed_style_matches(
         color_srm = ebc_to_srm(ebc)
 
     query = db.query(models.BeerStyle)
+    if beverage_type is not None:
+        # A recipe is matched against the styles of its own drink only.
+        query = query.filter(models.BeerStyle.beverage_type == beverage_type)
     if guideline_source_id is not None:
         query = query.filter(
             models.BeerStyle.guideline_source_id == guideline_source_id)
@@ -537,6 +545,7 @@ def list_beer_styles(
     guideline_source_id: Optional[int] = None,
     category_id: Optional[int] = None,
     is_custom: Optional[bool] = None,
+    beverage_type: Optional[str] = None,
     limit: int = 100,
     offset: int = 0,
 ) -> List[models.BeerStyle]:
@@ -545,6 +554,9 @@ def list_beer_styles(
         joinedload(models.BeerStyle.guideline_source),
         joinedload(models.BeerStyle.category),
     )
+
+    if beverage_type is not None:
+        query = query.filter(models.BeerStyle.beverage_type == beverage_type)
 
     if guideline_source_id is not None:
         query = query.filter(
@@ -685,6 +697,9 @@ def create_beer_style(db: Session, style: schemas.BeerStyleCreate) -> models.Bee
     # Force custom flag for user-created styles
     style_data = style.model_dump()
     style_data["is_custom"] = True
+    if not style_data.get("beverage_type"):
+        # Left out: the column's default (beer), not a NULL.
+        style_data.pop("beverage_type", None)
 
     db_style = models.BeerStyle(**style_data)
     db.add(db_style)
@@ -903,6 +918,8 @@ def map_import_item_to_beer_style(
         "guideline_source_id": source_id,
         "name": item.name,
         "is_custom": False,
+        # From the heading the item came under ("Cider Styles").
+        "beverage_type": style_beverage_type(item.subcategory or item.category),
         **fields,
     }
 
@@ -981,7 +998,9 @@ def bulk_import_beer_styles(
                     {
                         column: value
                         for column, value in style_data.items()
-                        if column not in ("guideline_source_id", "name", "is_custom")
+                        if column not in (
+                            "guideline_source_id", "name", "is_custom", "beverage_type",
+                        )
                     },
                     replace=False,
                 )

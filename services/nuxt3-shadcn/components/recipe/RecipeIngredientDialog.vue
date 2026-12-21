@@ -10,6 +10,12 @@
  * library entry's (picked from the list, or typed in full) the editor
  * prefills the form from it.
  *
+ * A cider recipe's fermentables are a must (`options.must`): a juice is
+ * entered in litres with its gravity (SG or Brix) and what its label says,
+ * anything else by weight with its sugar content. The selects offer the
+ * recipe's beverage type's own words (`options`); without `options` this is
+ * the beer dialog.
+ *
  * Below `sm` the dialog is the app's bottom sheet (DialogContent), the boxes
  * are one to a row and 16px (no iOS zoom on focus), and the buttons are full
  * width.
@@ -28,6 +34,7 @@ import {
 } from '@/components/ui/dialog'
 import {
   FERMENTABLE_TYPES,
+  GRAVITY_UNITS,
   HOP_FORMS,
   HOP_USES,
   INGREDIENT_NOUN,
@@ -37,12 +44,15 @@ import {
   YEAST_FORMS,
   YEAST_TYPES,
   YEAST_UNITS,
+  isJuiceType,
   withCurrent,
+  type IngredientEditorOptions,
   type IngredientForm,
   type IngredientKind,
   type LibraryEntry,
 } from '@/composables/recipeIngredientEditor'
 import type { ColorUnit } from '@/composables/userPreferences/options'
+import { PRESERVATIVE_WARNING } from '@/lib/must'
 
 const props = defineProps<{
   kind: IngredientKind
@@ -52,6 +62,8 @@ const props = defineProps<{
   colourUnit: ColorUnit
   error: string
   saving: boolean
+  /** What the recipe's beverage type changes; left out, the beer dialog. */
+  options?: IngredientEditorOptions
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
@@ -62,7 +74,18 @@ const emit = defineEmits<{
   'name-change': [name: string]
 }>()
 
-const noun = computed(() => INGREDIENT_NOUN[props.kind])
+const fermentableTypes = computed(() => props.options?.fermentableTypes ?? FERMENTABLE_TYPES)
+const miscTypes = computed(() => props.options?.miscTypes ?? MISC_TYPES)
+const miscUses = computed(() => props.options?.miscUses ?? MISC_USES)
+const yeastTypes = computed(() => props.options?.yeastTypes ?? YEAST_TYPES)
+/** A must fermentable measured in litres (juice) rather than weighed. */
+const isJuice = computed(() => form.value.must && isJuiceType(form.value.type))
+
+const noun = computed(() =>
+  props.kind === 'fermentable' && form.value.must
+    ? isJuice.value ? 'juice' : 'sugar or sweetener'
+    : props.kind === 'misc' && props.options?.must ? 'additive' : INGREDIENT_NOUN[props.kind]
+)
 const title = computed(() => `${props.editing ? 'Edit' : 'Add'} ${noun.value}`)
 const listId = computed(() => `ingredient-library-${props.kind}`)
 const colourLabel = computed(() => `Colour (${props.colourUnit.toUpperCase()})`)
@@ -105,8 +128,68 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
           </datalist>
         </div>
 
+        <!-- A must: juice in litres, sugar and sweeteners by weight -->
+        <template v-if="kind === 'fermentable' && form.must">
+          <div class="space-y-2">
+            <Label :for="id('type')">Type</Label>
+            <select :id="id('type')" v-model="form.type" :class="SELECT" data-testid="must-type">
+              <option v-for="o in withCurrent(fermentableTypes, form.type)" :key="o" :value="o">{{ o }}</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <Label :for="id('amount')">{{ isJuice ? 'Amount (L)' : 'Amount (kg)' }}</Label>
+            <Input :id="id('amount')" v-model="form.amount" type="number" inputmode="decimal" step="0.001" min="0" :class="INPUT" />
+          </div>
+          <template v-if="isJuice">
+            <div class="grid grid-cols-[1fr_6rem] gap-2">
+              <div class="space-y-2">
+                <Label :for="id('potential')">Gravity</Label>
+                <Input
+                  :id="id('potential')" v-model="form.potential" type="number" inputmode="decimal" step="0.001"
+                  :placeholder="form.gravityUnit === 'Brix' ? '12.4' : '1.050'" :class="INPUT" />
+              </div>
+              <div class="space-y-2">
+                <Label :for="id('gravity-unit')">Unit</Label>
+                <select :id="id('gravity-unit')" v-model="form.gravityUnit" :class="SELECT">
+                  <option v-for="o in GRAVITY_UNITS" :key="o" :value="o">{{ o }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="space-y-3 sm:col-span-2">
+              <label class="flex min-h-11 items-center gap-3 text-base sm:text-sm">
+                <input :id="id('pasteurised')" v-model="form.pasteurised" type="checkbox" class="h-5 w-5" />
+                Pasteurised
+              </label>
+              <label class="flex min-h-11 items-center gap-3 text-base sm:text-sm">
+                <input :id="id('preservatives')" v-model="form.hasPreservatives" type="checkbox" class="h-5 w-5" />
+                The label lists a preservative (sorbate E202, benzoate E211)
+              </label>
+              <p
+                v-if="form.hasPreservatives" role="alert" data-testid="ingredient-preservative-warning"
+                class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+                {{ PRESERVATIVE_WARNING }}
+              </p>
+            </div>
+          </template>
+          <template v-else>
+            <div class="space-y-2">
+              <Label :for="id('yield')">Sugar content (%)</Label>
+              <Input
+                :id="id('yield')" v-model="form.yield" type="number" inputmode="decimal" step="1" min="0" max="100"
+                placeholder="100" :class="INPUT" />
+              <p class="text-xs text-muted-foreground">
+                100 for sugar (and when left blank), about 80 for honey, the Brix for a syrup.
+              </p>
+            </div>
+            <label class="flex min-h-11 items-center gap-3 text-base sm:col-span-2 sm:text-sm">
+              <input :id="id('not-fermentable')" v-model="form.notFermentable" type="checkbox" class="h-5 w-5" />
+              Yeast does not ferment it (lactose, erythritol, xylitol, stevia): it stays and sweetens
+            </label>
+          </template>
+        </template>
+
         <!-- Fermentable -->
-        <template v-if="kind === 'fermentable'">
+        <template v-if="kind === 'fermentable' && !form.must">
           <div class="space-y-2">
             <Label :for="id('amount')">Amount (kg)</Label>
             <Input :id="id('amount')" v-model="form.amount" type="number" inputmode="decimal" step="0.001" min="0" :class="INPUT" />
@@ -115,7 +198,7 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
             <Label :for="id('type')">Type</Label>
             <select :id="id('type')" v-model="form.type" :class="SELECT">
               <option value="">—</option>
-              <option v-for="o in withCurrent(FERMENTABLE_TYPES, form.type)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(fermentableTypes, form.type)" :key="o" :value="o">{{ o }}</option>
             </select>
           </div>
           <div class="space-y-2">
@@ -167,7 +250,7 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
             <Label :for="id('type')">Type</Label>
             <select :id="id('type')" v-model="form.type" :class="SELECT">
               <option value="">—</option>
-              <option v-for="o in withCurrent(YEAST_TYPES, form.type)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(yeastTypes, form.type)" :key="o" :value="o">{{ o }}</option>
             </select>
           </div>
           <div class="space-y-2">
@@ -213,14 +296,14 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
             <Label :for="id('type')">Type</Label>
             <select :id="id('type')" v-model="form.type" :class="SELECT">
               <option value="">—</option>
-              <option v-for="o in withCurrent(MISC_TYPES, form.type)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(miscTypes, form.type)" :key="o" :value="o">{{ o }}</option>
             </select>
           </div>
           <div class="space-y-2">
             <Label :for="id('use')">Use</Label>
             <select :id="id('use')" v-model="form.use" :class="SELECT">
               <option value="">—</option>
-              <option v-for="o in withCurrent(MISC_USES, form.use)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(miscUses, form.use)" :key="o" :value="o">{{ o }}</option>
             </select>
           </div>
           <div class="space-y-2">

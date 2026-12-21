@@ -28,11 +28,13 @@ import {
   ingredientPayload,
   libraryMatch,
   prefillFromLibrary,
+  type IngredientEditorOptions,
   type IngredientForm,
   type IngredientKind,
   type IngredientRow,
   type LibraryEntry,
 } from '@/composables/recipeIngredientEditor'
+import { beverageTypeDefinition, suggestedLibraryEntries } from '@/lib/beverageTypes'
 
 /** What `ConfirmDialog`'s `ask` takes (the fields this editor uses). */
 export interface IngredientConfirmRequest {
@@ -51,6 +53,12 @@ export interface RecipeIngredientEditorOptions {
   reload: () => Promise<unknown>
   /** The page's in-app "Are you sure?" (`ConfirmDialog`'s `ask`). */
   confirm: (request: IngredientConfirmRequest) => Promise<boolean>
+  /**
+   * The recipe's `beverage_type`, read when a dialog opens. It decides the
+   * words the selects offer, whether the fermentables are a must, and which
+   * library entries are suggested (`lib/beverageTypes.ts`). Left out: beer.
+   */
+  beverageType?: () => string | null | undefined
 }
 
 export function useRecipeIngredientEditor(options: RecipeIngredientEditorOptions) {
@@ -79,7 +87,23 @@ export function useRecipeIngredientEditor(options: RecipeIngredientEditorOptions
     misc: ref([]),
   }
   const libraryLoaded = new Set<IngredientKind>()
-  const libraryEntries = computed(() => library[kind.value].value)
+  const beverageType = () => options.beverageType?.()
+  /** The library's entries for this kind that suit the recipe's beverage. */
+  const libraryEntries = computed(() =>
+    suggestedLibraryEntries(beverageType(), kind.value, library[kind.value].value)
+  )
+  /** What the beverage changes in the dialog; undefined for beer, as before. */
+  const editorOptions = computed<IngredientEditorOptions | undefined>(() => {
+    const { ingredients } = beverageTypeDefinition(beverageType())
+    if (!ingredients.must) return undefined
+    return {
+      must: true,
+      fermentableTypes: ingredients.fermentableTypes,
+      miscTypes: ingredients.miscTypes,
+      miscUses: ingredients.miscUses,
+      yeastTypes: ingredients.yeastTypes,
+    }
+  })
 
   async function loadLibrary(of: IngredientKind) {
     if (libraryLoaded.has(of)) return
@@ -98,8 +122,8 @@ export function useRecipeIngredientEditor(options: RecipeIngredientEditorOptions
     kind.value = of
     editing.value = row
     form.value = row
-      ? ingredientFormFrom(of, row, colourUnit.value)
-      : emptyIngredientForm(of)
+      ? ingredientFormFrom(of, row, colourUnit.value, editorOptions.value)
+      : emptyIngredientForm(of, editorOptions.value)
     initialForm = row ? { ...form.value } : null
     error.value = ''
     open.value = true
@@ -182,6 +206,7 @@ export function useRecipeIngredientEditor(options: RecipeIngredientEditorOptions
     ingredientError: error,
     ingredientSaving: saving,
     ingredientLibrary: libraryEntries,
+    ingredientOptions: editorOptions,
     colourUnit,
     openAddIngredient: openAdd,
     openEditIngredient: openEdit,

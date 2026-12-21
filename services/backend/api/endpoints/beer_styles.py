@@ -147,6 +147,9 @@ def suggest_styles(
     ibu: Optional[float] = Query(None, description="IBU"),
     srm: Optional[float] = Query(None, description="SRM color"),
     guideline_source_id: Optional[int] = None,
+    beverage_type: Optional[schemas.BeverageTypeName] = Query(
+        None, description="Only styles of this beverage type (beer, cider)"
+    ),
     limit: int = 10,
     db: Session = Depends(get_db),
 ):
@@ -162,6 +165,7 @@ def suggest_styles(
         ibu=ibu,
         srm=srm,
         guideline_source_id=guideline_source_id,
+        beverage_type=beverage_type,
         limit=limit,
     )
 
@@ -198,6 +202,12 @@ def get_detailed_style_matches(
         "the recipe's character (a clean style for a sour beer) is demoted, and a "
         "matching one nudged up. Only affects scoring when provided.",
     ),
+    beverage_type: Optional[schemas.BeverageTypeName] = Query(
+        None,
+        description="Match only against styles of this beverage type (beer, "
+        "cider): a cider is not a close match for a beer style that happens "
+        "to share its strength.",
+    ),
     limit: int = Query(10, ge=1, le=50),
     db: Session = Depends(get_db),
 ):
@@ -218,6 +228,7 @@ def get_detailed_style_matches(
         style_id=style_id,
         declared_style_id=declared_style_id,
         character_signals=character_signals,
+        beverage_type=beverage_type,
         limit=limit,
     )
 
@@ -333,6 +344,9 @@ def get_beer_styles(
     is_custom: Optional[bool] = Query(
         None, description="Filter by custom/standard styles"
     ),
+    beverage_type: Optional[schemas.BeverageTypeName] = Query(
+        None, description="Only styles of this beverage type (beer, cider)"
+    ),
     limit: int = Query(100, ge=1, le=1000,
                        description="Maximum number of results"),
     offset: int = Query(0, ge=0, description="Number of results to skip"),
@@ -344,6 +358,7 @@ def get_beer_styles(
         guideline_source_id=guideline_source_id,
         category_id=category_id,
         is_custom=is_custom,
+        beverage_type=beverage_type,
         limit=limit,
         offset=offset,
     )

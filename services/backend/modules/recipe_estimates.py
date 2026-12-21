@@ -36,6 +36,12 @@ The efficiency is the recipe's own, else the brewhouse efficiency of its
 equipment profile, else :data:`TYPICAL_EFFICIENCY_PCT` (75 %), so a recipe
 built from scratch gets a figure; the page says which applies.
 
+Cider
+-----
+A cider recipe (``beverage_type``) has no grain bill and no efficiency: its
+three figures are the must's (``modules.must``), with the same rule about the
+recipe's own ``og`` and ``fg``. Beer is everything above, unchanged.
+
 What is never touched
 ---------------------
 ``og``, ``fg`` and ``abv`` are the brewer's own figures, typed or imported; this
@@ -52,6 +58,7 @@ from typing import Any, Iterable, Optional
 
 from modules.brew_losses import estimated_og, fermentables_from_rows
 from modules.brewing_calculations import calculate_abv
+from modules.must import estimate_must, must_abv, must_rows
 
 #: The estimate columns: a request that writes one itself is not re-estimated over.
 ESTIMATE_COLUMNS = ("est_og", "est_fg", "est_abv")
@@ -153,6 +160,8 @@ def estimate_recipe(recipe: Any) -> RecipeEstimates:
     ``fermentables``, ``yeasts``, ``batch_size``, ``efficiency``, ``og``,
     ``fg`` and optionally ``equipment``.
     """
+    if getattr(recipe, "beverage_type", None) == "cider":
+        return _estimate_cider(recipe)
     efficiency = recipe_efficiency(recipe)
     if efficiency is None:
         efficiency = TYPICAL_EFFICIENCY_PCT
@@ -177,6 +186,20 @@ def estimate_recipe(recipe: Any) -> RecipeEstimates:
         efficiency_pct=efficiency,
         attenuation_pct=attenuation if attenuation is not None else TYPICAL_ATTENUATION_PCT,
     )
+
+
+def _estimate_cider(recipe: Any) -> RecipeEstimates:
+    """A cider's figures: the must's gravity, fermented out (``modules.must``).
+
+    No efficiency and no attenuation: neither enters it.
+    """
+    must = estimate_must(must_rows(getattr(recipe, "fermentables", None)))
+    og = round(must.og, 4) if must.og is not None else None
+    fg = round(must.fg, 4) if must.fg is not None else None
+    shown_og = _gravity(getattr(recipe, "og", None)) or og
+    shown_fg = _gravity(getattr(recipe, "fg", None)) or fg
+    abv = must_abv(shown_og, shown_fg)
+    return RecipeEstimates(og=og, fg=fg, abv=round(abv, 2) if abv is not None else None)
 
 
 def ibu_gravity(recipe: Any) -> Optional[float]:

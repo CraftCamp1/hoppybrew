@@ -41,7 +41,8 @@ from typing import Any, Dict, List
 # ---------------------------------------------------------------------------
 # ``type`` follows the BeerXML / Brewfather words the app already reads
 # (``modules.brew_losses.KETTLE_TYPES``): Grain, Adjunct, Sugar, Extract,
-# Dry Extract. ``max_in_batch_percent`` is a usual upper limit in the grist.
+# Dry Extract; and Juice, for cider. ``max_in_batch_percent`` is a usual upper
+# limit in the grist.
 
 FERMENTABLES: List[Dict[str, Any]] = [
     # Base malts
@@ -299,6 +300,96 @@ FERMENTABLES: List[Dict[str, Any]] = [
         "description": "Concentrated pale wort syrup (about 80 % solids).",
         "usage_notes": "Extract brewing. Add late in the boil to keep the colour light.",
     },
+    # Cider: juice, and what goes into a must with it (docs/beverage-types.md).
+    # A juice is measured in litres and ``potential`` is its own specific
+    # gravity, so it is stated here rather than derived from a yield. A
+    # sweetener the yeast does not ferment has no yield here when its effect
+    # on a hydrometer is not a figure worth stating: it changes no ABV.
+    {
+        "name": "Apple juice (shop-bought, clear)",
+        "type": "Juice",
+        "category": "juice",
+        "ebc": (0, 0),
+        "potential": 1.047,
+        "description": "Clear, pasteurised apple juice, about 11.5 Brix. Not from concentrate "
+                       "where there is a choice.",
+        "usage_notes": "Check the label: potassium sorbate (E202) or sodium benzoate (E211) "
+                       "can keep it from fermenting. Vitamin C (E300) is fine. Measure the "
+                       "gravity; juices run from about 1.040 to 1.055.",
+    },
+    {
+        "name": "Apple juice (fresh pressed)",
+        "type": "Juice",
+        "category": "juice",
+        "ebc": (0, 0),
+        "potential": 1.050,
+        "description": "Unpasteurised juice straight from the press, with its own wild yeast.",
+        "usage_notes": "Sulphite it and wait a day before pitching, or let it ferment wild. "
+                       "Measure the gravity; it depends on the apples and the year.",
+    },
+    {
+        "name": "Pear juice",
+        "type": "Juice",
+        "category": "juice",
+        "ebc": (0, 0),
+        "potential": 1.048,
+        "description": "For perry, or blended into a cider. Pears hold sorbitol, which yeast "
+                       "does not ferment, so it finishes a little sweeter than apple.",
+        "usage_notes": "Check the label for preservatives, as for apple juice.",
+    },
+    {
+        "name": "Apple juice concentrate (70 Brix)",
+        "type": "Sugar",
+        "category": "juice concentrate",
+        "ebc": (0, 0),
+        "yield_percent": 70,
+        "recommend_mash": False,
+        "description": "Apple juice boiled down to a syrup. Raises the gravity and the apple "
+                       "flavour together.",
+        "usage_notes": "Weighed, like a sugar: a litre is about 1.35 kg. The sugar content is "
+                       "its Brix.",
+    },
+    {
+        "name": "Honey",
+        "type": "Sugar",
+        "category": "sugar",
+        "ebc": (5, 20),
+        "yield_percent": 76,
+        "recommend_mash": False,
+        "description": "About four fifths sugar, nearly all of it fermentable. With apple "
+                       "juice it makes a cyser.",
+        "usage_notes": "Stir into a little warm juice first. It ferments out and leaves "
+                       "aroma, not sweetness.",
+    },
+    {
+        "name": "Erythritol",
+        "type": "Sugar",
+        "category": "sweetener",
+        "ebc": (0, 0),
+        "recommend_mash": False,
+        "description": "Sugar alcohol, about two thirds as sweet as sugar. Yeast does not "
+                       "ferment it, so it sweetens a cider that is bottle conditioned.",
+        "usage_notes": "Mark it as not fermentable. Add at packaging, to taste.",
+    },
+    {
+        "name": "Xylitol",
+        "type": "Sugar",
+        "category": "sweetener",
+        "ebc": (0, 0),
+        "recommend_mash": False,
+        "description": "Sugar alcohol, about as sweet as sugar. Yeast does not ferment it.",
+        "usage_notes": "Mark it as not fermentable. Add at packaging, to taste. Toxic to dogs.",
+    },
+    {
+        "name": "Stevia",
+        "type": "Sugar",
+        "category": "sweetener",
+        "ebc": (0, 0),
+        "recommend_mash": False,
+        "description": "Very sweet plant extract used by the gram. Yeast does not ferment it.",
+        "usage_notes": "Mark it as not fermentable. Dose a glass first: too much tastes of "
+                       "liquorice.",
+    },
 ]
 
 # ---------------------------------------------------------------------------
@@ -526,6 +617,43 @@ MISCS: List[Dict[str, Any]] = [
      "use_for": "Removes chlorine and chloramine from tap water",
      "description": "Potassium or sodium metabisulfite tablet.",
      "usage_notes": "One crushed tablet treats about 75 L of water; stir and wait a few minutes."},
+    # Cider additives (docs/beverage-types.md). ``type`` and ``use`` are the
+    # words the cider recipe editor offers (lib/beverageTypes.ts).
+    {"name": "Campden (potassium metabisulphite, E224)", "type": "Stabiliser", "use": "Must",
+     "amount": (2, "g"), "per_litre": 0.1,
+     "use_for": "Sulphite: knocks back wild yeast and bacteria in the must, and guards "
+                "against oxidation",
+     "description": "Potassium metabisulphite, as powder or Campden tablets (about 0.44 g each).",
+     "usage_notes": "About 1 tablet per 4.5 L of juice, or 1 g of powder per 10 L. Stir in, "
+                    "cover loosely and wait 24 hours before pitching the yeast."},
+    {"name": "Potassium sorbate (E202)", "type": "Stabiliser", "use": "Stabilise",
+     "amount": (4, "g"), "per_litre": 0.2,
+     "use_for": "Keeps the remaining yeast from multiplying, so a sweetened cider stays sweet",
+     "description": "Stabiliser. It stops yeast from breeding; it does not kill it.",
+     "usage_notes": "After fermentation has finished and the cider has cleared, together with "
+                    "sulphite. Wait 24 hours before sweetening. Sulphite alone is not enough."},
+    {"name": "Pectic enzyme", "type": "Enzyme", "use": "Must",
+     "amount": (2, "g"), "per_litre": 0.1,
+     "use_for": "Breaks down pectin: a clearer cider and more juice from pulp",
+     "description": "Pectinase, as powder or liquid.",
+     "usage_notes": "Into the must before the yeast; follow the dose on the packet. Sulphite "
+                    "slows it, so add it 12 hours after the Campden."},
+    {"name": "Yeast nutrient (for juice)", "type": "Nutrient", "use": "Must",
+     "amount": (5, "g"), "per_litre": 0.25,
+     "use_for": "Nitrogen for the yeast: juice has little, and a starved ferment smells of "
+                "sulphur",
+     "description": "Generic nutrient blend (diammonium phosphate with yeast hulls and vitamins).",
+     "usage_notes": "Into the must at pitching, or half then and half a few days in."},
+    {"name": "Acid blend", "type": "Acid", "use": "Must",
+     "amount": (10, "g"), "per_litre": 0.5,
+     "use_for": "Sharpness: lifts a flat, low-acid juice",
+     "description": "Malic, citric and tartaric acid, mixed. Malic acid alone is the apple's own.",
+     "usage_notes": "To taste, a little at a time; it cannot be taken out again."},
+    {"name": "Wine tannin", "type": "Tannin", "use": "Must",
+     "amount": (2, "g"), "per_litre": 0.1,
+     "use_for": "Bite and body: what dessert-apple juice lacks next to cider apples",
+     "description": "Grape or oak tannin powder.",
+     "usage_notes": "Dissolve in a little warm water first. To taste, 1 to 4 g in 20 L."},
 ]
 
 __all__ = ["FERMENTABLES", "HOPS", "YEASTS", "MISCS"]

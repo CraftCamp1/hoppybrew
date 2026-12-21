@@ -17,6 +17,7 @@ import { ebcToSrm, lovibondToSrm, storedColourIn, STORED_MALT_COLOUR_UNIT } from
 import type { ColorUnit } from '@/composables/userPreferences/options'
 import type { RecipeIngredientKind } from '@/composables/useRecipes'
 import { pickWriteFields, type WriteSchemaName } from '@/composables/writePayload'
+import { JUICE_TYPE, brixToSg, isNonFermentableSweetener } from '@/lib/must'
 
 export type IngredientKind = RecipeIngredientKind
 
@@ -65,6 +66,27 @@ export const YEAST_UNITS = ['pkg', 'g']
 export const MISC_TYPES = ['Spice', 'Fining', 'Water Agent', 'Herb', 'Flavor', 'Other']
 export const MISC_USES = ['Boil', 'Mash', 'Primary', 'Secondary', 'Bottling']
 export const MISC_UNITS = ['g', 'ml', 'items']
+/** How a juice's gravity is typed: as specific gravity or in degrees Brix. */
+export const GRAVITY_UNITS = ['SG', 'Brix'] as const
+
+/**
+ * What the recipe's beverage type changes in the editor
+ * (`ingredients` in `lib/beverageTypes.ts`). Left out, the editor is the
+ * beer editor it always was.
+ */
+export interface IngredientEditorOptions {
+  /**
+   * The fermentables are a must (`lib/must.ts`): a juice in litres with its
+   * gravity and its two flags, anything else by weight with its sugar
+   * content and "yeast does not ferment it".
+   */
+  must?: boolean
+  /** The types the selects offer, where they differ from the lists above. */
+  fermentableTypes?: readonly string[]
+  miscTypes?: readonly string[]
+  miscUses?: readonly string[]
+  yeastTypes?: readonly string[]
+}
 
 /** `options`, plus `current` when it is set and not one of them. */
 export function withCurrent(options: readonly string[], current: string): string[] {
@@ -96,12 +118,28 @@ export interface IngredientForm {
   form: string
   time: Box
   attenuation: Box
+  /**
+   * A fermentable of a must (`IngredientEditorOptions.must`). False on every
+   * other form, which then writes none of the fields below.
+   */
+  must: boolean
+  /** Juice: what `potential` was typed in (`GRAVITY_UNITS`). */
+  gravityUnit: string
+  /** Juice: heat treated. */
+  pasteurised: boolean
+  /** Juice: the label lists a preservative. */
+  hasPreservatives: boolean
+  /** A sweetener the yeast leaves alone. */
+  notFermentable: boolean
 }
 
 /** A stored ingredient row as the recipe endpoint returns it. */
 export type IngredientRow = Record<string, unknown> & { id?: number; name?: string }
 
-export function emptyIngredientForm(kind: IngredientKind): IngredientForm {
+export function emptyIngredientForm(
+  kind: IngredientKind,
+  options: IngredientEditorOptions = {}
+): IngredientForm {
   const form: IngredientForm = {
     name: '',
     amount: '',
@@ -115,13 +153,27 @@ export function emptyIngredientForm(kind: IngredientKind): IngredientForm {
     form: '',
     time: '',
     attenuation: '',
+    must: false,
+    gravityUnit: 'SG',
+    pasteurised: false,
+    hasPreservatives: false,
+    notFermentable: false,
   }
   if (kind === 'fermentable') form.type = 'Grain'
   if (kind === 'hop') Object.assign(form, { use: 'Boil', form: 'Pellet' })
   if (kind === 'yeast') Object.assign(form, { type: 'Ale', form: 'Dry', unit: 'pkg', amount: '1' })
   if (kind === 'misc') Object.assign(form, { type: 'Other', use: 'Boil', unit: 'g' })
+  // The first of the beverage's own choices, where it has its own.
+  if (kind === 'fermentable' && options.must) {
+    Object.assign(form, { must: true, type: options.fermentableTypes?.[0] ?? JUICE_TYPE })
+  }
+  if (kind === 'yeast' && options.yeastTypes?.length) form.type = options.yeastTypes[0]
+  if (kind === 'misc' && options.miscUses?.length) form.use = options.miscUses[0]
   return form
 }
+
+/** Whether a must fermentable of this type is measured in litres. */
+export const isJuiceType = (type: string): boolean => type === JUICE_TYPE
 
 const text = (value: unknown): string =>
   value === null || value === undefined ? '' : String(value)
@@ -164,9 +216,10 @@ export function amountUnitOf(kind: 'yeast' | 'misc', row: IngredientRow): string
 export function ingredientFormFrom(
   kind: IngredientKind,
   row: IngredientRow,
-  colourUnit: ColorUnit
+  colourUnit: ColorUnit,
+  options: IngredientEditorOptions = {}
 ): IngredientForm {
-  const form = emptyIngredientForm(kind)
+  const form = emptyIngredientForm(kind, options)
   form.name = text(row.name)
   form.amount = numberText(row.amount, 3)
   form.type = text(row.type)
@@ -174,6 +227,9 @@ export function ingredientFormFrom(
     form.colour = colourForForm(row.color, colourUnit)
     form.yield = numberText(row.yield_, 1)
     form.potential = text(row.potential)
+    form.pasteurised = row.pasteurised === true
+    form.hasPreservatives = row.has_preservatives === true
+    form.notFermentable = row.not_fermentable === true
   }
   if (kind === 'hop') {
     form.alpha = numberText(row.alpha, 2)
@@ -261,6 +317,7 @@ export function ingredientPayload(
     // No `display_amount` here: the fermentable write schema does not declare
     // one (a 422), and the recipe endpoint does not return the column either,
     // so the block always prints the number.
+    if (form.must) Object.assign(body, mustFields(form))
   }
 
   if (kind === 'hop') {
@@ -299,6 +356,51 @@ export function ingredientPayload(
   }
 
   return body
+}
+
+/**
+ * What a must fermentable writes besides its name, amount and type
+ * (`lib/must.ts`, `modules/must.py`).
+ *
+ * A juice is litres and its gravity, typed as SG or as Brix, with its two
+ * flags. Anything else is kilograms and its sugar content (`yield_`); the
+ * `potential` is cleared with it, because the server reads a potential
+ * before a yield and a library entry brings both. What does not apply to the
+ * row's type is written as null, so a row changed from sugar to juice does
+ * not keep "not fermentable".
+ *
+ * A sugar content left blank is plain sugar, 100, as the box's placeholder
+ * says: without a strength the server has no estimate for the whole recipe.
+ * Not for a sweetener the yeast leaves alone, whose strength may be unknown
+ * (a few grams of stevia), nor for a row that already has a potential.
+ */
+export const PLAIN_SUGAR_PERCENT = 100
+
+function mustFields(form: IngredientForm): Record<string, unknown> {
+  if (isJuiceType(form.type)) {
+    const gravity = numberOrNull(form.potential)
+    return {
+      amount_is_weight: false,
+      potential: typeof gravity === 'number' && form.gravityUnit === 'Brix' ? brixToSg(gravity) : gravity,
+      yield_: null,
+      color: null,
+      pasteurised: form.pasteurised,
+      has_preservatives: form.hasPreservatives,
+      not_fermentable: null,
+    }
+  }
+  const potential = numberOrNull(form.potential)
+  let sugar = numberOrNull(form.yield)
+  if (sugar === null && potential === null && !form.notFermentable) sugar = PLAIN_SUGAR_PERCENT
+  return {
+    amount_is_weight: true,
+    yield_: sugar,
+    potential: sugar === null ? potential : null,
+    color: null,
+    pasteurised: null,
+    has_preservatives: null,
+    not_fermentable: form.notFermentable,
+  }
 }
 
 /** What the form must have before anything is sent. */
@@ -394,6 +496,12 @@ export function prefillFromLibrary(
     if (srm !== null) next.colour = colourForForm(srm, colourUnit)
     if (present(entry.yield_percent)) next.yield = numberText(entry.yield_percent, 1)
     if (present(entry.potential)) next.potential = String(entry.potential)
+    if (form.must) {
+      // The library's potential is a specific gravity; a sweetener the yeast
+      // leaves alone is known by its name (the library has no column for it).
+      next.gravityUnit = 'SG'
+      next.notFermentable = !isJuiceType(next.type) && isNonFermentableSweetener(entry.name)
+    }
   }
   if (kind === 'hop') {
     const alpha = typical(entry.alpha_acid_typical, entry.alpha_acid_min, entry.alpha_acid_max)

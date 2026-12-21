@@ -14,6 +14,40 @@
       </div>
       <div v-if="!isLoading">
         <form @submit.prevent="saveRecipe">
+          <!--
+            What is being made comes first: it decides which boxes the form
+            has (a cider has no brewing method, no boil and no efficiency) and
+            it cannot be changed once the recipe exists. Beer is preselected,
+            so a brewer who only makes beer fills the form in as before.
+          -->
+          <fieldset
+            v-if="beverageChoices.length > 1"
+            class="mb-4 border-2 p-4"
+            data-testid="beverage-type-choice"
+          >
+            <legend class="px-1 text-sm font-medium">What are you making?</legend>
+            <!-- Buttons rather than radio inputs: each is a 44px target. -->
+            <div class="flex flex-wrap gap-3" role="radiogroup" aria-label="What are you making?">
+              <button
+                v-for="choice in beverageChoices"
+                :key="choice.key"
+                type="button"
+                role="radio"
+                :aria-checked="beverageType === choice.key"
+                class="flex min-h-11 items-center gap-2 rounded-lg border-2 px-4 text-base"
+                :class="beverageType === choice.key ? 'border-primary bg-primary/10 font-medium' : 'border-gray-300'"
+                :data-testid="`beverage-type-${choice.key}`"
+                @click="beverageType = choice.key"
+              >
+                <Icon :name="choice.icon" class="h-5 w-5" aria-hidden="true" />
+                {{ choice.label }}
+              </button>
+            </div>
+            <p class="mt-2 text-sm text-muted-foreground">
+              It cannot be changed after the recipe is saved.
+            </p>
+          </fieldset>
+
           <!-- One column on a phone, three from md up (#371, epic #180) -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="border-2 p-4 space-y-3">
@@ -34,7 +68,7 @@
                 filter (RECIPE_DETAIL_TYPES). It was a free-text box, so a
                 typed "all-grain" never matched the list's filter.
               -->
-              <div>
+              <div v-if="beverage.hasMethod">
                 <label for="type" :class="LABEL_CLASS">Recipe Type</label>
                 <select
                   id="type"
@@ -61,6 +95,7 @@
                 <RecipeStylePicker
                   id="style_id"
                   v-model="styleId"
+                  :beverage-type="beverageType"
                   :select-class="INPUT_CLASS"
                 />
               </div>
@@ -68,7 +103,7 @@
 
             <div class="border-2 p-4 space-y-3">
               <!-- Each number box shows its unit inside it. -->
-              <div v-for="box in SIZE_BOXES" :key="box.id">
+              <div v-for="box in sizeBoxes" :key="box.id">
                 <label :for="box.id" :class="LABEL_CLASS">{{ box.label }}</label>
                 <div class="relative">
                   <input
@@ -149,8 +184,7 @@
             has the real editor, with amounts, units and the library.
           -->
           <p class="mt-4 text-sm text-muted-foreground" data-testid="new-recipe-ingredients-note">
-            You add the fermentables, hops, yeast and other ingredients on the
-            recipe's page after saving it.
+            {{ ingredientsNote }}
           </p>
 
           <div class="grid grid-cols-1 gap-4 mt-4">
@@ -196,11 +230,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useApi } from '@/composables/useApi'
 import RecipeStylePicker from '@/components/recipe/StylePicker.vue'
 import { RECIPE_DETAIL_TYPES } from '@/composables/recipeDetail'
+import {
+  DEFAULT_BEVERAGE_TYPE,
+  beverageHasFigure,
+  beverageTypeDefinition,
+  creatableBeverageTypes,
+  type BeverageType,
+} from '@/lib/beverageTypes'
 
 // useApi goes through fetch, which plugins/auth.client.ts wraps to attach the
 // bearer token. This page used axios (XHR) and so saved nothing while signed
@@ -249,6 +290,26 @@ const SIZE_BOXES: Array<{
   { id: 'boil_time', label: 'Boil Time', unit: 'min', unitName: 'minutes', step: '1', required: true },
   { id: 'efficiency', label: 'Efficiency', unit: '%', unitName: 'percent', step: '1', required: false },
 ]
+
+// What is being made (lib/beverageTypes.ts). The choices are the types the
+// app can create a recipe for; beer, the default, is preselected.
+const beverageChoices = creatableBeverageTypes()
+const beverageType = ref<BeverageType>(DEFAULT_BEVERAGE_TYPE)
+const beverage = computed(() => beverageTypeDefinition(beverageType.value))
+
+// The boxes that only a brewed drink has: a must is not boiled, and no
+// efficiency enters its gravity (the juice's own gravity does).
+const BREWED_ONLY_BOXES: readonly NumberBoxKey[] = ['boil_size', 'boil_time', 'efficiency']
+const isBrewed = computed(() => beverageHasFigure(beverageType.value, 'efficiency'))
+const sizeBoxes = computed(() =>
+  isBrewed.value ? SIZE_BOXES : SIZE_BOXES.filter((box) => !BREWED_ONLY_BOXES.includes(box.id))
+)
+
+const ingredientsNote = computed(() =>
+  beverage.value.ingredients.must
+    ? "You add the juice, sugars, additives and yeast on the recipe's page after saving it."
+    : "You add the fermentables, hops, yeast and other ingredients on the recipe's page after saving it."
+)
 
 // The optional target gravities; blank means "estimate it".
 const GRAVITY_BOXES: Array<{ id: NumberBoxKey; label: string }> = [
@@ -325,6 +386,10 @@ function enteredFields(): Record<string, unknown> {
 
   for (const [key, value] of Object.entries(recipe.value)) {
     if (typeof value === 'string' && value.trim() === '') continue
+    // A box the chosen drink does not have is not sent, whatever was typed in
+    // it before the choice was changed.
+    if (key === 'type' && !beverage.value.hasMethod) continue
+    if (!isBrewed.value && (BREWED_ONLY_BOXES as readonly string[]).includes(key)) continue
 
     if ((NUMERIC_FIELDS as readonly string[]).includes(key)) {
       const parsed = (INTEGER_FIELDS as readonly string[]).includes(key)
@@ -354,9 +419,9 @@ async function saveRecipe() {
   // Basic client-side validation for Playwright expectations
   if (
     !recipe.value.name ||
-    !recipe.value.type ||
+    (beverage.value.hasMethod && !recipe.value.type) ||
     !recipe.value.batch_size ||
-    !recipe.value.boil_time
+    (isBrewed.value && !recipe.value.boil_time)
   ) {
     validationError.value = 'Required fields are missing or invalid'
     return
@@ -370,6 +435,11 @@ async function saveRecipe() {
   const payload = enteredFields()
   if (styleId.value) {
     payload.style_id = Number(styleId.value)
+  }
+  // What it makes, when that is not the default: the server stores beer for a
+  // recipe that does not say, so a beer recipe is posted exactly as before.
+  if (beverageType.value !== DEFAULT_BEVERAGE_TYPE) {
+    payload.beverage_type = beverageType.value
   }
   // A recipe being created really is its first version. That is a known fact
   // rather than an unfilled box, so it is stated -- unlike the `version: 0`

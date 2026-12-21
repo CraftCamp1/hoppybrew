@@ -6,7 +6,7 @@
           <Icon name="lucide:flask-conical" class="w-5 h-5 text-teal-600 dark:text-teal-400" />
         </div>
         <div>
-          <h3 class="text-lg font-semibold text-card-foreground">Miscellaneous</h3>
+          <h3 class="text-lg font-semibold text-card-foreground">{{ title }}</h3>
           <span class="text-sm text-muted-foreground">
             {{ miscs.length }} item{{ miscs.length !== 1 ? 's' : '' }}
           </span>
@@ -31,7 +31,7 @@
           v-if="editable" variant="outline" size="sm" class="min-h-10"
           data-testid="ingredient-add-misc" @click="emit('add')">
           <Icon name="lucide:plus" class="w-4 h-4 mr-1" />
-          Add misc
+          {{ addLabel }}
         </Button>
       </div>
     </div>
@@ -151,12 +151,17 @@ interface Props {
   hasStock?: boolean
   /** Add, edit and remove controls: a writer editing the recipe. */
   editable?: boolean
+  /** The block's heading and its add button; a cider calls these additives. */
+  title?: string
+  addLabel?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   showLinkingControls: false,
   editable: false,
   hasStock: true,
+  title: 'Miscellaneous',
+  addLabel: 'Add misc',
   linkedItems: () => new Map()
 })
 

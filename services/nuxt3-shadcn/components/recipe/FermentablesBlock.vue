@@ -3,10 +3,10 @@
     <div class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-          <Icon name="lucide:wheat" class="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          <Icon :name="must ? 'mdi:food-apple' : 'lucide:wheat'" class="w-5 h-5 text-amber-600 dark:text-amber-400" />
         </div>
         <div>
-          <h3 class="text-lg font-semibold text-card-foreground">Fermentables</h3>
+          <h3 class="text-lg font-semibold text-card-foreground">{{ title }}</h3>
           <span class="text-sm text-muted-foreground">
             {{ fermentables.length }} item{{ fermentables.length !== 1 ? 's' : '' }}
           </span>
@@ -31,14 +31,14 @@
           v-if="editable" variant="outline" size="sm" class="min-h-10"
           data-testid="ingredient-add-fermentable" @click="emit('add')">
           <Icon name="lucide:plus" class="w-4 h-4 mr-1" />
-          Add fermentable
+          {{ must ? 'Add juice or sugar' : 'Add fermentable' }}
         </Button>
       </div>
     </div>
 
     <div class="space-y-2">
       <p v-if="!fermentables.length" class="text-sm text-muted-foreground py-2">
-        No fermentables yet.
+        {{ must ? 'No juice or sugar yet.' : 'No fermentables yet.' }}
       </p>
       <div
         v-for="(fermentable, index) in fermentables" :key="fermentable.id || index"
@@ -48,7 +48,7 @@
             : 'border-border bg-muted/30 hover:bg-muted/50'
         ]">
         <!-- Color indicator -->
-        <div class="w-2 rounded-l-lg flex-shrink-0" :style="{ backgroundColor: getEbcColor(maltEbc(fermentable.color)) }" />
+        <div class="w-2 rounded-l-lg flex-shrink-0" :style="{ backgroundColor: getEbcColor(must ? null : maltEbc(fermentable.color)) }" />
 
         <div class="flex-1 p-3 flex items-center gap-3">
           <!-- Main info -->
@@ -60,6 +60,19 @@
               <Badge v-if="fermentable.type" variant="secondary" class="text-xs">
                 {{ fermentable.type }}
               </Badge>
+              <!-- A must (cider): what the juice's label says, and a
+                   sweetener the yeast leaves alone. -->
+              <template v-if="must">
+                <Badge v-if="fermentable.pasteurised" variant="outline" class="text-xs">pasteurised</Badge>
+                <Badge
+                  v-if="fermentable.has_preservatives" variant="outline"
+                  class="text-xs border-amber-400 text-amber-700 dark:text-amber-300"
+                  :title="PRESERVATIVE_WARNING" :data-testid="`preservatives-${fermentable.id}`">
+                  <Icon name="lucide:alert-triangle" class="w-3 h-3 mr-1" />
+                  preservatives
+                </Badge>
+                <Badge v-if="fermentable.not_fermentable" variant="outline" class="text-xs">not fermented</Badge>
+              </template>
             </div>
 
             <!-- Linked inventory item info -->
@@ -84,11 +97,14 @@
                 <Icon name="lucide:map-pin" class="w-3 h-3" />
                 {{ fermentable.origin }}
               </span>
+              <span v-if="must && isLitres(fermentable) && fermentable.potential" class="flex items-center gap-1">
+                SG {{ fermentable.potential.toFixed(3) }}
+              </span>
               <span v-if="fermentable.yield_" class="flex items-center gap-1">
                 <Icon name="lucide:percent" class="w-3 h-3" />
-                {{ fermentable.yield_ }}% yield
+                {{ fermentable.yield_ }}% {{ must ? 'sugar' : 'yield' }}
               </span>
-              <span v-if="fermentable.color" class="flex items-center gap-1">
+              <span v-if="!must && fermentable.color" class="flex items-center gap-1">
                 <Icon name="lucide:palette" class="w-3 h-3" />
                 {{ Math.round(storedColourIn(fermentable.color, colourUnit) ?? 0) }} {{ colourUnitLabel(colourUnit) }}
               </span>
@@ -98,7 +114,7 @@
           <!-- Amount -->
           <div class="text-right flex-shrink-0">
             <div class="font-semibold text-card-foreground">
-              {{ formatAmount(fermentable.amount, fermentable.display_amount) }}
+              {{ must ? mustAmount(fermentable) : formatAmount(fermentable.amount, fermentable.display_amount) }}
             </div>
             <div v-if="fermentable.percentage" class="text-sm text-muted-foreground">
               {{ fermentable.percentage.toFixed(1) }}%
@@ -122,7 +138,13 @@
 
     <!-- Summary -->
     <div class="mt-4 pt-4 border-t border-border">
-      <div class="flex justify-between text-sm">
+      <div v-if="must" class="flex justify-between text-sm" data-testid="must-totals">
+        <span class="text-muted-foreground">Total:</span>
+        <span class="font-medium text-card-foreground">
+          {{ totals.litres.toFixed(1) }} L juice<template v-if="totals.kg > 0">, {{ totals.kg.toFixed(2) }} kg weighed</template>
+        </span>
+      </div>
+      <div v-else class="flex justify-between text-sm">
         <span class="text-muted-foreground">Total Fermentables:</span>
         <span class="font-medium text-card-foreground">{{ totalAmount.toFixed(2) }} kg</span>
       </div>
@@ -143,9 +165,17 @@ import type { LinkedStockItem } from '~/types/inventory'
 // brewer's EBC/SRM setting.
 import { storedColourIn, storedColourToEbc as maltEbc } from '@/lib/colour'
 import { colourUnitLabel, useColourUnit } from '@/composables/useColourUnit'
+import { PRESERVATIVE_WARNING, isLitres, mustAmount, mustTotals } from '@/lib/must'
 
 interface Props {
   fermentables: Fermentable[]
+  /**
+   * The rows are a must (a cider recipe): juice in litres with its gravity,
+   * the rest by weight, and no malt colour (`lib/must.ts`).
+   */
+  must?: boolean
+  /** The block's heading; "Fermentables" unless the page says otherwise. */
+  title?: string
   showLinkingControls?: boolean
   linkedItems?: Map<number, LinkedStockItem>
   /** Is there any stock item to link to? Without one, no "unlinked" count. */
@@ -158,10 +188,13 @@ const props = withDefaults(defineProps<Props>(), {
   showLinkingControls: false,
   editable: false,
   hasStock: true,
+  must: false,
+  title: 'Fermentables',
   linkedItems: () => new Map()
 })
 
 const colourUnit = useColourUnit()
+const totals = computed(() => mustTotals(props.fermentables))
 
 const emit = defineEmits<{
   (e: 'link', fermentableId: number, stockItemId: number): void

@@ -24,7 +24,9 @@ import RecipeIngredientDialog from '@/components/recipe/RecipeIngredientDialog.v
 import { recipeDetailStyleId, recipeDetailStyleName } from '@/composables/recipeDetail'
 import { useRecipeDetail } from '@/composables/useRecipeDetail'
 import { useRecipeIngredientEditor } from '@/composables/useRecipeIngredientEditor'
+import { beverageTypeDefinition } from '@/lib/beverageTypes'
 import { storedColourToEbc } from '@/lib/colour'
+import { PRESERVATIVE_WARNING, juicesWithPreservatives } from '@/lib/must'
 
 const {
   recipe,
@@ -87,6 +89,15 @@ const hasIngredients = computed(() => {
   const r = recipe.value
   return !!(r?.fermentables?.length || r?.hops?.length || r?.yeasts?.length || r?.miscs?.length)
 })
+// What the recipe makes decides which blocks and figures it has
+// (lib/beverageTypes.ts): a cider has a must instead of a grain bill, no
+// hops, no IBU and no colour, and cannot be brewed from the app yet.
+const beverage = computed(() => beverageTypeDefinition(recipe.value?.beverage_type))
+const isMust = computed(() => beverage.value.ingredients.must)
+const brewBlockedHint = computed(() => (beverage.value.brewable ? '' : beverage.value.brewHint))
+const preservativeJuices = computed(() =>
+  isMust.value ? juicesWithPreservatives(recipe.value?.fermentables) : []
+)
 const {
   ingredientDialogOpen,
   ingredientKind,
@@ -95,6 +106,7 @@ const {
   ingredientError,
   ingredientSaving,
   ingredientLibrary,
+  ingredientOptions,
   colourUnit,
   openAddIngredient,
   openEditIngredient,
@@ -105,6 +117,7 @@ const {
   recipeId: () => recipe.value?.id,
   reload: loadRecipe,
   confirm: async (request) => (await confirmDialog.value?.ask(request)) ?? false,
+  beverageType: () => recipe.value?.beverage_type,
 })
 
 // Set page title
@@ -135,6 +148,7 @@ useHead({
         :is-edit-mode="isEditMode"
         :is-snapshot="isSnapshot"
         :can-write="canWrite"
+        :brew-blocked-hint="brewBlockedHint"
         @toggle-mode="toggleMode"
         @save="saveRecipeChanges"
         @start-batch="startBatchFromRecipe"
@@ -201,13 +215,23 @@ useHead({
       <!-- Vital Statistics -->
       <RecipeDetailVitalsCard :recipe="recipe" />
 
-      <!-- Style Matching Card -->
+      <!-- A juice with a preservative: said at the top, where the figures are -->
+      <Alert v-if="preservativeJuices.length" data-testid="recipe-preservative-warning" class="border-amber-300 dark:border-amber-700">
+        <Icon name="lucide:alert-triangle" class="w-4 h-4" />
+        <AlertTitle>{{ preservativeJuices.map((juice) => juice.name || 'A juice').join(', ') }}</AlertTitle>
+        <AlertDescription>{{ PRESERVATIVE_WARNING }}</AlertDescription>
+      </Alert>
+
+      <!-- Style Matching Card. A cider is matched against cider styles, on
+           its gravities and strength: it has no IBU and no colour. -->
       <StyleMatchCard
         :recipe-og="recipe.og || recipe.est_og" :recipe-fg="recipe.fg || recipe.est_fg"
-        :recipe-abv="recipe.abv || recipe.est_abv" :recipe-ibu="recipe.ibu"
-        :recipe-ebc="storedColourToEbc(recipe.est_color || recipe.color)" :current-style-name="recipeDetailStyleName(recipe.style)"
+        :recipe-abv="recipe.abv || recipe.est_abv" :recipe-ibu="isMust ? undefined : recipe.ibu"
+        :recipe-ebc="isMust ? undefined : storedColourToEbc(recipe.est_color || recipe.color)"
+        :current-style-name="recipeDetailStyleName(recipe.style)"
         :current-style-id="recipeDetailStyleId(recipe)"
-        :character-signals="recipeCharacter" :can-write="canWrite" />
+        :beverage-type="beverage.key"
+        :character-signals="isMust ? [] : recipeCharacter" :can-write="canWrite" />
 
       <!-- Recipe Overview Block -->
       <RecipeBlock v-if="recipe" :recipe="recipe" />
@@ -231,7 +255,12 @@ useHead({
           Add ingredients
         </Button>
       </div>
-      <p v-if="ingredientsEditable" class="text-sm text-muted-foreground" data-testid="ingredients-edit-note">
+      <p v-if="ingredientsEditable && isMust" class="text-sm text-muted-foreground" data-testid="ingredients-edit-note">
+        Ingredient changes are saved as you make them; the estimated OG, FG and ABV are worked out again from the
+        juice and the sugars. The FG assumes they ferment out completely; type an FG above to plan a cider that
+        stops sweet.
+      </p>
+      <p v-else-if="ingredientsEditable" class="text-sm text-muted-foreground" data-testid="ingredients-edit-note">
         Ingredient changes are saved as you make them; the estimated OG, FG and ABV, the IBU and the colour are
         worked out again from them.
         <template v-if="!recipe.efficiency && !recipe.equipment?.brewhouse_efficiency">
@@ -246,14 +275,14 @@ useHead({
         <FermentablesBlock
           v-if="recipe.fermentables?.length || ingredientsEditable"
           :fermentables="recipe.fermentables || []" :show-linking-controls="isEditMode" :linked-items="linkedFermentables" :has-stock="hasStock"
-          :editable="ingredientsEditable"
+          :editable="ingredientsEditable" :must="isMust" :title="beverage.ingredients.fermentablesLabel"
           @link="handleFermentableLink" @unlink="handleFermentableUnlink" @create-new="handleCreateNewFermentable"
           @add="openAddIngredient('fermentable')" @edit="(row) => openEditIngredient('fermentable', row)"
           @remove="(row) => removeIngredient('fermentable', row)" />
 
         <!-- Hops -->
         <HopsBlock
-          v-if="recipe.hops?.length || ingredientsEditable" :hops="recipe.hops || []" :show-linking-controls="isEditMode"
+          v-if="recipe.hops?.length || (ingredientsEditable && beverage.ingredients.hops)" :hops="recipe.hops || []" :show-linking-controls="isEditMode"
           :linked-items="linkedHops" :has-stock="hasStock" :editable="ingredientsEditable"
           @link="handleHopLink" @unlink="handleHopUnlink" @create-new="handleCreateNewHop"
           @add="openAddIngredient('hop')" @edit="(row) => openEditIngredient('hop', row)"
@@ -272,6 +301,7 @@ useHead({
         <MiscsBlock
           v-if="recipe.miscs?.length || ingredientsEditable" :miscs="recipe.miscs || []"
           :show-linking-controls="isEditMode" :linked-items="linkedMiscs" :has-stock="hasStock" :editable="ingredientsEditable"
+          :title="beverage.ingredients.miscsLabel" :add-label="isMust ? 'Add additive' : 'Add misc'"
           @link="handleMiscLink" @unlink="handleMiscUnlink" @create-new="handleCreateNewMisc"
           @add="openAddIngredient('misc')" @edit="(row) => openEditIngredient('misc', row)"
           @remove="(row) => removeIngredient('misc', row)" />
@@ -283,6 +313,7 @@ useHead({
         :kind="ingredientKind"
         :editing="!!ingredientEditing"
         :library="ingredientLibrary"
+        :options="ingredientOptions"
         :colour-unit="colourUnit"
         :error="ingredientError"
         :saving="ingredientSaving"

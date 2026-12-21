@@ -16,10 +16,11 @@
  * cannot exist on one side only. `Record<BeverageType, ...>` below does the
  * same job inside this file: a type without a definition does not compile.
  *
- * What reads this today: the type badge, the list filter and the batch page's
- * phase labels. The step list, the planning cards, the figures and the
- * ingredient options are each type's answers for the screens that become
- * type-aware next; for beer they are what those screens show now.
+ * What reads this today: the type badge, the list filter, the batch page's
+ * phase labels, and the recipe pages (which type can be created and brewed,
+ * the figures shown, the ingredient options). The step list and the planning
+ * cards are each type's answers for the batch screens that become type-aware
+ * next; for beer they are what those screens show now.
  *
  * Nothing here touches Vue or the network.
  */
@@ -90,13 +91,34 @@ export type BeverageFigure =
   | 'fermentedAbv'
   | 'finalAbv'
 
+/** Which of the ingredient library's entries are suggested, by their `type`. */
+export interface LibraryTypeFilter {
+  /** Only entries of these types. */
+  only?: readonly string[]
+  /** Every entry but those of these types. */
+  except?: readonly string[]
+}
+
 export interface BeverageIngredientOptions {
   /** Whether the recipe has a hop list at all. */
   hops: boolean
+  /**
+   * Whether the fermentables are a must: juice in litres with its gravity,
+   * sugar and sweeteners by weight (`lib/must.ts`), instead of a grain bill.
+   */
+  must: boolean
   fermentableTypes: readonly string[]
   miscTypes: readonly string[]
   miscUses: readonly string[]
   yeastTypes: readonly string[]
+  /**
+   * What the ingredient editor suggests from the library, per kind. A kind
+   * without a filter is offered the whole library.
+   */
+  library: { fermentable?: LibraryTypeFilter; misc?: LibraryTypeFilter }
+  /** What the fermentable and the misc lists are called on the recipe page. */
+  fermentablesLabel: string
+  miscsLabel: string
 }
 
 export interface BeverageTypeDefinition {
@@ -110,6 +132,15 @@ export interface BeverageTypeDefinition {
    * defined, and accepted by the API, before its screens exist.
    */
   creatable: boolean
+  /**
+   * Whether a batch can be started from a recipe of this type in the app.
+   * False while the type's batch screens do not exist yet; `brewHint` then
+   * says so beside the disabled control.
+   */
+  brewable: boolean
+  brewHint: string
+  /** The recipe's brewing-method `type` (All Grain, Extract, ...) applies. */
+  hasMethod: boolean
   phases: Record<BeveragePhase, BeveragePhaseText>
   steps: readonly BeverageStep[]
   planningCards: readonly PlanningCard[]
@@ -140,6 +171,9 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     badgeClass:
       'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
     creatable: true,
+    brewable: true,
+    brewHint: '',
+    hasMethod: true,
     phases: {
       planning: {
         label: 'Planning',
@@ -184,10 +218,15 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     // The recipe editor's own lists, so there is one copy of each.
     ingredients: {
       hops: true,
+      must: false,
       fermentableTypes: FERMENTABLE_TYPES,
       miscTypes: MISC_TYPES,
       miscUses: MISC_USES,
       yeastTypes: YEAST_TYPES,
+      // A juice is measured in litres, which a grain bill cannot hold.
+      library: { fermentable: { except: ['Juice'] } },
+      fermentablesLabel: 'Fermentables',
+      miscsLabel: 'Miscellaneous',
     },
   },
   cider: {
@@ -196,8 +235,11 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     icon: 'mdi:food-apple',
     badgeClass:
       'border-lime-300 bg-lime-50 text-lime-800 dark:border-lime-700 dark:bg-lime-950/40 dark:text-lime-300',
-    // Not until the cider recipe screens exist.
-    creatable: false,
+    creatable: true,
+    // Until the cider batch screens exist (the Must workflow).
+    brewable: false,
+    brewHint: 'Brewing a cider recipe is coming in the next release.',
+    hasMethod: false,
     phases: {
       planning: {
         label: 'Planning',
@@ -237,12 +279,25 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     figures: ['og', 'fg', 'abv', 'fermentedAbv', 'finalAbv'],
     ingredients: {
       hops: false,
-      // Juice in litres with its gravity; honey and sweeteners are sugars
-      // (a sweetener is one the yeast leaves alone).
+      must: true,
+      // Juice in litres with its gravity; honey, concentrate and sweeteners
+      // are weighed like sugar (a sweetener is one the yeast leaves alone).
       fermentableTypes: ['Juice', 'Sugar'],
-      miscTypes: ['Nutrient', 'Enzyme', 'Stabiliser', 'Acid', 'Tannin', 'Fining', 'Flavor', 'Other'],
+      miscTypes: [
+        'Nutrient', 'Enzyme', 'Stabiliser', 'Acid', 'Tannin', 'Fining', 'Spice', 'Herb', 'Flavor', 'Other',
+      ],
       miscUses: ['Must', 'Primary', 'Secondary', 'Stabilise', 'Bottling'],
       yeastTypes: ['Wine', 'Champagne', 'Ale'],
+      library: {
+        fermentable: { only: ['Juice', 'Sugar'] },
+        misc: {
+          only: [
+            'Nutrient', 'Enzyme', 'Stabiliser', 'Acid', 'Tannin', 'Fining', 'Spice', 'Herb', 'Flavor', 'Other',
+          ],
+        },
+      },
+      fermentablesLabel: 'Juice and sugars',
+      miscsLabel: 'Additives',
     },
   },
 }
@@ -264,6 +319,34 @@ export function beverageTypeOf(value: unknown): BeverageType {
 /** The definition for a recipe's or batch's `beverage_type`. */
 export function beverageTypeDefinition(value: unknown): BeverageTypeDefinition {
   return BEVERAGE_TYPE_DEFINITIONS[beverageTypeOf(value)]
+}
+
+/** Whether a recipe or batch of this type has the figure (IBU, colour, ...). */
+export function beverageHasFigure(value: unknown, figure: BeverageFigure): boolean {
+  return beverageTypeDefinition(value).figures.includes(figure)
+}
+
+/**
+ * The library entries the ingredient editor suggests for this type and kind
+ * (`ingredients.library`). The type is compared without case; an entry with
+ * no type is always offered.
+ */
+export function suggestedLibraryEntries<T extends { type?: string | null }>(
+  value: unknown,
+  kind: string,
+  entries: readonly T[]
+): T[] {
+  const library = beverageTypeDefinition(value).ingredients.library
+  const filter = kind === 'fermentable' ? library.fermentable : kind === 'misc' ? library.misc : undefined
+  if (!filter) return [...entries]
+  const has = (list: readonly string[] | undefined, type: string) =>
+    !!list && list.some((word) => word.toLowerCase() === type)
+  return entries.filter((entry) => {
+    const type = (entry.type ?? '').trim().toLowerCase()
+    if (!type) return true
+    if (filter.only) return has(filter.only, type)
+    return !has(filter.except, type)
+  })
 }
 
 /** The types the app offers when creating a recipe, in order. */

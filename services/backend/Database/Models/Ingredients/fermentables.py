@@ -46,7 +46,19 @@ class RecipeFermentable(Base):
     expiry_date = Column(Date, nullable=True)
     lot_number = Column(String, nullable=True)
     exclude_from_total = Column(Boolean, nullable=True)
+    # Yeast does not ferment it (lactose, erythritol, ...): it sweetens and
+    # stays. Read by the cider estimate (``modules.must``).
     not_fermentable = Column(Boolean, nullable=True)
+    # What ``amount`` counts. NULL or True is kilograms, as every row was
+    # before 0099_cider_recipes; False is litres, which is how juice is
+    # measured, and ``potential`` is then the juice's own specific gravity
+    # (docs/beverage-types.md).
+    amount_is_weight = Column(Boolean, nullable=True)
+    # Juice: heat treated, and whether the label lists a preservative
+    # (sorbate, benzoate), which can keep a fermentation from starting. NULL
+    # is "not said".
+    pasteurised = Column(Boolean, nullable=True)
+    has_preservatives = Column(Boolean, nullable=True)
     description = Column(String, nullable=True)
     substitutes = Column(String, nullable=True)
     used_in = Column(String, nullable=True)
@@ -94,6 +106,9 @@ class InventoryFermentable(Base):
     lot_number = Column(String, nullable=True)
     exclude_from_total = Column(Boolean, nullable=True)
     not_fermentable = Column(Boolean, nullable=True)
+    # The recipe row's juice flags, copied with the row (see RecipeFermentable).
+    pasteurised = Column(Boolean, nullable=True)
+    has_preservatives = Column(Boolean, nullable=True)
     description = Column(String, nullable=True)
     substitutes = Column(String, nullable=True)
     used_in = Column(String, nullable=True)

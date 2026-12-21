@@ -35,10 +35,10 @@ REVISION = "0095_starter_library"
 PREVIOUS = "0094_brewday_volumes"
 
 EXPECTED = {
-    "library_fermentables": 24,
+    "library_fermentables": 32,
     "library_hops": 20,
     "library_yeasts": 10,
-    "library_miscs": 6,
+    "library_miscs": 12,
     "yeast_strains": 10,
 }
 

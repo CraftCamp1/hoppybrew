@@ -5,17 +5,20 @@
  * pages/recipes/[id]/index.vue (#66). The boxes write straight into the
  * page's form, as before.
  */
+import { computed } from 'vue'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 import RecipeStylePicker from '@/components/recipe/StylePicker.vue'
 import { RECIPE_DETAIL_TYPES, type RecipeEditForm } from '@/composables/recipeDetail'
+import { DEFAULT_BEVERAGE_TYPE, beverageTypeDefinition, beverageTypeOf } from '@/lib/beverageTypes'
 import type { Recipe } from '@/types/recipe'
 
 /** The style picker's value: the style id as text, '' for none. */
 const styleId = defineModel<string>('styleId', { required: true })
-defineProps<{
+const props = defineProps<{
   recipe: Recipe
   isEditMode: boolean
   isSnapshot: boolean
@@ -23,6 +26,14 @@ defineProps<{
   form: RecipeEditForm
   assignOwner: (ownerId: number | null) => Promise<void>
 }>()
+
+// What the recipe makes (lib/beverageTypes.ts). The badge is shown for
+// anything but the default type: on a beer it would say what every recipe
+// was before there was a second type. The brewing method ("All Grain") is a
+// beer's; a type without one has neither its badge nor its select.
+const beverageType = computed(() => beverageTypeOf(props.recipe.beverage_type))
+const showBeverageType = computed(() => beverageType.value !== DEFAULT_BEVERAGE_TYPE)
+const hasMethod = computed(() => beverageTypeDefinition(beverageType.value).hasMethod)
 
 // Recipe type options
 const recipeTypes = RECIPE_DETAIL_TYPES
@@ -36,7 +47,8 @@ const recipeTypes = RECIPE_DETAIL_TYPES
         <h1 class="text-3xl font-bold tracking-tight text-foreground">
           {{ recipe.name }}
         </h1>
-        <Badge v-if="recipe.type" variant="secondary">
+        <BeverageTypeBadge v-if="showBeverageType" :type="recipe.beverage_type" />
+        <Badge v-if="recipe.type && hasMethod" variant="secondary">
           {{ recipe.type }}
         </Badge>
       </div>
@@ -70,7 +82,7 @@ const recipeTypes = RECIPE_DETAIL_TYPES
             <Label for="recipe-name">Recipe Name</Label>
             <Input id="recipe-name" v-model="form.name" placeholder="Recipe Name" />
           </div>
-          <div class="space-y-2">
+          <div v-if="hasMethod" class="space-y-2">
             <Label for="recipe-type">Type</Label>
             <Select v-model="form.type">
               <SelectTrigger id="recipe-type">
@@ -84,7 +96,7 @@ const recipeTypes = RECIPE_DETAIL_TYPES
           <div class="space-y-2">
             <Label for="recipe-style">Style</Label>
             <RecipeStylePicker
-              id="recipe-style" v-model="styleId"
+              id="recipe-style" v-model="styleId" :beverage-type="beverageType"
               select-class="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base" />
           </div>
           <!-- Source URL and Description used to sit here. Both removed

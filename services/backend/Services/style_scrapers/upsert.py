@@ -20,6 +20,7 @@ from decimal import Decimal
 from typing import Iterable, Optional
 
 from logger_config import get_logger
+from modules.beverage_types import style_beverage_type
 
 from .mapping import SCRAPED_COLUMNS, beer_style_fields
 from .models import ScrapedStyle
@@ -162,6 +163,8 @@ def upsert_styles(
                 guideline_source_id=source.id,
                 name=style.name,
                 is_custom=False,
+                # From the heading the page lists it under ("Cider Styles").
+                beverage_type=style_beverage_type(style.category),
             )
             apply_fields(row, fields, replace=True)
             db.add(row)

@@ -18,7 +18,7 @@
           </SelectTrigger>
           <SelectContent>
             <SelectItem
-              v-for="recipe in recipes"
+              v-for="recipe in brewableRecipes"
               :key="recipe.id"
               :value="recipe.id"
             >
@@ -26,6 +26,9 @@
             </SelectItem>
           </SelectContent>
         </Select>
+        <p v-if="notBrewableYet" class="text-sm text-muted-foreground" data-testid="not-brewable-note">
+          {{ notBrewableYet }}
+        </p>
       </div>
 
       <!-- Inventory Availability Check -->
@@ -90,7 +93,7 @@
 
 <script setup lang="ts">
 import { calendarDay } from '@/composables/calendarDay'
-import { ref, onMounted, watch } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -107,6 +110,7 @@ import { pickWriteFields } from '@/composables/writePayload'
 import { refusedAs } from '@/composables/useApi'
 import { useBatches } from '@/composables/useBatches'
 import { useRecipes } from '@/composables/useRecipes'
+import { beverageTypeDefinition } from '@/lib/beverageTypes'
 
 import type { Recipe } from '~/types/recipe'
 
@@ -121,6 +125,20 @@ interface NewBatch {
 }
 
 const recipes = ref<Recipe[]>([])
+// A recipe of a type whose batch screens do not exist yet is left out of the
+// picker, and the form says why (lib/beverageTypes.ts: `brewable`).
+const brewableRecipes = computed(() =>
+  recipes.value.filter((recipe) => beverageTypeDefinition(recipe.beverage_type).brewable)
+)
+const notBrewableYet = computed(() => {
+  const hints = new Set(
+    recipes.value
+      .map((recipe) => beverageTypeDefinition(recipe.beverage_type))
+      .filter((definition) => !definition.brewable)
+      .map((definition) => definition.brewHint)
+  )
+  return [...hints].join(' ')
+})
 const newBatch = ref<NewBatch>({
   recipe_id: '',
   batch_name: '',

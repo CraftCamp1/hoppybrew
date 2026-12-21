@@ -114,12 +114,15 @@ export const WRITE_SCHEMA_KEYS = {
     'lot_number',
     'exclude_from_total',
     'not_fermentable',
+    'pasteurised',
+    'has_preservatives',
     'description',
     'substitutes',
     'used_in',
     'stock_item_id',
     'stage',
     'duration',
+    'amount_is_weight',
   ],
   // POST/PUT /recipes/{id}/ingredients/hops
   RecipeHopBase: [

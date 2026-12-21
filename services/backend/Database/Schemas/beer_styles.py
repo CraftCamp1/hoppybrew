@@ -1,6 +1,7 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 from typing import Annotated, ClassVar, FrozenSet, List, Optional
 from datetime import datetime
+from Database.enums import BEVERAGE_TYPES
 from Database.Schemas.strict_input import WriteModel, numeric_column_bound
 
 # ``beer_styles`` keeps its vital statistics in NUMERIC columns: ABV in
@@ -99,8 +100,18 @@ class BeerStyleBase(WriteModel):
     guideline_source_id: Optional[int] = None
     category_id: Optional[int] = None
     name: str
+    # Which drink the style describes; left out, a new style is a beer style.
+    # Set when the style is created: the update schema does not declare it.
+    beverage_type: Optional[str] = None
     style_code: Optional[str] = None
     subcategory: Optional[str] = None
+
+    @field_validator("beverage_type")
+    @classmethod
+    def _known_beverage_type(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and value not in BEVERAGE_TYPES:
+            raise ValueError("must be one of: " + ", ".join(BEVERAGE_TYPES))
+        return value
 
     # Basic Parameters
     abv_min: StyleAbv = None

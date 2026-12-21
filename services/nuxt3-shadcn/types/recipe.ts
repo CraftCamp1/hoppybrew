@@ -211,6 +211,15 @@ export interface RecipeFermentable {
   color?: number
   percentage?: number
   stock_item_id?: number // Link to inventory (stock_items)
+  /** The gravity of 1 lb in 1 US gallon; for a juice, its own gravity. */
+  potential?: number | null
+  /** False: the amount is litres (a juice). Null or true: kilograms. */
+  amount_is_weight?: boolean | null
+  /** Yeast does not ferment it: it stays and sweetens. */
+  not_fermentable?: boolean | null
+  /** Juice: heat treated; the label lists a preservative. */
+  pasteurised?: boolean | null
+  has_preservatives?: boolean | null
 }
 
 /** A misc line within a recipe. */

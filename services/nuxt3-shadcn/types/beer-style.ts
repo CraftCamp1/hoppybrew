@@ -13,6 +13,8 @@ export interface BeerStyle {
   name: string
   style_code?: string
   subcategory?: string
+  /** What the style describes: 'beer' or 'cider' (lib/beverageTypes.ts). */
+  beverage_type?: string
 
   // Basic Parameters
   abv_min?: number

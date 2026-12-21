@@ -32,6 +32,8 @@ export const useBeerStyles = () => {
     guideline_source_id?: number
     category_id?: number
     is_custom?: boolean
+    /** Only styles of this beverage type (lib/beverageTypes.ts). */
+    beverage_type?: string
     limit?: number
     offset?: number
   }) => {

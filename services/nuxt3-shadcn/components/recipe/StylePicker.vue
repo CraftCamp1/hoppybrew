@@ -42,14 +42,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 // Imported explicitly rather than relied on as a Nuxt auto-import: the pages
 // that mount this in vitest resolve modules through the vitest aliases, where
 // `useBeerStyles` is not a global, and a bare call brings the whole page's
 // mount down with "useBeerStyles is not defined".
 import { useBeerStyles, type BeerStyle } from '@/composables/useBeerStyles'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** The selected `style_id` as a string; `''` for no style. */
     modelValue: string
@@ -57,11 +57,16 @@ withDefaults(
     id?: string
     /** Classes for the select, so each page keeps its own input styling. */
     selectClass?: string
+    /**
+     * The recipe's beverage type: only styles of that type are offered (a
+     * cider is not an American IPA). Left out, every style is.
+     */
+    beverageType?: string
   }>(),
-  { id: 'style_id', selectClass: '' }
+  { id: 'style_id', selectClass: '', beverageType: undefined }
 )
 
-defineEmits<{ 'update:modelValue': [value: string] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const { getStyles } = useBeerStyles()
 
@@ -73,8 +78,11 @@ function styleLabel(style: BeerStyle): string {
   return style.style_code ? `${style.style_code} - ${style.name}` : style.name
 }
 
-onMounted(async () => {
-  const { data, error } = await getStyles()
+async function loadStyles() {
+  stylesError.value = false
+  const { data, error } = await getStyles(
+    props.beverageType ? { beverage_type: props.beverageType } : undefined
+  )
   // `Array.isArray` rather than a truthiness check: a proxy, an error envelope
   // or a paginated object would all be truthy and none of them is a list, and
   // spreading one of those throws inside `onMounted` -- where it takes the
@@ -86,7 +94,18 @@ onMounted(async () => {
   styles.value = [...data.value].sort((a, b) =>
     styleLabel(a).localeCompare(styleLabel(b))
   )
-})
+}
+
+onMounted(loadStyles)
+// The new-recipe form picks the type on the same page as the style: the list
+// follows it, and a style of the other type is no longer chosen.
+watch(
+  () => props.beverageType,
+  () => {
+    emit('update:modelValue', '')
+    loadStyles()
+  }
+)
 
 // Exposed for the pages' own tests: the label rule is this component's, and a
 // page asserting on it should not have to re-implement it.

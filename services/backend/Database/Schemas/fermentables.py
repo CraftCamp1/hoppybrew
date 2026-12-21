@@ -76,6 +76,9 @@ class FermentableBase(WriteModel):
     lot_number: Optional[str] = None
     exclude_from_total: Optional[bool] = None
     not_fermentable: Optional[bool] = None
+    # Juice (docs/beverage-types.md): heat treated; lists a preservative.
+    pasteurised: Optional[bool] = None
+    has_preservatives: Optional[bool] = None
     description: Optional[str] = None
     substitutes: Optional[str] = None
     used_in: Optional[str] = None
@@ -92,6 +95,9 @@ class RecipeFermentableBase(FermentableBase):
     stock_item_id: Optional[int] = None
     stage: Optional[str] = None  # mash/boil/fermentation
     duration: NonNegativeInt = None  # duration in minutes
+    # False: ``amount`` is litres and ``potential`` the liquid's own specific
+    # gravity (juice). None or True: kilograms, as before.
+    amount_is_weight: Optional[bool] = None
 
 
 class RecipeFermentable(RecipeFermentableBase):

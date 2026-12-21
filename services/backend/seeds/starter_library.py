@@ -161,6 +161,27 @@ def potential_from_yield(yield_percent: float) -> float:
     return round(1 + yield_percent / 100.0 * SUCROSE_PPG / 1000.0, 3)
 
 
+def _float_or_none(value: Any):
+    return None if value is None else float(value)
+
+
+def _strength(entry: Dict[str, Any]) -> Dict[str, Any]:
+    """A fermentable's ``yield_percent`` and ``potential``.
+
+    A malt or a sugar states its yield and the potential follows from it. A
+    juice states its own specific gravity as the potential and has no yield.
+    An entry with neither (a sweetener yeast does not ferment) gets neither.
+    """
+    yield_percent = entry.get("yield_percent")
+    potential = entry.get("potential")
+    if potential is None and yield_percent is not None:
+        potential = potential_from_yield(yield_percent)
+    return {
+        "yield_percent": _float_or_none(yield_percent),
+        "potential": potential,
+    }
+
+
 def fermentable_rows() -> List[Dict[str, Any]]:
     rows = []
     for entry in FERMENTABLES:
@@ -177,9 +198,8 @@ def fermentable_rows() -> List[Dict[str, Any]]:
                 color_srm_min=round(ebc_to_srm(ebc_min), 2),
                 color_srm_max=round(ebc_to_srm(ebc_max), 2),
                 color_lovibond=round(to_lovibond((ebc_min + ebc_max) / 2, "ebc"), 1),
-                yield_percent=float(entry["yield_percent"]),
-                potential=potential_from_yield(entry["yield_percent"]),
-                max_in_batch_percent=float(entry["max_in_batch_percent"]),
+                **_strength(entry),
+                max_in_batch_percent=_float_or_none(entry.get("max_in_batch_percent")),
                 recommend_mash=entry.get("recommend_mash", True),
                 add_after_boil=False,
                 usage_notes=entry.get("usage_notes"),

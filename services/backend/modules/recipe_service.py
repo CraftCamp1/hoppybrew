@@ -113,6 +113,16 @@ class BrewedRecipeReadOnly(RecipeError):
     """An ``is_batch`` snapshot's amounts are a record of a brew."""
 
 
+class NotExportableAsBeerXML(RecipeError):
+    """BeerXML describes beer: it has no juice, so only a beer is exported."""
+
+    def __init__(self, beverage_type: str):
+        super().__init__(
+            f"BeerXML is a beer format, and this is a {beverage_type} recipe: "
+            "it cannot be exported as BeerXML."
+        )
+
+
 class BeverageTypeFixed(RecipeError):
     """A recipe's beverage type cannot change once the recipe exists."""
 
@@ -529,6 +539,18 @@ def _batch_size(recipe) -> float:
         return 0.0
 
 
+def _has_beer_figures(recipe) -> bool:
+    """Whether the recipe has an IBU and a colour to keep up to date.
+
+    Both are beer figures, worked out from hops and malt. A cider has
+    neither (docs/beverage-types.md): its OG, FG and ABV are estimated and
+    nothing else.
+    """
+    return (
+        getattr(recipe, "beverage_type", None) or DEFAULT_BEVERAGE_TYPE
+    ) == DEFAULT_BEVERAGE_TYPE
+
+
 def refresh_estimates(recipe: "models.Recipes") -> None:
     """Write the estimated OG, FG and ABV (``modules.recipe_estimates``).
 
@@ -596,6 +618,8 @@ def refresh_ingredient_metrics(
     gravity_before = ibu_gravity(recipe)
     if segment in ("fermentables", "yeasts"):
         refresh_estimates(recipe)
+    if not _has_beer_figures(recipe):
+        return
     if segment == "hops":
         if ibu_gravity(recipe) is not None:
             _refresh_ibu(recipe, batch_size)
@@ -641,6 +665,8 @@ def refresh_after_column_change(
     gravity_before = before.get("_ibu_gravity")
     if not any(column in changes for column in ESTIMATE_COLUMNS):
         refresh_estimates(db_recipe)
+    if not _has_beer_figures(db_recipe):
+        return
     if db_recipe.hops and (
         "batch_size" in changed or ibu_gravity(db_recipe) != gravity_before
     ):
@@ -1540,6 +1566,8 @@ def export_recipe(db: Session, recipe_id: int):
 
     # Fetch recipe with all relationships
     recipe = get_recipe(db, recipe_id)
+    if not _has_beer_figures(recipe):
+        raise NotExportableAsBeerXML(recipe.beverage_type)
 
     xml_content = export_recipe_to_beerxml(recipe, pretty_print=True)
 
@@ -1554,8 +1582,9 @@ def export_recipe(db: Session, recipe_id: int):
 def export_recipes(db: Session, recipe_ids: List[int]) -> str:
     """Several recipes as one BeerXML document; unknown ids are skipped.
 
-    ``NoRecipeIds`` for an empty list, ``NoRecipesFound`` when none of the ids
-    exists. A ``modules.beerxml_exporter.BeerXMLExportError`` propagates
+    So is a recipe that is not a beer (:class:`NotExportableAsBeerXML` says
+    why). ``NoRecipeIds`` for an empty list, ``NoRecipesFound`` when none of
+    the ids is a beer recipe that exists. A ``modules.beerxml_exporter.BeerXMLExportError`` propagates
     unchanged.
     """
     from modules.beerxml_exporter import export_to_beerxml
@@ -1567,7 +1596,7 @@ def export_recipes(db: Session, recipe_ids: List[int]) -> str:
     recipes = []
     for recipe_id in recipe_ids:
         recipe = fetch_recipe(db, recipe_id)
-        if recipe:
+        if recipe and _has_beer_figures(recipe):
             recipes.append(recipe)
 
     if not recipes:

@@ -35,7 +35,9 @@ MIGRATION_PATH = (
     Path(__file__).resolve().parents[2] / "migrations" / "versions" / "0095_starter_library.py"
 )
 
-EXPECTED = {"fermentables": 24, "hops": 20, "yeasts": 10, "miscs": 6, "yeast_strains": 10}
+# 24 fermentables and 6 miscs for beer, and the cider entries beside them: three
+# juices, a concentrate, honey and three sweeteners; six additives.
+EXPECTED = {"fermentables": 32, "hops": 20, "yeasts": 10, "miscs": 12, "yeast_strains": 10}
 
 LIBRARY_MODELS = {
     "fermentables": models.LibraryFermentable,
@@ -148,8 +150,48 @@ def test_fermentable_potential_follows_the_yield():
     assert rows["Dry malt extract, light"]["recommend_mash"] is False
     assert rows["Pilsner malt"]["recommend_mash"] is True
     for row in rows.values():
+        if row["type"] == "Juice" or row["category"] == "sweetener":
+            continue
         assert 1.0 < row["potential"] <= 1.046
         assert 0 < row["yield_percent"] <= 100
+
+
+def test_a_juice_states_its_own_gravity_and_a_sweetener_states_no_strength():
+    """The cider entries: what ``modules/must.py`` reads from each."""
+    rows = {row["name"]: row for row in starter_library.fermentable_rows()}
+    juices = [row for row in rows.values() if row["type"] == "Juice"]
+    assert {row["name"] for row in juices} == {
+        "Apple juice (shop-bought, clear)", "Apple juice (fresh pressed)", "Pear juice",
+    }
+    for row in juices:
+        # A juice's potential is its specific gravity, and it has no yield.
+        assert 1.040 <= row["potential"] <= 1.060
+        assert row["yield_percent"] is None
+    assert rows["Apple juice (shop-bought, clear)"]["potential"] == 1.047
+
+    # Weighed like sugar: the yield is the share of it that is sugar.
+    assert rows["Apple juice concentrate (70 Brix)"]["yield_percent"] == 70.0
+    assert rows["Honey"]["yield_percent"] == 76.0
+
+    sweeteners = [row for row in rows.values() if row["category"] == "sweetener"]
+    assert {row["name"] for row in sweeteners} == {"Erythritol", "Xylitol", "Stevia"}
+    for row in sweeteners:
+        assert row["yield_percent"] is None and row["potential"] is None
+
+
+def test_the_cider_additives_are_in_the_library_with_a_use_a_cider_has():
+    rows = {row["name"]: row for row in starter_library.misc_rows()}
+    for name, use in {
+        "Campden (potassium metabisulphite, E224)": "Must",
+        "Potassium sorbate (E202)": "Stabilise",
+        "Pectic enzyme": "Must",
+        "Yeast nutrient (for juice)": "Must",
+        "Acid blend": "Must",
+        "Wine tannin": "Must",
+    }.items():
+        assert rows[name]["use"] == use, name
+    # The entry a beer brewer already has is as it was.
+    assert "Campden tablet" in rows
 
 
 def test_hop_and_yeast_ranges_are_ordered():

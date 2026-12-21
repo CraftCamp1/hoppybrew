@@ -1,4 +1,5 @@
 from sqlalchemy import (
+    CheckConstraint,
     Column,
     Integer,
     String,
@@ -11,6 +12,12 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from database import Base
+from Database.enums import (
+    BEVERAGE_TYPE_LENGTH,
+    BEVERAGE_TYPES,
+    DEFAULT_BEVERAGE_TYPE,
+    in_list,
+)
 from Database.timestamps import UTCDateTime
 
 
@@ -71,6 +78,15 @@ class BeerStyle(Base):
 
     # Basic Information
     name = Column(String(255), nullable=False)
+    # Which drink the style describes (``Database.enums.BEVERAGE_TYPES``):
+    # the style picker and the matcher only offer a recipe the styles of its
+    # own type. The table keeps its name; most of its rows are beer.
+    beverage_type = Column(
+        String(BEVERAGE_TYPE_LENGTH),
+        nullable=False,
+        default=DEFAULT_BEVERAGE_TYPE,
+        server_default=DEFAULT_BEVERAGE_TYPE,
+    )
     style_code = Column(String(20), nullable=True)  # e.g., "21A"
     subcategory = Column(String(100), nullable=True)
 
@@ -131,6 +147,10 @@ class BeerStyle(Base):
     category = relationship("StyleCategory", back_populates="beer_styles")
 
     __table_args__ = (
+        CheckConstraint(
+            in_list("beverage_type", BEVERAGE_TYPES),
+            name="ck_beer_styles_beverage_type",
+        ),
         Index("idx_beer_style_name", "name"),
         Index("idx_beer_style_code", "style_code"),
         Index("idx_beer_style_guideline", "guideline_source_id"),
