@@ -62,7 +62,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "@vue/test-utils": "^2.4.5",
     "eslint": "^8.57.0",
-    "eslint-config-prettier": "^9.1.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-nuxt": "^4.0.0",
     "eslint-plugin-vue": "^9.26.0",
     "jsdom": "^27.2.0",
