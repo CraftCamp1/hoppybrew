@@ -128,7 +128,7 @@ jobs:
 
       - name: Set up Python
         id: setup-python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"  # same as PR Validation and the image (python:3.12.8-slim)
 
