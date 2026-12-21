@@ -173,7 +173,7 @@ jobs:
 
       - name: Upload pytest cache (failure artefact)
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: backend-pytest-artifacts
           path: |
@@ -363,7 +363,7 @@ jobs:
 
       - name: Upload failure artefacts
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-e2e-artifacts
           path: |

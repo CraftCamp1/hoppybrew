@@ -201,7 +201,7 @@ jobs:
           ls -l ./*.tar.gz
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: release-packages
           if-no-files-found: error
@@ -399,7 +399,7 @@ jobs:
           upload-release-assets: false
 
       - name: Upload the SBOMs
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: release-sbom
           if-no-files-found: error
@@ -469,7 +469,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the notes
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: release-notes
           if-no-files-found: error

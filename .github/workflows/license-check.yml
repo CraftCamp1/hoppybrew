@@ -73,7 +73,7 @@ jobs:
       - name: Upload the SBOM
         if: always()
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sbom-frontend
           path: ${{ runner.temp }}/sbom-frontend.cdx.json
@@ -112,7 +112,7 @@ jobs:
       - name: Upload the SBOM
         if: always()
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sbom-backend
           path: ${{ runner.temp }}/sbom-backend.cdx.json
