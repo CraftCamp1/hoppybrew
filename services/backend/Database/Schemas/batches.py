@@ -422,6 +422,23 @@ class BatchUpdate(WriteModel):
     )
     planned_packaging_date: Optional[date] = None
     conditioning_notes: Optional[str] = None
+    # The carbonation guide on the conditioning page saves what the brewer is
+    # aiming for before the packaging run is recorded: the target and the
+    # temperature the kegs are held at. Same columns, bounds and meaning as in
+    # ``BatchPackageRequest``, which pre-fills from them and later writes all
+    # of its fields together. An explicit null clears the value.
+    target_co2_volumes: Optional[float] = Field(
+        None,
+        gt=0,
+        le=6,
+        description="Volumes of CO2 aimed for (typically 2.0-2.8)",
+    )
+    carb_temp_c: Optional[float] = Field(
+        None,
+        ge=MIN_TEMP_C,
+        le=MAX_TEMP_C,
+        description="Keg temperature in Celsius while it carbonates",
+    )
     # When the yeast was pitched (``0074``). Defaulted by the status transition
     # into fermenting; this is how the brewer corrects it to the real pitch
     # time (batch 34, 7 Dec 2026: the button at 09:38 UTC, the yeast at about

@@ -175,6 +175,15 @@ export function usePackagingSheet(
     for (const warning of result.warnings ?? []) {
       toast.warning(warning, { title: 'Recorded, with a note' })
     }
+    // Packaging takes the batch's hydrometers off it (the beer has left the
+    // fermenter they measure); say which, so a device that is now reporting
+    // nowhere is not a surprise.
+    const unassigned = result.unassigned_devices ?? []
+    if (unassigned.length) {
+      toast.info(`No longer assigned to this batch: ${unassigned.join(', ')}.`, {
+        title: 'Devices unassigned',
+      })
+    }
 
     emit('update:open', false)
     emit('packaged', result)

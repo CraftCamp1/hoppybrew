@@ -170,6 +170,14 @@ class BatchPackageResponse(BaseModel):
             "priming record with no sugar amount."
         ),
     )
+    unassigned_devices: List[str] = Field(
+        default_factory=list,
+        description=(
+            "Names of the devices (hydrometers such as an iSpindel) that were "
+            "still assigned to the batch and that packaging unassigned, so "
+            "they stop adding readings to it."
+        ),
+    )
     co2_volumes: Optional[float] = Field(
         None,
         description=(

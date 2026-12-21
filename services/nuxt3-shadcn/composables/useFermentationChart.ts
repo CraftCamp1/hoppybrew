@@ -39,6 +39,7 @@ import {
 import { isShortChart } from '@/composables/fermentationSeries/layout'
 import { chartTheme, METRIC_TOGGLES, toggleIn } from '@/composables/fermentationTracker'
 import { usePressureUnit } from '@/composables/usePressureUnit'
+import { NO_PHASE_MARKS, type PhaseMarks } from '@/composables/fermentationSeries/phaseMarks'
 
 /** What drawing needs from the chart library: a chart that can be destroyed. */
 export interface DrawnChart {
@@ -64,6 +65,12 @@ export interface FermentationChartOptions {
   onNoteClick: (noteId: number) => void
   /** Called just before each drawing (the "Add note here" box closes). */
   beforeDraw: () => void
+  /**
+   * Bands and lines for the batch's phases (where conditioning started,
+   * `fermentationSeries/phaseMarks`). Drawn with the notes' but not switched
+   * off with them. Optional: none by default.
+   */
+  phaseMarks?: () => PhaseMarks
 }
 
 export function useFermentationChart(o: FermentationChartOptions) {
@@ -220,14 +227,21 @@ export function useFermentationChart(o: FermentationChartOptions) {
     // The timeline notes on top (0076), unless switched off in the toolbar.
     // Merged in rather than built in: see composables/batchAnnotations.
     const notesOn = !filters.value.hiddenMetrics.includes('notes')
+    const notes = notesOn
+      ? annotationOverlay(o.annotations.value, o.chartSources.value, {
+          dark: o.isDark.value,
+          hiddenSources: filters.value.hiddenSources,
+        })
+      : { plotLines: [], plotBands: [], markers: [], spans: [] }
+    // The phases go under the notes (first in the marks), on with or without them.
+    const phases = o.phaseMarks?.() ?? NO_PHASE_MARKS
     const withNotes = withAnnotations(
       options,
-      notesOn
-        ? annotationOverlay(o.annotations.value, o.chartSources.value, {
-            dark: o.isDark.value,
-            hiddenSources: filters.value.hiddenSources,
-          })
-        : { plotLines: [], plotBands: [], markers: [], spans: [] },
+      {
+        ...notes,
+        plotBands: [...phases.plotBands, ...notes.plotBands],
+        plotLines: [...phases.plotLines, ...notes.plotLines],
+      },
       { onChartClick: o.onChartClick, onNoteClick: o.onNoteClick }
     )
     o.beforeDraw()

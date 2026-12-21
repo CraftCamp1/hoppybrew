@@ -14,10 +14,35 @@
       :colors="colorBySource"
       :as-brewed="asBrewed ?? null"
       :feeding-devices="feedingDevices"
+      :show-views="!kegPhase"
       @set-view="setView"
       @add-reading="showReadingDialog = true"
       @refresh="refreshData"
-    />
+    >
+      <template v-if="kegPhase" #title>
+        <h2 class="text-base font-semibold">Trend for the whole batch</h2>
+      </template>
+    </FermentationTrackerHeader>
+
+    <!-- The beer is in kegs, but a hydrometer is still assigned: whatever it
+         sends from the bench or the next fermenter lands on this batch.
+         Packaging unassigns it; until then, this says where to do it. -->
+    <p
+      v-if="kegPhase && feedingDevices.length"
+      class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
+      data-testid="devices-still-assigned"
+    >
+      Still assigned to this batch:
+      {{ feedingDevices.map((d) => d.name).join(', ') }}.
+      {{
+        feedingDevices.length === 1
+          ? 'Its readings keep landing here. Once it is out of the beer, unassign it in'
+          : 'Their readings keep landing here. Once they are out of the beer, unassign them in'
+      }}
+      <NuxtLink to="/settings#devices" class="font-medium underline"
+        >Settings &gt; External Devices</NuxtLink
+      >; packaging the batch does it too.
+    </p>
 
     <!-- Loading State -->
     <div v-if="loading" class="flex items-center justify-center h-64">
@@ -113,10 +138,33 @@
         </CardContent>
       </Card>
 
+      <!-- Conditioning and packaged pages: the readings under the chart, not
+           in a view of their own -- the keg readings are a handful a week.
+           From conditioning's start when it has one, so a fermentation's
+           worth of iSpindel rows does not bury them. -->
+      <div v-if="kegPhase" ref="kegReadingsEl" class="space-y-2" data-testid="keg-readings">
+        <h2 class="text-base font-semibold">Recent readings</h2>
+        <p class="text-xs text-muted-foreground">
+          {{ kegReadingsNote }}
+        </p>
+        <FermentationReadingsView
+          :batch-id="batchId"
+          :readings="kegReadings"
+          :summary="readingSummary"
+          :excluded-reading-count="excludedReadingCount"
+          :device-names="deviceNames"
+          :colors="colorBySource"
+          :flat-ids="chartData?.flat_reading_id ?? []"
+          @edit="editReading"
+          @changed="refreshData"
+          @hide-with-note="openNoteDialog({ mode: 'hide', draft: $event.draft, selection: $event.selection })"
+        />
+      </div>
+
       <!-- Plan: where the plan is, the pitch time, and every step with its
            notes (#471's cards, unchanged, one click away from the chart). -->
       <FermentationPlanCard
-        v-else-if="view === 'plan'"
+        v-if="!kegPhase && view === 'plan'"
         :plan="plan ?? null"
         :started-at="startedAt ?? null"
         :saving="savingPitch"
@@ -125,7 +173,7 @@
 
       <!-- Notes: everything written on the timeline (0076), the brewer's and
            HoppyBrew's own, with a filter by fermenter and kind. -->
-      <Card v-else-if="view === 'notes'">
+      <Card v-else-if="!kegPhase && view === 'notes'">
         <CardContent class="p-3 sm:p-4">
           <BatchAnnotationsList
             :notes="annotations"
@@ -140,7 +188,7 @@
       </Card>
 
       <FermentationReadingsView
-        v-else-if="view === 'readings'"
+        v-else-if="!kegPhase && view === 'readings'"
         :batch-id="batchId"
         :readings="readings"
         :summary="readingSummary"
@@ -154,7 +202,7 @@
       />
 
       <FermentationStatsView
-        v-else-if="view === 'stats'"
+        v-else-if="!kegPhase && view === 'stats'"
         :sources="latestSources"
         :colors="colorBySource"
         :reading-count-of="readingCountOf"
@@ -167,6 +215,7 @@
       :editing-reading="editingReading"
       :fermenter-required="fermenterRequired"
       :feeding-devices="feedingDevices"
+      :phase="phase"
       @save="saveReading"
       @delete="deleteReading"
     />
@@ -198,6 +247,11 @@
  * - `useFermentationNotes` -- timeline notes and "Add note here"
  * - `useFermentationReadingForm` -- the Add/Edit Reading dialog
  * - `fermentationTracker.ts` -- the plain helpers they share
+ *
+ * The conditioning and packaged pages show it too (`phase="conditioning"`):
+ * the chart for the whole batch with a band from where conditioning started,
+ * the readings under it instead of a view switch, and a reading dialog worded
+ * for kegs.
  *
  * The chart's element and the chart library (ECharts, `lib/echarts.ts`) stay
  * here: the library travels with the component that draws it
@@ -237,6 +291,8 @@ import { useFermentationTrackerData } from '@/composables/useFermentationTracker
 import { useFermentationChart } from '@/composables/useFermentationChart'
 import { useFermentationNotes } from '@/composables/useFermentationNotes'
 import { useFermentationReadingForm } from '@/composables/useFermentationReadingForm'
+import { conditioningMarks, phaseDateMs } from '@/composables/fermentationSeries/phaseMarks'
+import { formatDate } from '@/lib/dates'
 
 const props = defineProps<{
   batchId: number | string
@@ -255,7 +311,22 @@ const props = defineProps<{
   asBrewed?: AsBrewed | null
   /** Bumped by the page when it saved a note itself (header "Notes", #550). */
   notesRevision?: number
+  /**
+   * Which page shows the tracker. `conditioning` (the conditioning and
+   * packaged pages): the chart for the whole batch with the readings under
+   * it and no view switch, filters remembered apart from the fermentation
+   * page's, a reading dialog worded for kegs that never asks for a fermenter,
+   * and a warning while a hydrometer is still assigned.
+   */
+  phase?: 'fermentation' | 'conditioning'
+  /** `batches.conditioning_start_date`: where the chart's conditioning band starts. */
+  conditioningStart?: string | null
+  /** `batches.packaging_date`: a line on the chart where it was packaged. */
+  packagedOn?: string | null
 }>()
+
+const phase = computed(() => props.phase ?? 'fermentation')
+const kegPhase = computed(() => phase.value === 'conditioning')
 
 const emit = defineEmits<{
   /** The Plan view's corrected pitch time; the phase page saves it. */
@@ -266,6 +337,10 @@ const colorMode = useColorMode()
 const isDark = computed(() => colorMode.value === 'dark')
 const currentBatchId = () => props.batchId
 const currentPlan = () => props.plan ?? null
+// The chart's remembered window and switches: the conditioning page's apart
+// from the fermentation page's, so "24 h" chosen while fermenting does not
+// hide the fermentation half of the whole-batch chart.
+const filtersKey = (id: number | string) => (kegPhase.value ? `${id}.conditioning` : id)
 
 const {
   loading,
@@ -288,7 +363,9 @@ const {
 } = useFermentationTrackerData(currentBatchId, isDark)
 
 // Trend | Plan | Readings | Stats, remembered per batch; Trend by default.
-const view = ref<FermentationView>(loadFermentationView(props.batchId))
+// Always Trend on the conditioning page, which has no view switch.
+const view = ref<FermentationView>(kegPhase.value ? 'trend' : loadFermentationView(props.batchId))
+const kegReadingsEl = ref<HTMLElement | null>(null)
 
 const trackerEl = ref<HTMLElement | null>(null)
 const fermentationChartEl = ref<HTMLElement | null>(null)
@@ -330,6 +407,7 @@ const {
   readings,
   feedingDevices,
   refreshData: () => refreshData(),
+  fermenterOptional: () => kegPhase.value,
 })
 
 const {
@@ -351,7 +429,7 @@ const {
   drawWhenLaidOut,
   resetForBatch,
 } = useFermentationChart({
-  batchId: currentBatchId,
+  batchId: () => filtersKey(props.batchId),
   plan: currentPlan,
   chartEl: fermentationChartEl,
   chartData,
@@ -368,9 +446,40 @@ const {
   beforeDraw: () => {
     chartClick.value = null
   },
+  phaseMarks: () =>
+    conditioningMarks(
+      { conditioningStart: props.conditioningStart, packagedOn: props.packagedOn },
+      { dark: isDark.value }
+    ),
+})
+
+/**
+ * The readings listed under the chart on the conditioning page: those from
+ * the day conditioning started, or all of them when it has no start date.
+ */
+const kegStart = computed(() => phaseDateMs(props.conditioningStart))
+const kegReadings = computed(() => {
+  const start = kegStart.value
+  if (start == null) return readings.value
+  return readings.value.filter((r) => {
+    const t = new Date(r.timestamp).getTime()
+    return Number.isFinite(t) && t >= start
+  })
+})
+const kegReadingsNote = computed(() => {
+  if (kegStart.value == null) {
+    return 'Every reading of this batch. Add a conditioning start date to list only the keg readings.'
+  }
+  const since = formatDate(String(props.conditioningStart).slice(0, 10), { empty: '' })
+  return `Readings since conditioning started${since ? ` on ${since}` : ''}. The chart above shows the whole batch.`
 })
 
 const setView = async (next: FermentationView) => {
+  if (kegPhase.value) {
+    // No views here: "All readings" and "Manage" go to the list under the chart.
+    if (next === 'readings') kegReadingsEl.value?.scrollIntoView?.({ behavior: 'smooth' })
+    return
+  }
   view.value = next
   saveFermentationView(props.batchId, next)
   if (next === 'trend') {
@@ -410,8 +519,16 @@ watch(() => colorMode.value, () => {
 watch(
   () => props.batchId,
   (id) => {
-    resetForBatch(id)
-    view.value = loadFermentationView(id)
+    resetForBatch(filtersKey(id))
+    view.value = kegPhase.value ? 'trend' : loadFermentationView(id)
+  }
+)
+
+// The conditioning band moves with a corrected start date or a packaging run.
+watch(
+  () => [props.conditioningStart, props.packagedOn],
+  () => {
+    if (chartData.value) renderCharts()
   }
 )
 

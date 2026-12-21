@@ -834,3 +834,106 @@ describe('BatchPackagingSheet (GitHub #400)', () => {
     expect(wrapper.emitted('packaged')).toBeUndefined()
   })
 })
+
+describe('BatchPackagingSheet: the suggested keg pressure', () => {
+  const held: { current?: VueWrapper } = {}
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    specGlobals.clearNuxtState?.()
+    specGlobals.useApiConfig = vi.fn(() => ({
+      apiBaseUrl: '/api',
+      normalizePath: (path: string) =>
+        path.startsWith('/api') ? path.slice(4) : path,
+      buildUrl: (path: string) => `/api${path}`,
+      checkHealth: vi.fn().mockResolvedValue(true),
+      logConfig: vi.fn(),
+    }))
+  })
+
+  afterEach(() => {
+    held.current?.unmount()
+    held.current = undefined
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    localStorage.clear()
+  })
+
+  const withCarbonation = (r: Recorded) =>
+    r.url.includes('/calculators/carbonation')
+      ? { status: 200, body: { psi: 10.9395, bar: 0.7543 } }
+      : defaultHandler(r)
+
+  it('offers the pressure for the target and keg temperature, and Use fills the box', async () => {
+    const recorded = installFetch(withCarbonation)
+    const wrapper = await mountSheet(held)
+    await wrapper.find('[data-testid="packaging-method-forced"]').trigger('click')
+    await wrapper.find('#pkg-target-co2').setValue('2.5')
+    await wrapper.find('#pkg-keg-temp').setValue('3')
+    await settleCo2()
+
+    const asked = recorded.filter((r) => r.url.includes('/calculators/carbonation'))
+    expect(asked.at(-1)?.body).toEqual({ co2_volumes: 2.5, temp_c: 3 })
+    const line = wrapper.find('[data-testid="packaging-suggested-pressure"]')
+    expect(line.text()).toContain('10.9 psi (0.75 bar)')
+
+    // Offered, not applied: the box is still empty.
+    expect((wrapper.find('#pkg-psi').element as HTMLInputElement).value).toBe('')
+    await wrapper.find('[data-testid="packaging-use-suggested-pressure"]').trigger('click')
+    await flushPromises()
+    expect((wrapper.find('#pkg-psi').element as HTMLInputElement).value).toBe('10.94')
+    // Now in use: no button to press again.
+    expect(wrapper.find('[data-testid="packaging-use-suggested-pressure"]').exists()).toBe(false)
+  })
+
+  it('leaves a pressure the brewer typed alone', async () => {
+    installFetch(withCarbonation)
+    const wrapper = await mountSheet(held)
+    await wrapper.find('[data-testid="packaging-method-forced"]').trigger('click')
+    await wrapper.find('#pkg-psi').setValue('12')
+    await wrapper.find('#pkg-target-co2').setValue('2.5')
+    await wrapper.find('#pkg-keg-temp').setValue('3')
+    await settleCo2()
+
+    expect(wrapper.find('[data-testid="packaging-suggested-pressure"]').text()).toContain('10.9 psi')
+    expect((wrapper.find('#pkg-psi').element as HTMLInputElement).value).toBe('12')
+  })
+
+  it('names the devices the save unassigned', async () => {
+    installFetch((r) => {
+      if (r.url.includes('/package') && r.method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            batch: { id: 11, status: 'packaging' },
+            warnings: [] as string[],
+            unassigned_devices: ['iSpindel A', 'iSpindel B'],
+            co2_volumes: null,
+            suggested_ready_to_drink_date: null,
+          },
+        }
+      }
+      return withCarbonation(r)
+    })
+    const wrapper = await mountSheet(held)
+    const { useToast } = await import('@/composables/useToast')
+    const told = vi.spyOn(useToast(), 'info')
+
+    await wrapper.find('#pkg-type').setValue('keg')
+    await wrapper.find('[data-testid="packaging-save"]').trigger('click')
+    await flushPromises()
+
+    expect(told).toHaveBeenCalledWith(
+      'No longer assigned to this batch: iSpindel A, iSpindel B.',
+      { title: 'Devices unassigned' }
+    )
+  })
+
+  it('says that saving unassigns the batch\'s hydrometers', async () => {
+    installFetch(withCarbonation)
+    const wrapper = await mountSheet(held)
+    expect(wrapper.find('[data-testid="packaging-devices-note"]').text()).toContain(
+      'Hydrometers assigned to this batch'
+    )
+  })
+})

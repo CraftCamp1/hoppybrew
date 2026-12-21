@@ -7,6 +7,7 @@
  * `v-model:open` and `v-model:form`; the boxes edit the form in place, as
  * before. Save and Delete are events.
  */
+import { computed } from 'vue'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -23,13 +24,24 @@ import type { EditableReading, ReadingForm } from '@/composables/fermentationTra
 import type { FermentationReading } from '@/composables/useFermentationReadings'
 import type { Device } from '@/composables/useDevices'
 
-defineProps<{
-  /** The reading being edited, or null for a new one. */
-  editingReading: (EditableReading & Pick<FermentationReading, 'raw'>) | null
-  /** A new reading has to name its fermenter. */
-  fermenterRequired: boolean
-  feedingDevices: Device[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** The reading being edited, or null for a new one. */
+    editingReading: (EditableReading & Pick<FermentationReading, 'raw'>) | null
+    /** A new reading has to name its fermenter. */
+    fermenterRequired: boolean
+    feedingDevices: Device[]
+    /**
+     * Which page asks. On the conditioning and packaged pages the beer is in
+     * kegs: the reading is a temperature off the controller and a pressure
+     * off the regulator, so those two come first and gravity is optional.
+     */
+    phase?: 'fermentation' | 'conditioning'
+  }>(),
+  { phase: 'fermentation' }
+)
+
+const keg = computed(() => props.phase === 'conditioning')
 
 const open = defineModel<boolean>('open', { required: true })
 const formData = defineModel<ReadingForm>('form', { required: true })
@@ -47,12 +59,16 @@ const emit = defineEmits<{
         <DialogTitle
           >{{ editingReading ? 'Edit' : 'Add' }} Reading</DialogTitle
         >
-        <DialogDescription
-          >Record fermentation measurements</DialogDescription
-        >
+        <DialogDescription data-testid="reading-dialog-description">{{
+          keg
+            ? 'Temperature from your controller, pressure from the regulator; gravity is optional.'
+            : 'Record fermentation measurements'
+        }}</DialogDescription>
       </DialogHeader>
 
-      <div class="space-y-4">
+      <!-- A column, so the keg page can put temperature and pressure first
+           (`order-*`) without a second copy of every box. -->
+      <div class="flex flex-col gap-4">
         <!-- With a device in each fermenter, a hand reading (pH, a hydrometer
              check) has to say which vessel it came from, or it lands on a
              "Manual" line belonging to neither. The device stands in for the
@@ -79,8 +95,8 @@ const emit = defineEmits<{
           <label class="text-sm font-medium">Reading Date & Time</label>
           <Input v-model="formData.timestamp" type="datetime-local" />
         </div>
-        <div>
-          <label class="text-sm font-medium">Gravity (SG)</label>
+        <div :class="keg ? 'order-3' : ''">
+          <label class="text-sm font-medium">{{ keg ? 'Gravity (SG, optional)' : 'Gravity (SG)' }}</label>
           <Input
             v-model="formData.gravity"
             type="number"
@@ -88,7 +104,7 @@ const emit = defineEmits<{
             placeholder="1.020"
           />
         </div>
-        <div>
+        <div :class="keg ? 'order-1' : ''">
           <label class="text-sm font-medium">Temperature (°C)</label>
           <Input
             v-model="formData.temperature"
@@ -97,7 +113,7 @@ const emit = defineEmits<{
             placeholder="20.5"
           />
         </div>
-        <div>
+        <div :class="keg ? 'order-3' : ''">
           <label class="text-sm font-medium">pH (optional)</label>
           <Input
             v-model="formData.ph"
@@ -109,10 +125,10 @@ const emit = defineEmits<{
         <!-- The spunding valve's gauge, read by hand (0074). Stored in bar,
              like the FermZilla gauge; typed in psi or bar, whichever the
              gauge in hand reads, with the other unit shown under the box. -->
-        <div>
-          <label for="reading-pressure" class="text-sm font-medium"
-            >Pressure (optional)</label
-          >
+        <div :class="keg ? 'order-2' : ''">
+          <label for="reading-pressure" class="text-sm font-medium">{{
+            keg ? 'Pressure on the regulator (optional)' : 'Pressure (optional)'
+          }}</label>
           <PressureInput
             id="reading-pressure"
             :model-value="formData.pressure_bar"
@@ -122,7 +138,7 @@ const emit = defineEmits<{
             @update:model-value="(v) => (formData.pressure_bar = v == null ? '' : String(v))"
           />
         </div>
-        <div>
+        <div :class="keg ? 'order-3' : ''">
           <label class="text-sm font-medium">Notes (optional)</label>
           <Textarea
             v-model="formData.notes"
@@ -131,7 +147,11 @@ const emit = defineEmits<{
         </div>
         <!-- The reversible fix for a reading taken while the iSpindel was
              being handled (0075): it stays here and in All readings. -->
-        <label v-if="editingReading" class="flex items-center gap-2 text-sm">
+        <label
+          v-if="editingReading"
+          class="flex items-center gap-2 text-sm"
+          :class="keg ? 'order-3' : ''"
+        >
           <input
             v-model="formData.excluded"
             type="checkbox"
@@ -142,6 +162,7 @@ const emit = defineEmits<{
         <p
           v-if="editingReading?.raw?.angle != null"
           class="text-xs text-muted-foreground"
+          :class="keg ? 'order-3' : ''"
         >
           Sent by the device: tilt {{ Number(editingReading.raw.angle).toFixed(1) }}°<span
             v-if="editingReading.raw.gravity_received != null"

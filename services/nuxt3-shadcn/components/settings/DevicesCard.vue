@@ -1,5 +1,5 @@
 <template>
-  <Card>
+  <Card id="devices" class="scroll-mt-20">
     <CardHeader>
       <div class="flex justify-between items-center">
         <div>

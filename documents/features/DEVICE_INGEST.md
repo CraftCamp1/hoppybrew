@@ -35,6 +35,11 @@ nothing else had to be built for the readings to appear.
 4. The device card shows **Last reported**. "Never" means no contact yet. The
    batch's fermentation tab names the device feeding it and turns amber when it
    has been quiet for three reporting intervals.
+5. **Packaging unassigns it.** Recording a packaging run (**Package Beer**)
+   takes every device off the batch and closes its assignment, because the
+   beer has left the fermenter the device measures. Its next post gets the
+   `409` below until it is assigned to another batch. While the batch is
+   conditioning, its page points out a device that is still assigned.
 
 ## Keeping Brewfather as well
 

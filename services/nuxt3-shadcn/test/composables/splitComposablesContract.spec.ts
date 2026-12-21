@@ -319,6 +319,7 @@ describe('useBatches', () => {
       'update',
       'updateStatus',
       'updateConditioning',
+      'updateCarbonationPlan',
       'updateTaste',
       'updateBrewVolumes',
       'saveIngredientAmount',

@@ -47,6 +47,16 @@ const mountPhase = (batch: any, tasks: BatchTask[] = []) =>
           template:
             '<div data-testid="cond-sheet" :data-open="String(open)" />',
         },
+        // Their own specs; here only whether, and with what, they are shown.
+        BatchCarbonationGuide: {
+          props: ['batch'],
+          template: '<div data-testid="guide-stub" />',
+        },
+        FermentationTracker: {
+          props: ['batchId', 'phase', 'conditioningStart', 'packagedOn', 'asBrewed'],
+          template:
+            '<div data-testid="tracker-stub" :data-phase="phase" :data-start="conditioningStart" :data-packaged="packagedOn" />',
+        },
       },
     },
   })
@@ -249,5 +259,35 @@ describe('BatchConditioningPhase: the dated actions (T7c)', () => {
     expect(wrapper.find('[data-testid="conditioning-tasks"]').exists()).toBe(
       false
     )
+  })
+})
+
+describe('BatchConditioningPhase: carbonating in the keg', () => {
+  it('shows the carbonation guide while the batch is conditioning', () => {
+    const wrapper = mountPhase({ id: 11, status: 'conditioning' })
+    expect(wrapper.find('[data-testid="guide-stub"]').exists()).toBe(true)
+  })
+
+  it('leaves the guide out for bottles or a primed batch', () => {
+    for (const batch of [
+      { id: 11, status: 'conditioning', package_type: 'bottles' },
+      { id: 11, status: 'conditioning', carbonation_method: 'priming' },
+      { id: 11, status: 'archived' },
+    ]) {
+      const wrapper = mountPhase(batch)
+      expect(wrapper.find('[data-testid="guide-stub"]').exists(), JSON.stringify(batch)).toBe(false)
+    }
+  })
+
+  it('shows the whole-batch trend, marked from where conditioning started', () => {
+    const wrapper = mountPhase({
+      id: 11,
+      status: 'conditioning',
+      conditioning_start_date: '2026-12-14',
+    })
+    const tracker = wrapper.find('[data-testid="tracker-stub"]')
+    expect(tracker.exists()).toBe(true)
+    expect(tracker.attributes('data-phase')).toBe('conditioning')
+    expect(tracker.attributes('data-start')).toBe('2026-12-14')
   })
 })

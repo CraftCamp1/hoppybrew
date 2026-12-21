@@ -19,15 +19,23 @@ import {
 } from '@/composables/useFermentationSeries'
 import { deviceIcon, deviceIsLate, deviceStatusLabel } from '@/composables/fermentationTracker'
 
-defineProps<{
-  view: FermentationView
-  readingCount: number
-  plan: FermentationPlan | null
-  latestSources: SourceLatest[]
-  colors: Record<string, string>
-  asBrewed: AsBrewed | null
-  feedingDevices: Device[]
-}>()
+withDefaults(
+  defineProps<{
+    view: FermentationView
+    readingCount: number
+    plan: FermentationPlan | null
+    latestSources: SourceLatest[]
+    colors: Record<string, string>
+    asBrewed: AsBrewed | null
+    feedingDevices: Device[]
+    /**
+     * The view switch. Off on the conditioning page, which shows the chart
+     * and the readings under it rather than one view at a time.
+     */
+    showViews?: boolean
+  }>(),
+  { showViews: true }
+)
 
 const emit = defineEmits<{
   'set-view': [view: FermentationView]
@@ -41,6 +49,7 @@ const emit = defineEmits<{
     <CardContent class="space-y-3 p-3 sm:p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div
+          v-if="showViews"
           role="tablist"
           aria-label="Fermentation views"
           class="inline-flex flex-wrap rounded-lg border bg-muted/40 p-0.5"
@@ -68,7 +77,8 @@ const emit = defineEmits<{
             >
           </button>
         </div>
-        <div class="flex shrink-0 gap-2">
+        <slot name="title" />
+        <div class="ml-auto flex shrink-0 gap-2">
           <Button size="sm" variant="default" data-testid="add-reading" @click="emit('add-reading')">
             <Icon name="mdi:plus" class="mr-1 h-4 w-4" />
             Add reading

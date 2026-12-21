@@ -1737,6 +1737,65 @@ def close_device_assignments(db: Session, batch_id: int) -> None:
         row.note = f"{row.note}; {closed}" if row.note else closed
 
 
+def _devices_on_batch(db: Session, batch_id: int) -> List["models.Device"]:
+    """The devices currently reporting into this batch, by name."""
+    return (
+        db.query(models.Device)
+        .filter(models.Device.batch_id == batch_id)
+        .order_by(models.Device.name, models.Device.id)
+        .all()
+    )
+
+
+def assigned_device_names(db: Session, batch_id: int) -> List[str]:
+    """Names of the devices assigned to this batch right now.
+
+    Read by the packaging endpoint before it packages, so its answer can say
+    which devices packaging took off the batch (``unassign_devices``).
+    """
+    return [device.name for device in _devices_on_batch(db, batch_id)]
+
+
+def unassign_devices(db: Session, batch_id: int, reason: str) -> List[str]:
+    """Take every device off this batch, closing its assignment row.
+
+    A hydrometer such as an iSpindel measures the beer in the fermenter. Once
+    the beer is in kegs or bottles the device is out of it -- rinsed, lying on
+    a bench, or in the next batch's fermenter before anyone has reassigned it
+    -- and the ingest endpoint files whatever it sends under ``devices.batch_id``
+    (``api/endpoints/device_ingest.py``). Left assigned, it keeps adding
+    readings of tap water or air to the packaged batch.
+
+    Same bookkeeping as an unassignment from the devices page
+    (``api/endpoints/devices.py``): ``devices.batch_id`` is cleared and the open
+    ``device_assignments`` row gets its ``unassigned_at``. ``reason`` is
+    appended to the row's note, so the history says why it ended. A device
+    with no open row (assigned before the history table existed) is still
+    unassigned. Nothing is committed here; the caller's transaction is.
+
+    Returns the names of the devices that were unassigned.
+    """
+    devices = _devices_on_batch(db, batch_id)
+    if not devices:
+        return []
+    now = utcnow()
+    open_rows = (
+        db.query(models.DeviceAssignment)
+        .filter(
+            models.DeviceAssignment.batch_id == batch_id,
+            models.DeviceAssignment.device_id.in_([d.id for d in devices]),
+            models.DeviceAssignment.unassigned_at.is_(None),
+        )
+        .all()
+    )
+    for row in open_rows:
+        row.unassigned_at = now
+        row.note = f"{row.note}; {reason}" if row.note else reason
+    for device in devices:
+        device.batch_id = None
+    return [device.name for device in devices]
+
+
 # --------------------------------------------------------------------------
 # Packaging: the one place that writes a packaging record (#399)
 # --------------------------------------------------------------------------
@@ -1879,13 +1938,15 @@ def record_packaging(
     Design note 4.3. Packaging gets its own endpoint rather than a field ``PUT``
     plus a separate status call because the two are coupled: a packaging date
     with no status, or a status with no date, is a record that cannot be read
-    back. Four things happen together or not at all --
+    back. Five things happen together or not at all --
 
     1. the packaging fields are written,
     2. ``conditioning -> packaging`` is validated and applied,
     3. a ``batch_workflow_history`` row is recorded,
     4. the ``keg_day`` and ``ready`` milestone tasks are pointed at the new
-       dates.
+       dates,
+    5. every device still assigned to the batch is unassigned
+       (``unassign_devices``).
 
     Order matters: the source status is checked **before anything is written**,
     so a request from the wrong status is a ``PackagingNotAllowed`` that leaves
@@ -1979,6 +2040,11 @@ def record_packaging(
 
     upsert_milestone(db, batch_id, "keg_day", db_batch.packaging_date)
     upsert_milestone(db, batch_id, "ready", db_batch.ready_to_drink_date)
+
+    # The beer has left the fermenter, and with it whatever hydrometer was
+    # floating in it: see ``unassign_devices``. In this transaction, so a
+    # refused packaging record leaves the devices where they were.
+    unassign_devices(db, batch_id, f"batch {batch_id} packaged")
 
     db.commit()
     db.refresh(db_batch)

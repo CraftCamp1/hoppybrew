@@ -304,6 +304,15 @@ export interface BatchConditioningPayload {
 }
 
 /**
+ * What the conditioning page's carbonation guide saves: the target and the
+ * temperature the kegs are held at while they carbonate. Null clears one.
+ */
+export interface BatchCarbonationPlanPayload {
+  target_co2_volumes: number | null
+  carb_temp_c: number | null
+}
+
+/**
  * What the complete card's tasting sheet saves.
  *
  * The rating is `number | string` for the same reason the conditioning
@@ -353,6 +362,12 @@ export interface BatchPackageResult {
   batch: Batch
   /** Soft warnings: worth telling the brewer, never a reason to refuse. */
   warnings: string[]
+  /**
+   * Devices that were still assigned to the batch and that packaging took off
+   * it, by name (the beer has left the fermenter they measure). Optional: an
+   * older server does not send it.
+   */
+  unassigned_devices?: string[]
   /** Derived from what was saved, never stored. Null, not 0. */
   co2_volumes: number | null
   suggested_ready_to_drink_date: string | null

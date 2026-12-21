@@ -28,6 +28,12 @@
           packaging. Only the date and what you packaged into are required --
           leave anything you did not measure empty.
         </AlertDialogDescription>
+        <!-- POST /batches/{id}/package unassigns them (the beer is out of the
+             fermenter they measure); said before the save, not only after. -->
+        <p class="text-xs text-muted-foreground" data-testid="packaging-devices-note">
+          Hydrometers assigned to this batch (an iSpindel, say) are unassigned
+          when you save, so they stop adding readings to it.
+        </p>
       </AlertDialogHeader>
 
       <div class="space-y-5 py-4">

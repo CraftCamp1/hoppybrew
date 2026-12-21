@@ -431,8 +431,14 @@ def package_batch(
     Design note 4.3; see ``batch_service.record_packaging``. Only a batch in
     ``conditioning`` can be packaged here: any other status is a 400 that
     leaves no field changed and no history row behind.
+
+    Devices still assigned to the batch are unassigned by the same save (the
+    beer is out of the fermenter they measure); the answer names them in
+    ``unassigned_devices``.
     """
     db_batch = _get_batch_or_404(db, batch_id)
+    # Read before packaging, which takes them off the batch.
+    devices_on_batch = batch_service.assigned_device_names(db, batch_id)
     try:
         db_batch, warnings = batch_service.record_packaging(db, db_batch, request)
     except BatchError as exc:
@@ -441,6 +447,7 @@ def package_batch(
     return schemas.BatchPackageResponse(
         batch=db_batch,
         warnings=warnings,
+        unassigned_devices=devices_on_batch,
         co2_volumes=db_batch.co2_volumes,
         suggested_ready_to_drink_date=batch_service.suggested_ready_to_drink_date(
             db_batch.packaging_date, db_batch.carbonation_method

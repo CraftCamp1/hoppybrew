@@ -24,6 +24,12 @@ export interface FermentationReadingFormOptions {
   readings: Ref<EditableReading[]>
   feedingDevices: Ref<unknown[]>
   refreshData: () => Promise<void>
+  /**
+   * A new reading need not name a fermenter even with devices assigned: on
+   * the conditioning page the beer is in kegs, and a keg reading belongs to
+   * none of the fermenters' devices.
+   */
+  fermenterOptional?: () => boolean
 }
 
 export function useFermentationReadingForm(o: FermentationReadingFormOptions) {
@@ -39,7 +45,10 @@ export function useFermentationReadingForm(o: FermentationReadingFormOptions) {
 
   // Only a new reading asks: an edit keeps the fermenter it was filed under.
   const fermenterRequired = computed(
-    () => !editingReading.value && o.feedingDevices.value.length > 0
+    () =>
+      !editingReading.value &&
+      o.feedingDevices.value.length > 0 &&
+      !(o.fermenterOptional?.() ?? false)
   )
 
   const resetForm = () => {

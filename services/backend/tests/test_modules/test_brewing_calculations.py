@@ -963,6 +963,24 @@ def test_calculate_carbonation_bar_conversion():
     assert math.isclose(result["bar"], result["psi"] * 0.0689476, rel_tol=1e-4)
 
 
+@pytest.mark.parametrize(
+    "volumes, temp_c, psi, bar",
+    [
+        # The cold-keg settings the conditioning page's carbonation guide
+        # names most often, in psi gauge and in bar.
+        (2.5, 3.0, 10.9, 0.75),
+        (2.4, 4.0, 10.8, 0.74),
+        (2.5, 2.0, 10.0, 0.69),
+    ],
+)
+def test_calculate_carbonation_cold_keg_settings(volumes, temp_c, psi, bar):
+    """Pressure to set for a target at a keg temperature, as the guide words
+    it: psi to one decimal, bar to two."""
+    result = calculate_carbonation(temp_c, volumes)
+    assert round(result["psi"], 1) == psi
+    assert round(result["bar"], 2) == bar
+
+
 def test_calculate_carbonation_rejects_fahrenheit_temperature():
     """A Fahrenheit value in the Celsius field is refused, not read as Celsius.
 

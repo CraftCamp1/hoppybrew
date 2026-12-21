@@ -25,6 +25,12 @@ const cardStubs = {
   CardDescription: { template: '<div><slot /></div>' },
   CardContent: { template: '<div><slot /></div>' },
   Icon: true,
+  // Their own specs; here only whether they are shown.
+  BatchCarbonationGuide: { props: ['batch'], template: '<div data-testid="guide-stub" />' },
+  FermentationTracker: {
+    props: ['batchId', 'phase', 'conditioningStart', 'packagedOn', 'asBrewed'],
+    template: '<div data-testid="tracker-stub" :data-phase="phase" />',
+  },
 }
 
 const mountPhase = (batch: any) =>
@@ -316,5 +322,26 @@ describe('BatchMeasuredResults, packaging section', () => {
     expect(text).toContain('6.6%')
     expect(text).not.toContain('1.044')
     expect(text).not.toContain('3.1%')
+  })
+})
+
+describe('BatchPackagedPhase: still carbonating', () => {
+  it('shows the carbonation guide for a kegged batch in packaging', () => {
+    const wrapper = mountPhase({ ...KEGGED })
+    expect(wrapper.find('[data-testid="guide-stub"]').exists()).toBe(true)
+  })
+
+  it('leaves it out once the beer is finished, or for primed bottles', () => {
+    expect(mountPhase({ ...KEGGED, status: 'complete' }).find('[data-testid="guide-stub"]').exists()).toBe(false)
+    expect(
+      mountPhase({ ...KEGGED, package_type: 'bottles', carbonation_method: 'priming' })
+        .find('[data-testid="guide-stub"]')
+        .exists()
+    ).toBe(false)
+  })
+
+  it('shows the whole-batch trend', () => {
+    const tracker = mountPhase({ ...KEGGED }).find('[data-testid="tracker-stub"]')
+    expect(tracker.attributes('data-phase')).toBe('conditioning')
   })
 })

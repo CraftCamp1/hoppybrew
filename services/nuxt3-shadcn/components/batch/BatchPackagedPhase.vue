@@ -9,6 +9,10 @@
     -->
     <BatchMeasuredResults :batch="batch" section="packaging" />
 
+    <!-- Still carbonating in the keg: the same guide as on the conditioning
+         page, so the regulator setting is where the brewer now looks. -->
+    <BatchCarbonationGuide v-if="showCarbonationGuide" :batch="batch" />
+
     <Card>
       <CardHeader>
         <CardTitle>Packaged</CardTitle>
@@ -93,6 +97,15 @@
         </p>
       </CardContent>
     </Card>
+
+    <!-- The whole batch's trend, with the keg readings added by hand. -->
+    <FermentationTracker
+      :batch-id="batch.id"
+      phase="conditioning"
+      :conditioning-start="batch.conditioning_start_date ?? null"
+      :packaged-on="batch.packaging_date ?? null"
+      :as-brewed="batch.as_brewed ?? null"
+    />
   </div>
 </template>
 
@@ -110,6 +123,10 @@
  * batch archived in 2021 -- present tense about something that finished five
  * years ago, offered next to a button that could not work. A finished batch
  * now reads as finished and is told only what it is, not what to do.
+ *
+ * While a kegged batch is still carbonating, the conditioning page's
+ * carbonation guide is shown here too, and under the card the whole batch's
+ * trend with the keg readings (`FermentationTracker`, `phase="conditioning"`).
  */
 import { formatDate } from '@/lib/dates'
 import { computed } from 'vue'
@@ -123,6 +140,9 @@ import {
 import { Button } from '@/components/ui/button'
 import { Icon } from '#components'
 import BatchMeasuredResults from '@/components/batch/BatchMeasuredResults.vue'
+import BatchCarbonationGuide from '@/components/batch/BatchCarbonationGuide.vue'
+import FermentationTracker from '@/components/batch/FermentationTracker.vue'
+import { showsCarbonationGuide } from '@/lib/carbonationGuide'
 import type { Batch } from '@/composables/useBatches'
 
 const props = defineProps<{ batch: Batch }>()
@@ -131,6 +151,9 @@ defineEmits<{
   'back-to-conditioning': []
   'update-batch': [data: Partial<Batch>]
 }>()
+
+/** Kegged and carbonating: the regulator setting still matters. */
+const showCarbonationGuide = computed(() => showsCarbonationGuide(props.batch))
 
 /** Viewing this phase is not being in it; only a packaging batch can finish. */
 const canComplete = computed(() => props.batch?.status === 'packaging')
