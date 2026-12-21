@@ -12,6 +12,35 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-21
+
+Keg conditioning: the Conditioning page now says what temperature and
+regulator pressure to use, shows the batch's trend, and takes readings by
+hand. No database migration: pull the new image and restart.
+
+### Added
+
+- **Carbonation guide** on the Conditioning page (and the Packaged page while
+  it carbonates): the regulator pressure, in psi and bar, and the keg
+  temperature for your target CO2 volumes. The target defaults from the batch,
+  else from the recipe's style family, and can be saved onto the batch. (#30)
+- **Trend on the Conditioning and Packaged pages**: the whole batch's chart,
+  with the conditioning part shaded and the packaging date marked. **Add
+  reading** takes keg readings by hand (temperature from your controller,
+  pressure from the regulator; gravity is optional), listed under the chart.
+  (#30)
+- **Suggested keg pressure** in the packaging sheet's forced carbonation, with
+  a **Use** button that never overwrites what you typed. (#30)
+
+### Changed
+
+- **Packaging a batch unassigns its hydrometers** (e.g. an iSpindel) and
+  closes their assignment history, so they stop adding readings to a batch
+  that has left the fermenter. The Conditioning page notes when one is still
+  assigned. (#30)
+- API: `PUT /batches/{id}` accepts `target_co2_volumes` and `carb_temp_c`;
+  `POST /batches/{id}/package` returns `unassigned_devices`. (#30)
+
 ## [2.1.1] - 2026-12-15
 
 Polish from the first fresh-install tests: clearer recipe pages, a VAT rate

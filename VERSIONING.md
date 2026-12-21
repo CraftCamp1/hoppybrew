@@ -16,6 +16,7 @@ The current version is stored in the `VERSION` file at the repository root.
 
 | Version | Date       | Type  | Summary |
 |---------|------------|-------|---------|
+| 2.2.0   | 2026-12-21 | Minor | Keg conditioning: carbonation guide (pressure and temperature), trend and manual readings on the Conditioning page, hydrometers unassigned on packaging |
 | 2.1.1   | 2026-12-15 | Patch | Polish from fresh-install tests: VAT rate setting, USD/CHF, one date format, clearer recipe and style pages, docs that match the app |
 | 2.1.0   | 2026-12-15 | Minor | New installs: recipe ingredient editing, estimated OG/FG/ABV, a starter ingredient library, a getting-started card |
 | 2.0.0   | 2026-12-14 | Major | First public release (a 1.1.x database is not upgraded in place): AGPL-3.0 licence, one app image, guided Brew Day, water chemistry, several users, add-ons |
