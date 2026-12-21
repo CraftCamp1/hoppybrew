@@ -15,6 +15,8 @@ import ListPage from '@/components/list/ListPage.vue'
 import ListStatCard from '@/components/list/ListStatCard.vue'
 import ListToolbar from '@/components/list/ListToolbar.vue'
 import ListViewToggle from '@/components/list/ListViewToggle.vue'
+import { useBeverageTypeFilter } from '@/composables/useBeverageTypeFilter'
+import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 
 definePageMeta({
     layout: 'default',
@@ -29,6 +31,18 @@ const filterStatus = ref<BatchStatus | 'all'>('all')
 const viewMode = useViewMode<'table' | 'cards'>('batches', 'cards', ['table', 'cards'])
 const sortBy = ref<'name' | 'date' | 'status'>('date')
 const sortOrder = ref<'asc' | 'desc'>('desc')
+// Beer / Cider / ...: the filter and the badges only show while the list holds
+// more than one beverage, so a beer-only brewery sees the page it always did.
+const beverageFilter = useBeverageTypeFilter<Batch>('batches', () => batches.value)
+const selectedBeverage = beverageFilter.selected
+const showBeverage = beverageFilter.visible
+const beverageOptions = beverageFilter.options
+
+function clearFilters() {
+    filterStatus.value = 'all'
+    searchQuery.value = ''
+    beverageFilter.clear()
+}
 
 // Status order for sorting
 const statusOrder: Record<string, number> = {
@@ -80,7 +94,7 @@ const statusTiles: { status: Exclude<BatchStatus, 'archived'>; label: string; ic
 
 // Filtered and sorted batches
 const filteredBatches = computed(() => {
-    let result = batches.value
+    let result = beverageFilter.apply(batches.value)
 
     if (filterStatus.value !== 'all') {
         result = result.filter(batch => phaseOfStatus(batch.status) === filterStatus.value)
@@ -180,7 +194,7 @@ onMounted(async () => {
         empty-description="Start your first brew by creating a batch from a recipe"
         no-matches-title="No batches found"
         no-matches-description="Try adjusting your search or filter criteria"
-        @clear-filters="filterStatus = 'all'; searchQuery = ''"
+        @clear-filters="clearFilters"
     >
         <template #actions>
             <Button variant="outline" @click="navigateTo('/batches/timeline')">
@@ -207,6 +221,18 @@ onMounted(async () => {
 
         <template #toolbar>
             <ListToolbar v-model:search="searchQuery" placeholder="Search batches...">
+                <!-- Beverage filter: only while more than one beverage is in the list -->
+                <Select v-if="showBeverage" v-model="selectedBeverage">
+                    <SelectTrigger class="w-full sm:w-[150px]" aria-label="Beverage" data-testid="beverage-type-filter">
+                        <SelectValue placeholder="Beverage" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">All beverages</SelectItem>
+                        <SelectItem v-for="option in beverageOptions" :key="option.value" :value="option.value">
+                            {{ option.label }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
                 <Select v-model="filterStatus">
                     <SelectTrigger class="w-full sm:w-[150px]" aria-label="Status">
                         <SelectValue placeholder="Status" />
@@ -274,6 +300,7 @@ onMounted(async () => {
                                 @click="navigateTo('/batches/' + batch.id)">
                                 <TableCell class="font-medium">
                                     {{ batch.batch_name }}
+                                    <BeverageTypeBadge v-if="showBeverage" :type="batch.beverage_type" class="ml-1 font-normal" />
                                     <!-- Who brewed it on this install (#444). -->
                                     <OwnerBadge :owner="batch.owner" class="text-xs block font-normal" />
                                 </TableCell>
@@ -314,6 +341,7 @@ onMounted(async () => {
             <!-- Cards View -->
             <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 <BatchCard v-for="batch in filteredBatches" :key="batch.id" :batch="batch"
+                    :show-beverage-type="showBeverage"
                     @edit="handleEditBatch" @delete="handleDeleteBatch"
                     @filter-status="filterStatus = $event" />
             </div>

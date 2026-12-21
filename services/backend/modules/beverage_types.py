@@ -1,0 +1,122 @@
+"""What the server knows about each beverage type (docs/beverage-types.md).
+
+A recipe and a batch each say what they make in ``beverage_type``, one of
+``Database.enums.BEVERAGE_TYPES``. The batch itself is the same for every
+drink -- the same phases, the same fermentation tracking, the same packaging
+and conditioning -- and what differs is the process around it: beer is
+mashed and boiled, cider is made from juice and may be stabilised and
+back-sweetened.
+
+That difference is data, here: each type lists its process steps in the order
+they happen, with the batch phase each belongs to, whether it can be skipped
+and how long to wait after it. Adding a drink is a value in
+``BEVERAGE_TYPES``, an entry here and an entry in the frontend's
+``lib/beverageTypes.ts``; ``tests/fixtures/beverage_types_contract.json`` is
+the one list both sides' tests are held to, so the two cannot disagree about
+which types and steps exist.
+
+The frontend's definition holds what only a screen needs (icons, which cards
+and figures show). This one holds what the server needs: the labels, and the
+step keys a batch of each type may record.
+
+Pure data: nothing here reads the database.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict, Optional, Tuple
+
+from Database.enums import BEVERAGE_TYPES, DEFAULT_BEVERAGE_TYPE, BatchStatus
+
+#: The batch phases a process step can belong to.
+STEP_PHASES = (BatchStatus.BREWING.value, BatchStatus.FERMENTING.value)
+
+
+@dataclass(frozen=True)
+class ProcessStep:
+    """One step of making a drink, inside one of the batch's phases."""
+
+    key: str
+    #: The batch status the step is worked in (one of :data:`STEP_PHASES`).
+    phase: str
+    #: A step a brewer may leave out (treating the must, back-sweetening).
+    optional: bool = False
+    #: How long to wait after the step before going on, when it has a wait.
+    wait_hours: Optional[float] = None
+
+
+@dataclass(frozen=True)
+class BeverageTypeDefinition:
+    key: str
+    label: str
+    steps: Tuple[ProcessStep, ...]
+
+    @property
+    def step_keys(self) -> Tuple[str, ...]:
+        return tuple(step.key for step in self.steps)
+
+
+_BREWING = BatchStatus.BREWING.value
+_FERMENTING = BatchStatus.FERMENTING.value
+
+#: One entry per value of ``BEVERAGE_TYPES``, in that order.
+BEVERAGE_TYPE_DEFINITIONS: Dict[str, BeverageTypeDefinition] = {
+    "beer": BeverageTypeDefinition(
+        key="beer",
+        label="Beer",
+        # The guided brew day's cards (``BREW_DAY_PHASES`` in the frontend's
+        # ``composables/brewDay.ts``).
+        steps=(
+            ProcessStep("init", _BREWING),
+            ProcessStep("mashing", _BREWING),
+            ProcessStep("boil", _BREWING),
+            ProcessStep("chilling", _BREWING),
+            ProcessStep("cleaning", _BREWING),
+        ),
+    ),
+    "cider": BeverageTypeDefinition(
+        key="cider",
+        label="Cider",
+        steps=(
+            ProcessStep("prepare_must", _BREWING),
+            # Campden on unpasteurised juice, then about a day before the
+            # yeast goes in.
+            ProcessStep("treat_must", _BREWING, optional=True, wait_hours=24),
+            ProcessStep("pitch", _BREWING),
+            ProcessStep("cleaning", _BREWING),
+            # After fermentation, before or after the cider is kegged.
+            ProcessStep("stabilise", _FERMENTING, optional=True, wait_hours=24),
+            ProcessStep("back_sweeten", _FERMENTING, optional=True),
+        ),
+    ),
+}
+
+
+def is_beverage_type(value: object) -> bool:
+    return isinstance(value, str) and value in BEVERAGE_TYPES
+
+
+def definition(beverage_type: Optional[str]) -> BeverageTypeDefinition:
+    """The definition of ``beverage_type``; the default type's for none.
+
+    An unknown value raises ``KeyError``: the columns' CHECK constraints and
+    the request schemas keep one from getting this far.
+    """
+    return BEVERAGE_TYPE_DEFINITIONS[beverage_type or DEFAULT_BEVERAGE_TYPE]
+
+
+def step_keys(beverage_type: Optional[str]) -> Tuple[str, ...]:
+    """The process step keys a batch of this type has, in order."""
+    return definition(beverage_type).step_keys
+
+
+__all__ = [
+    "BEVERAGE_TYPE_DEFINITIONS",
+    "BeverageTypeDefinition",
+    "ProcessStep",
+    "STEP_PHASES",
+    "definition",
+    "is_beverage_type",
+    "step_keys",
+]

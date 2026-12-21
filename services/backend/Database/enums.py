@@ -70,6 +70,30 @@ BATCH_STATUS_TRANSITIONS = {
 
 
 # ---------------------------------------------------------------------------
+# Beverage types (docs/beverage-types.md)
+# ---------------------------------------------------------------------------
+#
+# What a recipe or a batch makes. One closed set, defined once and read by the
+# ``recipes`` and ``batches`` CHECK constraints, the ``0097_beverage_type``
+# migration that creates them, and the ``Literal`` the request schema and the
+# list filters validate against -- the same arrangement as the packaging
+# tuples below.
+#
+# Adding a drink starts with a value here; ``modules/beverage_types.py`` holds
+# what the server knows about each one (its label and process steps), and a
+# new value needs a revision that re-creates the two CHECKs.
+#
+# Every value fits the columns' ``VARCHAR(16)``.
+BEVERAGE_TYPES = ("beer", "cider")
+
+# What every row was before the column existed, and what every create path
+# that does not say otherwise makes: the importers, the seeds, a recipe posted
+# without the field.
+DEFAULT_BEVERAGE_TYPE = "beer"
+BEVERAGE_TYPE_LENGTH = 16
+
+
+# ---------------------------------------------------------------------------
 # Packaging (#399; design note sections 3.2 and 4.3)
 # ---------------------------------------------------------------------------
 #
@@ -154,6 +178,17 @@ def nullable_in_list(column: str, values) -> str:
     """
     in_list = ", ".join("'{v}'".format(v=value) for value in values)
     return "{c} IS NULL OR {c} IN ({v})".format(c=column, v=in_list)
+
+
+def in_list(column: str, values) -> str:
+    """``col IN (...)`` -- the CHECK for a NOT NULL column with a closed set.
+
+    The sibling of :func:`nullable_in_list` for a column that always has a
+    value (``beverage_type``): rendered identically by the models and by the
+    migration that creates the constraints.
+    """
+    in_list_sql = ", ".join("'{v}'".format(v=value) for value in values)
+    return "{c} IN ({v})".format(c=column, v=in_list_sql)
 
 
 def nullable_between(column: str, low, high) -> str:

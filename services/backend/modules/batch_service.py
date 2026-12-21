@@ -373,6 +373,8 @@ def create_batch(
         is_batch=True,
         origin_recipe_id=recipe.id,
         version=recipe.version,
+        # The copy makes what the recipe makes (docs/beverage-types.md).
+        beverage_type=recipe.beverage_type,
         type=recipe.type,
         brewer=recipe.brewer,
         asst_brewer=recipe.asst_brewer,
@@ -445,6 +447,9 @@ def create_batch(
 
     db_batch = models.Batches(
         recipe_id=batch_recipe.id,
+        # Taken from the recipe, never from the request, and fixed from here
+        # on (docs/beverage-types.md).
+        beverage_type=recipe.beverage_type,
         batch_name=batch.batch_name,
         batch_number=batch.batch_number,
         batch_size=batch_size,
@@ -531,19 +536,26 @@ def get_batch_detail(db: Session, batch_id: int) -> "models.Batches":
     return batch
 
 
-def count_batches(db: Session) -> int:
+def count_batches(db: Session, beverage_type: Optional[str] = None) -> int:
     # Count on a clean query: collection joinedloads would inflate .count().
-    return db.query(func.count(models.Batches.id)).scalar()
+    query = db.query(func.count(models.Batches.id))
+    if beverage_type is not None:
+        query = query.filter(models.Batches.beverage_type == beverage_type)
+    return query.scalar()
 
 
-def batch_list_query(db: Session) -> Query:
-    """The query behind the batch list, with everything a row renders loaded."""
+def batch_list_query(db: Session, beverage_type: Optional[str] = None) -> Query:
+    """The query behind the batch list, with everything a row renders loaded.
+
+    ``beverage_type`` narrows it to one type (``?beverage_type=`` on the
+    list); ``None`` is every batch.
+    """
     # selectinload (not joinedload) for the 4 inventory collections: joining
     # them all at once produced a cartesian row explosion (rows = product of
     # the 4 collection sizes per batch). selectinload issues one extra query
     # per collection instead — linear rows. recipe/style + batch_log stay
     # joinedload (they're scalar, so no explosion). See #22.
-    return db.query(models.Batches).options(
+    query = db.query(models.Batches).options(
         joinedload(models.Batches.recipe).joinedload(models.Recipes.style),
         # Scalar, so joinedload: the batch list renders an owner name per
         # row, and without this that is one query per distinct owner (#444).
@@ -562,6 +574,9 @@ def batch_list_query(db: Session) -> Query:
         selectinload(models.Batches.inventory_yeasts),
         joinedload(models.Batches.batch_log),
     )
+    if beverage_type is not None:
+        query = query.filter(models.Batches.beverage_type == beverage_type)
+    return query
 
 
 def workflow_history(

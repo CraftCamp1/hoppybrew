@@ -30,6 +30,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 import Database.Models as models
 import Database.Schemas as schemas
+from Database.enums import DEFAULT_BEVERAGE_TYPE
 from Database.Models.stock_ledger import StockItem
 from modules.brewing_calculations import calculate_abv, recipe_ibu
 from modules.colour import (
@@ -110,6 +111,16 @@ class RecipeNotScalable(RecipeError):
 
 class BrewedRecipeReadOnly(RecipeError):
     """An ``is_batch`` snapshot's amounts are a record of a brew."""
+
+
+class BeverageTypeFixed(RecipeError):
+    """A recipe's beverage type cannot change once the recipe exists."""
+
+    def __init__(self, current: str, requested: str):
+        super().__init__(
+            f"This recipe is a {current} recipe, and a recipe's beverage type "
+            f"cannot be changed to {requested}. Create a new recipe instead."
+        )
 
 
 class InvalidBeerXML(RecipeError):
@@ -277,16 +288,31 @@ def _user_recipe_filter():
     )
 
 
-def count_user_recipes(db: Session) -> int:
+def _of_beverage_type(query, beverage_type: Optional[str]):
+    """``query`` narrowed to one beverage type; unchanged for ``None``."""
+    if beverage_type is None:
+        return query
+    return query.filter(models.Recipes.beverage_type == beverage_type)
+
+
+def count_user_recipes(db: Session, beverage_type: Optional[str] = None) -> int:
     """How many recipes the list shows: batch working copies are left out."""
     # Count on a clean query (no eager-load joins, which would inflate count).
-    return db.query(models.Recipes).filter(_user_recipe_filter()).count()
+    return _of_beverage_type(
+        db.query(models.Recipes).filter(_user_recipe_filter()), beverage_type
+    ).count()
 
 
-def user_recipe_query(db: Session):
-    """The recipe list query, eager-loaded, without batch working copies."""
+def user_recipe_query(db: Session, beverage_type: Optional[str] = None):
+    """The recipe list query, eager-loaded, without batch working copies.
+
+    ``beverage_type`` narrows it to one type (``?beverage_type=`` on the
+    list); ``None`` is every recipe.
+    """
     return with_relationships(
-        db.query(models.Recipes).filter(_user_recipe_filter())
+        _of_beverage_type(
+            db.query(models.Recipes).filter(_user_recipe_filter()), beverage_type
+        )
     )
 
 
@@ -340,6 +366,26 @@ def ensure_not_brewed(recipe: "models.Recipes") -> None:
             "of that brew and cannot be changed. Edit the recipe it came "
             "from instead."
         )
+
+
+def ensure_beverage_type_kept(
+    recipe: "models.Recipes", requested: Optional[str]
+) -> None:
+    """Refuse a request that would change the recipe's beverage type.
+
+    The type is fixed when the recipe is created (docs/beverage-types.md):
+    the ingredient rows, the estimates and the steps a batch shows only mean
+    something for the drink they were entered for, and a batch's own type is
+    a copy of its recipe's. One rule, whether or not the recipe has batches,
+    so there is no state in which the answer changes.
+
+    ``None`` (the key left out) and the value the recipe already has are both
+    fine: a client that sends back the recipe it read is not asking for a
+    change.
+    """
+    if requested is None or requested == recipe.beverage_type:
+        return
+    raise BeverageTypeFixed(recipe.beverage_type, requested)
 
 
 def ensure_owner_settable(recipe: "models.Recipes") -> None:
@@ -767,8 +813,14 @@ def create_recipe(db: Session, recipe: "schemas.RecipeBase", owner_id: Optional[
     # Exclude the related fields when creating the Recipes instance
     db_recipe = models.Recipes(
         **recipe.model_dump(
-            exclude={"hops", "fermentables", "yeasts", "miscs", "style"}
+            exclude={
+                "hops", "fermentables", "yeasts", "miscs", "style", "beverage_type",
+            }
         ),
+        # A recipe posted without a type is a beer. Passed apart from the
+        # dump: an explicit ``None`` would be written as NULL instead of
+        # leaving the column to its default.
+        beverage_type=recipe.beverage_type or DEFAULT_BEVERAGE_TYPE,
         owner_id=owner_id,
         est_color_source=colour_source_for(recipe.est_color, COLOUR_SOURCE_ENTERED),
     )
@@ -804,12 +856,15 @@ def update_recipe(db: Session, recipe_id: int, recipe: "schemas.RecipeBase"):
     """
     db_recipe = get_recipe_row(db, recipe_id)
     ensure_not_brewed(db_recipe)
+    ensure_beverage_type_kept(db_recipe, recipe.beverage_type)
     if recipe.name != db_recipe.name:
         ensure_name_free(db, recipe.name, renaming=recipe_id)
     # Update the recipe
 
+    # ``beverage_type`` is never written here: it is the value the recipe
+    # already has, or it was left out (see ``ensure_beverage_type_kept``).
     changes = recipe.model_dump(
-        exclude={"hops", "fermentables", "yeasts", "miscs", "style"}
+        exclude={"hops", "fermentables", "yeasts", "miscs", "style", "beverage_type"}
     )
     _mark_est_color(db_recipe, changes)
     before = _estimate_inputs(db_recipe)

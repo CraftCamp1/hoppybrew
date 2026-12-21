@@ -48,6 +48,8 @@ const SCAN_DIRS = [
   'components',
   'composables',
   'layouts',
+  // `lib/beverageTypes.ts` names each beverage type's and step's icon.
+  'lib',
   'middleware',
   'plugins',
   'utils',

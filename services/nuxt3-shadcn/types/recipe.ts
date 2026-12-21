@@ -84,6 +84,10 @@ export interface Recipe {
   id: string
   name: string
   type: string
+  // What it makes: 'beer', 'cider', ... (lib/beverageTypes.ts). Set when the
+  // recipe is created and fixed from then on. Not BeerXML's `type` above,
+  // which is the brewing method ("All Grain").
+  beverage_type?: string
   // A brewed snapshot (#545, #552): the frozen copy a batch was brewed from.
   // The API refuses every write to it with a 409, so the recipe page shows it
   // read-only, linked back to its batch and to the recipe it came from.

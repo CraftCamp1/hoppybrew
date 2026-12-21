@@ -9,6 +9,7 @@ from .yeasts import InventoryYeast
 from .auth import OwnerRef
 from Database.enums import (
     BatchStatus,
+    DEFAULT_BEVERAGE_TYPE,
     MAX_TEMP_C,
     MIN_TEMP_C,
     TASTE_RATING_MAX,
@@ -64,6 +65,9 @@ class BatchRecipeRef(BaseModel):
     est_color: Optional[float] = None
     style_id: Optional[int] = None
     style_name: Optional[str] = None
+    # What the recipe makes; the batch's own ``beverage_type`` is the same
+    # value (docs/beverage-types.md).
+    beverage_type: str = DEFAULT_BEVERAGE_TYPE
     # How long the batch boils, from its own frozen recipe copy (#425, #451). The
     # planning card and the brew-day boil timer read ``batch.recipe.boil_time``;
     # until #451 they got it from ``equipment.boil_time``, a per-recipe copy
@@ -689,6 +693,11 @@ class BatchScaleRequest(WriteModel):
 class Batch(BatchBase):
     id: int
     recipe_id: int
+    # What the batch makes (docs/beverage-types.md). Response-only: it is
+    # taken from the recipe when the batch is created and never changes, so
+    # neither ``BatchCreate`` nor ``BatchUpdate`` has a key for it and a
+    # request that sends one is a 422 naming it.
+    beverage_type: str = DEFAULT_BEVERAGE_TYPE
     created_at: datetime
     updated_at: datetime
     status: BatchStatus

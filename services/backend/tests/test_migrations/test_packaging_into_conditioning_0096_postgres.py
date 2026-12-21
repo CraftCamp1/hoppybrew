@@ -148,11 +148,11 @@ def seeded(pg_engine):
     return pg_engine
 
 
-def test_this_release_is_the_head():
-    """The tripwire: the next release relaxes this to "still in the chain"."""
+def test_this_revision_is_still_in_the_chain():
+    """This was the head tripwire until the next revision went on top."""
     revisions = chain_revisions()
     assert revisions[revisions.index(REVISION) - 1] == PREVIOUS
-    assert chain_head() == REVISION
+    assert revisions.index(REVISION) <= revisions.index(chain_head())
 
 
 def test_upgrade_moves_only_the_packaging_batches(seeded):

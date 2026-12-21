@@ -7,6 +7,7 @@ from .Ingredients.Fermentable.grain import GrainBase
 from .questions import QuestionBase
 from .choices import ChoiceBase
 from .recipes import (
+    BeverageTypeName,
     RecipeBase,
     Recipe,
     RecipePatch,
@@ -237,6 +238,7 @@ __all__ = [
     "DryExtractBase",
     "AdjunctBase",
     "GrainBase",
+    "BeverageTypeName",
     "RecipeBase",
     "Recipe",
     "RecipePatch",

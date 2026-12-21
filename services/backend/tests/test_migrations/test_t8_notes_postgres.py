@@ -75,6 +75,11 @@ RELEASE_11_CHECKS = {
     "ck_batches_taste_rating",
 }
 
+# CHECKs on ``batches`` from revisions after the two this file is about.
+LATER_BATCH_CHECKS = {
+    "ck_batches_beverage_type",  # 0097_beverage_type
+}
+
 
 # --------------------------------------------------------------------------
 # throwaway databases
@@ -375,13 +380,19 @@ def test_the_column_is_added_nullable_text_with_no_default(at_release_11):
 
 
 def test_the_column_addition_adds_no_constraint(at_release_11):
-    """Free text has nothing to constrain, and release 11's five survive."""
+    """Free text has nothing to constrain, and release 11's five survive.
+
+    ``ensure_schema`` runs the chain to its head, so the CHECKs that later
+    revisions put on ``batches`` arrive with it: those are named, and nothing
+    else may appear.
+    """
     before = _constraints(at_release_11, "batches")
 
     ensure_schema(at_release_11)
 
-    assert _constraints(at_release_11, "batches") == before
+    assert _constraints(at_release_11, "batches") == before | LATER_BATCH_CHECKS
     assert RELEASE_11_CHECKS <= before
+    assert LATER_BATCH_CHECKS.isdisjoint(before)
 
 
 def test_a_long_note_is_stored_whole(seeded):

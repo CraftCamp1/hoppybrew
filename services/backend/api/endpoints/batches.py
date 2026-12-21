@@ -4,7 +4,7 @@
 # ``modules.inventory_service``, map their domain errors to the HTTP status and
 # detail these routes have always answered with, return.
 
-from fastapi import APIRouter, HTTPException, Depends, Response
+from fastapi import APIRouter, HTTPException, Depends, Query, Response
 from sqlalchemy.orm import Session
 from database import get_db
 from auth import owner_id_of, require_admin, require_writer
@@ -134,12 +134,19 @@ def get_all_batches(
     response: Response,
     db: Session = Depends(get_db),
     pagination: PaginationParams = Depends(),
+    beverage_type: Optional[schemas.BeverageTypeName] = Query(
+        None,
+        description="Only batches of this beverage type. Omit for every batch.",
+    ),
 ):
     """Return batches. Supports optional ``skip``/``limit`` pagination; total
-    count is in the ``X-Total-Count`` header. Omitting ``limit`` returns all."""
+    count is in the ``X-Total-Count`` header. Omitting ``limit`` returns all.
+
+    ``beverage_type`` narrows the list (and the total) to one type; a value
+    that is not a beverage type is a 422."""
     try:
-        total = batch_service.count_batches(db)
-        query = batch_service.batch_list_query(db)
+        total = batch_service.count_batches(db, beverage_type)
+        query = batch_service.batch_list_query(db, beverage_type)
         return paginate(query, response, pagination, total=total)
     except Exception as e:
         logger.error(f"Error fetching batches: {e}", exc_info=True)

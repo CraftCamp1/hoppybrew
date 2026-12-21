@@ -12,9 +12,15 @@ import {
 } from '@/components/ui/card'
 import type { Batch } from '@/composables/useBatches'
 import { daysInCurrentPhase } from '@/composables/useBatchPhase'
+import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 
 const props = defineProps<{
   batch: Batch
+  /**
+   * Show what the batch makes (Beer, Cider, ...). The list turns it on only
+   * while it holds more than one beverage type.
+   */
+  showBeverageType?: boolean
 }>()
 
 const emit = defineEmits(['edit', 'delete', 'filter-status'])
@@ -103,6 +109,7 @@ function handleDelete() {
         >
           {{ batch.status ? batch.status.replace(/_/g, ' ') : 'N/A' }}
         </Badge>
+        <BeverageTypeBadge v-if="showBeverageType" :type="batch.beverage_type" />
         <span class="text-xs text-muted-foreground">
           {{ batch.batch_size }} L
         </span>

@@ -54,6 +54,8 @@ import {
 import type { Recipe } from '@/composables/useRecipes'
 import { isRenderableImageUrl } from '@/composables/useRecipeImage'
 import { useBatches } from '@/composables/useBatches'
+import { useBeverageTypeFilter } from '@/composables/useBeverageTypeFilter'
+import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 
 definePageMeta({
   layout: 'default',
@@ -79,6 +81,13 @@ const selectedStyleCategory = ref<string>('all')
 const sortBy = ref<'name' | 'abv' | 'ibu' | 'created'>('name')
 const sortOrder = ref<'asc' | 'desc'>('asc')
 const viewMode = useViewMode<'table' | 'cards'>('recipes', 'table', ['table', 'cards'])
+// Beer / Cider / ...: what the recipe makes, which is not the "Type" above
+// (the brewing method). The filter and the badges only show while the library
+// holds more than one beverage, so a beer-only library looks as it always did.
+const beverageFilter = useBeverageTypeFilter<Recipe>('recipes', () => recipes.value)
+const selectedBeverage = beverageFilter.selected
+const showBeverage = beverageFilter.visible
+const beverageOptions = beverageFilter.options
 
 // Track image URLs that failed to load (HTTP 404, CORS, etc.) so we fall back
 // to the BeerGlass instead of leaving a broken-image placeholder.
@@ -128,7 +137,7 @@ const stats = computed(() => {
 
 // Filtered and sorted recipes
 const filteredRecipes = computed(() => {
-  let filtered = [...recipes.value]
+  let filtered = beverageFilter.apply(recipes.value)
 
   // Search filter
   if (searchQuery.value) {
@@ -179,6 +188,7 @@ const clearFilters = () => {
   searchQuery.value = ''
   selectedType.value = 'all'
   selectedStyleCategory.value = 'all'
+  beverageFilter.clear()
   sortBy.value = 'name'
   sortOrder.value = 'asc'
 }
@@ -298,6 +308,19 @@ onMounted(async () => {
 
     <template #toolbar>
       <ListToolbar v-model:search="searchQuery" placeholder="Search by name, style, brewer...">
+        <!-- Beverage filter: only while more than one beverage is in the library -->
+        <Select v-if="showBeverage" v-model="selectedBeverage">
+          <SelectTrigger class="w-full sm:w-[150px]" aria-label="Beverage" data-testid="beverage-type-filter">
+            <SelectValue placeholder="Beverage" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All beverages</SelectItem>
+            <SelectItem v-for="option in beverageOptions" :key="option.value" :value="option.value">
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+
         <!-- Type filter -->
         <Select v-model="selectedType">
           <SelectTrigger class="w-full sm:w-[160px]" aria-label="Type">
@@ -349,7 +372,7 @@ onMounted(async () => {
           <ListViewToggle v-model="viewMode" />
 
           <!-- Clear filters -->
-          <Button v-if="searchQuery || selectedType !== 'all' || selectedStyleCategory !== 'all'"
+          <Button v-if="searchQuery || selectedType !== 'all' || selectedStyleCategory !== 'all' || selectedBeverage !== 'all'"
             variant="ghost" size="icon" aria-label="Clear filters" title="Clear filters" @click="clearFilters">
             <Icon name="lucide:x" class="w-4 h-4" />
           </Button>
@@ -427,6 +450,7 @@ onMounted(async () => {
                 <OwnerBadge :owner="recipe.owner" class="text-xs" />
               </TableCell>
               <TableCell>
+                <BeverageTypeBadge v-if="showBeverage" :type="recipe.beverage_type" class="mr-1" />
                 <Badge variant="outline" class="text-xs">{{ recipe.type }}</Badge>
               </TableCell>
               <TableCell>
@@ -515,7 +539,10 @@ onMounted(async () => {
                 <OwnerBadge :owner="recipe.owner" class="text-xs" />
               </div>
             </div>
-            <Badge variant="outline" class="text-xs shrink-0">{{ recipe.type }}</Badge>
+            <div class="flex shrink-0 flex-col items-end gap-1">
+              <Badge variant="outline" class="text-xs">{{ recipe.type }}</Badge>
+              <BeverageTypeBadge v-if="showBeverage" :type="recipe.beverage_type" />
+            </div>
           </div>
         </CardHeader>
         <CardContent>

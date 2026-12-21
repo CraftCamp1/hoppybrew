@@ -2,6 +2,7 @@
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     Column,
     Float,
     ForeignKey,
@@ -12,6 +13,12 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from database import Base
+from Database.enums import (
+    BEVERAGE_TYPE_LENGTH,
+    BEVERAGE_TYPES,
+    DEFAULT_BEVERAGE_TYPE,
+    in_list,
+)
 from Database.timestamps import UTCDateTime
 
 
@@ -20,10 +27,35 @@ class Recipes(Base):
     __table_args__ = (
         Index("ix_recipes_origin_recipe_id", "origin_recipe_id"),
         Index("ix_recipes_name_version", "name", "version"),
+        CheckConstraint(
+            in_list("beverage_type", BEVERAGE_TYPES),
+            name="ck_recipes_beverage_type",
+        ),
     )
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, index=True)
     is_batch = Column(Boolean, default=False)
+    # What the recipe makes: one of ``Database.enums.BEVERAGE_TYPES``
+    # (docs/beverage-types.md). Never NULL: every row from before
+    # ``0097_beverage_type`` is beer, and so is every row a create path makes
+    # without saying otherwise -- both defaults are here so an importer, a
+    # seed or hand-run SQL that has never heard of the column still writes a
+    # valid row.
+    #
+    # Fixed once the recipe exists. Its ingredients and its estimates only
+    # mean something for the drink they were entered for, so "change this
+    # beer into a cider" is a new recipe, not an edit; ``recipe_service``
+    # refuses the change. A batch's ``is_batch`` copy carries the same value
+    # as the recipe it was copied from.
+    #
+    # Not the same thing as ``type`` below: that is BeerXML's recipe type
+    # ("All Grain", "Extract", ...), which says how a beer is brewed.
+    beverage_type = Column(
+        String(BEVERAGE_TYPE_LENGTH),
+        nullable=False,
+        default=DEFAULT_BEVERAGE_TYPE,
+        server_default=DEFAULT_BEVERAGE_TYPE,
+    )
     origin_recipe_id = Column(Integer, ForeignKey("recipes.id"), nullable=True)
     origin_recipe = relationship(
         "Recipes",

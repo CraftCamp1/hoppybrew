@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List, Optional
+from typing import List, Literal, Optional
 from .hops import RecipeHopBase, RecipeHop
 from .fermentables import RecipeFermentableBase, RecipeFermentable
 from .miscs import RecipeMiscBase, RecipeMisc
@@ -11,6 +11,7 @@ from .yeasts import RecipeYeastBase, RecipeYeast
 from .beer_styles import BeerStyle
 from .equipment_profiles import EquipmentProfile
 from .auth import OwnerRef
+from Database.enums import DEFAULT_BEVERAGE_TYPE
 from Database.Schemas.strict_input import (
     Gravity,
     NonNegative,
@@ -92,8 +93,21 @@ RECIPE_SCALE_RESPONSE_EXAMPLE = {
 }
 
 
+# What a recipe or a batch makes (docs/beverage-types.md). Spelled out, as the
+# packaging request spells out its sets, so the OpenAPI schema lists the
+# values; ``tests/test_beverage_types_contract.py`` holds it to
+# ``Database.enums.BEVERAGE_TYPES``.
+BeverageTypeName = Literal["beer", "cider"]
+
+
 class RecipeBase(WriteModel):
     name: str
+    # What the recipe makes. Left out, a new recipe is a beer. Fixed once the
+    # recipe exists: ``PUT /recipes/{id}`` accepts the value the recipe
+    # already has (so a client may send back what it read) and answers 409 to
+    # any other; ``PATCH`` has no key for it at all. See
+    # ``recipe_service.ensure_beverage_type_kept``.
+    beverage_type: Optional[BeverageTypeName] = None
     version: Optional[int] = None
     type: Optional[str] = None
     brewer: Optional[str] = None
@@ -165,6 +179,9 @@ class BrewedBatchRef(BaseModel):
 
 class Recipe(RecipeBase):
     id: int
+    # Always set on a stored recipe (the column is NOT NULL). A plain string
+    # here, not the request's ``Literal``: a read must never fail on a value.
+    beverage_type: str = DEFAULT_BEVERAGE_TYPE
     is_batch: Optional[bool] = False
     origin_recipe_id: Optional[int] = None
     # For a brewed snapshot (``is_batch``), the batch it was copied for, so the
@@ -230,6 +247,10 @@ class RecipePatch(WriteModel):
     ``origin_recipe_id``) so they cannot be altered. Because the body is now a
     typed schema, arbitrary attribute injection (the old raw-``dict`` +
     ``excluded_fields`` hack) is no longer possible.
+
+    ``beverage_type`` is one of those immutable fields: a recipe's type is
+    fixed when it is created (docs/beverage-types.md), so a PATCH that names
+    it is refused with a 422 like any other key this model does not declare.
 
     ``extra="forbid"``: an undeclared key is a 422, not a silent drop (#413,
     T9), the same door release 12 shut on ``BatchUpdate`` for #403. Pydantic's

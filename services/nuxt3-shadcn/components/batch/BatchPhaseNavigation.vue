@@ -81,6 +81,7 @@ import { computed } from 'vue'
 import { Icon } from '#components'
 import type { Batch, BatchStatus, WorkflowHistoryEntry } from '@/composables/useBatches'
 import { daysInCurrentPhase, phaseOfStatus, phaseStartDate } from '@/composables/useBatchPhase'
+import { beveragePhaseText, type BeveragePhase } from '@/lib/beverageTypes'
 
 const props = withDefaults(
   defineProps<{
@@ -102,47 +103,29 @@ const emit = defineEmits<{
   'phase-change': [phase: BatchStatus]
 }>()
 
-const phases: Array<{
-  key: BatchStatus
-  label: string
-  icon: string
-  description: string
-}> = [
-  {
-    key: 'planning',
-    label: 'Planning',
-    icon: 'mdi:clipboard-list',
-    description:
-      'Recipe planning and preparation phase. Review ingredients and prepare for brew day.',
-  },
-  {
-    key: 'brewing',
-    label: 'Brewing',
-    icon: 'mdi:fire',
-    description:
-      'Active brewing process. Mashing, boiling, and wort preparation.',
-  },
-  {
-    key: 'fermenting',
-    label: 'Fermentation',
-    icon: 'mdi:flask',
-    description:
-      'Primary fermentation phase. Yeast converts sugars to alcohol and CO2.',
-  },
-  {
-    key: 'conditioning',
-    label: 'Conditioning',
-    icon: 'mdi:keg',
-    description:
-      'Kegged or bottled. The beer conditions and carbonates in the keg or the bottle.',
-  },
-  {
-    key: 'complete',
-    label: 'Complete',
-    icon: 'mdi:check-circle',
-    description: 'Brewing process completed. Ready for consumption.',
-  },
+/**
+ * The five phases and their icons are the same for every beverage type. What
+ * each is called is not: a cider's second phase is "Must", not "Brewing".
+ * The names and descriptions come from the batch's type
+ * (`lib/beverageTypes.ts`); a batch without one reads as beer.
+ */
+const PHASE_ICONS: Array<{ key: BeveragePhase; icon: string }> = [
+  { key: 'planning', icon: 'mdi:clipboard-list' },
+  { key: 'brewing', icon: 'mdi:fire' },
+  { key: 'fermenting', icon: 'mdi:flask' },
+  { key: 'conditioning', icon: 'mdi:keg' },
+  { key: 'complete', icon: 'mdi:check-circle' },
 ]
+
+const phases = computed<
+  Array<{ key: BatchStatus; label: string; icon: string; description: string }>
+>(() =>
+  PHASE_ICONS.map(({ key, icon }) => ({
+    key,
+    icon,
+    ...beveragePhaseText(props.batchData?.beverage_type, key),
+  }))
+)
 
 // Allow clicking any phase - emit the phase change
 /** The phase the batch is in; a legacy `packaging` batch is conditioning. */
@@ -158,16 +141,16 @@ const isViewingPhase = (phaseKey: BatchStatus) => {
 }
 
 const getCurrentPhaseIndex = () => {
-  return phases.findIndex((phase) => phase.key === currentPhaseKey.value)
+  return phases.value.findIndex((phase) => phase.key === currentPhaseKey.value)
 }
 
 const getCurrentPhase = () => {
-  return phases.find((phase) => phase.key === currentPhaseKey.value)
+  return phases.value.find((phase) => phase.key === currentPhaseKey.value)
 }
 
 const isPhaseCompleted = (phaseKey: BatchStatus) => {
   const currentIndex = getCurrentPhaseIndex()
-  const phaseIndex = phases.findIndex((phase) => phase.key === phaseKey)
+  const phaseIndex = phases.value.findIndex((phase) => phase.key === phaseKey)
   return phaseIndex < currentIndex
 }
 
@@ -177,11 +160,11 @@ const isCurrentPhase = (phaseKey: BatchStatus) => {
 
 const getPhaseTooltip = (phaseKey: BatchStatus) => {
   if (isPhaseCompleted(phaseKey)) {
-    return `${phases.find((p) => p.key === phaseKey)?.label} - Completed`
+    return `${phases.value.find((p) => p.key === phaseKey)?.label} - Completed`
   } else if (isCurrentPhase(phaseKey)) {
-    return `${phases.find((p) => p.key === phaseKey)?.label} - Current Phase`
+    return `${phases.value.find((p) => p.key === phaseKey)?.label} - Current Phase`
   } else {
-    return `${phases.find((p) => p.key === phaseKey)?.label} - Upcoming`
+    return `${phases.value.find((p) => p.key === phaseKey)?.label} - Upcoming`
   }
 }
 
@@ -227,13 +210,13 @@ const getPhaseTextClass = (phaseKey: BatchStatus) => {
 // Inset (from each side) of the connector track so it starts/ends at the
 // first/last circle centres. With N equal-width columns, circle i sits at
 // ((i + 0.5) / N) of the row width, so the first/last centres are 50/N % in.
-const trackInset = computed(() => `${50 / phases.length}%`)
+const trackInset = computed(() => `${50 / phases.value.length}%`)
 
 // Green progress runs from the first circle centre to the current phase's
 // centre: width = (currentIndex / N) of the row.
 const progressWidth = computed(() => {
   const idx = Math.max(0, getCurrentPhaseIndex())
-  return `${(idx / phases.length) * 100}%`
+  return `${(idx / phases.value.length) * 100}%`
 })
 
 // One definition of when a phase started, shared with the conditioning card,
@@ -264,7 +247,7 @@ const daysInPhase = computed(() =>
 
 const getProgressPercentage = () => {
   const currentIndex = getCurrentPhaseIndex()
-  const totalPhases = phases.length
+  const totalPhases = phases.value.length
   return Math.round(((currentIndex + 1) / totalPhases) * 100)
 }
 </script>

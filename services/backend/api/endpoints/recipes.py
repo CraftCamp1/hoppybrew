@@ -7,7 +7,7 @@
 # it covered before.
 
 from logger_config import get_logger
-from fastapi import APIRouter, HTTPException, Depends, UploadFile, File, Response
+from fastapi import APIRouter, HTTPException, Depends, Query, UploadFile, File, Response
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 from typing import List, Optional
@@ -50,6 +50,7 @@ _HTTP_STATUS = {
     recipe_service.RecipeHasBatches: 409,
     recipe_service.RecipeNotScalable: 400,
     recipe_service.BrewedRecipeReadOnly: 409,
+    recipe_service.BeverageTypeFixed: 409,
     recipe_service.InvalidBeerXML: 400,
     recipe_service.NoRecipeIds: 400,
     recipe_service.NoRecipesFound: 404,
@@ -124,6 +125,12 @@ def get_all_recipes(
     response: Response,
     db: Session = Depends(get_db),
     pagination: PaginationParams = Depends(),
+    beverage_type: Optional[schemas.BeverageTypeName] = Query(
+        None,
+        description=(
+            "Only recipes of this beverage type. Omit for every recipe."
+        ),
+    ),
 ):
     """
     This endpoint returns the recipes stored in the database.
@@ -132,9 +139,12 @@ def get_all_recipes(
 
     Supports optional ``skip``/``limit`` pagination; total count is returned in
     the ``X-Total-Count`` header. Omitting ``limit`` returns all recipes.
+
+    ``beverage_type`` narrows the list (and the total) to one type; a value
+    that is not a beverage type is a 422.
     """
-    total = recipe_service.count_user_recipes(db)
-    query = recipe_service.user_recipe_query(db)
+    total = recipe_service.count_user_recipes(db, beverage_type)
+    query = recipe_service.user_recipe_query(db, beverage_type)
     return paginate(query, response, pagination, total=total)
 
 

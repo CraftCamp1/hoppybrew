@@ -1,0 +1,29 @@
+{
+  "about": "The beverage types and their process steps, as both sides must define them. services/backend/tests/test_beverage_types_contract.py holds modules/beverage_types.py and Database/enums.py to this file; services/nuxt3-shadcn/test/lib/beverageTypesContract.spec.ts holds lib/beverageTypes.ts to it. See docs/beverage-types.md.",
+  "default": "beer",
+  "types": [
+    {
+      "key": "beer",
+      "label": "Beer",
+      "steps": [
+        { "key": "init", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "mashing", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "boil", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "chilling", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "cleaning", "phase": "brewing", "optional": false, "wait_hours": null }
+      ]
+    },
+    {
+      "key": "cider",
+      "label": "Cider",
+      "steps": [
+        { "key": "prepare_must", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "treat_must", "phase": "brewing", "optional": true, "wait_hours": 24 },
+        { "key": "pitch", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "cleaning", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "stabilise", "phase": "fermenting", "optional": true, "wait_hours": 24 },
+        { "key": "back_sweeten", "phase": "fermenting", "optional": true, "wait_hours": null }
+      ]
+    }
+  ]
+}

@@ -86,6 +86,9 @@ export interface Batch {
   batch_size: number
   boil_size?: number
   status: BatchStatus
+  // What it makes: 'beer', 'cider', ... (lib/beverageTypes.ts). Taken from
+  // the recipe when the batch is created; the API never changes it.
+  beverage_type?: string
   brew_date?: string
   packaging_date?: string
   // `fermentation_start_date` and `completion_date` used to be declared here.

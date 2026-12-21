@@ -17,11 +17,15 @@ from sqlalchemy.orm import relationship
 from database import Base
 from Database.enums import BatchStatus as BatchStatusEnum
 from Database.enums import (
+    BEVERAGE_TYPE_LENGTH,
+    BEVERAGE_TYPES,
     CARBONATION_METHODS,
+    DEFAULT_BEVERAGE_TYPE,
     PACKAGE_TYPES,
     PRIMING_SUGAR_TYPES,
     TASTE_RATING_MAX,
     TASTE_RATING_MIN,
+    in_list,
     nullable_between,
     nullable_in_list,
 )
@@ -75,12 +79,34 @@ class Batches(Base):
             nullable_between("taste_rating", TASTE_RATING_MIN, TASTE_RATING_MAX),
             name="ck_batches_taste_rating",
         ),
+        CheckConstraint(
+            in_list("beverage_type", BEVERAGE_TYPES),
+            name="ck_batches_beverage_type",
+        ),
     )
     id = Column(Integer, primary_key=True, index=True)
     batch_name = Column(String, nullable=False)
     batch_number = Column(Integer, nullable=False)
     batch_size = Column(Float, nullable=False)
     status = Column(String(50), default=BatchStatusEnum.PLANNING.value, nullable=False)
+    # What the batch makes: one of ``Database.enums.BEVERAGE_TYPES``
+    # (docs/beverage-types.md). Taken from the recipe when the batch is
+    # created (``batch_service.create_batch``) and never changed afterwards:
+    # no request body has a key for it, so a request that names it is a 422.
+    #
+    # The batch's ``is_batch`` recipe copy carries the same value, so this is
+    # a second copy of one fact -- kept here because the lists, the dashboard
+    # and every filter read the ``batches`` row, and because neither copy can
+    # change once written, there is nothing for the two to drift on.
+    #
+    # Never NULL; both defaults are here for the reason they are on
+    # ``recipes.beverage_type``.
+    beverage_type = Column(
+        String(BEVERAGE_TYPE_LENGTH),
+        nullable=False,
+        default=DEFAULT_BEVERAGE_TYPE,
+        server_default=DEFAULT_BEVERAGE_TYPE,
+    )
     created_at = Column(UTCDateTime(), default=utc_now)
     updated_at = Column(UTCDateTime(), default=utc_now, onupdate=utc_now)
     brewer = Column(String, nullable=False)
