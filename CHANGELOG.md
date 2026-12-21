@@ -12,6 +12,17 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-21
+
+No database migration: pull the new image and restart.
+
+### Fixed
+
+- **Seed Defaults** on the Brew Schedule card no longer adds a Dry Hop day to
+  every batch: it is added only when the batch has a dry-hop addition, and
+  dated so the hops come out at the default cold crash. Existing tasks are not
+  changed. (#32)
+
 ## [2.2.0] - 2026-12-21
 
 Keg conditioning: the Conditioning page now says what temperature and
