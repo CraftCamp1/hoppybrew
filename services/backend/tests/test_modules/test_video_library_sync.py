@@ -24,7 +24,7 @@ from tests.fixtures.youtube_api import (
     video_resource,
 )
 
-KEY = "AIzaSyFAKEfakeFAKEfakeFAKEfakeFAKE12345"
+KEY = "test-youtube-key-not-a-real-one-0001"
 NOW = datetime(2026, 12, 11, 3, 0, tzinfo=timezone.utc)
 
 

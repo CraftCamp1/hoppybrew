@@ -15,7 +15,7 @@ from Database.Models.video_library import Video, VideoLibraryConfig
 from modules import video_library_sync
 from tests.fixtures.youtube_api import david_heath
 
-KEY = "AIzaSyFAKEfakeFAKEfakeFAKEfakeFAKE12345"
+KEY = "test-youtube-key-not-a-real-one-0001"
 PASSWORD = "pw12345678"
 
 

@@ -12,7 +12,7 @@ from modules import video_library_service as service
 from modules import video_library_sync as sync
 from tests.fixtures.youtube_api import david_heath, video_resource
 
-KEY = "AIzaSyFAKEfakeFAKEfakeFAKEfakeFAKE12345"
+KEY = "test-youtube-key-not-a-real-one-0001"
 NOW = datetime(2026, 12, 11, 3, 0, tzinfo=timezone.utc)
 
 
@@ -325,7 +325,7 @@ def test_one_state_row_per_video_for_the_anonymous_user(db):
 
 
 def test_mask_key_shows_only_the_last_four():
-    assert service.mask_key(KEY) == "•" * 8 + "2345"
+    assert service.mask_key(KEY) == "•" * 8 + "0001"
     assert service.mask_key(None) is None
     assert KEY[:-4] not in service.mask_key(KEY)
 

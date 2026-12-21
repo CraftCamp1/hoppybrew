@@ -21,7 +21,7 @@ from tests.fixtures.youtube_api import (
     video_resource,
 )
 
-KEY = "AIzaSyFAKEfakeFAKEfakeFAKEfakeFAKE12345"
+KEY = "test-youtube-key-not-a-real-one-0001"
 
 
 @pytest.mark.parametrize(
