@@ -12,6 +12,46 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-21
+
+The Conditioning page is rebuilt to work like the Fermentation page, and it
+now estimates how carbonated the beer is. This release has two small database
+migrations (0097 and 0098), which run by themselves at startup: pull the new
+image and restart.
+
+### Changed
+
+- **Conditioning page**: one compact header with a view switch (**Trend**,
+  **Readings**, **Notes**, **Setup**) replaces the stacked cards; the chosen
+  view is remembered per batch. A line under the header shows the target
+  temperature and regulator pressure and the latest reading. (#38)
+- **The conditioning trend starts at packaging** and shows only what was
+  measured there: manual temperature and pressure readings, target lines and
+  notes. Device readings, gravity and attenuation no longer appear on this
+  page; they stay on the Fermentation page. (#38)
+- **Setup** gathers the packaging record, the regulator pressure guide, the
+  dates, the notes and the bottle priming record in one place. (#38)
+- **Adding a reading while conditioning** asks for temperature and pressure
+  first, with gravity and pH tucked away. (#38)
+
+### Added
+
+- **Carbonation estimate** for kegs and bottles: a keg or bottle in the header
+  fills as the beer carbonates, with the estimated CO2 volumes against the
+  target and an estimated ready date, and the trend draws the estimated curve
+  (solid up to now, dashed ahead). It is an estimate, not a measurement, and
+  is labelled as one. Setup lets you enter the CO2 already in the beer at
+  packaging, for example after spunding. (#38)
+- **Beverage type** on recipes and batches, as groundwork for cider. Every
+  existing recipe and batch is a beer and nothing changes for beer; cider
+  cannot be created in the app yet. The type badge and filter on the recipe
+  and batch lists appear only once a list holds more than one type. The design
+  is in `docs/beverage-types.md`. (#37)
+- API: `GET /batches/{id}/conditioning/carbonation`; `source` and `since`
+  filters on `GET /batches/{id}/fermentation/readings`; `packaged_co2_volumes`
+  on batches; `beverage_type` on recipes and batches, with a `beverage_type`
+  filter on both lists. (#37, #38)
+
 ## [2.3.0] - 2026-12-21
 
 Kegging or bottling is now the step from Fermentation into Conditioning: the
