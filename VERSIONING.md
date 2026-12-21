@@ -16,6 +16,7 @@ The current version is stored in the `VERSION` file at the repository root.
 
 | Version | Date       | Type  | Summary |
 |---------|------------|-------|---------|
+| 2.3.0   | 2026-12-21 | Minor | Kegging or bottling is the step into Conditioning; the Conditioning page follows kegs or bottles; the Packaging page is gone |
 | 2.2.1   | 2026-12-21 | Patch | Default schedule adds Dry Hop only for a batch with a dry-hop addition |
 | 2.2.0   | 2026-12-21 | Minor | Keg conditioning: carbonation guide (pressure and temperature), trend and manual readings on the Conditioning page, hydrometers unassigned on packaging |
 | 2.1.1   | 2026-12-15 | Patch | Polish from fresh-install tests: VAT rate setting, USD/CHF, one date format, clearer recipe and style pages, docs that match the app |

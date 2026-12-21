@@ -12,6 +12,51 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-21
+
+Kegging or bottling is now the step from Fermentation into Conditioning: the
+beer conditions and carbonates in the keg or the bottle. This release has a
+small database migration (0096), which runs by itself at startup: pull the new
+image and restart.
+
+### Changed
+
+- **Batch phases** are now Planning, Brewing, Fermentation, Conditioning and
+  Complete. **Keg or bottle it** on the Fermentation page records the
+  packaging and moves the batch into Conditioning; the separate Packaging page
+  is gone. Batches still in the old packaging status are moved to conditioning
+  by the migration. (#35)
+- **The Conditioning page follows the packaging**: a summary with **Finish**,
+  then the carbonation guide for kegs or a bottle-conditioning card for
+  bottles (priming record, 18-22 °C for about 2-3 weeks, a test date), then
+  the trend. The cold crash and dry hop card and the planned packaging row
+  are removed; both steps already show on the Fermentation page from the
+  fermentation plan. (#35)
+- **One keg temperature**: the conditioning temperature is the keg
+  temperature the carbonation guide works from. (#35)
+- API: `POST /batches/{id}/package` moves a fermenting batch into conditioning
+  and only records on a batch already conditioning; nothing moves into the
+  `packaging` status any more, and a complete batch goes back to conditioning.
+  Brewfather imports map "packaging" to conditioning. (#35)
+
+### Added
+
+- **How did you package it? Kegs / Bottles**: a batch that was moved to
+  Conditioning without a packaging record can record it there, without
+  changing its status. (#35)
+
+### Fixed
+
+- Conditioning starts on the packaging date unless you typed a date yourself,
+  and packaging writes its status note on the batch timeline. (#35)
+
+### Maintenance
+
+- Dependency updates: beautifulsoup4 4.15.0, eslint-config-prettier 10.2.0 and
+  five GitHub Actions. (#2, #4, #5, #6, #9, #11, #15)
+- A made-up YouTube key in the tests no longer looks like a Google API key.
+  (#34)
+
 ## [2.2.1] - 2026-12-21
 
 No database migration: pull the new image and restart.
