@@ -1,11 +1,12 @@
 version: 2
+# Once a month, the small updates of each ecosystem in one pull request; a new
+# major version comes on its own. Security updates do not wait for the schedule.
 updates:
   # Backend Python dependencies
   - package-ecosystem: "pip"
     directory: "/services/backend"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "06:00"
     open-pull-requests-limit: 5
     # Newer releases switch the global rate limit off: see requirements.txt.
@@ -13,6 +14,9 @@ updates:
     ignore:
       - dependency-name: "fastapi"
         update-types: ["version-update:semver-minor"]
+    groups:
+      small-updates:
+        update-types: ["minor", "patch"]
     labels:
       - "dependencies"
       - "python"
@@ -25,10 +29,12 @@ updates:
   - package-ecosystem: "npm"
     directory: "/services/nuxt3-shadcn"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "06:00"
     open-pull-requests-limit: 5
+    groups:
+      small-updates:
+        update-types: ["minor", "patch"]
     labels:
       - "dependencies"
       - "javascript"
@@ -44,8 +50,7 @@ updates:
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "tuesday"
+      interval: "monthly"
       time: "06:00"
     open-pull-requests-limit: 3
     ignore:
@@ -53,6 +58,9 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "node"
         update-types: ["version-update:semver-major"]
+    groups:
+      small-updates:
+        update-types: ["minor", "patch"]
     labels:
       - "dependencies"
       - "docker"
@@ -65,10 +73,12 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "wednesday"
+      interval: "monthly"
       time: "06:00"
     open-pull-requests-limit: 5
+    groups:
+      small-updates:
+        update-types: ["minor", "patch"]
     labels:
       - "dependencies"
       - "ci-cd"

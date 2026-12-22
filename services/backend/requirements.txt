@@ -1,10 +1,10 @@
 # Core Framework
 # starlette is pinned so pip-audit and the image agree on the version that
-# answers requests. fastapi is held at 0.133.0 on purpose: later releases nest
+# answers requests. fastapi is held at 0.133.x on purpose: later releases nest
 # included routers instead of listing their routes, slowapi 0.1.10 then finds no
 # handler for a request, and the global rate limit silently stops working
 # (tests/test_global_rate_limit.py). Move it together with slowapi.
-fastapi==0.133.0
+fastapi==0.133.1
 starlette==1.11.2
 python-multipart==0.0.34
 uvicorn==0.38.0
@@ -13,15 +13,15 @@ redis==8.2.1  # optional shared cache + durable rate-limit storage (#140; opt-in
 
 # ORM & Database
 SQLAlchemy==2.0.30
-sqlalchemy-utils==0.42.1
+sqlalchemy-utils==0.43.0
 psycopg==3.3.2
 alembic==1.20.1
 
 # Data Validation
-pydantic==2.12.5
+pydantic==2.14.4
 pydantic-settings==2.11.0
 pydantic-extra-types==2.10.6
-email-validator==2.3.0
+email-validator==2.4.0
 
 # Authentication
 # NOTE: Using PyJWT instead of python-jose to avoid ecdsa CVE-2024-23342
@@ -49,7 +49,7 @@ pillow==13.0.0
 pytest==9.2.0
 pytest-asyncio==1.5.0
 pytest-cov==7.1.0
-httpx==0.28.1
+httpx==0.29.0
 
 # Code Quality
 flake8==7.5.0
