@@ -12,6 +12,12 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Added
+
+- A message when a new version of HoppyBrew is ready, with a Reload button. An
+  open or installed app used to stay on the old version, without a word, until
+  every HoppyBrew window was closed. (#58)
+
 ### Changed
 
 - Updated dependencies: starlette 1.11, redis client 8, passlib 1.9 (existing

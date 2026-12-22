@@ -104,7 +104,7 @@ export default defineNuxtConfig({
     },
   },
   pwa: {
-    registerType: 'prompt', // a reload toast on new deploy — never auto-reload mid-brew
+    registerType: 'prompt', // components/AppUpdateNotice.vue asks — never auto-reload mid-brew
     manifest: {
       name: 'HoppyBrew',
       short_name: 'HoppyBrew',
