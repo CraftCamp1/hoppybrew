@@ -60,6 +60,8 @@ from .endpoints import (
     video_library,
     video_library_admin,
     shared_recipes,
+    ai_chat,
+    ai_admin,
 )
 
 # Router-level authorization (issues #217, #309).
@@ -285,3 +287,9 @@ router.include_router(video_library.router, tags=["Video Library"], dependencies
 router.include_router(
     video_library_admin.router, tags=["Video Library"], dependencies=_ADMIN
 )
+# The AI chat. Asking is for every signed-in user, viewers included: a chat
+# changes nothing but the caller's own chats, as with the video library's notes.
+# Accepting a proposal saves a recipe, so that route asks for a writer itself.
+# Which provider, whose key and what it may cost is an admin's.
+router.include_router(ai_chat.router, tags=["AI chat"], dependencies=_READ)
+router.include_router(ai_admin.router, tags=["AI chat"], dependencies=_ADMIN)

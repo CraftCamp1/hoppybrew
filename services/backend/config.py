@@ -305,6 +305,17 @@ class Settings:
             "HOPPYBREW_SHARED_RECIPES_URL", DEFAULT_SHARED_RECIPES_URL
         ).strip()
 
+        # The AI chat's key, for an operator who does not want it in the
+        # database. It wins over a key saved in the app, and is used only for
+        # the provider (``anthropic``, ``openai``) or the address that
+        # AI_KEY_FOR names, so changing the address in the app cannot send it
+        # somewhere else. The chat itself is switched on in the app, by an
+        # admin; these alone do nothing. See modules/ai_chat/settings.py.
+        self.AI_KEY: Optional[str] = os.getenv("HOPPYBREW_AI_KEY", "").strip() or None
+        self.AI_KEY_FOR: Optional[str] = (
+            os.getenv("HOPPYBREW_AI_KEY_FOR", "").strip() or None
+        )
+
         # Logging. The level logger_config applies to the root logger: a
         # level name, any case; an unknown one means INFO (#620).
         self.LOG_LEVEL: str = logging.getLevelName(

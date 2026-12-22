@@ -524,6 +524,16 @@ def recipe_from_document(
     )
 
 
+#: One ingredient of the document -> the values of its recipe row, per kind.
+#: For code that turns single rows around (``modules/ai_chat/proposals.py``).
+INGREDIENT_ROWS = {
+    "fermentables": (SharedFermentable, _fermentable_row),
+    "hops": (SharedHop, _hop_row),
+    "miscs": (SharedMisc, _misc_row),
+    "yeasts": (SharedYeast, _yeast_row),
+}
+
+
 # --------------------------------------------------------------------------
 # The figures
 # --------------------------------------------------------------------------
@@ -732,6 +742,15 @@ def _yeast_doc(row: Any, with_notes: bool) -> Dict[str, Any]:
         "add_to_secondary": row.add_to_secondary or None,
         "notes": _clean(row.notes) if with_notes else None,
     })
+
+
+#: A recipe row -> the document's keys for it, per kind.
+INGREDIENT_DOCS = {
+    "fermentables": _fermentable_doc,
+    "hops": _hop_doc,
+    "miscs": _misc_doc,
+    "yeasts": _yeast_doc,
+}
 
 
 def _stage_doc(days: Any, temperature: Any) -> Optional[Dict[str, Any]]:

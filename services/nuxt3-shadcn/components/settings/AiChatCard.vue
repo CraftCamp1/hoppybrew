@@ -1,0 +1,282 @@
+<template>
+  <Card data-testid="ai-settings">
+    <CardHeader>
+      <CardTitle>AI chat</CardTitle>
+      <CardDescription>
+        Optional. A chat that knows your recipes, batches and stock, through an AI account of your own
+        or a model on your own computer. Off until you set it up here.
+      </CardDescription>
+    </CardHeader>
+    <CardContent class="space-y-5">
+      <p v-if="loading" class="text-sm text-muted-foreground">Loading…</p>
+      <template v-else-if="saved">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="space-y-2">
+            <Label for="ai-provider">Provider</Label>
+            <select
+              id="ai-provider" v-model="form.provider" data-testid="ai-provider"
+              class="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+              @change="providerChanged"
+            >
+              <option value="">Choose one</option>
+              <option v-for="choice in saved.providers" :key="choice.key" :value="choice.key">
+                {{ choice.label }}
+              </option>
+            </select>
+          </div>
+          <div v-if="form.provider === 'compatible'" class="space-y-2">
+            <Label for="ai-address">Address</Label>
+            <Input
+              id="ai-address" v-model="form.base_url" class="h-11 font-mono text-sm" autocomplete="off"
+              placeholder="http://192.168.1.10:11434/v1" aria-describedby="ai-address-help" data-testid="ai-address"
+            />
+            <p id="ai-address-help" class="text-xs text-muted-foreground">
+              For Ollama, LM Studio, OpenRouter and others. HoppyBrew runs in a container, so
+              "localhost" is not your computer: use its address on your network.
+            </p>
+          </div>
+        </div>
+
+        <!-- Write-only: a saved key is never sent back, only its last characters. -->
+        <div v-if="form.provider" class="space-y-2">
+          <Label for="ai-key">Key</Label>
+          <p v-if="saved.key_from_environment && !moved" class="text-sm" data-testid="ai-key-environment">
+            The key comes from HOPPYBREW_AI_KEY on the server
+            (<span class="font-mono">{{ saved.key_hint }}</span>). A key typed here is not used.
+          </p>
+          <template v-else>
+            <p v-if="saved.has_key && moved" class="text-xs text-amber-700 dark:text-amber-400" data-testid="ai-key-moved">
+              The saved key was entered for another provider or address. Saving removes it.
+            </p>
+            <p v-else-if="saved.has_key" class="text-xs text-muted-foreground" data-testid="ai-key-set">
+              A key is saved (<span class="font-mono">{{ saved.key_hint }}</span>). Leave the box empty to
+              keep it.
+            </p>
+            <Input
+              id="ai-key" v-model="keyInput" type="password" autocomplete="off" class="h-11 font-mono text-sm"
+              :disabled="clearKey" :placeholder="keyPlaceholder" data-testid="ai-key"
+            />
+            <div v-if="saved.has_key && !moved" class="flex items-center space-x-2">
+              <input
+                id="ai-clear-key" v-model="clearKey" type="checkbox"
+                class="rounded pointer-coarse:h-5 pointer-coarse:w-5" data-testid="ai-clear-key"
+              >
+              <Label for="ai-clear-key" class="pointer-coarse:py-3.5">Remove the saved key</Label>
+            </div>
+            <p v-if="saved.environment_key_unused" class="text-xs text-muted-foreground" data-testid="ai-key-unused">
+              HOPPYBREW_AI_KEY is set on the server but not for this provider or address, so it is not
+              used. HOPPYBREW_AI_KEY_FOR says which one it is for.
+            </p>
+          </template>
+        </div>
+
+        <div v-if="form.provider" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="space-y-2">
+            <Label for="ai-model">Model</Label>
+            <div class="flex gap-2">
+              <Input
+                id="ai-model" v-model="form.model" class="h-11 min-w-0 flex-1 font-mono text-sm" autocomplete="off"
+                list="ai-models" placeholder="Name of the model" data-testid="ai-model"
+              />
+              <Button variant="outline" class="h-11 shrink-0" :disabled="!!busy" data-testid="ai-load-models" @click="loadModels">
+                {{ busy === 'models' ? 'Loading…' : 'Get list' }}
+              </Button>
+            </div>
+            <datalist id="ai-models">
+              <option v-for="model in models" :key="model.id" :value="model.id">{{ model.name }}</option>
+            </datalist>
+            <p class="text-xs text-muted-foreground" data-testid="ai-models-help">
+              {{ models.length
+                ? `The provider lists ${models.length} models. Click the box to choose, or type a name.`
+                : 'Get the list from the provider, or type a name. The model must be able to use tools.' }}
+            </p>
+          </div>
+          <div class="space-y-2">
+            <Label for="ai-limit">Questions per person per day</Label>
+            <Input
+              id="ai-limit" v-model="form.daily_limit" type="number" inputmode="numeric" min="1" max="1000"
+              class="h-11 w-32" data-testid="ai-limit"
+            />
+            <p class="text-xs text-muted-foreground">Applies to every account, yours included.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <input
+            id="ai-enabled" v-model="form.enabled" type="checkbox"
+            class="h-4 w-4 rounded pointer-coarse:h-5 pointer-coarse:w-5" data-testid="ai-enabled"
+          >
+          <Label for="ai-enabled" class="pointer-coarse:py-3.5">Switch the AI chat on for everyone who can sign in</Label>
+        </div>
+
+        <div class="space-y-2 rounded-md border border-border p-3 text-sm" data-testid="ai-what-is-sent">
+          <p class="font-medium">What is sent, and to whom</p>
+          <p>
+            Each question goes to {{ destination }}, with what is needed to answer it: the open recipe or
+            batch with its readings and notes, and whatever the AI looks up among your recipes, batches, stock and
+            ingredients. Names and email addresses of users, prices, suppliers, orders and device tokens are never sent.
+          </p>
+          <p v-if="form.provider === 'compatible'">
+            If that is a service on the internet, it bills whoever the key belongs to.
+          </p>
+          <p v-else>The provider bills whoever the key belongs to, for every question anyone here asks.</p>
+          <p>
+            <a
+              href="https://github.com/hoppybrew/hoppybrew/blob/main/docs/ai-chat.md" target="_blank" rel="noopener"
+              class="underline"
+            >Set-up, costs and limits</a>
+          </p>
+        </div>
+
+        <p v-if="error" class="text-sm text-destructive" role="alert" data-testid="ai-settings-error">{{ error }}</p>
+        <p v-if="message" class="text-sm text-green-700 dark:text-green-400" role="status" data-testid="ai-settings-message">
+          {{ message }}
+        </p>
+
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <Button class="h-11 sm:h-10" :disabled="!!busy" data-testid="ai-save" @click="save">Save</Button>
+          <Button
+            variant="outline" class="h-11 sm:h-10" :disabled="!!busy || !form.provider || !form.model.trim()"
+            data-testid="ai-test" @click="test"
+          >
+            {{ busy === 'test' ? 'Testing…' : 'Save and test' }}
+          </Button>
+        </div>
+      </template>
+      <p v-else class="text-sm text-destructive" role="alert">{{ error }}</p>
+    </CardContent>
+  </Card>
+</template>
+
+<script setup lang="ts">
+/**
+ * Settings, AI chat (docs/ai-chat.md): the provider, key, model, limit and
+ * switch. For an admin only; the API refuses everybody else.
+ */
+import { computed, onMounted, reactive, ref } from 'vue'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { useAiChat } from '@/composables/useAiChat'
+import { useAiSettings, type AiSettingsUpdate } from '@/composables/useAiSettings'
+import { errorMessage } from '@/lib/errors'
+import type { AiModel, AiSettings } from '@/types/aiChat'
+
+const { getSettings, saveSettings, listModels, testSettings } = useAiSettings()
+const { loadStatus } = useAiChat()
+
+const loading = ref(true)
+const busy = ref<'' | 'save' | 'models' | 'test'>('')
+const error = ref('')
+const message = ref('')
+const saved = ref<AiSettings | null>(null)
+const models = ref<AiModel[]>([])
+const keyInput = ref('')
+const clearKey = ref(false)
+const form = reactive({
+  provider: '',
+  base_url: '',
+  model: '',
+  enabled: false,
+  daily_limit: 50 as number | string,
+})
+
+const moved = computed(
+  () =>
+    form.provider !== (saved.value?.provider ?? '') ||
+    (form.provider === 'compatible' && form.base_url.trim() !== (saved.value?.base_url ?? ''))
+)
+const keyPlaceholder = computed(() => {
+  if (saved.value?.has_key && !moved.value) return 'Saved'
+  return form.provider === 'compatible' ? 'Only if the server asks for one' : 'Paste the key'
+})
+const destination = computed(() => {
+  if (form.provider === 'compatible') return form.base_url.trim() || 'the address above'
+  const choice = saved.value?.providers.find((p) => p.key === form.provider)
+  return choice?.label ?? 'the provider you choose'
+})
+
+function apply(settings: AiSettings) {
+  saved.value = settings
+  form.provider = settings.provider ?? ''
+  form.base_url = settings.base_url ?? ''
+  form.model = settings.model ?? ''
+  form.enabled = settings.enabled
+  form.daily_limit = settings.daily_limit
+  keyInput.value = ''
+  clearKey.value = false
+}
+
+/** Another provider has other models, and another key. */
+function providerChanged() {
+  form.model = ''
+  models.value = []
+  keyInput.value = ''
+  clearKey.value = false
+}
+
+async function persist(enabled = form.enabled) {
+  const body: AiSettingsUpdate = {
+    provider: form.provider || null,
+    model: form.model.trim() || null,
+    enabled,
+    daily_limit: Number(form.daily_limit),
+  }
+  if (form.provider === 'compatible') body.base_url = form.base_url.trim()
+  if (clearKey.value) body.api_key = ''
+  else if (keyInput.value.trim()) body.api_key = keyInput.value.trim()
+  apply(await saveSettings(body))
+  loadStatus(true)
+}
+
+async function run(what: 'save' | 'models' | 'test', work: () => Promise<void>) {
+  busy.value = what
+  error.value = message.value = ''
+  try {
+    await work()
+  } catch (e) {
+    error.value = errorMessage(e, 'That did not work. Try again.')
+  } finally {
+    busy.value = ''
+  }
+}
+
+const save = () =>
+  run('save', async () => {
+    await persist()
+    message.value = form.enabled ? 'Saved. The AI chat is on.' : 'Saved. The AI chat is off.'
+  })
+
+/** The provider is asked with what is saved, so what is on screen is saved first. */
+const loadModels = () =>
+  run('models', async () => {
+    const wanted = form.enabled
+    // Nothing can be switched on before a model is chosen.
+    await persist(wanted && !!form.model.trim())
+    form.enabled = wanted
+    models.value = await listModels()
+    if (!models.value.length) error.value = 'The provider lists no models. Type the name of one.'
+  })
+
+const test = () =>
+  run('test', async () => {
+    await persist()
+    const result = await testSettings()
+    if (result.ok) message.value = `${result.message} (${result.seconds < 1 ? 'under 1' : result.seconds} s)`
+    else error.value = result.detail ? `${result.message} It said: ${result.detail}` : result.message
+  })
+
+onMounted(async () => {
+  try {
+    const settings = await getSettings()
+    // A server that is older than this page, say.
+    if (!Array.isArray(settings?.providers)) throw new Error('The AI settings could not be read.')
+    apply(settings)
+  } catch (e) {
+    error.value = errorMessage(e, 'The AI settings could not be loaded.')
+  } finally {
+    loading.value = false
+  }
+})
+</script>

@@ -22,6 +22,13 @@ The HoppyBrew schema is intentionally normalized so recipes, batches, profiles, 
 - **`batch_kegs`** – The kegs of a batch's packaging record, one row each (size and how much went in). Optional: a batch without rows has one packaged volume.
 - **`batch_logs`** – Timestamped entries captured via the API (brew day notes, fermentation events).
 
+### AI Chat
+
+- **`ai_settings`** – One row: provider, address, key, model, on/off and daily limit. The key is never in an answer of the API.
+- **`ai_chats`**, **`ai_messages`** – A user's chats and what was said in them. Deleted with the user.
+- **`ai_proposals`** – Recipes the AI suggested: what it would save, the figures shown, the state of the recipe it was made from, and whether it was accepted or dismissed.
+- **`ai_usage`** – Questions per user per day, for the daily limit. See [AI chat](../docs/ai-chat.md).
+
 ### Inventory & Ingredients
 
 ![Hops](diagrams/database/Hop.png)

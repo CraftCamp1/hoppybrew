@@ -9,9 +9,17 @@
          any page can never make the *page* scroll sideways on mobile — wide
          content (tables, charts) scrolls inside its own overflow-x-auto wrapper,
          which sits within this pane and is unaffected. `clip` (not `hidden`)
-         avoids forcing an overflow-y scroll context. -->
-    <div class="p-ha-md w-full min-w-0 overflow-x-clip">
+         avoids forcing an overflow-y scroll context.
+         While the AI chat is open beside it (26rem wide, fixed), a wide enough
+         screen makes room for it instead of having it cover the page. -->
+    <div class="p-ha-md w-full min-w-0 overflow-x-clip" :class="{ 'xl:pr-[27.5rem]': aiOpen }">
       <slot />
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+import { useAiChat } from '@/composables/useAiChat'
+
+const { open: aiOpen } = useAiChat()
+</script>

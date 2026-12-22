@@ -139,6 +139,21 @@ Database/Models, Database/Schemas, other modules
   Pydantic models of a file, a file as this app's recipe and a recipe as a
   file, and the figures worked out by the app's own estimate code. No network
   and no database.
+- `modules/ai_chat/` — the optional AI chat (`docs/ai-chat.md`):
+  - `transport.py` is the only way to a provider: which addresses are allowed,
+    time and size limits, no redirects. `providers.py` speaks the three
+    protocols (Anthropic Messages, OpenAI Responses, OpenAI-compatible Chat
+    Completions) and gives `turn.py` one shape for all.
+  - `settings.py` is the only code that reads the key. `errors.py` holds every
+    message a user can see and redacts keys from what a provider says.
+  - `turn.py` writes one answer in the event loop and holds no database session
+    while it waits: each look-up and the final save open a short one in a thread.
+  - `proposals.py` checks a suggested recipe against the recipe schemas, works
+    out its figures and changes, and saves it through `recipe_service` when a
+    person accepts it. `chats.py` stores the chats and counts the daily limit.
+- `api/ai_tools.py` — what the AI may look up. It sits in `api/` because it
+  calls the endpoint handlers and services as the asking user, and builds every
+  result key by key, so a new column is not sent by default.
 - `modules/product_scraping.py` — HTML parsing (package size, description,
   best image) extracted from `api/endpoints/supplier_products.py`.
 - `modules/style_matching.py` — beer-style scoring/confidence extracted from

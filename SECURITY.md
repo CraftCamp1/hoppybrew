@@ -44,6 +44,11 @@ HoppyBrew is self-hosted: you run it, so part of its security is in your hands.
   outside your home network, and do not expose the database port.
 - Give devices (iSpindel and similar) their own device tokens, and revoke a
   token you no longer use.
+- The AI chat is off until an administrator connects a provider. Its key is
+  stored unencrypted in the database, so keep backups private, and set a
+  spending limit at the provider. A model server at home, such as Ollama, has
+  no sign-in: keep its port inside your network. See
+  [docs/ai-chat.md](docs/ai-chat.md#how-it-is-kept-safe).
 - Keep the image up to date, and back up the database before upgrading.
 
 ## How the project checks itself

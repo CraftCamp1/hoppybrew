@@ -53,6 +53,7 @@ watch(open, (isOpen) => {
         <img src="/hop-mark.svg" alt="" class="w-7 h-7 rounded-md" data-testid="app-bar-mark">
         <span class="font-semibold">HoppyBrew</span>
       </NuxtLink>
+      <AiChatButton bar class="ml-auto mr-1" />
       <button
         type="button"
         class="flex items-center justify-center h-10 w-10 -mr-2 rounded-md hover:bg-accent"

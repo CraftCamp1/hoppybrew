@@ -24,6 +24,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { Button } from '@/components/ui/button'
 import RecipeIngredientDialog from '@/components/recipe/RecipeIngredientDialog.vue'
 import { recipeDetailStyleId, recipeDetailStyleName } from '@/composables/recipeDetail'
+import { useAiPage } from '@/composables/useAiChat'
 import { useRecipeDetail } from '@/composables/useRecipeDetail'
 import { useRecipeIngredientEditor } from '@/composables/useRecipeIngredientEditor'
 import { beverageTypeDefinition } from '@/lib/beverageTypes'
@@ -134,6 +135,20 @@ const {
   confirm: async (request) => (await confirmDialog.value?.ask(request)) ?? false,
   beverageType: () => recipe.value?.beverage_type,
 })
+
+// What the AI chat, when there is one, sees of this page.
+useAiPage(() =>
+  recipe.value && !isSnapshot.value
+    ? {
+        kind: 'recipe',
+        id: Number(recipe.value.id),
+        name: recipe.value.name,
+        beverageType: recipe.value.beverage_type,
+        editing: isEditMode.value,
+        reload: loadRecipe,
+      }
+    : null
+)
 
 // Set page title
 useHead({

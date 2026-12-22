@@ -44,6 +44,10 @@
         </AlertDescription>
       </Alert>
 
+      <!-- An admin's, like the video library's key: whose AI account is used
+           and what it may cost. With sign-in switched off everybody is one. -->
+      <AiChatCard v-if="userLoaded && (isAdmin || !currentUser)" />
+
       <!-- Version, licence, source and the donation link (#357). -->
       <AboutCard />
     </div>
@@ -89,6 +93,7 @@ import { computed, onMounted } from 'vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import UserPreferencesCard from '@/components/settings/UserPreferencesCard.vue'
 import AccountCard from '@/components/settings/AccountCard.vue'
+import AiChatCard from '@/components/settings/AiChatCard.vue'
 import AboutCard from '@/components/settings/AboutCard.vue'
 import DevicesCard from '@/components/settings/DevicesCard.vue'
 import DeviceFormDialog from '@/components/settings/DeviceFormDialog.vue'
@@ -99,7 +104,13 @@ import { useDeviceSettings } from '@/composables/useDeviceSettings'
 // Whether to offer the Users link (#436), and whether this is a viewer
 // (#568). Cached shared state, so this is normally already answered by the
 // sidebar before this page mounts.
-const { isAdmin, readOnly, loaded: userLoaded, load: loadCurrentUser } = useCurrentUser()
+const {
+  user: currentUser,
+  isAdmin,
+  readOnly,
+  loaded: userLoaded,
+  load: loadCurrentUser,
+} = useCurrentUser()
 const showWriterCards = computed(() => userLoaded.value && !readOnly.value)
 
 const {

@@ -48,6 +48,9 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
   new batch size, and see how well it matches a beer style.
 - **Shared recipes**: browse a public collection of beer and cider recipes,
   copy one to your own, and share yours. See [Shared recipes](#shared-recipes).
+- **AI chat** (optional, off by default): ask about your recipes, batches and
+  stock, and have a recipe or a change suggested, with an AI account of your own
+  or a model on your own computer. See [AI chat](#ai-chat).
 - **Flavour wheel**: learn to name what you taste, find out where it comes
   from, and what to do if it should not be there. See
   [Flavour wheel](#flavour-wheel).
@@ -177,6 +180,24 @@ The same setting takes the https address of a collection of your own. The file
 format and how it all works are in
 [docs/shared-recipes.md](docs/shared-recipes.md).
 
+## AI chat
+
+HoppyBrew can talk to an AI, if you bring one. An administrator connects it
+under **Settings > AI chat**: Anthropic (Claude), OpenAI, or any server with an
+OpenAI-compatible API, such as Ollama or LM Studio at home. Until then there is
+no button and nothing is sent to anyone.
+
+The chat opens beside the page and knows the recipe or batch you are looking at.
+It can look things up in your recipes, batches and stock, and it can suggest a
+new recipe or a change to one, for beer and cider. HoppyBrew works out the
+figures, and **nothing is saved until you accept it.**
+
+**What your server sends:** your question, the open recipe or batch, and what
+the AI looks up go from your server to the provider you chose. Names, email
+addresses, prices, suppliers and orders do not. The provider bills the owner of
+the key. The set-up of each provider, the costs, the limits and how to switch it
+off are in [docs/ai-chat.md](docs/ai-chat.md).
+
 ## Quick start
 
 You need a machine with Docker and Docker Compose, for example a home server
@@ -298,6 +319,7 @@ description and its default. Most people only need these:
 | `HOPPYBREW_ADMIN_PASSWORD` | Choose the first admin's password (at least 8 characters) instead of getting a random one. Only used on the very first start. |
 | `HOPPYBREW_DEMO_DATA` | `true` adds the demo brewery to an empty database, once. |
 | `HOPPYBREW_SHARED_RECIPES_URL` | Where [Shared Recipes](#shared-recipes) come from. Set it to nothing to switch them off. |
+| `HOPPYBREW_AI_KEY`, `HOPPYBREW_AI_KEY_FOR` | The [AI chat](#ai-chat)'s key and the provider or address it is for, instead of saving it in the app. |
 | `LOG_LEVEL` | `INFO` by default; `DEBUG` when you are chasing a problem. |
 
 Uploaded pictures and attachments are kept in the `uploads` volume, and the

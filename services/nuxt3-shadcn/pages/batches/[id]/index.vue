@@ -243,6 +243,7 @@ import BatchHeader from '@/components/batch/BatchHeader.vue'
 import BatchPhaseNavigation from '@/components/batch/BatchPhaseNavigation.vue'
 import { batchPhaseLoaders, preloadBatchPhases } from '@/components/batch/phaseChunks'
 import { BREW_SCHEDULE_ID, useBatchDetail } from '@/composables/useBatchDetail'
+import { useAiPage } from '@/composables/useAiChat'
 import { provideBeverageType } from '@/composables/useBeverageNoun'
 import { isWortBased } from '@/lib/beverageTypes'
 
@@ -311,6 +312,18 @@ const {
 // What this batch makes, for every sentence under this page that names it
 // ("this beer", "the cider"): composables/useBeverageNoun.ts.
 provideBeverageType(() => currentBatch.value?.beverage_type)
+
+// What the AI chat, when there is one, sees of this page.
+useAiPage(() =>
+  currentBatch.value
+    ? {
+        kind: 'batch',
+        id: Number(currentBatch.value.id),
+        name: currentBatch.value.batch_name,
+        beverageType: currentBatch.value.beverage_type,
+      }
+    : null
+)
 
 // Set page title
 useHead({

@@ -128,12 +128,16 @@ ANY_ACTIVE_USER = {
     "upload_limits",
     # Exchange rates for showing a price in another currency (#639).
     "currency",
+    # The AI chat: a viewer asks and reads their own chats. Its one route that
+    # changes a recipe, accepting a proposal, asks for a writer itself.
+    "ai_chat",
 }
 
 # An admin for every method: the application log, which any signed-in user
 # could read until it moved here (see tests/test_endpoints/test_logs.py).
-# And the video library's API key, channels and "Sync now" (#560).
-ADMIN_ONLY = {"logs", "video_library_admin"}
+# And the video library's API key, channels and "Sync now" (#560), and the AI
+# chat's provider, key and limit.
+ADMIN_ONLY = {"logs", "video_library_admin", "ai_admin"}
 
 # No router guard: public probes, or each endpoint checks for itself (users).
 NO_ROUTER_GUARD = {"health", "users", "device_ingest", "reauth"}

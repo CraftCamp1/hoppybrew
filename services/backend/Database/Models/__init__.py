@@ -66,6 +66,7 @@ from .batch_schedule import BatchSchedule
 from .batch_ingredients import BatchIngredient, InventoryTransaction
 from .users import Users
 from .notifications import NotificationSettings, NotificationLog
+from .ai_chat import AIChat, AIMessage, AIProposal, AISettings, AIUsage
 from .video_library import (
     VideoLibraryConfig,
     VideoChannel,
@@ -163,6 +164,12 @@ __all__ = [
     "Video",
     "VideoPlaylistItem",
     "VideoUserState",
+    # AI chat
+    "AISettings",
+    "AIChat",
+    "AIMessage",
+    "AIProposal",
+    "AIUsage",
     # Inventory Ledger (Transaction-based inventory)
     "StockItem",
     "StockTransaction",

@@ -34,6 +34,9 @@
         <!-- Dashboard - always visible -->
         <SidebarNavItem title="Dashboard" path="/dashboard" icon="lucide:layout-dashboard" />
         <SidebarNavItem title="Calendar" path="/calendar" icon="lucide:calendar-days" />
+        <!-- Only while the AI chat is on. Not in the phone's menu: the bar
+             above it has the button. -->
+        <AiChatButton v-if="collapsible" />
 
         <!-- Brewing Section -->
         <SidebarNavGroup title="Brewing" icon="lucide:beer" :default-open="true">
@@ -141,6 +144,7 @@
 <script setup lang="ts">
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { roleLabel } from '@/composables/useCurrentUser'
+import { useAiChat } from '@/composables/useAiChat'
 import { useDarkMode } from '@/composables/useDarkMode'
 
 const props = withDefaults(
@@ -170,6 +174,7 @@ const versionTitle = computed(() =>
     .join(' · ') || `v${appVersion}`
 )
 const { logout } = useAuth()
+const { loadStatus: loadAiStatus } = useAiChat()
 
 // Who is signed in, for the Users link and the footer line (#436). The
 // sidebar is on every page, so this is where the one `/auth/me` request of the
@@ -180,8 +185,9 @@ const {
   loaded: identityKnown,
   load: loadCurrentUser,
 } = useCurrentUser()
-onMounted(() => {
-  loadCurrentUser()
+onMounted(async () => {
+  await loadCurrentUser()
+  loadAiStatus()
 })
 
 // The theme itself is applied app-wide (plugins/darkMode.client.ts, #694);

@@ -148,4 +148,4 @@ HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=40s \
     CMD curl -f http://localhost:8000/health || exit 1
 
 # asgi:app = the FastAPI app plus the SPA (main:app is the API alone).
-CMD ["/home/app/.local/bin/uvicorn", "asgi:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/home/app/.local/bin/uvicorn", "asgi:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "5"]

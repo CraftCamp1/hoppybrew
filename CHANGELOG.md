@@ -12,10 +12,18 @@ and do not link to issues here.
 
 ## [Unreleased]
 
-This has a small database migration (0103), which runs by itself at startup.
+This has two small database migrations (0103 and 0104), which run by themselves
+at startup.
 
 ### Added
 
+- **AI chat**, optional and off until an administrator connects a provider in
+  Settings: Anthropic, OpenAI, or an OpenAI-compatible server such as Ollama on
+  your own computer. Ask about your recipes, batches and stock in a panel beside
+  the page. It can suggest a beer or cider recipe, or a change to one, with the
+  figures worked out by HoppyBrew. Nothing is saved until you accept it. The
+  provider bills the owner of the key. What is sent, the costs and the limits
+  are in [docs/ai-chat.md](docs/ai-chat.md). (#71)
 - **Flavour Wheel** in the Library menu, for learning to name what you taste
   in beer and cider. 86 flavours in everyday words, from fresh bread to soap
   and wet cardboard, as a wheel to zoom into, as a list, through a search that
@@ -41,6 +49,8 @@ This has a small database migration (0103), which runs by itself at startup.
 
 ### Changed
 
+- An open connection can no longer hold up a restart: the container stops
+  within a few seconds. (#71)
 - **Edit tasting** is no longer shown to viewers, who could not save it.
 - Your server now also asks for the list of shared recipes when somebody opens
   the chart or Find by taste, not only on the Shared Recipes page. It still

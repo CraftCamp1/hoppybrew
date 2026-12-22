@@ -14,3 +14,7 @@ regexes = ['''^pw-123456789$''']
 [[allowlists]]
 description = "Marker string a backend test checks never appears in a response"
 regexes = ['''^secret-internal-column-xyz-42$''']
+
+[[allowlists]]
+description = "Dummy environment key used by the AI chat tests"
+regexes = ['''^env-key-9876543210abcd$''']

@@ -10,6 +10,8 @@
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <!-- The AI chat's side panel; renders nothing while the chat is off. -->
+    <AiChatPanel />
     <!-- Global, non-blocking toast overlay (rendered once for the whole app). -->
     <Toaster />
   </div>

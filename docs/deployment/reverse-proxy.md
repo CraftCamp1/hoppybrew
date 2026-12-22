@@ -139,6 +139,14 @@ server {
 Get the certificate with `certbot certonly --webroot -w /var/www/certbot -d
 hoppybrew.example.com`, then `nginx -t && systemctl reload nginx`.
 
+## Streamed answers
+
+The optional [AI chat](../ai-chat.md#behind-a-reverse-proxy) sends its answers
+piece by piece from `/api/ai/chat`. Both examples above pass them on as they
+are: Caddy does not hold back a `text/event-stream`, and nginx follows the app's
+`X-Accel-Buffering: no`. In a configuration of your own, do not buffer or
+compress that path, and allow at least 30 seconds between two pieces.
+
 ## Client addresses
 
 The app limits sign-in attempts per client address. To find that address it
