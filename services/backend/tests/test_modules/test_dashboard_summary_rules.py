@@ -264,6 +264,17 @@ def test_pipeline_lists_only_ongoing_batches_with_litres():
     assert fermenting["litres"] == 50
 
 
+def test_pipeline_says_what_each_batch_makes():
+    lanes = ds.pipeline([
+        ds.Batch(34, "Autumn's Amber", "fermenting", batch_size=50),
+        ds.Batch(35, "House Cider", "fermenting", batch_size=20, beverage_type="cider"),
+    ])
+    fermenting = next(lane for lane in lanes if lane["status"] == "fermenting")
+    assert {b["name"]: b["beverage_type"] for b in fermenting["batches"]} == {
+        "Autumn's Amber": "beer", "House Cider": "cider",
+    }
+
+
 def test_figures_count_finished_batches_but_state_sample_sizes():
     batches = [
         ds.Batch(34, "Autumn's Amber", "fermenting", batch_size=50, brew_date=date(2026, 12, 6),

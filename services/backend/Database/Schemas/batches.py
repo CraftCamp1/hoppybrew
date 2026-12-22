@@ -269,6 +269,10 @@ class Finishing(BaseModel):
     """
 
     stabilised: bool
+    # What the batch's additives with the use "Stabilise" say about sorbate:
+    # true, one of them is a sorbate; false, some are listed and none is;
+    # null, none are listed (``modules/must.py::sorbate_listed``).
+    sorbate: Optional[bool] = None
     stabilised_at: Optional[datetime] = None
     stabilise_wait_until: Optional[datetime] = None
     back_sweetened: bool
@@ -285,9 +289,14 @@ class Finishing(BaseModel):
     # What fermentation made, and that thinned by the litres added.
     fermented_abv: Optional[float] = None
     final_abv: Optional[float] = None
-    # A fermentable sweetener went in and no ``stabilise`` step is recorded.
+    # A fermentable sweetener went in, and the cider was not stabilised or
+    # was stabilised without sorbate (``sorbate`` false); the sentence for it.
     refermentation_risk: bool = False
     warning: Optional[str] = None
+    # What priming this cider with sugar would do, or null: a stabilised
+    # cider does not carbonate, one that can ferment again over-carbonates.
+    # The packaging sheet shows it while priming is the carbonation chosen.
+    priming_warning: Optional[str] = None
 
 
 BATCH_BASE_EXAMPLE = {

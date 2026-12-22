@@ -22,11 +22,12 @@ import BatchAsBrewed from '@/components/batch/BatchAsBrewed.vue'
 import BatchConditioningPhase from '@/components/batch/BatchConditioningPhase.vue'
 import BatchFermentationPhase from '@/components/batch/BatchFermentationPhase.vue'
 import KeyFigures from '@/components/dashboard/KeyFigures.vue'
+import PackagingCarbonationFields from '@/components/batch/packaging/PackagingCarbonationFields.vue'
 import PackagingFinishingNote from '@/components/batch/packaging/PackagingFinishingNote.vue'
 import PlanningPhaseHeader from '@/components/batch/planning/PlanningPhaseHeader.vue'
 import YeastCard from '@/components/batch/planning/YeastCard.vue'
 import type { AsBrewed } from '@/composables/asBrewed'
-import { emptyPackagingRaw } from '@/composables/packagingSheet'
+import { emptyPackagingForm, emptyPackagingRaw } from '@/composables/packagingSheet'
 import type { DashboardFigures, FiguresOfType } from '@/composables/useDashboardSummary'
 import { REFERMENTATION_CARBONATION_NOTE, type BatchFinishing } from '@/lib/finishing'
 import { asBatch } from '../utils/batchFixture'
@@ -36,9 +37,15 @@ const WARNING =
   'A fermentable sweetener went in without stabilising: the yeast can start again. A keg ' +
   'carbonates further and the cider dries out; bottles must stay cold, or they can burst.'
 
+const CAMPDEN_ONLY =
+  'A fermentable sweetener went in, and this cider was stabilised without sorbate: Campden ' +
+  'alone does not stop the yeast, so it can start again. A keg carbonates further and the ' +
+  'cider dries out; bottles must stay cold, or they can burst.'
+
 function finishing(over: Partial<BatchFinishing> = {}): BatchFinishing {
   return {
     stabilised: false,
+    sorbate: null,
     stabilised_at: null,
     stabilise_wait_until: null,
     back_sweetened: false,
@@ -52,6 +59,7 @@ function finishing(over: Partial<BatchFinishing> = {}): BatchFinishing {
     final_abv: null,
     refermentation_risk: false,
     warning: null,
+    priming_warning: null,
     ...over,
   }
 }
@@ -264,6 +272,62 @@ describe('the packaging sheet\'s note', () => {
 
     expect(said(wrapper, 'packaging-refermentation-warning')).toBe(WARNING)
   })
+
+  it('carries the warning of a cider stabilised with Campden alone, and does not call it stabilised', () => {
+    const wrapper = mountNote(
+      { ...SWEETENED, stabilised: true, sorbate: false, refermentation_risk: true, warning: CAMPDEN_ONLY },
+      { measured_og: '1.050' }
+    )
+
+    expect(said(wrapper, 'packaging-refermentation-warning')).toBe(CAMPDEN_ONLY)
+    expect(said(wrapper, 'packaging-final-abv')).toContain(
+      'This cider was back-sweetened and stabilised without sorbate:'
+    )
+    const stabilised = mountNote({ ...SWEETENED, stabilised: true, sorbate: true }, { measured_og: '1.050' })
+    expect(said(stabilised, 'packaging-final-abv')).toContain('This cider was back-sweetened and stabilised:')
+  })
+})
+
+describe('the packaging sheet\'s carbonation choice', () => {
+  const NOT_FROM_SUGAR =
+    'This cider was stabilised: with sorbate in it the yeast cannot multiply, so priming sugar ' +
+    'will not carbonate it. Force-carbonate it in a keg, or leave it still.'
+  const mountFields = (primingWarning: string | null | undefined) => {
+    const form = reactive(emptyPackagingForm())
+    const wrapper = mount(PackagingCarbonationFields, {
+      props: {
+        form, raw: reactive(emptyPackagingRaw()), co2Volumes: null, co2Error: null, co2Loading: false,
+        primingWarning,
+      },
+      global: { stubs: { Icon: true } },
+    })
+    return { wrapper, form }
+  }
+  const warning = (wrapper: ReturnType<typeof mountFields>['wrapper']) =>
+    wrapper.find('[data-testid="packaging-priming-warning"]')
+
+  it('says what priming would do to this cider, while priming is the choice', async () => {
+    const { wrapper } = mountFields(NOT_FROM_SUGAR)
+
+    // Nothing chosen yet: nothing said.
+    expect(warning(wrapper).exists()).toBe(false)
+    await wrapper.get('[data-testid="packaging-method-priming"]').trigger('click')
+    expect(warning(wrapper).text()).toBe(NOT_FROM_SUGAR)
+    expect(warning(wrapper).attributes('role')).toBe('alert')
+    // The two it suggests instead: on gas, or still.
+    await wrapper.get('[data-testid="packaging-method-forced"]').trigger('click')
+    expect(warning(wrapper).exists()).toBe(false)
+    await wrapper.get('[data-testid="packaging-method-none"]').trigger('click')
+    expect(warning(wrapper).exists()).toBe(false)
+  })
+
+  it('says nothing for a beer, or for a cider priming does no harm to', async () => {
+    for (const nothing of [undefined, null]) {
+      const { wrapper } = mountFields(nothing)
+      await wrapper.get('[data-testid="packaging-method-priming"]').trigger('click')
+      expect(warning(wrapper).exists()).toBe(false)
+    }
+  })
 })
 
 describe('the results', () => {
@@ -298,6 +362,16 @@ describe('the results', () => {
     expect(wrapper.get('[data-testid="as-brewed-abv"]').text()).toContain('6.2 %')
     expect(wrapper.get('[data-testid="as-brewed-stabilised"]').text()).toMatch(/^Stabilised\s*Sun 20 Dec, 17:30$/)
     expect(wrapper.get('[data-testid="as-brewed-back-sweetened"]').text()).toContain('1 L Apple juice')
+  })
+
+  it('say when it was stabilised without sorbate', () => {
+    const wrapper = mountCard({
+      ...SWEETENED, stabilised: true, sorbate: false, stabilised_at: '2026-12-20T17:30:00Z',
+    })
+
+    expect(wrapper.get('[data-testid="as-brewed-stabilised"]').text()).toMatch(
+      /^Stabilised\s*Sun 20 Dec, 17:30, without sorbate$/
+    )
   })
 
   it('say "no" for a cider that was neither', () => {

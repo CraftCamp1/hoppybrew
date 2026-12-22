@@ -163,12 +163,13 @@ def test_a_cider_is_stabilised_back_sweetened_and_kegged(client):
     batch = fermenting_cider(client)
     batch_id = batch["id"]
     assert batch["finishing"] == {
-        "stabilised": False, "stabilised_at": None, "stabilise_wait_until": None,
+        "stabilised": False, "sorbate": None,
+        "stabilised_at": None, "stabilise_wait_until": None,
         "back_sweetened": False, "back_sweetened_at": None,
         "gravity_before": None, "gravity_after": None,
         "volume_before_l": 20.0, "volume_added_l": 0.0, "sweeteners": [],
         "fermented_abv": None, "final_abv": None,
-        "refermentation_risk": False, "warning": None,
+        "refermentation_risk": False, "warning": None, "priming_warning": None,
     }
 
     # -- stabilised, and a day to wait ------------------------------------
@@ -191,6 +192,7 @@ def test_a_cider_is_stabilised_back_sweetened_and_kegged(client):
     finishing = body["finishing"]
     assert finishing == {
         "stabilised": True,
+        "sorbate": None,
         "stabilised_at": finishing["stabilised_at"],
         "stabilise_wait_until": finishing["stabilise_wait_until"],
         "back_sweetened": True,
@@ -209,6 +211,7 @@ def test_a_cider_is_stabilised_back_sweetened_and_kegged(client):
         "final_abv": 6.23,
         "refermentation_risk": False,
         "warning": None,
+        "priming_warning": must.PRIMING_STABILISED_WARNING,
     }
     assert when(finishing["back_sweetened_at"]) == sweetened
     rows = figures(body)
@@ -259,6 +262,104 @@ def test_a_fermentable_sweetener_without_stabilising_is_a_risk(client):
     after = get(client, batch_id)["finishing"]
     assert after["refermentation_risk"] is False and after["warning"] is None
     assert package(client, batch_id)["warnings"] == []
+
+
+SORBATE = {
+    "name": "Potassium sorbate (E202)", "type": "Stabiliser", "use": "Stabilise",
+    "amount": 3.8, "amount_is_weight": True,
+}
+CAMPDEN = {
+    "name": "Campden (potassium metabisulphite, E224)", "type": "Stabiliser",
+    "use": "Stabilise", "amount": 1.9, "amount_is_weight": True,
+}
+
+
+def add_additive(client, batch_id, row):
+    return ok(client.post("/inventory/miscs", json={**row, "batch_id": batch_id}), 201)
+
+
+def test_stabilised_with_campden_alone_the_warning_stays(client):
+    """Sulphite does not stop the yeast: the step alone is not enough."""
+    batch_id = fermenting_cider(client)["id"]
+    add_additive(client, batch_id, CAMPDEN)
+    record(client, batch_id, "stabilise")
+    sweeten(client, batch_id)
+    back_sweeten(client, batch_id)
+
+    finishing = get(client, batch_id)["finishing"]
+    assert finishing["stabilised"] is True
+    assert finishing["sorbate"] is False
+    assert finishing["refermentation_risk"] is True
+    assert finishing["warning"] == must.REFERMENTATION_WITHOUT_SORBATE_WARNING
+    assert "Campden alone does not stop the yeast" in finishing["warning"]
+    # The same sentence in the save's warnings and on the batch list.
+    assert package(client, batch_id)["warnings"] == [finishing["warning"]]
+    listed = {row["id"]: row for row in ok(client.get("/batches"))}
+    assert listed[batch_id]["finishing"]["warning"] == finishing["warning"]
+
+    # Sorbate added to the batch: stabilised, and the warning is gone.
+    add_additive(client, batch_id, SORBATE)
+    after = get(client, batch_id)["finishing"]
+    assert after["sorbate"] is True
+    assert after["refermentation_risk"] is False and after["warning"] is None
+    assert package(client, batch_id)["warnings"] == []
+
+
+def test_priming_a_stabilised_cider_is_said_not_to_carbonate(client):
+    batch_id = fermenting_cider(client)["id"]
+    add_additive(client, batch_id, SORBATE)
+    add_additive(client, batch_id, CAMPDEN)
+    record(client, batch_id, "stabilise")
+    sweeten(client, batch_id)
+    back_sweeten(client, batch_id)
+    primed = dict(
+        package_type="bottles", carbonation_method="priming", priming_sugar_type="table",
+        priming_sugar_g=120.0, priming_temp_c=18.0, carb_pressure_psi=None, carb_temp_c=None,
+    )
+
+    finishing = get(client, batch_id)["finishing"]
+    assert finishing["warning"] is None
+    assert finishing["priming_warning"] == must.PRIMING_STABILISED_WARNING
+
+    assert package(client, batch_id, **primed)["warnings"] == [must.PRIMING_STABILISED_WARNING]
+    # Force-carbonated or left still, there is nothing to say.
+    assert package(client, batch_id)["warnings"] == []
+    still = dict(carbonation_method="none", target_co2_volumes=None, carb_pressure_psi=None,
+                 carb_temp_c=None)
+    assert package(client, batch_id, **still)["warnings"] == []
+
+
+def test_priming_a_cider_that_can_ferment_again_is_said_to_overcarbonate(client):
+    batch_id = fermenting_cider(client)["id"]
+    sweeten(client, batch_id)
+    back_sweeten(client, batch_id)
+    primed = dict(
+        package_type="bottles", carbonation_method="priming", priming_sugar_type="table",
+        priming_sugar_g=120.0, priming_temp_c=18.0, carb_pressure_psi=None, carb_temp_c=None,
+    )
+
+    finishing = get(client, batch_id)["finishing"]
+    assert finishing["priming_warning"] == must.PRIMING_OVERCARBONATION_WARNING
+
+    assert package(client, batch_id, **primed)["warnings"] == [
+        must.REFERMENTATION_WARNING, must.PRIMING_OVERCARBONATION_WARNING,
+    ]
+    # In a keg on gas it is the general warning alone.
+    assert package(client, batch_id)["warnings"] == [must.REFERMENTATION_WARNING]
+
+
+def test_priming_a_beer_or_a_dry_cider_says_nothing_new(client):
+    primed = dict(
+        package_type="bottles", carbonation_method="priming", priming_sugar_type="table",
+        priming_sugar_g=120.0, priming_temp_c=18.0, carb_pressure_psi=None, carb_temp_c=None,
+    )
+    cider_id = fermenting_cider(client)["id"]
+    beer_id = fermenting_beer(client)["id"]
+
+    assert get(client, cider_id)["finishing"]["priming_warning"] is None
+    assert package(client, cider_id, **primed)["warnings"] == []
+    assert get(client, beer_id)["finishing"] is None
+    assert package(client, beer_id, **primed)["warnings"] == []
 
 
 def test_a_sweetener_the_yeast_leaves_alone_is_no_risk(client):
@@ -757,3 +858,60 @@ def test_the_helper_takes_no_key_it_does_not_know(client):
     })
 
     assert response.status_code == 422
+
+
+# --- the shared fermentation tracking, pressure included --------------------------
+
+
+PRESSURE_PLAN = {
+    "name": "Cider under pressure",
+    "is_pressurized": True,
+    "is_template": False,
+    "steps": [
+        {"step_order": 1, "name": "Primary", "step_type": "primary", "temperature": 16,
+         "duration_days": 10, "ramp_days": 0, "pressure_psi": 10},
+        {"step_order": 2, "name": "Cold crash", "step_type": "cold_crash", "temperature": 2,
+         "duration_days": 2, "ramp_days": 1, "pressure_psi": 12},
+    ],
+}
+
+
+def test_a_cider_ferments_under_pressure_with_the_plan_and_readings_a_beer_has(client):
+    """One fermentation tracking for every drink: nothing in it asks the type."""
+    cider = fermenting_cider(client)
+    beer = fermenting_beer(client)
+    profile = ok(client.post("/fermentation-profiles", json=PRESSURE_PLAN))
+    pitched = now() - timedelta(days=3)
+    plans, charts = {}, {}
+    for batch in (cider, beer):
+        ok(client.put(f"/batches/{batch['id']}", json={
+            "fermentation_profile_id": profile["id"],
+            "fermentation_started_at": pitched.isoformat(),
+        }))
+        for hours, gravity, bar in ((60, 1.030, 0.55), (30, 1.018, 0.68), (2, 1.008, 0.70)):
+            reading = ok(client.post(f"/batches/{batch['id']}/fermentation/readings", json={
+                "timestamp": (now() - timedelta(hours=hours)).isoformat(),
+                "gravity": gravity, "temperature": 16.2, "pressure_bar": bar,
+            }))
+            assert reading["pressure_bar"] == bar
+        plans[batch["id"]] = ok(client.get(f"/batches/{batch['id']}/fermentation/plan"))
+        charts[batch["id"]] = ok(client.get(f"/batches/{batch['id']}/fermentation/chart-data"))
+
+    plan, chart = plans[cider["id"]], charts[cider["id"]]
+    assert get(client, cider["id"])["beverage_type"] == "cider"
+    assert plan["status"] == "in_progress" and plan["profile"]["is_pressurized"] is True
+    assert [step["pressure_bar"] for step in plan["steps"]] == [
+        pytest.approx(0.69, abs=0.005), pytest.approx(0.83, abs=0.005),
+    ]
+    assert plan["current_index"] == 0 and plan["target"]
+    assert chart["pressure_bar"] == [0.55, 0.68, 0.70]
+    assert chart["gravity"] == [1.030, 1.018, 1.008]
+
+    # The beer's plan and chart are the same, reading for reading.
+    def comparable(body, *dropped):
+        return {key: value for key, value in body.items() if key not in dropped}
+
+    # "now" is the moment each plan was asked for, so it is not part of the comparison.
+    assert comparable(plan, "batch_id", "now") == comparable(plans[beer["id"]], "batch_id", "now")
+    for key in ("pressure_bar", "gravity", "temperature", "abv", "attenuation"):
+        assert chart[key] == charts[beer["id"]][key], key

@@ -251,7 +251,7 @@ const stabiliseCountdown = computed(() => formatCountdown(props.stabiliseRemaini
     The stabiliser wait still runs: {{ stabiliseCountdown }} left. Sweeten once it is over.
   </p>
 
-  <!-- A fermentable sweetener and no stabilise step: the yeast can start again -->
+  <!-- A fermentable sweetener and no stabilise step, or one without sorbate: the yeast can start again -->
   <p
     v-if="finishing?.warning"
     class="mb-3 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200"

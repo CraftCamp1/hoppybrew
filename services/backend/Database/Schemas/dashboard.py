@@ -114,6 +114,7 @@ class PipelineBatch(BaseModel):
     batch_number: Optional[int] = None
     litres: Optional[float] = None
     brew_date: Optional[Date] = None
+    beverage_type: str = "beer"
 
 
 class PipelineLane(BaseModel):

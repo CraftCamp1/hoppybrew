@@ -36,6 +36,13 @@ const props = defineProps<{
   finishing?: BatchFinishing | null
 }>()
 
+/** "no", or when: and "without sorbate" where the batch shows it was left out. */
+const stabilisedText = computed(() => {
+  const given = props.finishing
+  if (!given?.stabilised) return 'no'
+  const when = formatStepMoment(given.stabilised_at) ?? 'yes'
+  return given.sorbate === false ? `${when}, without sorbate` : when
+})
 const sweetenedWith = computed(() =>
   (props.finishing?.sweeteners ?? [])
     .map((row) => `${row.amount ?? ''} ${row.unit} ${row.name}`.trim())
@@ -107,7 +114,7 @@ const visible = computed(() => hasAsBrewed(props.asBrewed))
         <div class="flex gap-2" data-testid="as-brewed-stabilised">
           <dt class="text-muted-foreground">Stabilised</dt>
           <dd class="font-medium">
-            {{ finishing.stabilised ? formatStepMoment(finishing.stabilised_at) ?? 'yes' : 'no' }}
+            {{ stabilisedText }}
           </dd>
         </div>
         <div class="flex gap-2" data-testid="as-brewed-back-sweetened">

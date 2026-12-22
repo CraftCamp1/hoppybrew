@@ -67,8 +67,11 @@ the starting must (:func:`starting_rows`), and it changes two things.
   has fallen since from the gravity just after it -- a fermentation that
   started again (:meth:`BackSweetening.abv`).
 
-A fermentable sweetener in a cider that was not stabilised can ferment again
-(:data:`REFERMENTATION_WARNING`).
+A fermentable sweetener can ferment again unless the cider was stabilised,
+and stabilised with sorbate: sulphite (Campden) alone does not stop the yeast
+(:func:`refermentation_risk`, :func:`refermentation_warning`). The other way
+round, a cider that was stabilised will not carbonate from priming sugar
+(:func:`priming_warning`).
 
 None, never a guess: with no liquid there is no must, and a fermentable row
 whose amount or strength is unknown would understate the OG if it were left
@@ -80,6 +83,7 @@ Pure: no database access.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Optional
@@ -109,6 +113,38 @@ REFERMENTATION_WARNING = (
     "again. A keg carbonates further and the cider dries out; bottles must "
     "stay cold, or they can burst."
 )
+#: The same, for a cider whose ``stabilise`` step is recorded but whose
+#: stabilising additives hold no sorbate.
+REFERMENTATION_WITHOUT_SORBATE_WARNING = (
+    "A fermentable sweetener went in, and this cider was stabilised without "
+    "sorbate: Campden alone does not stop the yeast, so it can start again. "
+    "A keg carbonates further and the cider dries out; bottles must stay "
+    "cold, or they can burst."
+)
+#: Priming a cider that was stabilised: said in the packaging sheet and in the
+#: packaging warnings when priming is the carbonation chosen.
+PRIMING_STABILISED_WARNING = (
+    "This cider was stabilised: with sorbate in it the yeast cannot multiply, "
+    "so priming sugar will not carbonate it. Force-carbonate it in a keg, or "
+    "leave it still."
+)
+#: Priming a cider that can ferment again (:func:`refermentation_risk`).
+PRIMING_OVERCARBONATION_WARNING = (
+    "Priming this cider over-carbonates it: the yeast ferments the sweetener "
+    "along with the priming sugar, well past the target, and bottles can "
+    "burst. Stabilise it with sorbate and force-carbonate it in a keg, or "
+    "sweeten with something the yeast leaves alone."
+)
+
+#: The ``use`` of an additive that goes in at stabilising, as the cider recipe
+#: editor and the Stabilise step write it.
+STABILISE_USE = "Stabilise"
+#: How a sorbate is recognised by the name of an additive row: "Potassium
+#: sorbate (E202)", "Kaliumsorbat", "sorban", "E 202"; not "Polysorbate".
+#: The one rule: ``lib/finishing.ts`` holds the same pattern, and
+#: ``tests/fixtures/sorbate_contract.json`` is what both are tested against.
+SORBATE_PATTERN = r"\b(?:kalium)?sorbat|\bsorban|\be[\s-]?202\b"
+_SORBATE = re.compile(SORBATE_PATTERN, re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -514,14 +550,92 @@ def back_sweetening_for_batch(batch: Any) -> Optional[BackSweetening]:
     )
 
 
+def is_sorbate(name: Any) -> bool:
+    """Whether an additive of this name is a sorbate (:data:`SORBATE_PATTERN`)."""
+    return bool(_SORBATE.search(str(name or "")))
+
+
+def is_stabilise_use(use: Any) -> bool:
+    """Whether an additive's ``use`` says it goes in at stabilising."""
+    return str(use or "").strip().lower() == STABILISE_USE.lower()
+
+
+def sorbate_listed(batch: Any) -> Optional[bool]:
+    """What the batch's stabilising additives say about sorbate.
+
+    The additives are the batch's ``inventory_miscs`` rows with the use
+    :data:`STABILISE_USE`. True: one of them is a sorbate. False: there are
+    some and none is -- the batch shows that sorbate was left out. None: none
+    are listed, so the batch says nothing either way.
+    """
+    rows = [
+        row
+        for row in getattr(batch, "inventory_miscs", None) or ()
+        if is_stabilise_use(getattr(row, "use", None))
+    ]
+    if not rows:
+        return None
+    return any(is_sorbate(getattr(row, "name", None)) for row in rows)
+
+
+def _has_fermentable_sweetener(batch: Any) -> bool:
+    rows = getattr(batch, "inventory_fermentables", None) or ()
+    return any(is_fermentable_sweetener(row) for row in rows)
+
+
+def _stabilised(batch: Any) -> bool:
+    """A ``stabilise`` step is recorded."""
+    return _latest_step(getattr(batch, "steps", None), STABILISE_STEP) is not None
+
+
 def refermentation_risk(batch: Any) -> bool:
-    """A fermentable sweetener went in and no ``stabilise`` step is recorded."""
+    """Whether a fermentable sweetener in this cider can ferment again.
+
+    With a fermentable sweetener in, the risk stays unless a ``stabilise``
+    step is recorded *and* the batch does not show that sorbate was left out
+    (:func:`sorbate_listed` is not False). Sulphite alone stuns the yeast; it
+    is the sorbate that keeps it from multiplying. With no stabilising
+    additives listed at all the record is trusted.
+    """
     if beverage_types.is_wort_based(getattr(batch, "beverage_type", None)):
         return False
-    rows = getattr(batch, "inventory_fermentables", None) or ()
-    if not any(is_fermentable_sweetener(row) for row in rows):
+    if not _has_fermentable_sweetener(batch):
         return False
-    return _latest_step(getattr(batch, "steps", None), STABILISE_STEP) is None
+    return not _stabilised(batch) or sorbate_listed(batch) is False
+
+
+def refermentation_warning(batch: Any) -> Optional[str]:
+    """The sentence for :func:`refermentation_risk`, or None without the risk.
+
+    The one place it is chosen: the batch's ``finishing.warning`` (the
+    Back-sweeten card, the packaging sheet, the Conditioning page) and the
+    packaging save's warnings all read it from here.
+    """
+    if not refermentation_risk(batch):
+        return None
+    if _stabilised(batch):
+        return REFERMENTATION_WITHOUT_SORBATE_WARNING
+    return REFERMENTATION_WARNING
+
+
+def priming_warning(batch: Any) -> Optional[str]:
+    """What priming this cider with sugar would do, or None: nothing to say.
+
+    - It can ferment again (:func:`refermentation_risk`): the yeast takes the
+      sweetener along with the priming sugar, and it over-carbonates.
+    - It was stabilised, and the batch does not show that sorbate was left
+      out: the yeast cannot multiply, so the priming sugar stays sugar.
+
+    A cider stabilised with sulphite alone and nothing fermentable added gets
+    neither: its yeast recovers, and priming works, if slowly.
+    """
+    if beverage_types.is_wort_based(getattr(batch, "beverage_type", None)):
+        return None
+    if refermentation_risk(batch):
+        return PRIMING_OVERCARBONATION_WARNING
+    if _stabilised(batch) and sorbate_listed(batch) is not False:
+        return PRIMING_STABILISED_WARNING
+    return None
 
 
 def _rounded(value: Optional[float], places: int = 2) -> Optional[float]:
@@ -566,9 +680,10 @@ def finishing_for_batch(batch: Any) -> Optional[Dict[str, Any]]:
         final = fermented
         volume_before = _volume_before(batch, None)
 
-    at_risk = refermentation_risk(batch)
+    warning = refermentation_warning(batch)
     return {
         "stabilised": stabilise is not None,
+        "sorbate": sorbate_listed(batch),
         "stabilised_at": stabilised_at,
         "stabilise_wait_until": wait_until,
         "back_sweetened": sweetening is not None,
@@ -591,6 +706,7 @@ def finishing_for_batch(batch: Any) -> Optional[Dict[str, Any]]:
         ],
         "fermented_abv": _rounded(fermented),
         "final_abv": _rounded(final),
-        "refermentation_risk": at_risk,
-        "warning": REFERMENTATION_WARNING if at_risk else None,
+        "refermentation_risk": warning is not None,
+        "warning": warning,
+        "priming_warning": priming_warning(batch),
     }

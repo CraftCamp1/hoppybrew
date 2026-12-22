@@ -15,6 +15,8 @@ The HoppyBrew schema is intentionally normalized so recipes, batches, profiles, 
 
 - **`recipes`** – Stores metadata, targets (ABV/IBU), linked fermentables/hops/yeast through association tables, and per-step notes.
 - **`batches`** – Instances of recipes moving through the workflow states. Includes gravity/temperature readings and packaging data.
+- **`beverage_type`** – On `recipes`, `batches` and `beer_styles`: `beer` or `cider`, default `beer`. A batch takes its recipe's. See [beverage types](../docs/beverage-types.md).
+- **`batch_steps`** – A process step a batch has recorded as done, for a drink whose steps are data (a cider's must prepared, treated, pitched, stabilised, back-sweetened): when, an optional wait, and the gravities and volume measured around it.
 - **`batch_kegs`** – The kegs of a batch's packaging record, one row each (size and how much went in). Optional: a batch without rows has one packaged volume.
 - **`batch_logs`** – Timestamped entries captured via the API (brew day notes, fermentation events).
 

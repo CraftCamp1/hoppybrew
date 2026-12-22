@@ -24,6 +24,13 @@ defineProps<{
   co2Volumes: number | null
   co2Error: string | null
   co2Loading: boolean
+  /**
+   * What priming would do to this batch, or nothing (`finishing.priming_warning`,
+   * a cider's only): a stabilised cider does not carbonate from sugar, one
+   * that can ferment again over-carbonates. Shown while priming is chosen;
+   * the save says it again in its own warnings.
+   */
+  primingWarning?: string | null
 }>()
 </script>
 
@@ -53,6 +60,16 @@ defineProps<{
         {{ choice.label }}
       </Button>
     </div>
+
+    <p
+      v-if="primingWarning && form.carbonation_method === 'priming'"
+      class="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
+      role="alert"
+      data-testid="packaging-priming-warning"
+    >
+      <Icon name="mdi:alert" class="mt-0.5 h-4 w-4 shrink-0" />
+      <span>{{ primingWarning }}</span>
+    </p>
 
     <template v-if="form.carbonation_method !== ''">
       <div

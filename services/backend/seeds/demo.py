@@ -17,9 +17,15 @@ What it makes (every name is made up; the shop is on example.com):
 * a small self-written style table (``seeds/demo_styles.py``);
 * the ten textbook recipes, three equipment and four water profiles of
   ``seed_data.py``, on the migrated schema;
-* six batches, one in every phase (planning, brew day, fermenting with a plan,
-  conditioning in kegs, conditioning in bottles, complete with tasting notes),
-  dated relative to today so the demo always looks current;
+* six beer batches, one in every phase (planning, brew day, fermenting with a
+  plan, conditioning in kegs, conditioning in bottles, complete with tasting
+  notes), dated relative to today so the demo always looks current;
+* one cider recipe and one cider batch (docs/beverage-types.md), so the
+  lists and the dashboard show two kinds of drink: juice, sugar and yeast
+  nutrient, a must treated with Campden, readings by hand, stabilised with
+  sorbate and Campden, back-sweetened with juice and conditioning in a keg.
+  Its steps are recorded through the code the batch page uses
+  (``modules/batch_steps.record_step``);
 * a demo iSpindel on the fermenting batch with a synthetic fermentation curve,
   written through the same code a real device's report goes through
   (``modules/device_ingest_service.build_reading``), calibration included;
@@ -61,6 +67,64 @@ STYLE_SOURCE_NAME = "[Demo] HoppyBrew basic styles"
 STYLE_SOURCE_ABBREVIATION = "DEMO"
 DEVICE_NAME = DEMO_PREFIX + "iSpindel"
 BREWER_NAME = "Demo Brewer"
+
+# The demo cider. Its ingredient names are the starter library's
+# (``seeds/starter_library_data.py``), so a real install finds them again.
+CIDER_NAME = "Medium Apple Cider"
+CIDER_RECIPE = {
+    "name": CIDER_NAME,
+    "version": 1,
+    "beverage_type": "cider",
+    "batch_size": 20.0,
+    "notes": (
+        "Fresh-pressed juice with a little sugar, fermented dry and cool, then "
+        "stabilised and sweetened with a splash of the same juice."
+    ),
+    "fermentables": [
+        {
+            "name": "Apple juice (fresh pressed)", "type": "Juice", "amount": 20.0,
+            "amount_is_weight": False, "potential": 1.050,
+            "pasteurised": False, "has_preservatives": False,
+        },
+        {"name": "Table sugar (sucrose)", "type": "Sugar", "amount": 0.25, "yield_": 100.0},
+    ],
+    "miscs": [
+        # (name, type, use, grams)
+        ("Campden (potassium metabisulphite, E224)", "Stabiliser", "Must", 2.0),
+        ("Pectic enzyme", "Enzyme", "Must", 2.0),
+        ("Yeast nutrient (for juice)", "Nutrient", "Must", 5.0),
+        ("Potassium sorbate (E202)", "Stabiliser", "Stabilise", 4.0),
+        ("Campden (potassium metabisulphite, E224)", "Stabiliser", "Stabilise", 2.0),
+    ],
+    "yeasts": [
+        {
+            "name": "Wine / cider", "type": "Wine", "form": "Dry",
+            "min_temperature": 12.0, "max_temperature": 30.0,
+            "attenuation": 95.0, "amount": 5.0, "amount_is_weight": True,
+        },
+    ],
+}
+# The cider batch, in days after its must day. It was made 27 days ago.
+_CIDER_MUST_DAYS_AGO = 27
+_CIDER_PITCH_HOURS = 25  # the day of waiting after the Campden, and an hour
+_CIDER_STABILISE_DAY = 18
+_CIDER_SWEETEN_DAY = 20
+_CIDER_KEG_DAY = 21
+_CIDER_OG = 1.054
+_CIDER_DRY = 1.000  # the gravity before sweetening
+_CIDER_SWEET = 1.004  # and after: 1.5 L of juice at 1.050 into 18 L
+_CIDER_RACKED_L = 18.0
+_CIDER_SWEETENER_L = 1.5
+# Readings by hand while it fermented: days after the pitch, SG, C, pH.
+# No pressure: it fermented under an airlock.
+_CIDER_READINGS = (
+    (0.4, 1.054, 16.8, 3.6), (1.0, 1.052, 16.5, None), (2.0, 1.045, 16.9, None),
+    (3.0, 1.036, 17.2, 3.5), (4.0, 1.027, 17.0, None), (5.0, 1.019, 16.8, None),
+    (6.0, 1.012, 16.6, None), (8.0, 1.005, 16.4, 3.4), (10.0, 1.001, 16.2, None),
+    (12.0, 1.000, 16.0, None), (15.0, 1.000, 15.8, 3.4),
+)
+# In the keg since: days after kegging, C, regulator (bar).
+_CIDER_KEG_READINGS = ((0.05, 4.0, 0.9), (1.0, 4.2, 0.9), (3.0, 4.0, 0.9))
 
 BREWER_PASSWORD_ENV = "HOPPYBREW_DEMO_BREWER_PASSWORD"
 VIEWER_PASSWORD_ENV = "HOPPYBREW_DEMO_VIEWER_PASSWORD"
@@ -204,6 +268,9 @@ def seed_demo(
     )
     readings = _seed_ispindel(db, batches["fermenting"], now, rng)
     _seed_conditioning_readings(db, batches, now)
+    # After the beers, which it leaves as they are: one recipe and one batch
+    # of another drink.
+    recipes[CIDER_NAME], batches["cider"] = _seed_cider(db, styles, brewer.id, now)
     shop, products = _seed_shop(db, now)
     orders = _seed_orders(db, shop, today)
     stock = _seed_stock(db, shop, now)
@@ -272,7 +339,7 @@ def _seed_users(db: Session, announce) -> Dict[str, "models.Users"]:
 
 
 def _seed_styles(db: Session) -> Dict[str, "models.BeerStyle"]:
-    from seeds.demo_styles import DEMO_STYLES
+    from seeds.demo_styles import DEMO_CIDER_STYLES, DEMO_STYLES
 
     source = models.StyleGuidelineSource(
         name=STYLE_SOURCE_NAME,
@@ -298,6 +365,20 @@ def _seed_styles(db: Session) -> Dict[str, "models.BeerStyle"]:
             color_min_ebc=Decimal(ebc[0]), color_max_ebc=Decimal(ebc[1]),
             color_min_srm=Decimal(str(round(ebc[0] / 1.97, 1))),
             color_max_srm=Decimal(str(round(ebc[1] / 1.97, 1))),
+            description=description,
+            is_custom=True,
+        )
+        db.add(style)
+        made[name] = style
+    for name, family, og, fg, abv, description in DEMO_CIDER_STYLES:
+        style = models.BeerStyle(
+            guideline_source_id=source.id,
+            name=name,
+            beverage_type="cider",
+            subcategory=family,
+            og_min=Decimal(str(og[0])), og_max=Decimal(str(og[1])),
+            fg_min=Decimal(str(fg[0])), fg_max=Decimal(str(fg[1])),
+            abv_min=Decimal(str(abv[0])), abv_max=Decimal(str(abv[1])),
             description=description,
             is_custom=True,
         )
@@ -507,6 +588,171 @@ def _seed_batches(db, recipes, equipment, waters, ferm_profile, owner_id, now):
         made[key] = batch
     db.flush()
     return made
+
+
+def _seed_cider(db: Session, styles, owner_id: int, now: datetime):
+    """The demo cider: one recipe, and one batch of it conditioning in a keg.
+
+    The must was made 27 days ago from fresh-pressed juice, treated with
+    Campden and pitched a day later; it fermented dry under an airlock
+    (readings by hand, none of pressure), was stabilised with sorbate and
+    Campden, sweetened two days later with a little of the same juice and
+    kegged the day after. So the batch shows every cider step with its record,
+    the fermented and the final ABV, and no re-fermentation warning.
+
+    The steps go through ``batch_steps.record_step``, which also writes their
+    timeline notes and the tasks of the two waits; both waits are long over,
+    so their tasks are ticked off.
+    """
+    from Database.Schemas.batches import BatchCreate
+    from Database.enums import BatchStatus
+    from modules import batch_service, batch_steps, must, recipe_service
+    from modules.inventory_service import parse_numeric_value
+    from seeds.demo_styles import RECIPE_STYLE
+
+    # -- the recipe ---------------------------------------------------------
+    data = copy.deepcopy(CIDER_RECIPE)
+    fermentables = data.pop("fermentables")
+    miscs = data.pop("miscs")
+    yeasts = data.pop("yeasts")
+    style = styles.get(RECIPE_STYLE.get(CIDER_NAME, ""))
+    data["name"] = DEMO_PREFIX + CIDER_NAME
+    recipe = models.Recipes(
+        **data, brewer=BREWER_NAME, owner_id=owner_id,
+        style_id=style.id if style else None,
+    )
+    db.add(recipe)
+    db.flush()
+    for row in fermentables:
+        db.add(models.RecipeFermentable(recipe_id=recipe.id, **row))
+    for name, kind, use, grams in miscs:
+        db.add(models.RecipeMisc(
+            recipe_id=recipe.id, name=name, type=kind, use=use, amount=grams,
+            amount_is_weight=True, display_amount=f"{grams:g} g",
+        ))
+    for row in yeasts:
+        db.add(models.RecipeYeast(recipe_id=recipe.id, **row))
+    db.flush()
+    db.refresh(recipe)
+    # OG, FG and ABV from the must, by the code the recipe editor uses.
+    recipe_service.refresh_estimates(recipe)
+    db.flush()
+
+    # -- its fermentation plan: cool, no pressure ------------------------------
+    profile = models.FermentationProfiles(
+        name=DEMO_PREFIX + "Cool cider, 16 then 14 °C",
+        description="Demo plan: a slow, cool primary, then a week to clear.",
+        is_pressurized=False,
+        is_template=False,
+        owner_id=owner_id,
+    )
+    db.add(profile)
+    db.flush()
+    for order, (name, step_type, temp, days, ramp) in enumerate(
+        (("Primary", "primary", 16, 14, 0), ("Clearing", "conditioning", 14, 6, 1)),
+        start=1,
+    ):
+        db.add(models.FermentationSteps(
+            fermentation_profile_id=profile.id, step_order=order, name=name,
+            step_type=step_type, temperature=Decimal(temp), duration_days=days,
+            ramp_days=ramp,
+        ))
+
+    # -- the batch -------------------------------------------------------------
+    must_day = now - timedelta(days=_CIDER_MUST_DAYS_AGO)
+    pitched = must_day + timedelta(hours=_CIDER_PITCH_HOURS)
+    stabilised = must_day + timedelta(days=_CIDER_STABILISE_DAY)
+    sweetened = must_day + timedelta(days=_CIDER_SWEETEN_DAY)
+    kegged = must_day + timedelta(days=_CIDER_KEG_DAY)
+    batch = batch_service.create_batch(
+        db,
+        BatchCreate(
+            recipe_id=recipe.id,
+            batch_name=f"{DEMO_PREFIX}{CIDER_NAME} #1",
+            batch_number=1,
+            batch_size=recipe.batch_size,
+            brewer=BREWER_NAME,
+            brew_date=must_day,
+            status=BatchStatus.CONDITIONING,
+            fermentation_profile_id=profile.id,
+        ),
+        owner_id,
+        parse_numeric=parse_numeric_value,
+    )
+    batch.created_at = must_day - timedelta(days=_PLANNED_DAYS_BEFORE_BREW)
+    _write_history(db, batch, [
+        ("planning", batch.created_at),
+        ("brewing", must_day),
+        ("fermenting", pitched),
+        ("conditioning", kegged),
+    ])
+    batch.fermenter_volume_l = 20.0
+    batch.measured_og = _CIDER_OG
+    batch.fermentation_started_at = pitched
+
+    # What went in at back-sweetening is a row of the batch with that stage.
+    db.add(models.InventoryFermentable(
+        batch_id=batch.id, name="Apple juice (fresh pressed)", type="Juice",
+        amount=_CIDER_SWEETENER_L, amount_is_weight=False, potential=1.050,
+        pasteurised=False, has_preservatives=False, stage=must.BACK_SWEETEN_STAGE,
+    ))
+    db.flush()
+
+    for key, values in (
+        ("prepare_must", {"done_at": must_day}),
+        ("treat_must", {"done_at": must_day + timedelta(minutes=40), "wait_hours": 24.0}),
+        ("pitch", {"done_at": pitched}),
+        ("stabilise", {
+            "done_at": stabilised, "wait_hours": 24.0, "gravity_before": _CIDER_DRY,
+        }),
+        ("back_sweeten", {
+            "done_at": sweetened, "volume_before_l": _CIDER_RACKED_L,
+            "gravity_before": _CIDER_DRY, "gravity_after": _CIDER_SWEET,
+        }),
+    ):
+        step, _ = batch_steps.record_step(db, batch, key, values)
+        if step.task is not None:
+            step.task.completed_at = batch_steps.wait_until(step)
+
+    for days, gravity, temperature, ph in _CIDER_READINGS:
+        db.add(models.FermentationReadings(
+            batch_id=batch.id, timestamp=pitched + timedelta(days=days),
+            gravity=gravity, temperature=temperature, ph=ph, source="manual",
+        ))
+    # One more after the sweetener went in: the gravity it left, and holding.
+    db.add(models.FermentationReadings(
+        batch_id=batch.id, timestamp=sweetened + timedelta(hours=20),
+        gravity=_CIDER_SWEET, temperature=15.5, source="manual",
+    ))
+
+    # Kegged, one full keg on gas. The ABV is the final one: what fermentation
+    # made, thinned by the juice (the figure the packaging save stores).
+    packaged = kegged.date()
+    batch.measured_fg = _CIDER_SWEET
+    batch.measured_abv = round(
+        must.final_abv(
+            must.fermented_abv(_CIDER_OG, _CIDER_DRY), _CIDER_RACKED_L, _CIDER_SWEETENER_L
+        ),
+        2,
+    )
+    batch.conditioning_start_date = packaged
+    batch.packaging_date = packaged
+    batch.package_type = "keg"
+    batch.packaged_volume_l = 19.0
+    batch.conditioning_temp_c = 4.0
+    batch.carbonation_method = "forced"
+    batch.target_co2_volumes = 2.6
+    batch.carb_pressure_psi = 13.0
+    batch.carb_temp_c = 4.0
+    batch.ready_to_drink_date = packaged + timedelta(days=7)
+    batch.kegs = [models.BatchKeg(position=1, size_l=19.0, volume_l=19.0)]
+    for days, temperature, pressure_bar in _CIDER_KEG_READINGS:
+        db.add(models.FermentationReadings(
+            batch_id=batch.id, timestamp=kegged + timedelta(days=days),
+            temperature=temperature, pressure_bar=pressure_bar, source="manual",
+        ))
+    db.flush()
+    return recipe, batch
 
 
 def _write_history(db: Session, batch, steps) -> None:

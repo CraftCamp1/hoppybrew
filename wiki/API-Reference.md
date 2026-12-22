@@ -22,8 +22,9 @@ Typical workflow:
 
 | Domain | Endpoints (HTTP verbs) | Notes |
 | --- | --- | --- |
-| Recipes (`/recipes`) | `GET /recipes`, `GET /recipes/{id}`, `POST /recipes`, `PUT /recipes/{id}`, `DELETE /recipes/{id}` | CRUD plus clone-from-template, integrated fermentable/hop/yeast lists |
-| Batches (`/batches`) | Fetch all/by id, create, update status, record packaging (`POST /batches/{id}/package`), delete | Tracks the phases planning → brewing → fermenting → conditioning → complete, with gravity readings. Kegging or bottling is the move from fermenting into conditioning; on a conditioning batch the package call records how it was packaged without moving it |
+| Recipes (`/recipes`) | `GET /recipes`, `GET /recipes/{id}`, `POST /recipes`, `PUT /recipes/{id}`, `DELETE /recipes/{id}` | CRUD plus clone-from-template, integrated fermentable/hop/yeast lists. `beverage_type` (`beer` or `cider`) is set on create and fixed after; `GET /recipes?beverage_type=` filters |
+| Batches (`/batches`) | Fetch all/by id, create, update status, record packaging (`POST /batches/{id}/package`), delete | Tracks the phases planning → brewing → fermenting → conditioning → complete, with gravity readings. Kegging or bottling is the move from fermenting into conditioning; on a conditioning batch the package call records how it was packaged without moving it. A batch takes its recipe's `beverage_type`; `GET /batches?beverage_type=` filters |
+| Batch steps (`/batches/{id}/steps`) | `GET`, `POST`, `DELETE /batches/{id}/steps/{step_id}` | The process steps of a drink whose steps are data: a cider's must, its treatment, the pitch, stabilising and back-sweetening. See [beverage types](../docs/beverage-types.md) |
 | Ingredients (`/hops`, `/fermentables`, `/yeasts`, `/miscs`) | Standard CRUD plus search filters | Values normalized to metric units (grams, liters, °C) with conversion helpers |
 | Inventory (`/inventory`) | Derived from ingredient tables; use `/inventory/{id}` operations | Inventory rows reference the ingredient-specific IDs; see [Database Schema](Database-Schema.md) |
 | Profiles (`/mash-profiles`, `/fermentation-profiles`, `/equipment-profiles`, `/water-profiles`) | Manage process templates | Each profile endpoint ensures dependent steps (mash steps, fermentation stages) stay consistent |

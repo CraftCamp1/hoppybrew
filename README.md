@@ -49,6 +49,9 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
 - **Batches**: follow each batch from planning through brew day and
   fermentation. Keg or bottle it to move it into conditioning, where the page
   follows the kegs or the bottles, then finish it with tasting notes.
+- **Cider**: recipes made from juice in place of a grain bill, and batches
+  that go through a Must day in place of a brew day, with optional steps to
+  stabilise and back-sweeten. See [Cider](#cider).
 - **Brew day**: a guided checklist with a brew timer for the mash, boil
   additions and chilling, and a brew log.
 - **Fermentation**: log gravity, temperature and pH by hand or from a
@@ -65,6 +68,51 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
 - **Users and roles**: admin, brewer and viewer accounts, so others in the
   house can look without changing anything.
 - **Light and dark mode**, and a layout that works on a phone.
+
+## Cider
+
+HoppyBrew started as a beer app and can now follow a cider made from juice as
+well. A recipe is a beer or a cider from the moment you create it, and a batch
+takes the type of its recipe.
+
+- **The recipe** has a must where a beer has a grain bill: juice in litres
+  with its gravity (or Brix), plus sugar, honey or concentrate by weight, and
+  additives such as yeast nutrient, pectic enzyme and Campden. There is no
+  mash, boil or hop list. OG, FG and ABV are estimated from the blend, with
+  the FG assuming the must ferments dry. A juice marked as containing
+  preservatives gets a warning, because sorbate or benzoate can keep it from
+  fermenting.
+- **The batch** has a **Must** day where a beer has a brew day: prepare the
+  must, optionally treat it with Campden and wait a day, then pitch the yeast.
+  Fermentation, packaging and conditioning are the pages a beer uses, with the
+  same readings, hydrometers, fermentation plans and chart.
+- **After fermentation** two optional steps can be recorded, in the fermenter
+  or in the keg: **Stabilise** (sorbate and Campden, with a wait) and
+  **Back-sweeten** (juice, sugar or a non-fermentable sweetener, with a helper
+  for how much juice reaches a target gravity or ABV). A back-sweetened cider
+  shows two figures: the ABV the fermentation made, and the final ABV after
+  the juice has thinned it.
+- **Warnings**: a fermentable sweetener in a cider that was not stabilised, or
+  was stabilised with Campden but no sorbate, can ferment again, and HoppyBrew
+  says so on the batch and when you package it. It also says when priming
+  sugar will not carbonate a stabilised cider.
+- **Lists and the dashboard** show what each recipe and batch makes, and can
+  be filtered to beer or cider, once you have both.
+
+What it does not cover: this is cider from juice. There is nothing for
+pressing apples, for mead or for wine, and no pasteurisation step. Export to
+BeerXML is for beer only, because the format has no juice.
+
+A new install has generic juices, sugars, sweeteners and cider additives in
+its starter ingredient library. An install from before cider was added gets
+them with this command, which adds what is missing and changes nothing else:
+
+```bash
+docker compose -f docker-compose.example.yml exec app python -m seeds starter_library
+```
+
+The design, the API and the calculations are described in
+[docs/beverage-types.md](docs/beverage-types.md).
 
 ## Quick start
 
@@ -143,18 +191,21 @@ steps; hiding it is remembered in that browser. The full list:
 - A new install starts with a library of common ingredients (malts, hops,
   yeasts and more) to build your recipes from. It is not browsable yet: its
   ingredients appear as suggestions when you add ingredients to a recipe.
-- Create a recipe under **Recipes**. It opens on its own page, where you choose
-  **Edit** to add malts, hops, yeast and other ingredients; OG, FG, ABV, IBU
-  and colour are estimated as you go. Or import your recipes from Brewfather or
-  BeerXML (see [Optional integrations](#optional-integrations)).
+- Create a recipe under **Recipes**, as a beer or a cider. It opens on its own
+  page, where you choose **Edit** to add malts, hops, yeast and other
+  ingredients (for a cider: juice, sugar, additives and yeast); OG, FG, ABV,
+  and for a beer IBU and colour, are estimated as you go. Or import your beer
+  recipes from Brewfather or BeerXML (see
+  [Optional integrations](#optional-integrations)).
 - Start a batch from the recipe and follow it through brew day.
 
 ### Try it with demo data
 
 To look around first, start a fresh install with `HOPPYBREW_DEMO_DATA=true` in
-`.env`. On an empty database HoppyBrew then adds a made-up brewery: ten
-recipes, six batches (one in each phase), a fermenting batch with iSpindel
-readings, an example shop with products and orders, and some stock. It also
+`.env`. On an empty database HoppyBrew then adds a made-up brewery: ten beer
+recipes and a cider recipe, six beer batches (one in each phase) and a cider
+conditioning in a keg, a fermenting batch with iSpindel readings, an example
+shop with products and orders, and some stock. It also
 creates the users `demo-brewer` and `demo-viewer`, whose passwords are printed
 once in the log, like the admin's.
 

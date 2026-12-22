@@ -247,6 +247,28 @@ describe('Pipeline, next up, figures, health', () => {
     expect(wrapper.text()).toContain('1 batch · 50 L')
   })
 
+  it('marks what each batch makes once the board holds more than one drink', () => {
+    const lane = (batches: Array<Record<string, unknown>>) => ({
+      lanes: [{ status: 'fermenting', label: 'Fermenting', litres: 40, batches }],
+    })
+    const pale = { id: 1, name: 'Pale Ale', batch_number: 1, litres: 20, brew_date: '2026-12-06', beverage_type: 'beer' }
+    const cider = { id: 2, name: 'House Cider', batch_number: 1, litres: 20, brew_date: '2026-12-06', beverage_type: 'cider' }
+    const marks = (wrapper: ReturnType<typeof mount>) =>
+      wrapper.findAll('[data-testid^="pipeline-type-"]').map((mark) => [
+        mark.attributes('data-testid'), mark.attributes('aria-label'),
+      ])
+
+    const mixed = mount(PipelineBoard, { props: lane([pale, cider]) as never, global })
+    expect(marks(mixed)).toEqual([
+      ['pipeline-type-beer', 'Beer'],
+      ['pipeline-type-cider', 'Cider'],
+    ])
+    // Beer alone, or an answer from before the field: the board as it was.
+    const old = { id: 3, name: 'Old Ale', batch_number: 1, litres: 20, brew_date: '2026-12-06' }
+    expect(marks(mount(PipelineBoard, { props: lane([pale]) as never, global }))).toEqual([])
+    expect(marks(mount(PipelineBoard, { props: lane([old, pale]) as never, global }))).toEqual([])
+  })
+
   it('does not repeat a batch number the name already ends with (2.1.1)', () => {
     const wrapper = mount(PipelineBoard, {
       props: {

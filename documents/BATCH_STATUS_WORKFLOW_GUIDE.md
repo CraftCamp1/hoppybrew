@@ -66,10 +66,12 @@ gravities, carbonation, ready-to-drink date) in one transaction:
 
 - for a **fermenting** batch it also moves the batch to `conditioning`, writes
   a history row and starts conditioning on the packaging date;
-- for a **conditioning** batch it records how the beer was packaged and keeps
+- for a **conditioning** batch it records how it was packaged and keeps
   the status. Use it when the batch was moved on with the plain status change.
 
 Any other status is a 400. Devices still assigned to the batch are unassigned.
+The answer's `warnings` are notes, never a refusal: a missing FG, for example,
+or for a cider that a fermentable sweetener can ferment again.
 
 A kegged batch may list its kegs one by one (`kegs`: each with `size_l` and
 `volume_l`, and an optional `label`). The packaged volume is then their sum;
@@ -90,6 +92,11 @@ Conditioning → Planning, Brewing, Fermenting, Complete, Archived
 Complete → Conditioning, Archived
 Archived → (terminal state, no transitions)
 ```
+
+The statuses are the same for a beer and a cider. A cider's `brewing` phase
+is shown as "Must", and its optional steps (treat must, stabilise,
+back-sweeten) are records of `/batches/{id}/steps`, not statuses; see
+[docs/beverage-types.md](../docs/beverage-types.md).
 
 A move to Complete needs a packaging record. `packaging` is a legacy status:
 nothing moves into it, and a batch still in it can move to Conditioning,

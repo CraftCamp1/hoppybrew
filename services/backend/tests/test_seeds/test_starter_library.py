@@ -346,7 +346,7 @@ def test_the_demo_seeds_on_top_and_removes_cleanly(migration, db_session):
     starter = _names(db_session)
 
     made = demo.seed_demo(db_session, now=NOW, announce=lambda _text: None)
-    assert made["recipes"] == 10
+    assert made["recipes"] == 11
 
     # No duplicate names in any library table, and the starter set unchanged.
     after_demo = _names(db_session)
@@ -355,7 +355,7 @@ def test_the_demo_seeds_on_top_and_removes_cleanly(migration, db_session):
     assert after_demo == starter
 
     removed = demo.remove_demo(db_session)
-    assert removed["recipes"] == 10
+    assert removed["recipes"] == 11
     assert _names(db_session) == starter
     assert _counts(db_session) == EXPECTED
 
@@ -369,7 +369,7 @@ def test_the_demo_first_boot_still_seeds_after_the_starter_library(
 
     made = demo.seed_on_first_boot(db_session)
 
-    assert made is not None and made["recipes"] == 10
+    assert made is not None and made["recipes"] == 11
     assert seeds_main(["demo", "--remove"], session_factory=lambda: db_session) == 0
     assert "removed" in capsys.readouterr().out
     assert _counts(db_session) == EXPECTED

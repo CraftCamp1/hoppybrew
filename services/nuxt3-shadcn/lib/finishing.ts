@@ -51,7 +51,14 @@ export interface FinishingSweetener {
  * batch response's `finishing`, derived on every read. Null for a beer.
  */
 export interface BatchFinishing {
+  /** A stabilise step is recorded. */
   stabilised: boolean
+  /**
+   * What the batch's additives with the use "Stabilise" say about sorbate:
+   * true, one of them is a sorbate; false, some are listed and none is; null,
+   * none are listed. The server's reading (`modules/must.sorbate_listed`).
+   */
+  sorbate: boolean | null
   stabilised_at: string | null
   stabilise_wait_until: string | null
   back_sweetened: boolean
@@ -67,10 +74,25 @@ export interface BatchFinishing {
   fermented_abv: number | null
   /** The fermented ABV, thinned by the litres added. */
   final_abv: number | null
-  /** A fermentable sweetener went in and the cider was not stabilised. */
+  /**
+   * A fermentable sweetener went in, and the cider was not stabilised or was
+   * stabilised without sorbate: Campden alone does not stop the yeast.
+   */
   refermentation_risk: boolean
   /** The sentence for it, or null. */
   warning: string | null
+  /**
+   * What priming this cider with sugar would do, or null: one that was
+   * stabilised does not carbonate, one that can ferment again
+   * over-carbonates. Shown while priming is the carbonation chosen.
+   */
+  priming_warning: string | null
+}
+
+/** "stabilised", as the pages say it of a cider whose step is recorded. */
+export function stabilisedWording(finishing: Pick<BatchFinishing, 'stabilised' | 'sorbate'>): string {
+  if (!finishing.stabilised) return ''
+  return finishing.sorbate === false ? 'stabilised without sorbate' : 'stabilised'
 }
 
 /** Said under the Conditioning header beside the warning: what the estimate cannot know. */
@@ -82,6 +104,21 @@ export const REFERMENTATION_CARBONATION_NOTE =
 export const STABILISE_RULE =
   'Sorbate does the work: it stops the remaining yeast from multiplying. Campden alone is ' +
   'not enough; it only guards the cider and helps the sorbate along.'
+
+/**
+ * How a sorbate is recognised by the name of an additive, case-insensitive:
+ * "Potassium sorbate (E202)", "Kaliumsorbat", "E 202"; not "Polysorbate".
+ * The server's rule (`SORBATE_PATTERN` in `modules/must.py`), which decides
+ * whether a cider counts as stabilised; here it only keeps the Stabilise step
+ * from offering sorbate to a batch that has it. Both are tested against
+ * `services/backend/tests/fixtures/sorbate_contract.json`.
+ */
+export const SORBATE_PATTERN = String.raw`\b(?:kalium)?sorbat|\bsorban|\be[\s-]?202\b`
+
+/** Whether an additive of this name is a sorbate. */
+export function isSorbate(name: string | null | undefined): boolean {
+  return new RegExp(SORBATE_PATTERN, 'i').test(String(name ?? ''))
+}
 
 /**
  * What a cider is stabilised with, as the Stabilise step offers it. The
@@ -96,7 +133,7 @@ export const STABILISERS: readonly MustTreatment[] = [
     name: 'Potassium sorbate (E202)',
     type: 'Stabiliser',
     gramsPerLitre: 0.2,
-    match: /sorbate|e202/i,
+    match: new RegExp(SORBATE_PATTERN, 'i'),
     hint: 'Stops the remaining yeast from multiplying. About 2 g per 10 L.',
   },
   {
@@ -108,12 +145,6 @@ export const STABILISERS: readonly MustTreatment[] = [
     hint: 'Sulphite, together with the sorbate. About 1 g of powder per 10 L, or 1 tablet (0.44 g) per 4.5 L.',
   },
 ]
-
-/** Whether any of the additives is sorbate: the one that does the work. */
-export function hasSorbate(additives: ReadonlyArray<{ name?: string | null }> | null | undefined): boolean {
-  const sorbate = STABILISERS[0]!
-  return (additives ?? []).some((line) => sorbate.match.test(String(line.name || '')))
-}
 
 // ── What a sweetener is, for the row the Back-sweeten step writes ────────────
 

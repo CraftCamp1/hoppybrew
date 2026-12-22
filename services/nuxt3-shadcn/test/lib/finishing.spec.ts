@@ -20,12 +20,12 @@ import {
   MAX_TARGET_ABV,
   backSweetenPlanRequest,
   backSweetenRows,
-  hasSorbate,
   isBackSweetenRow,
   isFermentableSweetener,
   isStabiliseUse,
   parseGravity,
   parsePositive,
+  stabilisedWording,
   sweetenerRowBody,
 } from '@/lib/finishing'
 import { batchMustRows, mustLitres, suggestedTreatmentGrams } from '@/lib/must'
@@ -159,14 +159,19 @@ describe('what a cider is stabilised with', () => {
     expect(STABILISE_RULE).toContain('Campden alone is not enough')
   })
 
-  it('finds the sorbate among the additives, and the additives by their use', () => {
-    expect(hasSorbate([{ name: 'Campden (potassium metabisulphite, E224)' }])).toBe(false)
-    expect(hasSorbate([{ name: 'Potassium sorbate (E202)' }])).toBe(true)
-    expect(hasSorbate([{ name: 'Stabiliser E202' }])).toBe(true)
-    expect(hasSorbate([])).toBe(false)
+  it('finds the additives by their use', () => {
     expect(isStabiliseUse(' stabilise ')).toBe(true)
     expect(isStabiliseUse('Must')).toBe(false)
     expect(isStabiliseUse(null)).toBe(false)
+  })
+})
+
+describe('how a stabilised cider is named', () => {
+  it('says when the batch shows that sorbate was left out', () => {
+    expect(stabilisedWording({ stabilised: false, sorbate: null })).toBe('')
+    expect(stabilisedWording({ stabilised: true, sorbate: null })).toBe('stabilised')
+    expect(stabilisedWording({ stabilised: true, sorbate: true })).toBe('stabilised')
+    expect(stabilisedWording({ stabilised: true, sorbate: false })).toBe('stabilised without sorbate')
   })
 })
 

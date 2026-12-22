@@ -1,6 +1,7 @@
-"""A small, self-written beer style table for the demo (release phase 3).
+"""A small, self-written style table for the demo (release phase 3).
 
-Twenty broad styles, so demo recipes have a style out of the box. Every
+Twenty broad beer styles and one cider style, so demo recipes have a style
+out of the box. Every
 description is written for HoppyBrew in plain words; nothing here is copied
 from the BJCP or Brewers Association guidelines, whose text is not ours to
 ship. The ranges are rounded, typical values for each family of beer, not any
@@ -67,6 +68,15 @@ DEMO_STYLES = [
 ]
 
 # Which demo recipe (seed_data.RECIPES name) gets which style above.
+# The same for cider: (name, family, og range, fg range, abv range,
+# description). A cider has no bitterness or colour range. Written for the
+# demo like the beer styles above; nothing is copied from a guideline.
+DEMO_CIDER_STYLES = [
+    ("Apple Cider", "Cider", (1.045, 1.065), (0.995, 1.012), (4.5, 8.0),
+     "Fermented apple juice, from bone dry to gently sweetened. Pale and crisp, with the "
+     "apple in the aroma and a clean, tart finish."),
+]
+
 RECIPE_STYLE = {
     "American IPA": "American IPA",
     "Irish Dry Stout": "Irish Dry Stout",
@@ -78,4 +88,5 @@ RECIPE_STYLE = {
     "Porter": "Porter",
     "Kolsch": "Kolsch",
     "West Coast IPA": "West Coast IPA",
+    "Medium Apple Cider": "Apple Cider",
 }

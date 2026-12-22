@@ -113,6 +113,7 @@ function installFetch(rows: Array<ReturnType<typeof stepRow>>, refuse: { status:
 function finishing(over: Partial<BatchFinishing> = {}): BatchFinishing {
   return {
     stabilised: false,
+    sorbate: null,
     stabilised_at: null,
     stabilise_wait_until: null,
     back_sweetened: false,
@@ -126,6 +127,7 @@ function finishing(over: Partial<BatchFinishing> = {}): BatchFinishing {
     final_abv: null,
     refermentation_risk: false,
     warning: null,
+    priming_warning: null,
     ...over,
   }
 }
@@ -294,6 +296,8 @@ describe('Stabilise', () => {
     installFetch([])
     const wrapper = await mountCard({
       ...CIDER,
+      // The server's reading of those additives: some listed, none a sorbate.
+      finishing: finishing({ sorbate: false }),
       inventory_miscs: [
         ...CIDER.inventory_miscs,
         { id: 9, name: 'Campden (potassium metabisulphite, E224)', use: 'Stabilise', amount: 1.9, unit: 'g' },
@@ -305,6 +309,37 @@ describe('Stabilise', () => {
     expect(wrapper.find('[data-testid="stabiliser-campden"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="stabiliser-sorbate"]').exists()).toBe(true)
     expect(text(wrapper, 'stabilise-no-sorbate')).toContain('no sorbate')
+  })
+
+  it('has no such hint once the server finds a sorbate, by whatever name the contract knows', async () => {
+    installFetch([])
+    const wrapper = await mountCard({
+      ...CIDER,
+      finishing: finishing({ sorbate: true }),
+      inventory_miscs: [
+        ...CIDER.inventory_miscs,
+        { id: 9, name: 'Kaliumsorbat', use: 'Stabilise', amount: 3.8, unit: 'g' },
+      ],
+    })
+    await open(wrapper, 'stabilise')
+
+    expect(wrapper.find('[data-testid="stabilise-no-sorbate"]').exists()).toBe(false)
+    // Not offered again: the step matches it by the same rule.
+    expect(wrapper.find('[data-testid="stabiliser-sorbate"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="stabiliser-campden"]').exists()).toBe(true)
+  })
+
+  it('keeps the hint for a step recorded with no stabiliser listed, and has none before', async () => {
+    installFetch([])
+    const before = await mountCard()
+    await open(before, 'stabilise')
+    expect(before.find('[data-testid="stabilise-no-sorbate"]').exists()).toBe(false)
+    before.unmount()
+
+    installFetch([stepRow(1, 'stabilise', '2026-12-20T17:30:00Z')])
+    const recorded = await mountCard({ ...CIDER, finishing: finishing({ stabilised: true }) })
+    await open(recorded, 'stabilise')
+    expect(text(recorded, 'stabilise-no-sorbate')).toContain('no sorbate')
   })
 
   it('records the step with its day of waiting, and the day the wait ends', async () => {

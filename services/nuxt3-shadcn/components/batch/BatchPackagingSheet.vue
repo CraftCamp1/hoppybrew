@@ -51,6 +51,7 @@
           :co2-volumes="co2Volumes"
           :co2-error="co2Error"
           :co2-loading="co2Loading"
+          :priming-warning="batch.finishing?.priming_warning"
         />
 
         <PackagingReadyFields

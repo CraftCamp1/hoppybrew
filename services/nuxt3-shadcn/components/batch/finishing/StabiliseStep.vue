@@ -14,12 +14,17 @@ import { computed } from 'vue'
 import TreatAndWaitStep, { type TreatAndWaitTexts } from '@/components/batch/steps/TreatAndWaitStep.vue'
 import type { BrewDayMiscLine } from '@/composables/brewDay'
 import type { BatchStepRecord } from '@/lib/batchSteps'
-import { STABILISERS, STABILISE_RULE, STABILISE_USE, hasSorbate } from '@/lib/finishing'
+import { STABILISERS, STABILISE_RULE, STABILISE_USE } from '@/lib/finishing'
 
 const props = defineProps<{
   batchId?: number | string | null
   /** The batch's additives that go in at stabilising (`use` "Stabilise"). */
   additives: readonly BrewDayMiscLine[]
+  /**
+   * What those additives say about sorbate, as the server reads them
+   * (`finishing.sorbate`): true, false, or null with none listed.
+   */
+  sorbate?: boolean | null
   /** The litres of cider, for the suggested doses; null when not known. */
   litres: number | null
   record: BatchStepRecord | null
@@ -52,9 +57,13 @@ const TEXTS: TreatAndWaitTexts = {
   notDone: 'The cider was not stabilised.',
 }
 
-/** Something is on the list, or the step is recorded, and none of it is sorbate. */
+/**
+ * Something is on the list and none of it is sorbate, or the step is recorded
+ * with nothing listed. The first is the server's reading, the one its
+ * re-fermentation warning follows; the second is only this hint.
+ */
 const sorbateMissing = computed(
-  () => !hasSorbate(props.additives) && (props.additives.length > 0 || props.record != null)
+  () => props.sorbate === false || (props.sorbate == null && props.record != null)
 )
 </script>
 

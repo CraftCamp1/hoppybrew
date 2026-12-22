@@ -39,7 +39,8 @@ def step(step_key, done_at=SWEETENED, **fields):
 def batch(steps=(), rows=(), beverage_type="cider", **fields):
     values = dict(
         beverage_type=beverage_type, steps=list(steps),
-        inventory_fermentables=list(rows), measured_og=1.050, measured_fg=None,
+        inventory_fermentables=list(rows), inventory_miscs=[],
+        measured_og=1.050, measured_fg=None,
         fermenter_volume_l=None, batch_size=20.0,
     )
     values.update(fields)
@@ -202,6 +203,14 @@ def test_the_warning_is_the_one_sentence():
     )
 
 
+def additive(name, use="Stabilise"):
+    return SimpleNamespace(name=name, use=use)
+
+
+SORBATE = additive("Potassium sorbate (E202)")
+CAMPDEN = additive("Campden (potassium metabisulphite, E224)")
+
+
 def test_the_risk_is_a_fermentable_sweetener_and_no_stabilising():
     sweet = row()
 
@@ -212,6 +221,80 @@ def test_the_risk_is_a_fermentable_sweetener_and_no_stabilising():
     assert must.refermentation_risk(batch()) is False
     # Never a beer, whatever its rows say.
     assert must.refermentation_risk(batch(rows=[sweet], beverage_type="beer")) is False
+
+
+def test_what_the_stabilising_additives_say_about_sorbate():
+    assert must.sorbate_listed(batch()) is None
+    assert must.sorbate_listed(batch(inventory_miscs=[CAMPDEN])) is False
+    assert must.sorbate_listed(batch(inventory_miscs=[CAMPDEN, SORBATE])) is True
+    # The use is read as the editor writes it, whatever its case.
+    assert must.sorbate_listed(batch(inventory_miscs=[additive("Sorbate", " stabilise ")])) is True
+    # An additive of another step says nothing about stabilising: Campden in
+    # the must is no stabiliser, and neither is a sorbate planned elsewhere.
+    assert must.sorbate_listed(batch(inventory_miscs=[additive("Campden tablets", "Must")])) is None
+    assert must.sorbate_listed(batch(inventory_miscs=[additive("Sorbate", "Bottling")])) is None
+    # A batch without the attribute at all (a stand-in) says nothing.
+    assert must.sorbate_listed(SimpleNamespace()) is None
+
+
+def test_stabilised_with_campden_alone_the_risk_stays():
+    sweet, stabilised = row(), [step("stabilise")]
+    campden_only = batch(stabilised, [sweet], inventory_miscs=[CAMPDEN])
+    both = batch(stabilised, [sweet], inventory_miscs=[CAMPDEN, SORBATE])
+    nothing_listed = batch(stabilised, [sweet])
+
+    assert must.refermentation_risk(campden_only) is True
+    assert must.refermentation_warning(campden_only) == (
+        "A fermentable sweetener went in, and this cider was stabilised without "
+        "sorbate: Campden alone does not stop the yeast, so it can start again. "
+        "A keg carbonates further and the cider dries out; bottles must stay "
+        "cold, or they can burst."
+    )
+    # Sorbate on the list and the step recorded: stabilised.
+    assert must.refermentation_risk(both) is False
+    assert must.refermentation_warning(both) is None
+    # Nothing listed: the record is trusted.
+    assert must.refermentation_risk(nothing_listed) is False
+    assert must.refermentation_warning(nothing_listed) is None
+    # Sorbate on the list is a plan until the step is recorded.
+    planned = batch(rows=[sweet], inventory_miscs=[CAMPDEN, SORBATE])
+    assert must.refermentation_risk(planned) is True
+    assert must.refermentation_warning(planned) == must.REFERMENTATION_WARNING
+    # Campden alone and nothing the yeast can eat: nothing to warn about.
+    dry = batch(stabilised, [row(not_fermentable=True)], inventory_miscs=[CAMPDEN])
+    assert must.refermentation_risk(dry) is False
+    # Never a beer.
+    beer = batch(stabilised, [sweet], inventory_miscs=[CAMPDEN], beverage_type="beer")
+    assert must.refermentation_warning(beer) is None
+
+
+def test_what_priming_would_do():
+    sweet, stabilised = row(), [step("stabilise")]
+
+    # Stabilised (sorbate listed, or nothing listed): it will not carbonate.
+    with_sorbate = batch(stabilised, [sweet], inventory_miscs=[CAMPDEN, SORBATE])
+    assert must.priming_warning(with_sorbate) == must.PRIMING_STABILISED_WARNING
+    assert must.priming_warning(batch(stabilised)) == must.PRIMING_STABILISED_WARNING
+    assert "will not carbonate" in must.PRIMING_STABILISED_WARNING
+    assert "Force-carbonate it in a keg, or leave it still" in must.PRIMING_STABILISED_WARNING
+
+    # A fermentable sweetener that can ferment again: it over-carbonates.
+    assert must.priming_warning(batch(rows=[sweet])) == must.PRIMING_OVERCARBONATION_WARNING
+    campden_only = batch(stabilised, [sweet], inventory_miscs=[CAMPDEN])
+    assert must.priming_warning(campden_only) == must.PRIMING_OVERCARBONATION_WARNING
+    assert must.PRIMING_OVERCARBONATION_WARNING == (
+        "Priming this cider over-carbonates it: the yeast ferments the sweetener "
+        "along with the priming sugar, well past the target, and bottles can "
+        "burst. Stabilise it with sorbate and force-carbonate it in a keg, or "
+        "sweeten with something the yeast leaves alone."
+    )
+
+    # Nothing to say: a dry cider, one sweetened with what the yeast leaves
+    # alone, one given sulphite only, and any beer.
+    assert must.priming_warning(batch()) is None
+    assert must.priming_warning(batch(rows=[row(not_fermentable=True)])) is None
+    assert must.priming_warning(batch(stabilised, inventory_miscs=[CAMPDEN])) is None
+    assert must.priming_warning(batch(stabilised, beverage_type="beer")) is None
 
 
 # --- what a batch says about itself --------------------------------------------
@@ -244,6 +327,7 @@ def test_a_cider_nothing_was_done_to():
 
     assert result == {
         "stabilised": False,
+        "sorbate": None,
         "stabilised_at": None,
         "stabilise_wait_until": None,
         "back_sweetened": False,
@@ -257,6 +341,7 @@ def test_a_cider_nothing_was_done_to():
         "final_abv": 6.83,
         "refermentation_risk": False,
         "warning": None,
+        "priming_warning": None,
     }
 
 
@@ -290,6 +375,7 @@ def test_a_stabilised_and_back_sweetened_cider():
 
     assert result == {
         "stabilised": True,
+        "sorbate": None,
         "stabilised_at": stabilised,
         "stabilise_wait_until": stabilised + timedelta(hours=24),
         "back_sweetened": True,
@@ -306,6 +392,8 @@ def test_a_stabilised_and_back_sweetened_cider():
         "final_abv": 6.23,
         "refermentation_risk": False,
         "warning": None,
+        # Stabilised, so priming sugar would not carbonate it.
+        "priming_warning": must.PRIMING_STABILISED_WARNING,
     }
 
 
@@ -317,6 +405,7 @@ def test_a_sweetened_cider_that_was_not_stabilised_says_so():
     assert result["stabilised"] is False
     assert result["refermentation_risk"] is True
     assert result["warning"] == must.REFERMENTATION_WARNING
+    assert result["priming_warning"] == must.PRIMING_OVERCARBONATION_WARNING
     # No volume on the record or the batch's fermenter: the batch size.
     assert result["volume_before_l"] == 20.0
     assert result["final_abv"] == round(6.5625 * 20 / 21, 2)

@@ -224,6 +224,7 @@ watch(
         v-if="step.key === STABILISE_STEP"
         :batch-id="props.batch?.id"
         :additives="additives"
+        :sorbate="finishing?.sorbate ?? null"
         :litres="litres"
         :record="stabiliseRecord"
         :wait-remaining-ms="stabiliseRemainingMs"

@@ -38,9 +38,12 @@ While the install is new, the dashboard shows a brewer or an admin a
    yeast and other ingredients. The starter ingredient library appears as
    suggestions while you add ingredients. OG, FG, ABV, IBU and colour are
    estimated as you go. You can also import recipes from Brewfather
-   (**Tools > Brewfather Import**) or from a BeerXML file.
-4. Start a batch from the recipe and follow it through brew day and
-   fermentation. When you keg or bottle it, record how on the fermentation
+   (**Tools > Brewfather Import**) or from a BeerXML file. For a cider, choose
+   **Cider** when you create the recipe: it then takes juice, sugar and
+   additives, and has no mash, boil or hops. The
+   [README](../README.md#cider) says what cider support covers.
+4. Start a batch from the recipe and follow it through brew day (for a cider,
+   the Must day) and fermentation. When you keg or bottle it, record how on the fermentation
    page: the batch moves into conditioning. To record a move to secondary,
    add a timeline note (an action) or a "Secondary" step in the fermentation
    plan.

@@ -692,6 +692,9 @@ def pipeline(batches: Iterable[Batch]) -> List[dict]:
                         "batch_number": b.batch_number,
                         "litres": b.batch_size,
                         "brew_date": b.brew_date,
+                        # What it makes: the board marks each batch once it
+                        # holds more than one drink (docs/beverage-types.md).
+                        "beverage_type": b.beverage_type,
                     }
                     for b in members
                 ],

@@ -275,6 +275,26 @@ describe('BatchPackagingSheet (GitHub #400)', () => {
     expect(wrapper.find('[data-testid="packaging-co2"]').exists()).toBe(false)
   })
 
+  it('says what priming would do to a cider, from the batch, and nothing for a beer', async () => {
+    installFetch(defaultHandler)
+    const sentence = 'This cider was stabilised: priming sugar will not carbonate it.'
+    const cider = await mountSheet(held, {
+      id: 11, status: 'fermenting', beverage_type: 'cider', finishing: { priming_warning: sentence },
+    })
+    const warning = () => cider.find('[data-testid="packaging-priming-warning"]')
+
+    expect(warning().exists()).toBe(false)
+    await cider.find('[data-testid="packaging-method-priming"]').trigger('click')
+    expect(warning().text()).toBe(sentence)
+    await cider.find('[data-testid="packaging-method-forced"]').trigger('click')
+    expect(warning().exists()).toBe(false)
+    cider.unmount()
+
+    const beer = await mountSheet(held, { id: 11, status: 'fermenting', finishing: null })
+    await beer.find('[data-testid="packaging-method-priming"]').trigger('click')
+    expect(beer.find('[data-testid="packaging-priming-warning"]').exists()).toBe(false)
+  })
+
   it('shows the live CO2 figure the backend derives, not one of its own', async () => {
     const recorded = installFetch(defaultHandler)
     const wrapper = await mountSheet(held)

@@ -1,0 +1,32 @@
+{
+  "about": "How a sorbate is recognised by the name of an additive row. One rule, held twice: SORBATE_PATTERN in modules/must.py and in lib/finishing.ts (case-insensitive on both sides). tests/test_modules/test_sorbate_contract.py and test/lib/sorbateContract.spec.ts both read this file, so a change on one side only fails a test.",
+  "pattern": "\\b(?:kalium)?sorbat|\\bsorban|\\be[\\s-]?202\\b",
+  "sorbate": [
+    "Potassium sorbate (E202)",
+    "potassium sorbate",
+    "Sorbate",
+    "Sorbates, 10 g",
+    "Kaliumsorbat",
+    "Kalium sorbat",
+    "Sorban draselny",
+    "E202",
+    "E 202",
+    "e-202",
+    "Stabiliser (E202)"
+  ],
+  "not_sorbate": [
+    "",
+    "Campden (potassium metabisulphite, E224)",
+    "Campden tablets",
+    "Potassium metabisulphite",
+    "Polysorbate 80",
+    "Ascorbic acid",
+    "Sodium ascorbate",
+    "Sorbitol",
+    "Pectic enzyme",
+    "Yeast nutrient",
+    "E2020",
+    "E224",
+    "RE202 cleaner"
+  ]
+}

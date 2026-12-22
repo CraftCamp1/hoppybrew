@@ -1,8 +1,9 @@
 # Beverage types
 
 HoppyBrew started as a beer app. A recipe and a batch now each say what they
-make in `beverage_type`: `beer` or `cider`. This page describes the design and
-what is built so far.
+make in `beverage_type`: `beer` or `cider`. This page describes the design,
+what is built, and how to add another drink. What cider support means for a
+brewer is in the [README](../README.md#cider).
 
 ## One batch, type-specific steps
 
@@ -60,6 +61,18 @@ Statuses are the same for every type; only names and cards differ.
 | Fermentation | as before | same page, with an "After fermentation" card above "Keg or bottle it": stabilise (optional, 24 h wait) and back-sweeten (optional) |
 | Conditioning, Complete | as before | same pages; the "After fermentation" card is in the Conditioning page's Setup view too |
 
+The steps of a type are a list (`steps` in the definitions), each with a key,
+a label, the phase it belongs to, whether it may be left out and a wait:
+
+| Type | Phase | Steps |
+|---|---|---|
+| Beer | `brewing` | `init`, `mashing`, `boil`, `chilling`, `cleaning` |
+| Cider | `brewing` | `prepare_must`, `treat_must` (optional, 24 h), `pitch`, `cleaning` |
+| Cider | `fermenting` | `stabilise` (optional, 24 h), `back_sweeten` (optional) |
+
+A beer's steps are drawn by the brew day as before and are not recorded as
+step rows; a cider's are (see the Steps API below).
+
 ## Cider batches
 
 A batch is started from a cider recipe like any other ("Brew this" on the
@@ -109,7 +122,10 @@ What was added at a step is the batch's own ingredient rows.
 `inventory_fermentables.stage` (nullable, same migration) says at which step a
 row goes in: what a cider is back-sweetened with has the stage `Back-sweeten`.
 
-**Fermentation, packaging and Conditioning** are the pages a beer uses. For a
+**Fermentation, packaging and Conditioning** are the pages a beer uses, and
+the code behind them is the same: readings by hand or from a hydrometer,
+pressure readings, a fermentation profile (pressurised or not), the chart, the
+packaging record and the carbonation estimate do not look at the type. For a
 cider `as_brewed` holds only OG, FG, ABV and attenuation, the efficiency
 figures of `brew_losses` are null, the "where the wort went" card is not
 shown, and the carbonation guide does not read the style name as a beer
@@ -125,7 +141,7 @@ card.
 
 | Step | What it records |
 |---|---|
-| Stabilise (optional) | Potassium sorbate and Campden can be added to the batch as additive rows (`use` "Stabilise"). Recording the step starts a wait, 24 hours unless changed, with the countdown and the Brew Schedule task of Treat must. The card says that sorbate does the work and Campden alone is not enough. |
+| Stabilise (optional) | Potassium sorbate and Campden can be added to the batch as additive rows (`use` "Stabilise"). Recording the step starts a wait, 24 hours unless changed, with the countdown and the Brew Schedule task of Treat must. The card says that sorbate does the work and Campden alone is not enough, and has a hint while the batch holds no sorbate. |
 | Back-sweeten (optional) | What went in is added as fermentable rows of the batch with the stage `Back-sweeten`: juice in litres with its gravity, sugar or a non-fermentable sweetener by weight. The record holds the gravity before and after and the volume before. A helper says how much juice reaches a target gravity or ABV: it asks `POST /calculators/back-sweeten` (`modules/must.back_sweeten_plan`), like every calculator, so no formula lives in the browser. |
 
 A back-sweetening row is not part of the must: the planning card, the Must
@@ -145,12 +161,64 @@ which is null for a beer. The packaging save stores the final ABV as
 "Fermented ABV" and a "Final ABV" row, and the results say whether the cider
 was stabilised.
 
-**The warning.** A fermentable sweetener in a cider with no stabilise record
-can ferment again: a keg carbonates further and the cider dries out, and
-bottles must stay cold. `finishing.warning` carries the sentence. It is shown
-on the Back-sweeten card, in the packaging sheet (and in the save's
-`warnings`), and under the Conditioning header, there with a note that the
-carbonation estimate is unreliable meanwhile.
+### Warnings
+
+All of these are worked out by the server (`modules/must.py`) and are notes,
+never a refusal.
+
+**Can it ferment again.** A fermentable sweetener in a cider can ferment
+again: a keg carbonates further and the cider dries out, and bottles must
+stay cold or they can burst. The risk stays (`finishing.refermentation_risk`)
+unless a stabilise step is recorded **and** the batch does not show that
+sorbate was left out. Sulphite (Campden) alone does not stop the yeast; the
+sorbate does.
+
+| The batch | `finishing.sorbate` | With a fermentable sweetener in |
+|---|---|---|
+| No stabilise step recorded | any | warning: "went in without stabilising" |
+| Step recorded; additives with the use "Stabilise" listed, one of them a sorbate | `true` | no warning |
+| Step recorded; such additives listed, none a sorbate | `false` | warning: "stabilised without sorbate: Campden alone does not stop the yeast" |
+| Step recorded; no such additives listed | `null` | no warning: the record is trusted. The Stabilise card keeps its "no sorbate on this batch" hint |
+
+The additive rows are a plan until the step is recorded, so sorbate on the
+list without the step does not count. A sweetener the yeast leaves alone
+(`not_fermentable`) is never a risk.
+
+`finishing.warning` carries the sentence, and it is shown in four places: on
+the Back-sweeten card, in the packaging sheet, in the packaging save's
+`warnings`, and under the Conditioning header, there with a note that the
+carbonation estimate is unreliable meanwhile. The results and the packaging
+sheet say "without sorbate" where the batch shows it.
+
+**What a sorbate is** is one rule, by the name of the additive
+(`SORBATE_PATTERN`: "Potassium sorbate (E202)", "Kaliumsorbat", "E 202"; not
+"Polysorbate"). The server decides with it; the Stabilise card uses the same
+pattern only to stop offering sorbate to a batch that has it. Both are held
+to `services/backend/tests/fixtures/sorbate_contract.json`
+(`tests/test_modules/test_sorbate_contract.py`,
+`test/lib/sorbateContract.spec.ts`).
+
+**Priming.** `finishing.priming_warning` says what priming this cider with
+sugar would do, or is null. The packaging sheet shows it beside the
+carbonation choice while "priming" is chosen, and the save repeats it in its
+`warnings`.
+
+- Stabilised (step recorded, sorbate not shown to be missing): the yeast
+  cannot multiply, so priming sugar will not carbonate it. Force-carbonate it
+  in a keg, or leave it still.
+- Can ferment again (the risk above): the yeast ferments the sweetener along
+  with the priming sugar, the cider carbonates well past the target and
+  bottles can burst.
+- A dry cider, one sweetened with something the yeast leaves alone, and one
+  given sulphite only get no such note.
+
+**Preservatives.** A juice flagged `has_preservatives` is warned about in the
+recipe editor, at the top of the recipe and on the Prepare must step.
+
+**Not checked: the order of the steps.** The Back-sweeten card says so while
+the stabiliser's wait is still running, and lets the step be recorded. Once
+both steps are recorded, nothing compares their times: a cider sweetened
+before it was stabilised counts as stabilised.
 
 **Readings after a back-sweetening.** The sweetener raises the gravity. A
 reading taken at or after the step's time counts the alcohol there was plus
@@ -164,6 +232,8 @@ step. The step's timeline note marks it on the trend.
 The dashboard's key figures (litres, OG, FG, volume, attenuation) are also
 counted per type (`figures.by_type`) and shown as a split once batches of
 more than one type have been brewed. Brewhouse efficiency is a beer's only.
+Its board of batches in progress marks each batch with the icon of what it
+makes once it holds more than one type (`pipeline[].batches[].beverage_type`).
 A back-sweetened cider's attenuation is counted to the gravity before. The
 recipe list's average ABV follows the type filter, and the Home Assistant
 batch sensors carry a `beverage_type` attribute.
@@ -226,33 +296,90 @@ type. A cider is matched on OG, FG and ABV.
 Export is beer-only: the format has no juice. `GET /recipes/{id}/export/beerxml`
 answers 409 for a cider, and the bulk export leaves ciders out.
 
+## API at a glance
+
+| What | Where |
+|---|---|
+| The type of a recipe | `beverage_type` on `POST /recipes` (default `beer`); fixed after. `GET /recipes?beverage_type=` |
+| The type of a batch | Read-only on every batch answer, taken from the recipe. `GET /batches?beverage_type=` |
+| Styles of a type | `GET /beer-styles`, `/beer-styles/suggest`, `/beer-styles/match-detailed` with `?beverage_type=` |
+| A step done | `GET`, `POST /batches/{id}/steps`; `DELETE /batches/{id}/steps/{step_id}` |
+| What went in at a step | The batch's own rows: `POST /inventory/miscs` (`use` "Must" or "Stabilise"), `POST /inventory/fermentables` (`stage` "Back-sweeten") |
+| What was done after fermentation | `finishing` on every batch answer, null for a beer: `stabilised`, `sorbate`, `stabilised_at`, `stabilise_wait_until`, `back_sweetened`, `back_sweetened_at`, `gravity_before`, `gravity_after`, `volume_before_l`, `volume_added_l`, `sweeteners`, `fermented_abv`, `final_abv`, `refermentation_risk`, `warning`, `priming_warning` |
+| How much juice for a target | `POST /calculators/back-sweeten` |
+| Packaging | `POST /batches/{id}/package`, as for beer; its `warnings` carry the notes above, and an empty ABV stores the final ABV |
+| Figures by type | `figures.by_type` and `pipeline[].batches[].beverage_type` of `GET /dashboard/summary` |
+
 ## What is built
 
-Built: the column on recipes and batches, the definitions and their contract
-test, the API fields and list filters, a type badge and an All / Beer / Cider
-filter on the recipe and batch lists, and the phase names by type. The badge
-and the filter only appear while a list holds more than one type, so a
-beer-only install looks as it did.
+- The column on recipes, batches and styles, the definitions and their
+  contract test, the API fields and list filters.
+- A type badge and an All / Beer / Cider filter on the recipe list, the batch
+  list and the new-batch form's recipe picker; the choice is remembered per
+  list. The badge and the filter only appear while a list holds more than one
+  type, so a beer-only install looks as it did. The recipe and batch pages
+  show the badge in their heading.
+- Cider recipes: the must, additives, the estimate and styles. The new-recipe
+  form asks what is being made first.
+- Cider batches from the recipe to packaging and conditioning: the Must day
+  with its steps, and the pages a beer uses from fermentation on.
+- Stabilising, back-sweetening, the fermented and the final ABV, the
+  warnings above, and statistics by type.
+- Starter ingredients: generic juices, honey, a concentrate, sweeteners and
+  the usual additives. A new install has them; an existing install gets them
+  with `python -m seeds starter_library`, which adds what is missing and
+  changes nothing else.
+- Demo data: `python -m seeds demo` (or `HOPPYBREW_DEMO_DATA=true`) adds one
+  cider recipe and one cider batch beside the demo beers, stabilised,
+  back-sweetened and conditioning in a keg.
 
-Also built: cider recipes, as described above. The new-recipe form asks what
-is being made first. The starter library has generic juices, honey, a
-concentrate, sweeteners and the usual additives; an existing install gets
-them with `python -m seeds starter_library`, which adds what is missing and
-changes nothing else.
+Not built:
 
-Also built: cider batches from the recipe to packaging and conditioning, as
-described above.
-
-Also built: stabilising, back-sweetening, the fermented and the final ABV,
-the re-fermentation warning and statistics by type, as described above.
-
-Not built: pasteurising, and a per-keg record of what was sweetened where.
+- Pasteurising, as a step or as a way to stop a sweetened cider fermenting.
+- Anything before the juice (milling and pressing apples), and other drinks
+  made from a must: mead, wine, perry as its own type.
+- A per-keg record of what was sweetened where: the back-sweetening is one
+  record for the batch.
+- A check of the order of stabilising and sweetening (see Warnings).
+- BeerXML export of a cider.
 
 ## Adding a type
 
-1. Add the value to `BEVERAGE_TYPES`, to the `BeverageTypeName` literal in
-   `Database/Schemas/recipes.py`, and a migration that re-creates the two CHECK
-   constraints.
-2. Add its entry to `modules/beverage_types.py`, to `lib/beverageTypes.ts` and
-   to the contract JSON.
-3. Build a step card or a calculation only where the new drink really differs.
+What a new drink needs, in the order to do it. Cider was added this way, and
+its pull requests are the worked example.
+
+1. **The value.** Add it to `BEVERAGE_TYPES` in `Database/enums.py` and to
+   the `BeverageTypeName` literal in `Database/Schemas/recipes.py`, and write
+   a migration that re-creates the three CHECK constraints
+   (`ck_recipes_beverage_type`, `ck_batches_beverage_type`,
+   `ck_beer_styles_beverage_type`). `tests/test_beverage_types_contract.py`
+   fails until the tuple, the literal and the constraints agree.
+2. **The definition, on both sides.** Add the entry to
+   `modules/beverage_types.py` (label, whether it starts as wort, its steps)
+   and to `lib/beverageTypes.ts` (label, icon, noun, phase names, steps,
+   planning cards, figures, ingredient options, cleaning list, schedule
+   defaults), and to `tests/fixtures/beverage_types_contract.json`. The two
+   contract tests fail while one side lacks a type or a step.
+3. **Steps.** A step that only needs "done, when, and maybe a wait" needs no
+   code beyond its entry: the Steps API accepts any key the type defines,
+   writes its timeline note and the task of its wait, and the step cards are
+   drawn from the definition. Build a card of its own only where something
+   is measured or added at the step (`components/batch/must/`,
+   `components/batch/finishing/` are the examples).
+4. **Calculations.** Put a formula on the server (`modules/`), with a route
+   under `/calculators/` if a page asks for it before saving and a case in
+   `tests/fixtures/calculator_contract.json`. No brewing formula goes into
+   the browser; a test scans for them. Where the drink is not made from wort,
+   check what `is_wort_based` already switches off (efficiency, bitterness,
+   colour, the wort-loss figures).
+5. **Recipes.** Decide what the recipe's rows mean for the drink and how the
+   estimate reads them (`modules/recipe_estimates.py` dispatches on the
+   type), and which styles are its own (`CIDER_STYLE_HEADING_WORDS` in
+   `modules/beverage_types.py` is how imported cider styles are tagged, by
+   their heading).
+6. **Starter ingredients and demo data**, if the drink has ingredients the
+   library lacks (`seeds/starter_library_data.py`) and a batch worth showing
+   (`seeds/demo.py`).
+7. **What stays shared.** Do not copy the fermentation, packaging or
+   conditioning pages, the readings, the devices or the batch model: they do
+   not depend on the type. Build only where the new drink really differs.

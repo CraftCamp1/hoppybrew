@@ -28,10 +28,13 @@ Styles page (Refresh) or with `python -m tools.refresh_beer_styles`.
 `demo.py` fills a database with a clearly fake brewery to look around in:
 two users (`demo-brewer`, `demo-viewer`), a small self-written style table
 (`demo_styles.py`, no BJCP or BA text), the ten recipes and the profiles of
-`seed_data.py`, six batches (one in every phase, dated relative to today), a
-demo iSpindel with a synthetic fermentation curve written through the real
-ingest code, a made-up "Example Homebrew Shop" on `shop.example.com` with
-fifteen products, price history and two past orders, and a few stock items.
+`seed_data.py`, six beer batches (one in every phase, dated relative to
+today), a demo iSpindel with a synthetic fermentation curve written through
+the real ingest code, one cider recipe and one cider batch (juice, a treated
+must, readings by hand, stabilised, back-sweetened and conditioning in a keg;
+its steps are recorded through `modules/batch_steps.py`), a made-up "Example
+Homebrew Shop" on `shop.example.com` with fifteen products, price history and
+two past orders, and a few stock items.
 
 | Command | What it does |
 |---------|--------------|
@@ -68,9 +71,10 @@ HoppyBrew seeds data in two distinct ways, and it is important not to mix them:
 
    `migrations/versions/0095_starter_library.py` is the one exception, and
    guarded: it seeds the **starter ingredient library** (data in
-   `starter_library_data.py`, written for HoppyBrew and free to reuse: 24
-   fermentables, 20 hops, 10 yeasts, 6 miscs, and the same 10 yeast types as
-   yeast strains) only into a brand-new database -- no users, no recipes and
+   `starter_library_data.py`, written for HoppyBrew and free to reuse: 32
+   fermentables, 20 hops, 10 yeasts, 12 miscs, and the same 10 yeast types as
+   yeast strains; the juices, sweeteners and additives a cider needs are among
+   them) only into a brand-new database -- no users, no recipes and
    an empty library. An existing install upgrading to it gets nothing, and an
    entry the brewer deletes stays deleted (the migration runs once). Such an
    install can add the set with `python -m seeds starter_library`, which adds

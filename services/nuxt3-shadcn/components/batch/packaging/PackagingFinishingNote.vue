@@ -14,15 +14,17 @@
  *   the ABV box (a batch packaged before it was sweetened comes back with
  *   its old one) is stored as it is, so the note offers to empty the box.
  * - **The warning.** A fermentable sweetener in a cider that was not
- *   stabilised, said before the save; the server says it again in the save's
- *   own warnings.
+ *   stabilised, or was stabilised without sorbate, said before the save; the
+ *   server says it again in the save's own warnings. (What priming would do
+ *   to the cider is said beside the carbonation choice:
+ *   PackagingCarbonationFields.vue.)
  *
  * Draws nothing for a beer, or for a cider with nothing to say.
  */
 import { computed } from 'vue'
 import { Button } from '@/components/ui/button'
 import type { PackagingRaw } from '@/composables/packagingSheet'
-import { parseGravity, type BatchFinishing } from '@/lib/finishing'
+import { parseGravity, stabilisedWording, type BatchFinishing } from '@/lib/finishing'
 
 const props = defineProps<{
   finishing?: BatchFinishing | null
@@ -85,7 +87,7 @@ function clearAbv() {
       :data-testid="abv ? 'packaging-final-abv' : 'packaging-final-abv-on-save'"
     >
       <p>
-        This cider was back-sweetened{{ finishing.stabilised ? ' and stabilised' : '' }}<template
+        This cider was back-sweetened{{ finishing.stabilised ? ` and ${stabilisedWording(finishing)}` : '' }}<template
           v-if="abv"
         >: the fermentation made
           <span class="font-semibold tabular-nums">{{ abv.fermented.toFixed(1) }} %</span>, and

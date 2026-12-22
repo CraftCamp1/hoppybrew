@@ -102,6 +102,8 @@ export interface PipelineLane {
     batch_number: number | null
     litres: number | null
     brew_date: string | null
+    /** What the batch makes; an answer from before the field is a beer's. */
+    beverage_type?: string | null
   }[]
 }
 

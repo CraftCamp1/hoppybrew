@@ -1970,9 +1970,17 @@ def packaging_warnings(db_batch, request) -> List[str]:
             "cannot be worked out."
         )
 
-    # A cider sweetened with something the yeast can eat, and not stabilised.
-    if must.refermentation_risk(db_batch):
-        warnings.append(must.REFERMENTATION_WARNING)
+    # A cider sweetened with something the yeast can eat, and not stabilised
+    # (or stabilised without sorbate).
+    refermentation = must.refermentation_warning(db_batch)
+    if refermentation:
+        warnings.append(refermentation)
+    # Priming a cider: over-carbonation in that case, and none at all for one
+    # that was stabilised.
+    if request.carbonation_method == "priming":
+        priming = must.priming_warning(db_batch)
+        if priming:
+            warnings.append(priming)
 
     return warnings
 

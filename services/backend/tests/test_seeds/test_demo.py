@@ -69,8 +69,8 @@ def test_seed_fills_every_page_and_remove_puts_the_database_back(client, db_sess
     before = _row_counts()
 
     made = _seed(db_session)
-    assert made["recipes"] == 10
-    assert made["batches"] == 6
+    assert made["recipes"] == 11
+    assert made["batches"] == 7
     assert made["readings"] > 100
     assert made["products"] == 15
     assert made["orders"] == 2
@@ -102,7 +102,7 @@ def test_seed_fills_every_page_and_remove_puts_the_database_back(client, db_sess
     assert _non_empty(readings.json())
 
     removed = demo.remove_demo(db_session)
-    assert removed["recipes"] == 10 and removed["batches"] == 6
+    assert removed["recipes"] == 11 and removed["batches"] == 7
     # Exactly as before, except the one install-state row that remembers the
     # demo was seeded here (it stays, so a restart does not seed it again).
     after = _row_counts()
@@ -123,8 +123,11 @@ def test_every_phase_has_a_batch_and_dates_follow_today(db_session):
     }
     # Packaging is the step into conditioning: one batch conditions in kegs,
     # one in bottles, each with its packaging record.
+    # (The cider conditions in a keg too; it has its own test below.)
     conditioning = [b for b in batches if b.status == "conditioning"]
-    assert sorted(b.package_type for b in conditioning) == ["bottles", "keg"]
+    assert sorted(
+        b.package_type for b in conditioning if b.beverage_type == "beer"
+    ) == ["bottles", "keg"]
     for batch in conditioning:
         assert batch.packaging_date == batch.conditioning_start_date
     complete = next(b for b in batches if b.status == "complete")
@@ -197,6 +200,135 @@ def test_every_batch_shows_its_phases_in_date_order(db_session):
         assert [h.from_status for h in history] == [None] + reached[:-1]
     planning = next(b for b in batches if b.status == "planning")
     assert _calendar_day(planning.brew_date) > today
+
+
+# ---------------------------------------------------------------------------
+# the cider
+# ---------------------------------------------------------------------------
+
+
+def test_the_demo_has_one_cider_recipe_and_one_cider_batch(client, db_session):
+    _seed(db_session)
+
+    recipes = client.get("/recipes?beverage_type=cider").json()
+    assert [r["name"] for r in recipes] == ["[Demo] Medium Apple Cider"]
+    recipe = client.get(f"/recipes/{recipes[0]['id']}").json()
+    assert recipe["beverage_type"] == "cider"
+    # Juice and sugar, no hops; a nutrient; the must treated, the cider stabilised.
+    assert [f["type"] for f in recipe["fermentables"]] == ["Juice", "Sugar"]
+    assert recipe["fermentables"][0]["amount_is_weight"] is False
+    assert recipe["hops"] == []
+    uses = {(m["name"], m["use"]) for m in recipe["miscs"]}
+    assert ("Yeast nutrient (for juice)", "Must") in uses
+    assert ("Campden (potassium metabisulphite, E224)", "Must") in uses
+    assert ("Potassium sorbate (E202)", "Stabilise") in uses
+    assert ("Campden (potassium metabisulphite, E224)", "Stabilise") in uses
+    # The estimate is the must's: about 1.054, fermented dry.
+    assert recipe["est_og"] == pytest.approx(1.0544, abs=0.0005)
+    assert recipe["est_fg"] == 1.0
+    assert recipe["est_abv"] == pytest.approx(7.1, abs=0.1)
+    # A cider style of the demo's own table, and only ciders are offered it.
+    assert recipe["style"]["name"] == "Apple Cider"
+    cider_styles = client.get("/beer-styles?beverage_type=cider").json()
+    assert [s["name"] for s in cider_styles] == ["Apple Cider"]
+
+    batches = client.get("/batches?beverage_type=cider").json()
+    assert [b["batch_name"] for b in batches] == ["[Demo] Medium Apple Cider #1"]
+    batch = client.get(f"/batches/{batches[0]['id']}").json()
+    assert batch["beverage_type"] == "cider"
+    assert batch["status"] == "conditioning" and batch["package_type"] == "keg"
+    assert [keg["volume_l"] for keg in batch["kegs"]] == [19.0]
+
+    # Every cider step is recorded, in the order it was done.
+    steps = client.get(f"/batches/{batch['id']}/steps").json()
+    assert [s["step_key"] for s in steps] == [
+        "prepare_must", "treat_must", "pitch", "stabilise", "back_sweeten",
+    ]
+    assert [s["wait_hours"] for s in steps] == [None, 24.0, None, 24.0, None]
+    # Both waits are long over: their tasks are ticked off, nothing is overdue.
+    tasks = db_session.query(models.BatchTask).filter(
+        models.BatchTask.batch_id == batch["id"]
+    ).all()
+    assert len(tasks) == 2 and all(task.completed_at is not None for task in tasks)
+    assert all(task.scheduled_date <= NOW.date() for task in tasks)
+
+    # Stabilised with sorbate, sweetened with juice: no warning, two ABVs.
+    finishing = batch["finishing"]
+    assert finishing["stabilised"] is True and finishing["sorbate"] is True
+    assert finishing["back_sweetened"] is True
+    assert finishing["sweeteners"] == [{
+        "id": finishing["sweeteners"][0]["id"], "name": "Apple juice (fresh pressed)",
+        "amount": 1.5, "unit": "L", "fermentable": True,
+    }]
+    assert finishing["refermentation_risk"] is False and finishing["warning"] is None
+    assert finishing["fermented_abv"] == 7.09
+    assert finishing["final_abv"] == 6.54
+    assert batch["measured_abv"] == 6.54
+    labels = [row["label"] for row in batch["as_brewed"]["figures"]]
+    assert "Fermented ABV" in labels and "Final ABV" in labels
+
+    # It fermented under an airlock: gravity readings by hand, none of
+    # pressure until it was in the keg.
+    readings = client.get(f"/batches/{batch['id']}/fermentation/readings").json()
+    kegged = datetime.fromisoformat(f"{batch['packaging_date']}T00:00:00+00:00")
+    fermenting = [
+        r for r in readings
+        if datetime.fromisoformat(r["timestamp"].replace("Z", "+00:00")) < kegged
+    ]
+    assert len(fermenting) >= 10
+    assert all(r["pressure_bar"] is None and r["gravity"] for r in fermenting)
+    assert all(r["source"] == "manual" for r in readings)
+    assert fermenting[0]["gravity"] > fermenting[-1]["gravity"]
+
+    # The dashboard counts by type once there are two, and its board of
+    # batches in progress says which each is.
+    summary = client.get("/dashboard/summary").json()
+    assert {entry["beverage_type"] for entry in summary["figures"]["by_type"]} == {"beer", "cider"}
+    in_progress = {
+        b["name"]: b["beverage_type"] for lane in summary["pipeline"] for b in lane["batches"]
+    }
+    assert in_progress["[Demo] Medium Apple Cider #1"] == "cider"
+    assert sorted(in_progress.values()) == ["beer"] * 5 + ["cider"]
+
+
+# Ids of rows made in another run differ, and so does the time a row was
+# written; nothing else about a beer may.
+_RUN_KEYS = {
+    "id", "recipe_id", "batch_id", "owner_id", "equipment_id", "style_id",
+    "origin_recipe_id", "guideline_source_id", "water_profile_id",
+    "source_water_profile_id", "target_water_profile_id",
+    "fermentation_profile_id", "stock_item_id", "created_at", "updated_at",
+}
+
+
+def _without_run_keys(value):
+    if isinstance(value, dict):
+        return {k: _without_run_keys(v) for k, v in value.items() if k not in _RUN_KEYS}
+    if isinstance(value, list):
+        return [_without_run_keys(v) for v in value]
+    return value
+
+
+def test_the_cider_leaves_the_demo_beers_as_they_were(client, db_session, monkeypatch):
+    """Seeded with and without the cider, the beers read the same through the API."""
+
+    def beers():
+        return (
+            _without_run_keys(client.get("/batches?beverage_type=beer").json()),
+            _without_run_keys(client.get("/recipes?beverage_type=beer").json()),
+        )
+
+    _seed(db_session)
+    with_cider = beers()
+    demo.remove_demo(db_session)
+    db_session.expire_all()
+
+    monkeypatch.setattr(demo, "_seed_cider", lambda db, styles, owner_id, now: (None, None))
+    _seed(db_session)
+    without_cider = beers()
+
+    assert len(with_cider[0]) == 6 and len(with_cider[1]) == 10
+    assert with_cider == without_cider
 
 
 def test_the_ispindel_curve_goes_through_the_ingest_code(db_session):
@@ -284,7 +416,7 @@ def test_first_boot_does_nothing_without_the_flag(db_session, monkeypatch):
 def test_first_boot_seeds_an_empty_database_with_the_flag(db_session, monkeypatch, capsys):
     monkeypatch.setenv(demo.DEMO_FLAG_ENV, "true")
     made = demo.seed_on_first_boot(db_session)
-    assert made and made["recipes"] == 10
+    assert made and made["recipes"] == 11
     assert "demo-brewer" in capsys.readouterr().err  # container output, not the log file
 
 
@@ -304,7 +436,7 @@ def test_first_boot_seeds_once_and_a_restart_after_remove_does_not_reseed(
     from auth import get_password_hash
 
     monkeypatch.setenv(demo.DEMO_FLAG_ENV, "true")
-    assert demo.seed_on_first_boot(db_session)["recipes"] == 10
+    assert demo.seed_on_first_boot(db_session)["recipes"] == 11
     capsys.readouterr()
 
     demo.remove_demo(db_session)
@@ -366,7 +498,7 @@ def test_remove_after_restart_is_still_exact(db_session, monkeypatch):
     db_session.expire_all()
     assert [r.name for r in db_session.query(models.Recipes).all()] == ["My own stout"]
     after = _row_counts()
-    assert removed["recipes"] == 10 and removed["users"] == 2
+    assert removed["recipes"] == 11 and removed["users"] == 2
     assert after["app_settings"] == before_remove["app_settings"]
     # A second --remove finds nothing.
     assert all(count == 0 for count in demo.remove_demo(db_session).values())
