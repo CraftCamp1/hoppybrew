@@ -12,6 +12,57 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-22
+
+Cider is now complete from juice to glass: stabilise it, back-sweeten it, and
+see the ABV that is left. There is no database migration: pull the new image
+and restart.
+
+An existing install does not get the cider starter ingredients by itself. Add
+them with `python -m seeds starter_library`; it only adds names you do not
+have.
+
+### Added
+
+- **Stabilise** a cider after fermentation: sorbate and Campden with their
+  doses, a 24 hour wait with a countdown, and a task on the Brew Schedule.
+  (#46)
+- **Back-sweeten** a cider: record what went in, with the gravity before and
+  after. A helper works out how much juice reaches the sweetness you want.
+  (#46)
+- **Fermented and final ABV**: the final figure allows for the litres that
+  back-sweetening added, and is stored when you package. (#46)
+- **Re-fermentation warning** when a fermentable sweetener goes into a cider
+  that was not stabilised, or was stabilised with Campden but no sorbate:
+  bottles can burst. It shows on the Back-sweeten card, the packaging sheet
+  and the Conditioning page. (#46, #47)
+- **Priming notes** on the packaging sheet: priming sugar will not carbonate a
+  cider stabilised with sorbate, and over-carbonates one that can ferment
+  again. (#47)
+- The fermentation trend marks the back-sweetening. The gravity rise it causes
+  no longer lowers the ABV on the chart or sets off the gravity-jump alert.
+  (#46)
+- Dashboard: key figures are split by type, and the "In progress" board marks
+  each batch, once you have both beer and cider. (#46, #47)
+- Demo data has a cider recipe and a cider batch. (#47)
+- README has a Cider section, and `docs/beverage-types.md` describes how it
+  works. (#47)
+- API: `POST /calculators/back-sweeten`; batches return `finishing`; the
+  dashboard summary's batches and the Home Assistant data carry
+  `beverage_type`. (#46, #47)
+
+### Changed
+
+- A cider's planning page shows a yeast line in place of the beer pitch-rate
+  calculator. (#46)
+- The recipe list's average ABV follows the type filter. (#46)
+
+### Known limitations
+
+- The app does not compare when a cider was sweetened with when it was
+  stabilised. Stabilise first and wait the 24 hours: sorbate does not stop
+  yeast that is already working.
+
 ## [2.6.0] - 2026-12-22
 
 A batch in several kegs can now say so, and each keg gets its own carbonation
