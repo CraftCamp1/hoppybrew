@@ -349,3 +349,70 @@ def test_an_import_tags_a_style_by_its_heading(client, db_session):
 
     types = dict(db_session.query(models.BeerStyle.name, models.BeerStyle.beverage_type).all())
     assert types == {"Dry Cider": "cider", "Golden Ale": "beer"}
+
+
+def test_an_import_that_names_the_drink_is_believed_over_the_heading(client, db_session):
+    """The Styles page's CSV export writes the drink, so a file says the same
+    in another install whatever its category column reads."""
+    response = client.post(
+        "/beer-styles/bulk-import",
+        json={
+            "source_name": "Test Cup",
+            "styles": [
+                {"name": "Keeved", "subcategory": "Farmhouse", "beverage_type": "cider"},
+                {"name": "Cider Barrel Stout", "subcategory": "Cider cask ales", "beverage_type": "beer"},
+                {"name": "Table Perry", "subcategory": "Perry"},
+            ],
+        },
+    )
+    assert response.status_code in (200, 201), response.text
+
+    types = dict(db_session.query(models.BeerStyle.name, models.BeerStyle.beverage_type).all())
+    assert types == {"Keeved": "cider", "Cider Barrel Stout": "beer", "Table Perry": "cider"}
+
+    assert client.post(
+        "/beer-styles/bulk-import",
+        json={"source_name": "Test Cup", "styles": [{"name": "Nigori", "beverage_type": "sake"}]},
+    ).status_code == 422
+
+
+def test_a_second_import_changes_the_drink_only_when_it_names_one(client, db_session):
+    def bring(style):
+        response = client.post(
+            "/beer-styles/bulk-import", json={"source_name": "Test Cup", "styles": [style]}
+        )
+        assert response.status_code in (200, 201), response.text
+        db_session.expire_all()
+        return db_session.query(models.BeerStyle).filter_by(name="Scrumpy").one()
+
+    assert bring({"name": "Scrumpy", "subcategory": "Cider Styles"}).beverage_type == "cider"
+    # A file of names and numbers, with no category: the row keeps what it is.
+    kept = bring({"name": "Scrumpy", "abv_min": 6, "abv_max": 8})
+    assert (kept.beverage_type, kept.subcategory, float(kept.abv_max)) == ("cider", "Cider Styles", 8.0)
+    assert bring({"name": "Scrumpy", "beverage_type": "beer"}).beverage_type == "beer"
+
+
+def test_the_csv_round_trip_keeps_a_cider_style_a_cider_style(client, db_session):
+    """What the Styles page exports for a BJCP cider style, imported into an
+    install that has never seen it: same drink, category, numbers and link."""
+    exported = {
+        "name": "Common Perry",
+        "style_code": "C4A",
+        "subcategory": "Perry",
+        "beverage_type": "cider",
+        "og_min": 1.05, "og_max": 1.06,
+        "fg_min": 1.0, "fg_max": 1.02,
+        "abv_min": 5, "abv_max": 8,
+        "url": "https://www.bjcp.org/style/2025/C4/C4A/common-perry/",
+    }
+    response = client.post(
+        "/beer-styles/bulk-import",
+        json={"source_name": "BJCP Cider 2025", "styles": [exported]},
+    )
+    assert response.status_code in (200, 201), response.text
+
+    row = db_session.query(models.BeerStyle).filter_by(name="Common Perry").one()
+    assert (row.beverage_type, row.subcategory, row.style_code) == ("cider", "Perry", "C4A")
+    assert (float(row.og_min), float(row.fg_max), float(row.abv_max)) == (1.05, 1.02, 8.0)
+    assert row.source_url == exported["url"]
+    assert row.ibu_min is None and row.color_min_srm is None

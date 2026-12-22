@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The "Select Beer Style" picker of the planning phase.
+ * The "Select Style" picker of the planning phase.
  *
  * Extracted from BatchPlanningPhase.vue (#66). The style list, the sources
  * and the selection are shared with the comparison card, so they come in as
@@ -11,6 +11,9 @@
  */
 import { computed, ref, watch } from 'vue'
 import type { BeerStyle } from '~/types/beer-style'
+import { formatStyleGravityRange } from '@/composables/beerStyleList'
+import { beverageHasFigure } from '@/lib/beverageTypes'
+import { safeExternalUrl } from '@/lib/safeUrl'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -35,7 +38,12 @@ const props = defineProps<{
   activeSourceIds: Set<number>
   selectedStyle: ScoredBeerStyle | null
   recipeStats: RecipeStats
+  /** The batch's `beverage_type`: a cider's styles have no IBU to show or to miss. */
+  beverageType?: string | null
 }>()
+
+// Whether the batch's drink has an IBU figure at all (lib/beverageTypes.ts).
+const hasIbu = computed(() => beverageHasFigure(props.beverageType, 'ibu'))
 
 const open = defineModel<boolean>('open', { default: false })
 
@@ -49,6 +57,16 @@ const styleSearch = ref('')
 const previewStyle  = ref<ScoredBeerStyle | null>(null)
 
 const detailStyle = computed(() => previewStyle.value ?? props.selectedStyle)
+
+// "bjcp.org": where the previewed style is written down, when it comes as
+// numbers and a link (the BJCP cider styles), for the line that says so.
+const detailSourceHost = computed(() => {
+  try {
+    return new URL(safeExternalUrl(detailStyle.value?.source_url) || '').hostname.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
+})
 const highlightedStyleIndex = ref(0)
 const styleListRef = ref<HTMLElement | null>(null)
 const hideIncompleteStyles = ref(false)
@@ -56,7 +74,7 @@ const hideIncompleteStyles = ref(false)
 // Helper functions for data quality
 function hasCompleteData(style: BeerStyle): boolean {
   return style.abv_min != null && style.abv_max != null &&
-         style.ibu_min != null && style.ibu_max != null &&
+         (!hasIbu.value || (style.ibu_min != null && style.ibu_max != null)) &&
          style.og_min != null && style.og_max != null
 }
 
@@ -136,9 +154,9 @@ function scrollToStyle(el: HTMLElement) {
          and 90vh of a small phone left the list under two rows. -->
     <DialogContent class="!w-[90vw] !max-w-none !max-h-[90vh] !h-[90vh] max-sm:!h-[100dvh] max-sm:!max-h-[100dvh] overflow-hidden flex flex-col" @keydown="handleStyleKeydown">
       <DialogHeader>
-        <DialogTitle>Select Beer Style</DialogTitle>
+        <DialogTitle>Select Style</DialogTitle>
         <DialogDescription>
-          Styles ranked by similarity to your recipe (ABV: {{ recipeStats.abv }}%, IBU: {{ recipeStats.ibu }}, OG: {{ recipeStats.og }})
+          Styles ranked by similarity to your recipe (ABV: {{ recipeStats.abv }}%<template v-if="hasIbu">, IBU: {{ recipeStats.ibu }}</template>, OG: {{ recipeStats.og }})
         </DialogDescription>
       </DialogHeader>
 
@@ -217,8 +235,9 @@ function scrollToStyle(el: HTMLElement) {
                   <Icon v-if="!hasCompleteData(style)" name="lucide:alert-circle" class="h-3 w-3 text-amber-500 flex-shrink-0" title="Incomplete data" />
                 </div>
                 <div class="text-xs text-muted-foreground">
-                  {{ formatRange(style.abv_min, style.abv_max, '%') }} ABV ·
-                  {{ formatRange(style.ibu_min, style.ibu_max) }} IBU
+                  {{ formatRange(style.abv_min, style.abv_max, '%') }} ABV
+                  <template v-if="hasIbu">· {{ formatRange(style.ibu_min, style.ibu_max) }} IBU</template>
+                  <template v-else>· {{ formatStyleGravityRange(style.og_min, style.og_max, '–') }} OG</template>
                 </div>
               </div>
               <Badge
@@ -263,17 +282,17 @@ function scrollToStyle(el: HTMLElement) {
                 <div class="text-muted-foreground font-medium uppercase tracking-wide text-[10px]">ABV</div>
                 <div class="font-mono whitespace-nowrap">{{ formatRange(detailStyle.abv_min, detailStyle.abv_max, '%') }}</div>
               </div>
-              <div class="bg-background rounded p-2 space-y-0.5">
+              <div v-if="hasIbu" class="bg-background rounded p-2 space-y-0.5">
                 <div class="text-muted-foreground font-medium uppercase tracking-wide text-[10px]">IBU</div>
                 <div class="font-mono whitespace-nowrap">{{ formatRange(detailStyle.ibu_min, detailStyle.ibu_max) }}</div>
               </div>
               <div class="bg-background rounded p-2 space-y-0.5">
                 <div class="text-muted-foreground font-medium uppercase tracking-wide text-[10px]">OG</div>
-                <div class="font-mono whitespace-nowrap">{{ formatRange(detailStyle.og_min, detailStyle.og_max) }}</div>
+                <div class="font-mono whitespace-nowrap">{{ formatStyleGravityRange(detailStyle.og_min, detailStyle.og_max, '–') }}</div>
               </div>
               <div class="bg-background rounded p-2 space-y-0.5">
                 <div class="text-muted-foreground font-medium uppercase tracking-wide text-[10px]">FG</div>
-                <div class="font-mono whitespace-nowrap">{{ formatRange(detailStyle.fg_min, detailStyle.fg_max) }}</div>
+                <div class="font-mono whitespace-nowrap">{{ formatStyleGravityRange(detailStyle.fg_min, detailStyle.fg_max, '–') }}</div>
               </div>
               <div v-if="detailStyle.color_min_ebc || detailStyle.color_max_ebc" class="bg-background rounded p-2 space-y-0.5 col-span-2">
                 <div class="text-muted-foreground font-medium uppercase tracking-wide text-[10px]">EBC</div>
@@ -349,8 +368,12 @@ function scrollToStyle(el: HTMLElement) {
               </div>
             </template>
 
-            <div v-if="!detailStyle.description && !detailStyle.overall_impression && !detailStyle.aroma && !detailStyle.flavor" class="text-sm text-muted-foreground italic">
-              No descriptive text available for this style.
+            <div
+              v-if="!detailStyle.description && !detailStyle.overall_impression && !detailStyle.aroma && !detailStyle.flavor"
+              class="text-sm text-muted-foreground italic" data-testid="style-picker-no-text"
+            >
+              <template v-if="detailSourceHost">The full description is on {{ detailSourceHost }}.</template>
+              <template v-else>No descriptive text available for this style.</template>
             </div>
           </div>
         </div>

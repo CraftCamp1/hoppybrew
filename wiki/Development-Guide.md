@@ -91,8 +91,8 @@ http://localhost:3000. See
 ## Data Seeding
 
 The migrations bring the water profiles, the fermentation templates and, on a
-new database, a starter ingredient library. Beer styles are loaded from the
-**Beer Styles** page. Optional extras:
+new database, a starter ingredient library. Beer and cider styles are loaded
+from the **Styles** page. Optional extras:
 
 ```bash
 cd services/backend

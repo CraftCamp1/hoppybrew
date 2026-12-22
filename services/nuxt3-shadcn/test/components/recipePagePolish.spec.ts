@@ -3,7 +3,7 @@
  *
  * - the ingredient blocks' orange "N unlinked" badge only when the install
  *   has stock to link to (`hasStock`), with a tooltip saying what it means;
- * - Style Match says "No beer styles loaded yet" when the styles table is
+ * - Style Match says "No styles loaded yet" when the styles table is
  *   empty, with a link to /beer-styles for a writer and text for a viewer;
  * - Recipe Overview hides an empty "Calculated" column and calls the
  *   brewhouse efficiency "Efficiency", not "Brew Yield".
@@ -95,10 +95,11 @@ describe('Style Match with no styles loaded', () => {
     return wrapper
   }
 
-  it('says so, and links a writer to the Beer Styles page', async () => {
+  it('says so, and links a writer to the Styles page', async () => {
     const wrapper = await mountCard(true)
     const empty = wrapper.find('[data-testid="style-match-no-styles"]')
-    expect(empty.text()).toContain('No beer styles loaded yet.')
+    expect(empty.text()).toContain('No styles loaded yet.')
+    expect(empty.text()).toContain('Load them on the Styles page')
     expect(empty.find('a').attributes('href')).toBe('/beer-styles')
     expect(wrapper.text()).not.toContain('No matching styles found')
   })
@@ -106,7 +107,7 @@ describe('Style Match with no styles loaded', () => {
   it('gives a viewer the text only', async () => {
     const wrapper = await mountCard(false)
     const empty = wrapper.find('[data-testid="style-match-no-styles"]')
-    expect(empty.text()).toBe('No beer styles loaded yet.')
+    expect(empty.text()).toBe('No styles loaded yet.')
     expect(empty.find('a').exists()).toBe(false)
   })
 

@@ -1,5 +1,5 @@
 /**
- * The beer-style list's pure parts (#66): the glass for a style, how ranges
+ * The style list's pure parts (#66): the glass for a style, how ranges
  * and codes are shown, guideline-source lookups, filtering and sorting, the
  * CSV export rows and the CSV import parser, and the refresh run's summary.
  *
@@ -10,6 +10,7 @@ import { styleSourceAbbr, styleSourceColor, type StyleSourceLike } from '@/compo
 import type { BeerStyle } from '~/types/beer-style'
 import { parseCsv, toCsv } from '@/lib/csv'
 import { plural } from '~/lib/plural'
+import { isBeverageType } from '@/lib/beverageTypes'
 import { formatShortDate, formatShortDateTime } from '~/lib/dates'
 
 export type BeerStyleSortKey = 'name' | 'abv' | 'ibu' | 'color'
@@ -157,6 +158,22 @@ export const formatStyleRange = (
   return 'N/A'
 }
 
+/**
+ * A gravity range with the three decimals a gravity is written with:
+ * "1.050-1.060", not "1.05-1.06", and "1.000-1.020", not "1-1.02".
+ */
+export const formatStyleGravityRange = (
+  min: number | null | undefined,
+  max: number | null | undefined,
+  dash = '-'
+): string => {
+  const low = min == null ? null : Number(min).toFixed(3)
+  const high = max == null ? null : Number(max).toFixed(3)
+  if (low !== null && high !== null) return `${low}${dash}${high}`
+  if (low !== null) return `${low}+`
+  return high !== null ? `up to ${high}` : 'N/A'
+}
+
 /** What the page (and so the CSV export's Source column) says for a style with no source. */
 export const UNKNOWN_STYLE_SOURCE = 'Unknown'
 
@@ -215,29 +232,31 @@ export function filterBeerStyles<T extends BeerStyleListRow>(styles: T[], f: Bee
   }
 
   // Sort
+  const direction = f.sortOrder === 'asc' ? 1 : -1
   filtered.sort((a, b) => {
-    let comparison = 0
-    switch (f.sortBy) {
-      case 'name':
-        comparison = (a.name || '').localeCompare(b.name || '')
-        break
-      case 'abv':
-        comparison = (a.abv_min || 0) - (b.abv_min || 0)
-        break
-      case 'ibu':
-        comparison = (a.ibu_min || 0) - (b.ibu_min || 0)
-        break
-      case 'color': {
-        const aColor = a.color_min_srm || a.color_min_ebc || 0
-        const bColor = b.color_min_srm || b.color_min_ebc || 0
-        comparison = aColor - bColor
-        break
-      }
-    }
-    return f.sortOrder === 'asc' ? comparison : -comparison
+    if (f.sortBy === 'name') return direction * (a.name || '').localeCompare(b.name || '')
+    return compareStyleFigure(styleSortFigure(a, f.sortBy), styleSortFigure(b, f.sortBy), direction)
   })
 
   return filtered
+}
+
+/** The figure a numeric sort reads: the low end of the style's range, or null. */
+function styleSortFigure(style: BeerStyleListRow, key: Exclude<BeerStyleSortKey, 'name'>): number | null {
+  if (key === 'abv') return style.abv_min ?? null
+  if (key === 'ibu') return style.ibu_min ?? null
+  return style.color_min_srm ?? style.color_min_ebc ?? null
+}
+
+/**
+ * Two styles by one figure. A style that has no such figure goes after every
+ * style that has, whichever way the list is sorted: a cider has no IBU and no
+ * colour, which is not the same as an IBU of 0, and sorting it as 0 put every
+ * cider at the top of the list. A figure of 0 is a figure.
+ */
+function compareStyleFigure(a: number | null, b: number | null, direction: number): number {
+  if (a === null || b === null) return a === b ? 0 : a === null ? 1 : -1
+  return direction * (a - b)
 }
 
 const CSV_HEADERS = [
@@ -258,6 +277,14 @@ const CSV_HEADERS = [
   'SRM Min',
   'SRM Max',
   'Description',
+  // Added after the columns the export always had, so those keep their
+  // places. The category heading and the drink: without them a cider style
+  // imported into another install arrived as a beer style with no category.
+  'Category',
+  'Beverage',
+  // Where the style is written down. For a style HoppyBrew holds only the
+  // numbers of (the BJCP cider styles), this link is its description.
+  'Source URL',
 ]
 
 /**
@@ -287,6 +314,9 @@ export function beerStylesCsv(styles: BeerStyleListRow[], sourceName: (id: numbe
     s.color_min_srm,
     s.color_max_srm,
     s.description,
+    s.subcategory,
+    s.beverage_type,
+    s.source_url,
   ])
   return toCsv([CSV_HEADERS, ...rows])
 }
@@ -298,6 +328,12 @@ const parsedNumber = (value: string | null, parse: (v: string) => number): numbe
 }
 const float = (value: string | null) => parsedNumber(value, parseFloat)
 const text = (value: string | null) => value
+// "cider", "Cider": a drink this build knows, else nothing (the server then
+// goes by the category heading, as it does for a file without the column).
+const beverage = (value: string | null) => {
+  const key = (value || '').toLowerCase()
+  return isBeverageType(key) ? key : null
+}
 
 /**
  * The import's columns: header (lower case, spaces as `_`, so the export's
@@ -330,6 +366,13 @@ const IMPORT_COLUMNS: Record<string, [string, (value: string | null) => unknown]
   color_min_srm: ['srm_min', float],
   color_max_srm: ['srm_max', float],
   description: ['description', text],
+  // The export's "Category" is the style's subcategory heading.
+  category: ['subcategory', text],
+  subcategory: ['subcategory', text],
+  beverage: ['beverage_type', beverage],
+  beverage_type: ['beverage_type', beverage],
+  source_url: ['url', text],
+  url: ['url', text],
 }
 
 /**
@@ -437,7 +480,7 @@ const OFFLINE_ERROR =
 
 /** The message for an offline server, in words a brewer can act on. */
 export const BEER_STYLE_OFFLINE_MESSAGE =
-  'HoppyBrew could not download the style list. The server needs internet access to reach worldbeercup.org; check its connection and try again.'
+  'HoppyBrew could not download the beer styles. The server needs internet access to reach worldbeercup.org; check its connection and try again.'
 
 /**
  * What to tell the brewer when loading the styles failed, or null when the

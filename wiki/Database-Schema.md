@@ -6,7 +6,7 @@ The HoppyBrew schema is intentionally normalized so recipes, batches, profiles, 
 
 1. **Domain isolation** – Ingredients, profiles, references, and operational data (batches/recipes) sit in their own tables to prevent accidental cascades.
 2. **Metric-first data** – All persisted values use SI units (grams, liters, Celsius). Imperial conversions happen in the frontend.
-3. **Reference data baked in** – water profiles, fermentation templates and a starter ingredient library come with the migrations, so a new install works straight away. Beer styles are loaded from the Beer Styles page.
+3. **Reference data baked in** – water profiles, fermentation templates and a starter ingredient library come with the migrations, so a new install works straight away. Beer and cider styles are loaded from the Styles page.
 4. **Audit friendliness** – `logs` and `questions` tables give historical context for brew sessions and troubleshooting.
 
 ## Core Entities

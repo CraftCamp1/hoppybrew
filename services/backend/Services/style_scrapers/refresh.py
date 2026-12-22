@@ -1,6 +1,6 @@
 """Run a source's scrape and write the result into ``beer_styles``.
 
-Used by three callers: the Refresh button on the Beer Styles page
+Used by three callers: the Refresh button on the Styles page
 (``POST /refresh-beer-styles``), the ``tools.refresh_beer_styles`` command,
 and the tests. All three go through the same parse, the same mapping and the
 same upsert, so there is one definition of what a refresh does.
@@ -16,10 +16,17 @@ from logger_config import get_logger
 
 import Database.Models as models
 
-from . import ba, bjcp, legacy_rows, wbc
+from . import ba, bjcp, bjcp_cider, legacy_rows, wbc
 from .upsert import ParseTooThin, UpsertResult, check_parse, upsert_styles
 
 logger = get_logger("style_scrapers")
+
+# Every source a refresh covers, in the order it runs them. "bjcp" is the
+# link backfill of the BJCP 2021 rows; "bjcp_cider" the committed cider and
+# perry styles. Neither of the two needs the network.
+ALL_SOURCES = ("ba", "wbc", "bjcp", "bjcp_cider")
+# The sources that are read from a web page.
+FETCHED_SOURCES = ("ba", "wbc")
 
 REQUEST_TIMEOUT = 60
 # Plain and honest: a desktop UA, because both sites serve the guideline pages
@@ -225,10 +232,58 @@ def refresh_bjcp(db) -> Optional[UpsertResult]:
     return bjcp.backfill_source_urls(db, source=source, model=models.BeerStyle)
 
 
+def ensure_bjcp_cider_source(db) -> models.StyleGuidelineSource:
+    """The "BJCP Cider 2025" source row, made on the first refresh."""
+    source = _find_source(db, bjcp_cider.SOURCE_NAME)
+    if source is None:
+        source = models.StyleGuidelineSource(
+            name=bjcp_cider.SOURCE_NAME,
+            year=bjcp_cider.SOURCE_YEAR,
+            abbreviation=bjcp_cider.SOURCE_ABBREVIATION,
+            description=bjcp_cider.SOURCE_DESCRIPTION,
+            is_active=True,
+        )
+        db.add(source)
+        db.flush()
+        return source
+    # A row made by a CSV import of these styles has the name only (and the
+    # import's "Beer style guidelines from ..." description): complete it.
+    if source.year is None:
+        source.year = bjcp_cider.SOURCE_YEAR
+    if not source.abbreviation:
+        source.abbreviation = bjcp_cider.SOURCE_ABBREVIATION
+    if not source.description or source.description.startswith("Beer style guidelines from "):
+        source.description = bjcp_cider.SOURCE_DESCRIPTION
+    return source
+
+
+def refresh_bjcp_cider(db) -> UpsertResult:
+    """Upsert the BJCP 2025 cider and perry styles from the committed list.
+
+    Numbers and links only (see ``bjcp_cider``), so there is no page to fetch
+    and no parse to distrust: ``check_parse`` does not apply, and would refuse
+    these for having no text. Matched on (source, name) like every other
+    source, so a second run changes nothing and a custom style filed under
+    this source is left alone.
+    """
+    # Read first: an unreadable list must not leave an empty source behind.
+    styles = bjcp_cider.styles()
+    source = ensure_bjcp_cider_source(db)
+    return upsert_styles(
+        db,
+        source=source,
+        styles=styles,
+        model=models.BeerStyle,
+        allow_insert=True,
+        with_subcategory=True,
+        source_label=bjcp_cider.SOURCE_NAME,
+    )
+
+
 def refresh(
     db,
     *,
-    sources: tuple = ("ba", "wbc", "bjcp"),
+    sources: tuple = ALL_SOURCES,
     force: bool = False,
     ba_html: Optional[str] = None,
     wbc_html: Optional[str] = None,
@@ -266,5 +321,12 @@ def refresh(
         except OSError as exc:  # the committed list is missing or unreadable
             logger.warning("BJCP backfill failed: %s", exc)
             report.errors.append(f"{bjcp.SOURCE_NAME}: {exc}")
+
+    if "bjcp_cider" in sources:
+        try:
+            report.results.append(refresh_bjcp_cider(db))
+        except (OSError, ValueError, KeyError) as exc:  # the committed list is unusable
+            logger.warning("BJCP cider styles failed: %s", exc)
+            report.errors.append(f"{bjcp_cider.SOURCE_NAME}: {exc}")
 
     return report

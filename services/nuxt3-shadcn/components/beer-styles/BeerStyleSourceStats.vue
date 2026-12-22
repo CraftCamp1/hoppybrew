@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { plural } from '~/lib/plural'
 /**
- * The compact info bar under the beer-style list's header: how many styles
+ * The compact info bar under the style list's header: how many styles
  * each guideline source has (wraps on mobile, like the calendar legend).
  * Extracted from pages/beer-styles/index.vue (#66).
  */

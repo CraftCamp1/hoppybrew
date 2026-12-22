@@ -1,6 +1,11 @@
 /**
- * The beer-style list (#66): the styles and guideline sources, the search,
- * source, category and sort filters, and the guideline-source lookups.
+ * The style list (#66): the styles and guideline sources, the beverage,
+ * search, source, category and sort filters, and the guideline-source lookups.
+ *
+ * The beverage filter is the recipe and batch lists' (`useBeverageTypeFilter`):
+ * shown only while the list holds styles of more than one drink, remembered
+ * in this browser, and applied before every other filter, so the category
+ * list offers the chosen drink's categories only.
  *
  * Extracted from pages/beer-styles/index.vue. Data access goes through
  * `useBeerStyles`; nothing here fetches directly.
@@ -10,6 +15,7 @@ import type { BeerStyle, StyleGuidelineSource } from '~/types/beer-style'
 import { errorMessage } from '@/lib/errors'
 import { refusedAs } from '@/composables/useApi'
 import { useBeerStyles } from '@/composables/useBeerStyles'
+import { useBeverageTypeFilter } from '@/composables/useBeverageTypeFilter'
 import {
   beerStyleCategories,
   filterBeerStyles,
@@ -36,9 +42,9 @@ export function useBeerStyleBrowser() {
   async function fetchBeerStyles() {
     try {
       loading.value = true
-      beerStyles.value = await fetchAllStyles().catch(refusedAs('Failed to fetch beer styles'))
+      beerStyles.value = await fetchAllStyles().catch(refusedAs('Failed to fetch styles'))
     } catch (e) {
-      error.value = errorMessage(e, 'Failed to load beer styles')
+      error.value = errorMessage(e, 'Failed to load styles')
     } finally {
       loading.value = false
     }
@@ -52,12 +58,16 @@ export function useBeerStyleBrowser() {
     }
   }
 
-  // Unique categories from the styles
-  const uniqueCategories = computed(() => beerStyleCategories(beerStyles.value))
+  // All / Beer / Cider, while the list holds more than one of them.
+  const beverageFilter = useBeverageTypeFilter<BeerStyle>('beer-styles', () => beerStyles.value)
+  const stylesOfBeverage = computed(() => beverageFilter.apply(beerStyles.value))
+
+  // Unique categories from the styles of the chosen drink
+  const uniqueCategories = computed(() => beerStyleCategories(stylesOfBeverage.value))
 
   // Filtered and sorted styles
   const filteredStyles = computed(() =>
-    filterBeerStyles(beerStyles.value, {
+    filterBeerStyles(stylesOfBeverage.value, {
       search: searchQuery.value,
       source: selectedSource.value,
       category: selectedCategory.value,
@@ -77,6 +87,7 @@ export function useBeerStyleBrowser() {
   }
 
   const clearFilters = () => {
+    beverageFilter.clear()
     searchQuery.value = ''
     selectedSource.value = 'all'
     selectedCategory.value = 'all'
@@ -108,6 +119,9 @@ export function useBeerStyleBrowser() {
     selectedCategory,
     sortBy,
     sortOrder,
+    selectedBeverage: beverageFilter.selected,
+    showBeverage: beverageFilter.visible,
+    beverageOptions: beverageFilter.options,
     fetchBeerStyles,
     fetchGuidelineSources,
     uniqueCategories,

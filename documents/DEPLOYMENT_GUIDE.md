@@ -220,9 +220,9 @@ docker exec hoppybrew-backend alembic upgrade head
 
 # 4. (Optional) Sample data. Nothing has to be seeded: the migrations bring
 #    the water profiles, the fermentation templates and, on a brand-new
-#    database, a generic starter ingredient library; beer styles are loaded
-#    from the Beer Styles page (Load styles; needs internet) or with
-#    `python -m tools.refresh_beer_styles`.
+#    database, a generic starter ingredient library; styles are loaded
+#    from the Styles page (Load styles; the beer styles need internet) or
+#    with `python -m tools.refresh_beer_styles`.
 #    These two scripts are in the image, can be run twice and delete nothing.
 #    Run them as modules from the default working directory; there is no
 #    /app/seeds/seed_all.py in the image.
@@ -354,8 +354,8 @@ docker exec hoppybrew-backend python -m seeds.seed_yeast_strains   # 12 yeast st
 ```
 
 Water profiles, fermentation templates and (on a brand-new database) the
-starter ingredient library come with the migrations, and beer
-styles are loaded from the Beer Styles page (Load styles) or with
+starter ingredient library come with the migrations, and beer and cider
+styles are loaded from the Styles page (Load styles) or with
 `python -m tools.refresh_beer_styles`, so no seed step is required. The seed
 scripts that ship in the image are the ones in `services/backend/seeds/`; see
 its `README.md`. A larger demo dataset for a **development** database is

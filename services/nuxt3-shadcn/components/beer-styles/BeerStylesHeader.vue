@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { plural } from '~/lib/plural'
 /**
- * The beer-style list's title, counts and actions menu (Import CSV, Export
+ * The style list's title, counts and actions menu (Import CSV, Export
  * CSV, Refresh from Source). Extracted from pages/beer-styles/index.vue
  * (#66); every menu item is an event. Laid out by the shared list-page header
  * (#122).
@@ -23,7 +23,7 @@ const emit = defineEmits<{ import: []; export: []; refresh: [] }>()
 
 <template>
   <ListPageHeader
-    title="Beer Style Guidelines"
+    title="Style Guidelines"
     icon="lucide:beer"
     :count="`${shownCount} of ${plural(totalCount, 'style')}${sourceCount > 0 ? ` from ${plural(sourceCount, 'source')}` : ''}`"
   >

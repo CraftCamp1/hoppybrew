@@ -23,6 +23,7 @@ import {
   displayStyleCode,
   filterBeerStyles,
   formatBeerStyleRefreshTime,
+  formatStyleGravityRange,
   formatStyleRange,
   parseBeerStylesCsv,
   styleSourceAbbrFor,
@@ -89,6 +90,14 @@ describe('ranges, codes and sources', () => {
     expect(formatStyleRange(null, undefined)).toBe('N/A')
   })
 
+  it('writes a gravity range with three decimals', () => {
+    expect(formatStyleGravityRange(1.05, 1.06)).toBe('1.050-1.060')
+    expect(formatStyleGravityRange(1, 1.02)).toBe('1.000-1.020')
+    expect(formatStyleGravityRange(1.05, null)).toBe('1.050+')
+    expect(formatStyleGravityRange(undefined, 1.02)).toBe('up to 1.020')
+    expect(formatStyleGravityRange(null, null)).toBe('N/A')
+  })
+
   it('hides the "None" style code an old import wrote (#438)', () => {
     expect(displayStyleCode({ style_code: ' 21A ' })).toBe('21A')
     expect(displayStyleCode({ style_code: 'None' })).toBe('')
@@ -137,6 +146,24 @@ describe('filterBeerStyles', () => {
     expect(f({ sortBy: 'color' })).toEqual([1, 3, 2])
   })
 
+  it('puts a style without the figure last, whichever way the list is sorted', () => {
+    const mixed = [
+      ...styles,
+      // A cider: no IBU and no colour. Not an IBU of 0.
+      { id: 4, name: 'Common Cider', beverage_type: 'cider', abv_min: 4.5 },
+      { id: 5, name: 'Table Beer', abv_min: 0, ibu_min: 0, color_min_srm: 2 },
+    ]
+    const g = (patch: Partial<BeerStyleFilters>): number[] =>
+      filterBeerStyles(mixed, { search: '', source: 'all', category: 'all', sortBy: 'name', sortOrder: 'asc', ...patch }).map((s) => s.id)
+
+    expect(g({ sortBy: 'ibu' })).toEqual([5, 2, 3, 1, 4])
+    expect(g({ sortBy: 'ibu', sortOrder: 'desc' })).toEqual([1, 2, 3, 5, 4])
+    expect(g({ sortBy: 'color' })).toEqual([5, 1, 3, 2, 4])
+    expect(g({ sortBy: 'color', sortOrder: 'desc' })).toEqual([2, 1, 3, 5, 4])
+    // A figure of 0 is a figure: the 0 % table beer leads, the cider has an ABV.
+    expect(g({ sortBy: 'abv' })).toEqual([5, 2, 4, 1, 3])
+  })
+
   it('lists the categories present, sorted', () => {
     expect(beerStyleCategories([...styles, { id: 4 }])).toEqual(['IPA', 'Irish Beer'])
   })
@@ -149,8 +176,8 @@ describe('CSV', () => {
       (id) => (id === 1 ? 'BJCP 2021' : 'Unknown')
     )
     expect(csv.split('\n')).toEqual([
-      'ID,Name,Style Code,Source,ABV Min,ABV Max,OG Min,OG Max,FG Min,FG Max,IBU Min,IBU Max,EBC Min,EBC Max,SRM Min,SRM Max,Description',
-      '7,"Say ""hi"", IPA",21A,BJCP 2021,5.5,,,,,,,,,,,,"Hoppy, ""bitter""."',
+      'ID,Name,Style Code,Source,ABV Min,ABV Max,OG Min,OG Max,FG Min,FG Max,IBU Min,IBU Max,EBC Min,EBC Max,SRM Min,SRM Max,Description,Category,Beverage,Source URL',
+      '7,"Say ""hi"", IPA",21A,BJCP 2021,5.5,,,,,,,,,,,,"Hoppy, ""bitter"".",,,',
     ])
   })
 
@@ -172,8 +199,8 @@ describe('CSV', () => {
       () => 'BA'
     )
     expect(csv.split('\n').slice(1)).toEqual([
-      '1,Zero,,BA,,,,,,,0,5,,,0,,',
-      '2,Old BA import,,BA,4,,,,,,,,,,,,',
+      '1,Zero,,BA,,,,,,,0,5,,,0,,,,,',
+      '2,Old BA import,,BA,4,,,,,,,,,,,,,,,',
     ])
   })
 
@@ -238,8 +265,59 @@ describe('CSV', () => {
         srm_min: s.color_min_srm,
         srm_max: s.color_max_srm,
         description: s.description,
+        // The export's three later columns, empty for these two styles.
+        subcategory: null,
+        beverage_type: null,
+        url: null,
       }))
     )
+  })
+
+  it('keeps a cider style a cider style through export and import', () => {
+    const perry = {
+      id: 31,
+      name: 'Common Perry',
+      style_code: 'C4A',
+      guideline_source_id: 3,
+      subcategory: 'Perry',
+      beverage_type: 'cider',
+      og_min: 1.05,
+      og_max: 1.06,
+      fg_min: 1,
+      fg_max: 1.02,
+      abv_min: 5,
+      abv_max: 8,
+      source_url: 'https://www.bjcp.org/style/2025/C4/C4A/common-perry/',
+    }
+    const csv = beerStylesCsv([perry], () => 'BJCP Cider 2025')
+    expect(csv.split('\n')[1]).toBe(
+      '31,Common Perry,C4A,BJCP Cider 2025,5,8,1.05,1.06,1,1.02,,,,,,,,Perry,cider,https://www.bjcp.org/style/2025/C4/C4A/common-perry/'
+    )
+    const [imported] = parseBeerStylesCsv(csv)
+    expect(imported).toMatchObject({
+      name: 'Common Perry',
+      source: 'BJCP Cider 2025',
+      subcategory: 'Perry',
+      beverage_type: 'cider',
+      url: perry.source_url,
+      ibu_min: null,
+      srm_min: null,
+    })
+    expect(beerStyleImportRequests([imported])).toEqual([
+      { source_name: 'BJCP Cider 2025', styles: [expect.objectContaining({ beverage_type: 'cider', subcategory: 'Perry' })] },
+    ])
+  })
+
+  it('reads the drink in any case, and a drink it does not know as none', () => {
+    expect(
+      parseBeerStylesCsv('Name,Beverage,Category\nA,Cider,Perry\nB,BEER,\nC,sake,Rice\nD,,Cider Styles\n')
+    ).toEqual([
+      { name: 'A', beverage_type: 'cider', subcategory: 'Perry' },
+      { name: 'B', beverage_type: 'beer', subcategory: null },
+      // Left to the server, which goes by the category heading.
+      { name: 'C', beverage_type: null, subcategory: 'Rice' },
+      { name: 'D', beverage_type: null, subcategory: 'Cider Styles' },
+    ])
   })
 
   it('reads a BOM, CRLF line ends and an old export\'s "None" code', () => {

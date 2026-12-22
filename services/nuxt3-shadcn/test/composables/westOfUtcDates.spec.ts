@@ -101,7 +101,7 @@ describe('west of Greenwich', () => {
     })
     products.exportToCsv()
 
-    expect(downloads).toEqual(['beer_styles_2026-12-09.csv', 'product_catalog_2026-12-09.csv'])
+    expect(downloads).toEqual(['styles_2026-12-09.csv', 'product_catalog_2026-12-09.csv'])
   })
 })
 

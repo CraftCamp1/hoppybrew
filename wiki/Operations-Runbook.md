@@ -24,7 +24,7 @@ read the application log in the app, or with
 1. **Regularly**: back up the database and the uploads (below).
 2. **When a release comes out**: read the [changelog](../CHANGELOG.md), then
    upgrade (below).
-3. **Now and then**: refresh the beer styles from the **Beer Styles** page.
+3. **Now and then**: refresh the styles from the **Styles** page.
 
 ## Backups
 

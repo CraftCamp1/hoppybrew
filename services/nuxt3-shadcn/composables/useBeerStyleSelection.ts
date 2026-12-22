@@ -60,7 +60,7 @@ export function useBeerStyleSelection(
     try {
       downloadCsv(
         beerStylesCsv(filteredStyles.value, getSourceName),
-        `beer_styles_${calendarDay(new Date())}.csv`
+        `styles_${calendarDay(new Date())}.csv`
       )
     } finally {
       exporting.value = false
@@ -75,7 +75,7 @@ export function useBeerStyleSelection(
       const selectedStylesList = filteredStyles.value.filter((s) => s.id && selectedStyles.value.has(s.id))
       downloadCsv(
         beerStylesCsv(selectedStylesList, getSourceName),
-        `beer_styles_selected_${calendarDay(new Date())}.csv`
+        `styles_selected_${calendarDay(new Date())}.csv`
       )
     } finally {
       exporting.value = false

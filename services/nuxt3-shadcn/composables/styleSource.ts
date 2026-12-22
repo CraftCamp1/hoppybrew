@@ -20,10 +20,14 @@ export function styleSourceAbbr(
   return source?.abbreviation || source?.name?.substring(0, 4) || '?'
 }
 
-/** The badge background for a source, by abbreviation. Grey when unknown. */
+/**
+ * The badge background for a source, by abbreviation. Grey when unknown.
+ * "BJCP Cider" is the BJCP's too, so it takes the BJCP colour.
+ */
 export function styleSourceColor(abbr: string | null | undefined): string {
   switch ((abbr || '').toUpperCase()) {
     case 'BJCP':
+    case 'BJCP CIDER':
       return 'bg-blue-500'
     case 'BA':
       return 'bg-amber-500'

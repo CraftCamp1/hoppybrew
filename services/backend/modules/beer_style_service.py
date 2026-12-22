@@ -918,8 +918,10 @@ def map_import_item_to_beer_style(
         "guideline_source_id": source_id,
         "name": item.name,
         "is_custom": False,
-        # From the heading the item came under ("Cider Styles").
-        "beverage_type": style_beverage_type(item.subcategory or item.category),
+        # What the item says it is, else from the heading it came under
+        # ("Cider Styles", "Perry").
+        "beverage_type": item.beverage_type
+        or style_beverage_type(item.subcategory or item.category),
         **fields,
     }
 
@@ -1004,6 +1006,10 @@ def bulk_import_beer_styles(
                     },
                     replace=False,
                 )
+                # The drink is the row's own unless the file names one: the
+                # category heading is only a guess for a row that is new.
+                if item.beverage_type:
+                    existing.beverage_type = item.beverage_type
                 updated_count += 1
             else:
                 new_style = models.BeerStyle(**style_data)

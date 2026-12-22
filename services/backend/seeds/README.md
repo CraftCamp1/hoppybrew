@@ -20,7 +20,7 @@ Every script here can be run twice and deletes nothing; that is the rule for
 adding one. `seed_yeast_strains.py` and `seed_references.py` are opt-in and
 never run on their own: the first names commercial products, the second
 points at other people's sites, and neither belongs in every new install. Water profiles and fermentation templates are not seeded from here
-(they come with the migrations, below), and beer styles are loaded from the Beer
+(they come with the migrations, below), and beer and cider styles are loaded from the
 Styles page (Refresh) or with `python -m tools.refresh_beer_styles`.
 
 ## Demo data (`python -m seeds demo`)

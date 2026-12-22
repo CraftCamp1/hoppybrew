@@ -219,6 +219,7 @@
       :active-source-ids="activeSourceIds"
       :selected-style="selectedStyle"
       :recipe-stats="recipeStats"
+      :beverage-type="batch.beverage_type"
       @select="selectStyle"
       @confirm="confirmStyleSelection"
       @toggle-source="toggleSource"

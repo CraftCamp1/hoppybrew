@@ -90,7 +90,7 @@ export function useBeerStyleImport(onImported: () => Promise<void>) {
 
       showImportDialog.value = false
       await onImported()
-      toast.success(`Imported ${styles.length} beer style${styles.length === 1 ? '' : 's'}`)
+      toast.success(`Imported ${styles.length} style${styles.length === 1 ? '' : 's'}`)
     } catch (e) {
       importError.value = errorMessage(e, 'Failed to import styles')
     } finally {

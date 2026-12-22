@@ -39,7 +39,7 @@
         <SidebarNavGroup title="Brewing" icon="lucide:beer" :default-open="true">
           <SidebarNavItem title="Recipes" path="/recipes" icon="lucide:book-open" />
           <SidebarNavItem title="Batches" path="/batches" icon="lucide:flask-conical" />
-          <SidebarNavItem title="Beer Styles" path="/beer-styles" icon="lucide:palette" />
+          <SidebarNavItem title="Styles" path="/beer-styles" icon="lucide:palette" />
         </SidebarNavGroup>
 
         <!-- Inventory Section -->

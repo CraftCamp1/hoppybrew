@@ -776,7 +776,7 @@ TEST_POSTGRES_URL=postgresql+psycopg://postgres:pg@localhost:5432/postgres \
 
 All seed scripts live in `services/backend/seeds/` (see its `README.md`);
 run them from `services/backend`. Water profiles and fermentation templates
-come with the migrations, and beer styles are loaded from the Beer Styles
+come with the migrations, and beer and cider styles are loaded from the Styles
 page (Refresh) or with `python -m tools.refresh_beer_styles`.
 
 **Seed the development sample dataset** (recipes, batches, inventory):

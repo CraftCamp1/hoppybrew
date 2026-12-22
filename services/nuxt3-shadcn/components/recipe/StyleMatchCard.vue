@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { beverageNoun } from '~/lib/beverageTypes'
+import { beverageHasFigure, beverageNoun } from '~/lib/beverageTypes'
 import { errorMessage } from '~/lib/errors'
 import { plural } from '~/lib/plural'
 /**
  * Style Match Card Component
  * 
- * Shows how well a recipe matches recognized BJCP/BA beer styles.
+ * Shows how well a recipe matches recognized BJCP/BA styles of its drink.
  * Displays percentage match with breakdown by parameter (OG, FG, ABV, IBU, EBC).
+ * A drink that has no IBU or colour figure (a cider) gets neither column:
+ * its styles have no such range, and the column read as a dash and a "%".
  * 
  * Philosophy: Beer styles are "factual data" - recognized standards.
  * Recipes are "suggestions" - attempts to achieve a style.
@@ -85,8 +87,9 @@ interface Props {
     // What the recipe makes ('beer', 'cider'): only styles of that drink are
     // matched. Absent, every style is, as before.
     beverageType?: string | null
-    // May this user load styles? A writer gets a link to the Beer Styles
-    // page (its "Load styles" button) when none are loaded; a viewer, text.
+    // May this user load styles? A writer gets a link to the Styles page
+    // (its "Load styles" button, or its Refresh) when none are loaded; a
+    // viewer, text.
     canWrite?: boolean
 }
 
@@ -105,12 +108,26 @@ const selectedMatch = ref<StyleMatch | null>(null)
 // "Load styles"), which "No matching styles found" put down to the recipe.
 // Asked only when a search comes back empty.
 const noStylesLoaded = ref(false)
+// ... or that it holds styles, but none of this recipe's drink: an install
+// from before the cider styles has beer styles only until its next refresh.
+const noStylesOfDrink = ref(false)
+
+async function isEmpty(path: string): Promise<boolean> {
+    const response = await api.get<unknown[]>(path)
+    return !response.error.value && Array.isArray(response.data.value) && response.data.value.length === 0
+}
 
 async function checkStylesLoaded() {
-    const response = await api.get<unknown[]>('/beer-styles?limit=1')
-    noStylesLoaded.value =
-        !response.error.value && Array.isArray(response.data.value) && response.data.value.length === 0
+    noStylesLoaded.value = await isEmpty('/beer-styles?limit=1')
+    noStylesOfDrink.value =
+        !noStylesLoaded.value && !!props.beverageType &&
+        (await isEmpty(`/beer-styles?limit=1&beverage_type=${encodeURIComponent(props.beverageType)}`))
 }
+
+// The figures this recipe's drink has: a cider has no IBU and no colour.
+const showIbu = computed(() => beverageHasFigure(props.beverageType, 'ibu'))
+const showColour = computed(() => beverageHasFigure(props.beverageType, 'colour'))
+const breakdownColumns = computed(() => 3 + (showIbu.value ? 1 : 0) + (showColour.value ? 1 : 0))
 
 // Fetch style matches
 async function fetchMatches() {
@@ -157,6 +174,7 @@ async function fetchMatches() {
                 parameters: m.parameters
             }))
             noStylesLoaded.value = false
+            noStylesOfDrink.value = false
             if (matches.value.length === 0) await checkStylesLoaded()
         }
     } catch (err) {
@@ -291,7 +309,9 @@ const declaredFitNote = computed(() => {
     if (rating === 'excellent' || rating === 'good') {
         return 'Your vitals are a solid fit for this style.'
     }
-    return 'Your vitals drift from this style — tweak OG/IBU/colour to tighten the match.'
+    return showIbu.value
+        ? 'Your vitals drift from this style — tweak OG/IBU/colour to tighten the match.'
+        : 'Your vitals drift from this style: adjust the OG or the FG to tighten the match.'
 })
 </script>
 
@@ -328,18 +348,30 @@ const declaredFitNote = computed(() => {
             <!-- No recipe parameters -->
             <div v-else-if="!recipeOg && !recipeAbv && !recipeIbu"
                 class="text-sm text-muted-foreground text-center py-4">
-                Add recipe parameters (OG, ABV, IBU) to see style matches
+                Add recipe parameters ({{ showIbu ? 'OG, ABV, IBU' : 'OG, FG, ABV' }}) to see style matches
             </div>
 
             <!-- No styles to match against: the table is empty -->
             <div
                 v-else-if="matches.length === 0 && noStylesLoaded"
                 class="text-sm text-muted-foreground text-center py-4" data-testid="style-match-no-styles">
-                No beer styles loaded yet.
+                No styles loaded yet.
                 <NuxtLink
                     v-if="canWrite" to="/beer-styles"
                     class="text-primary underline-offset-4 hover:underline pointer-coarse:inline-block pointer-coarse:min-h-10 pointer-coarse:py-2">
-                    Load them on the Beer Styles page
+                    Load them on the Styles page
+                </NuxtLink>
+            </div>
+
+            <!-- Styles, but none of this drink (an install from before them) -->
+            <div
+                v-else-if="matches.length === 0 && noStylesOfDrink"
+                class="text-sm text-muted-foreground text-center py-4" data-testid="style-match-no-styles-of-drink">
+                No {{ beverageNoun(beverageType) }} styles loaded yet.
+                <NuxtLink
+                    v-if="canWrite" to="/beer-styles"
+                    class="text-primary underline-offset-4 hover:underline pointer-coarse:inline-block pointer-coarse:min-h-10 pointer-coarse:py-2">
+                    Refresh the list on the Styles page to get them
                 </NuxtLink>
             </div>
 
@@ -465,7 +497,9 @@ const declaredFitNote = computed(() => {
                         </div>
 
                         <!-- Parameter breakdown -->
-                        <div class="grid grid-cols-5 gap-2 text-xs">
+                        <div
+                            class="grid gap-2 text-xs" data-testid="style-match-breakdown"
+                            :style="{ gridTemplateColumns: `repeat(${breakdownColumns}, minmax(0, 1fr))` }">
                             <!-- OG -->
                             <div class="text-center" :title="formatDeviation(match.parameters.og)">
                                 <div class="font-medium">OG</div>
@@ -494,7 +528,7 @@ const declaredFitNote = computed(() => {
                             </div>
 
                             <!-- IBU -->
-                            <div class="text-center" :title="formatDeviation(match.parameters.ibu)">
+                            <div v-if="showIbu" class="text-center" :title="formatDeviation(match.parameters.ibu)">
                                 <div class="font-medium">IBU</div>
                                 <div :class="match.parameters.ibu?.in_range ? 'text-green-600' : 'text-orange-600'"
                                     class="font-mono">
@@ -503,7 +537,7 @@ const declaredFitNote = computed(() => {
                             </div>
 
                             <!-- EBC/Color -->
-                            <div class="text-center" :title="formatDeviation(match.parameters.color)">
+                            <div v-if="showColour" class="text-center" :title="formatDeviation(match.parameters.color)">
                                 <div class="font-medium">EBC</div>
                                 <div :class="match.parameters.color?.in_range ? 'text-green-600' : 'text-orange-600'"
                                     class="font-mono">

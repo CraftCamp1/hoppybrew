@@ -61,7 +61,7 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
 - **Products and suppliers**: your own product catalogue with prices and price
   history, CSV import and export, and matching of products to ingredients.
 - **Profiles**: equipment, mash, fermentation and water profiles to reuse.
-- **Beer styles**: browse styles and their typical ranges.
+- **Styles**: browse beer and cider styles and their typical ranges.
 - **Calculators**: ABV, IBU, colour, strike water, priming sugar, yeast
   pitching, dilution, water adjustment, hop schedule and hop decay.
 - **Calendar and timeline** of your batches.
@@ -98,6 +98,10 @@ takes the type of its recipe.
   sugar will not carbonate a stabilised cider.
 - **Lists and the dashboard** show what each recipe and batch makes, and can
   be filtered to beer or cider, once you have both.
+- **Cider styles**: the 16 cider and perry styles of the BJCP 2025 guidelines,
+  as their OG, FG and ABV ranges with a link to the description on bjcp.org.
+  They come with **Load styles** or **Refresh** on the Styles page, and a
+  cider recipe is compared with them.
 
 What it does not cover: this is cider from juice. There is nothing for
 pressing apples, for mead or for wine, and no pasteurisation step. Export to
@@ -186,8 +190,9 @@ steps; hiding it is remembered in that browser. The full list:
   should only look (role viewer).
 - Add your equipment under **Profiles > Equipment**, so recipes use your
   volumes and efficiency.
-- Load the beer styles: on the empty **Beer Styles** page, click **Load
-  styles** (this needs an internet connection).
+- Load the styles: on the empty **Styles** page, click **Load styles** (the
+  beer styles need an internet connection; the cider styles come with the
+  app).
 - A new install starts with a library of common ingredients (malts, hops,
   yeasts and more) to build your recipes from. It is not browsable yet: its
   ingredients appear as suggestions when you add ingredients to a recipe.

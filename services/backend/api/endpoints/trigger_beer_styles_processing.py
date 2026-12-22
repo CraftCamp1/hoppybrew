@@ -3,6 +3,7 @@
 from datetime import datetime
 from typing import List, Optional
 
+import requests
 from fastapi import APIRouter, BackgroundTasks, Depends
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, ConfigDict
@@ -11,7 +12,12 @@ from database import get_db, get_session_local
 import Database.Models as models
 from api.scripts.beer_styles_processing import scrape_and_process_beer_styles
 from Services.style_scrapers import ba, wbc
-from Services.style_scrapers.refresh import fetch_page, refresh
+from Services.style_scrapers.refresh import (
+    ALL_SOURCES,
+    FETCHED_SOURCES,
+    fetch_page,
+    refresh,
+)
 from logger_config import get_logger
 from Database.timestamps import utc_now
 
@@ -56,7 +62,7 @@ def _execute_refresh(run_id: int) -> None:
     Uses its own session (background tasks run after the request session
     closes).
 
-    The counts are now about ``beer_styles``, the table the Beer Styles page
+    The counts are now about ``beer_styles``, the table the Styles page
     actually reads. Until #438 this ran only the legacy scrape, which writes
     ``style_guidelines`` - a table nothing in the app reads - so pressing
     Refresh changed nothing a brewer could see.
@@ -77,9 +83,20 @@ def _execute_refresh(run_id: int) -> None:
         db.commit()
 
         try:
-            ba_html = fetch_page(ba.PAGE_URL)
-            wbc_html = fetch_page(wbc.PAGE_URL)
-            report = refresh(db, ba_html=ba_html, wbc_html=wbc_html)
+            pages, fetch_errors = _fetch_pages()
+            # A page that could not be fetched leaves its own source out; the
+            # others, and the sources that need no page, still run.
+            report = refresh(
+                db,
+                sources=tuple(
+                    key
+                    for key in ALL_SOURCES
+                    if key in pages or key not in FETCHED_SOURCES
+                ),
+                ba_html=pages.get("ba"),
+                wbc_html=pages.get("wbc"),
+            )
+            report.errors[:0] = fetch_errors
             db.commit()
 
             run.imported_count = report.inserted
@@ -92,7 +109,8 @@ def _execute_refresh(run_id: int) -> None:
                 run.status = "failed"
                 run.error_message = report.summary()[:2000]
 
-            _refresh_legacy_guidelines(db, ba_html, run)
+            if "ba" in pages:
+                _refresh_legacy_guidelines(db, pages["ba"], run)
         except Exception as exc:  # noqa: BLE001 - record any scrape failure
             db.rollback()
             run = db.get(models.BeerStyleRefreshRun, run_id)
@@ -104,6 +122,24 @@ def _execute_refresh(run_id: int) -> None:
         db.commit()
     finally:
         db.close()
+
+
+def _fetch_pages() -> tuple:
+    """The guideline pages by source key, and an error line for each that failed.
+
+    One at a time and each in its own ``try``: a server that cannot reach one
+    site (or any site) still gets the sources that came through, and the ones
+    that are read from committed files (the cider styles, the BJCP links).
+    """
+    pages: dict = {}
+    errors: list = []
+    for key, module in (("ba", ba), ("wbc", wbc)):
+        try:
+            pages[key] = fetch_page(module.PAGE_URL)
+        except requests.RequestException as exc:
+            logger.warning("%s: could not fetch %s: %s", module.SOURCE_NAME, module.PAGE_URL, exc)
+            errors.append(f"{module.SOURCE_NAME}: {exc}")
+    return pages, errors
 
 
 def _refresh_legacy_guidelines(db, ba_html: str, run) -> None:
@@ -131,7 +167,7 @@ def _refresh_legacy_guidelines(db, ba_html: str, run) -> None:
 def trigger_script(
     background_tasks: BackgroundTasks, db: Session = Depends(get_db)
 ):
-    """Queue the beer styles update job that scrapes and normalises BJCP data."""
+    """Queue the style refresh: the guideline pages, then the committed lists."""
     run = models.BeerStyleRefreshRun(status="queued", created_at=utc_now())
     db.add(run)
     db.commit()

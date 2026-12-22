@@ -104,7 +104,7 @@ describe('useBeerStyleBrowser', () => {
     replies.push({ method: 'GET', path: '/beer-styles', status: 500, body: {} })
     const b = withSetup(() => useBeerStyleBrowser())
     await b.fetchBeerStyles()
-    expect(b.error.value).toBe('Failed to fetch beer styles')
+    expect(b.error.value).toBe('Failed to fetch styles')
   })
 })
 
@@ -143,11 +143,12 @@ describe('useBeerStyleSelection', () => {
     expect(clicks).toEqual([])
     s.toggleStyleSelection(2)
     s.exportSelectedToCsv()
-    expect(clicks[0].download).toBe('beer_styles_selected_2026-12-10.csv')
+    expect(clicks[0].download).toBe('styles_selected_2026-12-10.csv')
     // Quoted only when a field needs it; no description is an empty field (#548).
-    expect(blobs[0].split('\n')[1]).toBe('2,Irish Stout,,BA,4,,,,,,,,,,,,')
+    // Then the category, the drink (none on this row) and the link.
+    expect(blobs[0].split('\n')[1]).toBe('2,Irish Stout,,BA,4,,,,,,,,,,,,,Irish Beer,,')
     s.exportToCsv()
-    expect(clicks[1].download).toBe('beer_styles_2026-12-10.csv')
+    expect(clicks[1].download).toBe('styles_2026-12-10.csv')
     expect(s.exporting.value).toBe(false)
   })
 })
@@ -174,7 +175,7 @@ describe('useBeerStyleImport', () => {
     expect(sent[0].body).toEqual({ styles: [{ name: 'Agent Lager', abv_min: 4.5 }], source_name: 'CSV Import' })
     expect(i.showImportDialog.value).toBe(false)
     expect(reloaded).toHaveBeenCalledOnce()
-    expect(useToast().toasts.value.map((t) => t.message)).toEqual(['Imported 1 beer style'])
+    expect(useToast().toasts.value.map((t) => t.message)).toEqual(['Imported 1 style'])
     expect(i.importing.value).toBe(false)
   })
 
@@ -363,11 +364,28 @@ describe('useBeerStyleRefresh', () => {
     expect(sent.filter((s) => s.url.includes('/status'))).toHaveLength(3)
   })
 
+  it('reloads after a failed run too: it may have loaded what needs no download', async () => {
+    vi.useFakeTimers()
+    const reloaded = vi.fn(async () => {})
+    replies.push({ method: 'POST', path: '/refresh-beer-styles', status: 202, body: { id: 8, status: 'queued' } })
+    replies.push({ method: 'GET', path: '/refresh-beer-styles/status', status: 200, body: { id: 8, status: 'queued' } })
+    replies.push({
+      method: 'GET', path: '/refresh-beer-styles/status', status: 200,
+      body: { id: 8, status: 'failed', imported_count: 16, total_count: 16, error_message: 'Max retries exceeded' },
+    })
+    const r = withSetup(() => useBeerStyleRefresh(reloaded))
+    await r.triggerRefresh()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(r.refreshRun.value?.status).toBe('failed')
+    expect(r.refreshInProgress.value).toBe(false)
+    expect(reloaded).toHaveBeenCalledOnce()
+  })
+
   it('says so when the refresh cannot be queued', async () => {
     replies.push({ method: 'POST', path: '/refresh-beer-styles', status: 409, body: {} })
     const r = withSetup(() => useBeerStyleRefresh(async () => {}))
     await r.triggerRefresh()
     expect(r.refreshInProgress.value).toBe(false)
-    expect(useToast().toasts.value.map((t) => t.message)).toEqual(['Failed to start beer style refresh'])
+    expect(useToast().toasts.value.map((t) => t.message)).toEqual(['Failed to start the style refresh'])
   })
 })

@@ -27,8 +27,8 @@ const emit = defineEmits<{
   <Dialog :open="open" @update:open="(val: boolean) => !val && emit('close')">
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>Import Beer Styles from CSV</DialogTitle>
-        <DialogDescription> Upload a CSV file to import beer styles. </DialogDescription>
+        <DialogTitle>Import Styles from CSV</DialogTitle>
+        <DialogDescription> Upload a CSV file to import styles. </DialogDescription>
       </DialogHeader>
 
       <div class="space-y-4 py-4">
@@ -55,11 +55,12 @@ const emit = defineEmits<{
         <!-- CSV Format Info -->
         <div class="text-xs text-muted-foreground bg-muted p-3 rounded-md">
           <p class="font-medium mb-1">Expected CSV columns:</p>
-          <p>name, source, style_code, abv_min, abv_max, og_min, og_max, fg_min, fg_max, ibu_min, ibu_max, ebc_min, ebc_max, srm_min, srm_max, description</p>
+          <p>name, source, style_code, abv_min, abv_max, og_min, og_max, fg_min, fg_max, ibu_min, ibu_max, ebc_min, ebc_max, srm_min, srm_max, description, category, beverage, source_url</p>
           <p class="mt-1">
             A style is matched by source and name: one already filed under that source is
             updated, so this page's own export re-imports in place. Rows without a source go
-            under "CSV Import".
+            under "CSV Import". The beverage is beer or cider; left out, it is read from the
+            category.
           </p>
         </div>
       </div>

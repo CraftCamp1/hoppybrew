@@ -1,11 +1,13 @@
 <script setup lang="ts">
 /**
- * What the beer-style list shows under "No beer styles yet": how styles get
- * into HoppyBrew, and the Load styles button.
+ * What the style list shows under "No styles yet": how styles get into
+ * HoppyBrew, and the Load styles button.
  *
- * HoppyBrew ships no style descriptions; the list is downloaded on request by
- * the same refresh the actions menu has always had (#46), so a fresh install
- * starts with none. Before this, the only way in was "Refresh from Source"
+ * HoppyBrew ships no style descriptions; the beer styles are downloaded on
+ * request by the same refresh the actions menu has always had (#46), so a
+ * fresh install starts with none. The same button adds the BJCP cider and
+ * perry styles, whose numbers come with HoppyBrew (no text, a link to each
+ * style on bjcp.org), so those load on a server without internet as well. Before this, the only way in was "Refresh from Source"
  * behind the ⋮ menu. Writers get the button; a viewer, whom the API refuses
  * the refresh anyway, gets the explanation and who can do it. A failed run is
  * explained in words a brewer can act on (`beerStyleLoadError`), most often a
@@ -35,6 +37,10 @@ const error = computed(() => (props.inProgress ? null : beerStyleLoadError(props
       <span class="font-medium text-foreground">Load styles</span> downloads the current Brewers
       Association beer style guidelines (about 170 styles) from worldbeercup.org. The HoppyBrew
       server needs internet access for this; it takes a few seconds.
+    </p>
+    <p class="mx-auto max-w-md text-sm text-muted-foreground" data-testid="beer-styles-load-cider">
+      It also adds the 16 cider and perry styles of the BJCP 2025 guidelines: their OG, FG and ABV
+      ranges, each with a link to the full description on bjcp.org. These need no internet access.
     </p>
 
     <Button

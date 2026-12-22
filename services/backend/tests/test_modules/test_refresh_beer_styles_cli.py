@@ -151,3 +151,33 @@ def test_from_file_wants_a_source_and_a_path(source):
         cli.main(["--source", "ba", "--from-file", str(BA_FIXTURE)])
     with pytest.raises(SystemExit):
         cli.main(["--source", "ba", "--from-file", f"nope={BA_FIXTURE}"])
+
+
+def test_the_cider_styles_are_a_source_of_their_own(db_session, capsys):
+    """Read from a file in the image: no page, so no network and no --from-file."""
+    exit_code = cli.main(["--source", "bjcp_cider"])
+    output = capsys.readouterr().out
+
+    assert exit_code == 0
+    assert "Refreshing: BJCP Cider 2025" in output
+    assert "BJCP Cider 2025: 16 inserted" in output
+    assert "Committed" in output
+    db_session.expire_all()
+    assert {style.beverage_type for style in _styles(db_session)} == {"cider"}
+    assert len(_styles(db_session)) == 16
+
+    assert cli.main(["--source", "bjcp_cider", "--dry-run"]) == 0
+    assert "16 unchanged" in capsys.readouterr().out
+
+    with pytest.raises(SystemExit):
+        cli.main(["--source", "bjcp_cider", "--from-file", f"bjcp_cider={BA_FIXTURE}"])
+
+
+def test_all_sources_includes_the_cider_styles(source, db_session, capsys):
+    exit_code = cli.main(["--from-file", f"ba={BA_FIXTURE}", "--from-file", f"wbc={BA_FIXTURE}"])
+    output = capsys.readouterr().out
+
+    assert exit_code == 0
+    assert "BJCP Cider 2025: 16 inserted" in output
+    db_session.expire_all()
+    assert sum(style.beverage_type == "cider" for style in _styles(db_session)) == 16

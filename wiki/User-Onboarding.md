@@ -32,8 +32,9 @@ While the install is new, the dashboard shows a brewer or an admin a
 
 1. Add your equipment under **Profiles > Equipment**, so recipes use your
    volumes and efficiency.
-2. Load the beer styles: on the empty **Beer Styles** page, click **Load
-   styles** (this needs an internet connection).
+2. Load the styles: on the empty **Styles** page, click **Load styles** (the
+   beer styles need an internet connection; the cider styles come with the
+   app).
 3. Create a recipe under **Recipes**, then choose **Edit** to add malts, hops,
    yeast and other ingredients. The starter ingredient library appears as
    suggestions while you add ingredients. OG, FG, ABV, IBU and colour are

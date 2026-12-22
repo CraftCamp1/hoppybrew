@@ -1,9 +1,20 @@
 <script setup lang="ts">
 /**
- * Beer Style Detail Page
- * Shows full information about a specific beer style
+ * Style Detail Page
+ * Shows full information about a specific style.
+ *
+ * What a style shows follows its drink (lib/beverageTypes.ts). A cider style
+ * has no IBU and no colour, so it has no glass preview, no recommended glass
+ * and no IBU, SRM or EBC figure, where a beer style with none of those says
+ * "N/A". A style HoppyBrew holds only the numbers of (the BJCP cider and
+ * perry styles) says so and links to the full description on the source's
+ * own site.
  */
 
+import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
+import { DEFAULT_BEVERAGE_TYPE, beverageHasFigure, beverageTypeOf } from '@/lib/beverageTypes'
+
+import { formatStyleGravityRange } from '@/composables/beerStyleList'
 import { styleSourceAbbr, styleSourceColor } from '@/composables/styleSource'
 import { onRefused, refusedAs } from '@/composables/useApi'
 import { useBeerStyles } from '@/composables/useBeerStyles'
@@ -143,6 +154,14 @@ const getGlassType = (styleName: string, category?: string): string => {
     return 'pint'
 }
 
+// What the style's drink has figures for: a cider has no IBU and no colour.
+const hasIbu = computed(() => beverageHasFigure(style.value?.beverage_type, 'ibu'))
+const hasColour = computed(() => beverageHasFigure(style.value?.beverage_type, 'colour'))
+// The badge says what the style is for when that is not a beer, as on a batch.
+const showBeverageType = computed(
+    () => beverageTypeOf(style.value?.beverage_type) !== DEFAULT_BEVERAGE_TYPE
+)
+
 // Glass type for this style
 const recommendedGlass = computed(() => {
     if (!style.value) return 'pint'
@@ -218,15 +237,25 @@ const hasStyleCode = computed(() => {
 // runs on click.
 const sourceHref = computed(() => safeExternalUrl(style.value?.source_url))
 
+// "bjcp.org": where the link goes, for the sentence that sends a reader there.
+const sourceHost = computed(() => {
+    try {
+        return new URL(sourceHref.value || '').hostname.replace(/^www\./, '')
+    } catch {
+        return ''
+    }
+})
+
+const sourceSite = computed(() => sourceHost.value || 'its own site')
+
 const sourceLinkLabel = computed(() => {
     if (sourceName.value && sourceName.value !== 'Unknown') {
-        return `${sourceName.value} Beer Style Guidelines`
+        // "BJCP Cider 2025 Style Guidelines": only a beer style's are beer guidelines.
+        return showBeverageType.value
+            ? `${sourceName.value} Style Guidelines`
+            : `${sourceName.value} Beer Style Guidelines`
     }
-    try {
-        return new URL(style.value?.source_url || '').hostname.replace(/^www\./, '')
-    } catch {
-        return 'the original guideline'
-    }
+    return sourceHost.value || 'the original guideline'
 })
 
 // Fetch style details
@@ -337,7 +366,7 @@ const descriptionSections = computed(() => {
         <!-- Back button -->
         <Button variant="ghost" class="gap-2" @click="router.push('/beer-styles')">
             <Icon name="lucide:arrow-left" class="w-4 h-4" />
-            Back to Beer Styles
+            Back to Styles
         </Button>
 
         <!-- Loading -->
@@ -356,8 +385,8 @@ const descriptionSections = computed(() => {
         <template v-else-if="style">
             <!-- Header -->
             <div class="space-y-4">
-                <!-- Beer Glass Color Preview -->
-                <div class="flex items-center justify-center gap-4 py-4">
+                <!-- Beer Glass Color Preview: not for a drink without a colour figure -->
+                <div v-if="hasColour" class="flex items-center justify-center gap-4 py-4" data-testid="style-glasses">
                     <div v-for="(glass, index) in colorRangeGlasses" :key="index" class="flex flex-col items-center">
                         <BeerGlass :glass-type="recommendedGlass" :fill-color="glass.color" :size="80" />
                         <span class="text-xs text-muted-foreground mt-1">{{ glass.srm !== null ? `SRM ${glass.srm}` :
@@ -371,6 +400,7 @@ const descriptionSections = computed(() => {
                              squeezing it into a narrow column (#180). -->
                         <div class="flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-2">
                             <h1 class="text-3xl font-bold">{{ style.name }}</h1>
+                            <BeverageTypeBadge v-if="showBeverageType" :type="style.beverage_type" />
                             <Badge
                                 :class="styleSourceColor(sourceAbbr)"
                                 class="text-white"
@@ -420,7 +450,7 @@ const descriptionSections = computed(() => {
                         <p v-if="style.subcategory" class="text-muted-foreground">
                             Category: {{ style.subcategory }}
                         </p>
-                        <p class="text-sm text-muted-foreground mt-1">
+                        <p v-if="hasColour" class="text-sm text-muted-foreground mt-1">
                             <span class="inline-flex items-center gap-1">
                                 <Icon name="lucide:wine" class="w-4 h-4" />
                                 Recommended glass: <span class="capitalize font-medium">{{ recommendedGlass }}</span>
@@ -439,29 +469,31 @@ const descriptionSections = computed(() => {
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                    <div
+                        class="grid grid-cols-2 md:grid-cols-3 gap-6"
+                        :class="hasIbu || hasColour ? 'lg:grid-cols-6' : ''" data-testid="style-vital-statistics">
                         <div class="space-y-1">
                             <div class="text-sm text-muted-foreground">OG</div>
-                            <div class="text-2xl font-bold">{{ formatRange(style.og_min, style.og_max) }}</div>
+                            <div class="text-2xl font-bold">{{ formatStyleGravityRange(style.og_min, style.og_max) }}</div>
                         </div>
                         <div class="space-y-1">
                             <div class="text-sm text-muted-foreground">FG</div>
-                            <div class="text-2xl font-bold">{{ formatRange(style.fg_min, style.fg_max) }}</div>
+                            <div class="text-2xl font-bold">{{ formatStyleGravityRange(style.fg_min, style.fg_max) }}</div>
                         </div>
                         <div class="space-y-1">
                             <div class="text-sm text-muted-foreground">ABV</div>
                             <div class="text-2xl font-bold">{{ formatRange(style.abv_min, style.abv_max, '%') }}</div>
                         </div>
-                        <div class="space-y-1">
+                        <div v-if="hasIbu" class="space-y-1">
                             <div class="text-sm text-muted-foreground">IBU</div>
                             <div class="text-2xl font-bold">{{ formatRange(style.ibu_min, style.ibu_max) }}</div>
                         </div>
-                        <div class="space-y-1">
+                        <div v-if="hasColour" class="space-y-1">
                             <div class="text-sm text-muted-foreground">SRM</div>
                             <div class="text-2xl font-bold">{{ formatRange(style.color_min_srm, style.color_max_srm) }}
                             </div>
                         </div>
-                        <div class="space-y-1">
+                        <div v-if="hasColour" class="space-y-1">
                             <div class="text-sm text-muted-foreground">EBC</div>
                             <div class="text-2xl font-bold">{{ formatRange(style.color_min_ebc, style.color_max_ebc) }}
                             </div>
@@ -469,7 +501,7 @@ const descriptionSections = computed(() => {
                     </div>
 
                     <!-- Color visualization with beer glasses -->
-                    <div class="mt-6 space-y-3">
+                    <div v-if="hasColour" class="mt-6 space-y-3">
                         <div class="text-sm text-muted-foreground">Color Range</div>
                         <div class="flex items-end justify-center gap-6 py-4 bg-muted/30 rounded-lg">
                             <div
@@ -504,6 +536,23 @@ const descriptionSections = computed(() => {
                     </CardContent>
                 </Card>
             </div>
+
+            <!-- Numbers only, and the source has the rest: say so, and link to it -->
+            <Card v-else-if="sourceHref" data-testid="style-description-elsewhere">
+                <CardContent class="py-6 flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
+                    <Icon name="lucide:book-open" class="w-8 h-8 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <p class="text-sm text-muted-foreground sm:flex-1">
+                        HoppyBrew holds the numbers of this style.
+                        The full description is on {{ sourceSite }}.
+                    </p>
+                    <Button as-child variant="outline" class="shrink-0">
+                        <a :href="sourceHref" target="_blank" rel="noopener noreferrer" data-testid="style-description-link">
+                            <Icon name="lucide:external-link" class="w-4 h-4 mr-2" aria-hidden="true" />
+                            Read it on {{ sourceSite }}
+                        </a>
+                    </Button>
+                </CardContent>
+            </Card>
 
             <!-- No description available -->
             <Card v-else>

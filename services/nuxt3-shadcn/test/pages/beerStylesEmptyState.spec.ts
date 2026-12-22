@@ -93,7 +93,7 @@ describe('the beer-style list with no styles', () => {
     const page = await mountPage()
 
     const empty = page.get('[data-testid="list-empty"]')
-    expect(empty.text()).toContain('No beer styles yet')
+    expect(empty.text()).toContain('No styles yet')
     expect(empty.text()).toContain('worldbeercup.org')
     expect(empty.text()).toContain('needs internet access')
     expect(page.text()).not.toContain('0 styles:')

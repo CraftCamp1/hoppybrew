@@ -13,8 +13,12 @@ import { beerStyleRefreshSummary, type BeerStyleRefreshRun } from '@/composables
 
 export const BEER_STYLE_REFRESH_POLL_MS = 3000
 
-/** `onSuccess` runs once a run succeeds (the page reloads its styles). */
-export function useBeerStyleRefresh(onSuccess: () => Promise<void>) {
+/**
+ * `onFinished` runs once a run has ended (the page reloads its styles). After a
+ * failed run too: one that could not download the beer styles has still
+ * loaded the cider styles, which need no download.
+ */
+export function useBeerStyleRefresh(onFinished: () => Promise<void>) {
   const { fetchRefreshStatus: requestRefreshStatus, refreshBeerStyles } = useBeerStyles()
   const toast = useToast()
 
@@ -54,7 +58,7 @@ export function useBeerStyleRefresh(onSuccess: () => Promise<void>) {
       if (s === 'success' || s === 'failed') {
         stopRefreshPoll()
         refreshing.value = false
-        if (s === 'success') await onSuccess()
+        await onFinished()
       }
     }, BEER_STYLE_REFRESH_POLL_MS)
   }
@@ -69,7 +73,7 @@ export function useBeerStyleRefresh(onSuccess: () => Promise<void>) {
     } catch (e) {
       refreshing.value = false
       console.error('Beer style refresh failed to start:', e)
-      toast.error('Failed to start beer style refresh')
+      toast.error('Failed to start the style refresh')
     }
   }
 

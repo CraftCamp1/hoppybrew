@@ -81,7 +81,7 @@ const linkClass =
       </ol>
       <p class="border-t pt-ha-sm text-sm text-muted-foreground">
         Also worth doing: load the
-        <NuxtLink to="/beer-styles" :class="linkClass">beer styles</NuxtLink>,
+        <NuxtLink to="/beer-styles" :class="linkClass">styles</NuxtLink>,
         so recipes can be matched to a style. Just looking around? Try the
         <a
           :href="PROJECT_LINKS.demoData"

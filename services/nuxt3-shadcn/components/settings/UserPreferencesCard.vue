@@ -168,7 +168,7 @@
               </SelectItem>
             </SelectContent>
           </Select>
-          <p class="text-xs text-muted-foreground">Applies across the app (e.g. Beer Styles).</p>
+          <p class="text-xs text-muted-foreground">Applies across the app (e.g. the Styles page).</p>
         </div>
         <div class="space-y-2">
           <Label for="pressure-unit">Pressure shown first</Label>

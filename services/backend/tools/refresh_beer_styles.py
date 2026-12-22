@@ -1,4 +1,5 @@
-"""Refresh the beer style text and source links from the guideline pages.
+"""Refresh the styles: text and source links from the guideline pages, and
+the cider and perry styles from the list that comes with HoppyBrew.
 
 Run it inside the app container; it needs no admin password and no open API
 port, only the database the app is already configured for::
@@ -11,7 +12,8 @@ are the counts a real run would produce. Take a database dump before the real
 run: it rewrites the text of every style the sources describe.
 
 Options:
-    --source ba|wbc|bjcp|all   which sources to refresh (default: all)
+    --source ba|wbc|bjcp|bjcp_cider|all
+                               which sources to refresh (default: all)
     --dry-run                  roll back instead of committing
     --from-file SOURCE=PATH    read a saved page instead of fetching it
     --show NAME                print one style's text before and after
@@ -21,6 +23,10 @@ Without --force the refresh refuses to write a source whose page parsed to
 far fewer styles than the database holds, or whose styles came back without
 text: a page behind a challenge or with changed markup would otherwise blank
 every row. Use it only when an edition genuinely dropped styles.
+
+``bjcp`` (the links of the BJCP 2021 rows) and ``bjcp_cider`` (the BJCP 2025
+cider and perry styles: numbers and links, no text) are read from files in
+the image, so they need no network.
 """
 
 from __future__ import annotations
@@ -31,10 +37,10 @@ from typing import Optional
 
 import Database.Models as models
 from database import get_session_local
-from Services.style_scrapers import ba, bjcp, wbc
-from Services.style_scrapers.refresh import refresh
+from Services.style_scrapers import ba, bjcp, bjcp_cider, wbc
+from Services.style_scrapers.refresh import ALL_SOURCES, FETCHED_SOURCES, refresh
 
-SOURCE_KEYS = ("ba", "wbc", "bjcp")
+SOURCE_KEYS = ALL_SOURCES
 _SECTIONS = (
     ("description", "Description"),
     ("appearance", "Appearance"),
@@ -50,7 +56,7 @@ _SECTIONS = (
 def _parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="python -m tools.refresh_beer_styles",
-        description="Refresh beer style text and source links from the guideline pages.",
+        description="Refresh style text, numbers and source links from the guideline sources.",
     )
     parser.add_argument(
         "--source",
@@ -91,8 +97,8 @@ def _page_files(pairs: list[str]) -> dict:
         if "=" not in pair:
             raise SystemExit(f"--from-file wants SOURCE=PATH, got {pair!r}")
         key, path = pair.split("=", 1)
-        if key not in SOURCE_KEYS:
-            raise SystemExit(f"--from-file source must be one of {SOURCE_KEYS}")
+        if key not in FETCHED_SOURCES:
+            raise SystemExit(f"--from-file source must be one of {FETCHED_SOURCES}")
         with open(path, encoding="utf-8", errors="replace") as handle:
             files[key] = handle.read()
     return files
@@ -131,7 +137,12 @@ def _print_diff(before: dict, after: dict) -> None:
 
 
 def _source_label(key: str) -> str:
-    return {"ba": ba.SOURCE_NAME, "wbc": wbc.SOURCE_NAME, "bjcp": bjcp.SOURCE_NAME}[key]
+    return {
+        "ba": ba.SOURCE_NAME,
+        "wbc": wbc.SOURCE_NAME,
+        "bjcp": bjcp.SOURCE_NAME,
+        "bjcp_cider": bjcp_cider.SOURCE_NAME,
+    }[key]
 
 
 def main(argv: Optional[list[str]] = None) -> int:

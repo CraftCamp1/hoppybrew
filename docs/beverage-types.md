@@ -291,6 +291,54 @@ refreshes tag new ones by the same rule. `GET /beer-styles`,
 `?beverage_type=`; the style picker and the style matcher send the recipe's
 type. A cider is matched on OG, FG and ABV.
 
+**The BJCP 2025 cider styles.** The 16 cider and perry styles of the BJCP 2025
+Cider Style Guidelines ship with HoppyBrew as facts only: code, name,
+category, the OG, FG and ABV ranges and the address of the style on bjcp.org
+(`Services/style_scrapers/data/bjcp_cider_2025.json`, read by
+`Services/style_scrapers/bjcp_cider.py`). The guideline text is the BJCP's and
+is not in HoppyBrew, in whole or in other words, and is not fetched: the
+loader refuses a list entry with any other field, and the style's page shows
+the numbers and a link to the description on bjcp.org. To correct a number,
+edit the file and refresh.
+
+- They load with the style refresh (the Refresh and Load styles buttons,
+  `POST /refresh-beer-styles`, `python -m tools.refresh_beer_styles`, or
+  `--source bjcp_cider` alone) under a guideline source of their own,
+  "BJCP Cider 2025", apart from "BJCP 2021" and its link backfill. No
+  migration inserts them: an existing install gets them on its next refresh.
+- This source needs no internet access. A refresh that cannot reach the Brewers
+  Association or the World Beer Cup still loads them, and reports the
+  download that failed; an unreadable cider list is reported and does not
+  stop the downloads.
+- A refresh adds what is missing and puts a changed number back. Custom styles
+  are not touched.
+- Perry is a cider style here (`beverage_type` "cider"): one type, one filter
+  entry.
+- Ice Perry's OG range is stored as published, 1.030 to 1.170, although its
+  minimum is below the style's own FG range.
+
+**The Styles page** (`/beer-styles`) has the All / Beer / Cider filter and the
+type badge of the recipe and batch lists, by the same rule: only while the
+list holds styles of more than one type, and remembered in the browser. A
+type without an IBU or a colour figure shows neither for its styles: not on
+the card, in the table (N/A), on the style's page, in the style match of a
+recipe or in the batch's style picker. Sorting by a figure puts the styles
+without it last, in both directions.
+
+**CSV.** The export of the Styles page has the columns Category, Beverage and
+Source URL after the old ones, and the import reads them, so a cider style
+exported from one install is a cider style with its category and link in
+another. An import that names no beverage falls back on the heading rule
+above; an unknown beverage is refused (`POST /beer-styles/bulk-import`
+answers 422).
+
+**Matching.** A style is scored on the figures both the recipe and the style
+have. The World Beer Cup's cider styles carry an ABV range only (3 to 10 %),
+so they are compared on one figure, rated "low confidence" and ranked below
+every style whose OG, FG and ABV ranges all hold the recipe. Styles with the
+same ranges cannot be told apart by numbers: Fruit Cider and Spiced Cider tie,
+and a plain dry cider scores as well in them as in Common Cider.
+
 ### BeerXML
 
 Export is beer-only: the format has no juice. `GET /recipes/{id}/export/beerxml`

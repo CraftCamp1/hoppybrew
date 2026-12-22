@@ -263,6 +263,18 @@ class BeerStyleBulkImportItem(WriteModel):
     category: Optional[str] = None
     category_num: Optional[int] = None
     subcategory: Optional[str] = None
+    # Which drink the style describes. Left out, a new style takes it from
+    # the category heading ("Cider Styles", "Perry") and an existing one keeps
+    # what it has. The Styles page's CSV export writes it, so a file exported
+    # from one install says the same in another.
+    beverage_type: Optional[str] = None
+
+    @field_validator("beverage_type")
+    @classmethod
+    def _known_beverage_type(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and value not in BEVERAGE_TYPES:
+            raise ValueError("must be one of: " + ", ".join(BEVERAGE_TYPES))
+        return value
 
     # URL for reference
     url: Optional[str] = None
@@ -305,7 +317,7 @@ class BeerStyleBulkImportItem(WriteModel):
     body: Optional[str] = None
     additional_notes: Optional[str] = None
 
-    # The CSV import on the Beer Styles page sends a description column; this
+    # The CSV import on the Styles page sends a description column; this
     # schema had no field for it, so it was silently dropped (#438).
     description: Optional[str] = None
     origin: Optional[str] = None

@@ -1,9 +1,13 @@
 <script setup lang="ts">
 /**
- * Beer Styles Page - Enhanced with Style Guidelines Cross-Reference
+ * Styles Page - Enhanced with Style Guidelines Cross-Reference
+ *
+ * The page is called "Styles" since it holds cider and perry styles too; its
+ * address stays /beer-styles.
  *
  * Features:
  * - Cross-reference styles from multiple sources (BJCP, BA, WBC)
+ * - An All / Beer / Cider filter and a type badge, once the list holds both
  * - Visual SRM/EBC color bars with accurate beer colors
  * - OG/FG/IBU/ABV parameter visualizations
  * - Toggle between EBC (European) and SRM (American) color units
@@ -15,7 +19,7 @@
  * (bulk selection and CSV export), `useBeerStyleImport` (the CSV import
  * dialog) and `useBeerStyleRefresh` (the scraper refresh, #46).
  *
- * With no styles at all (every fresh install: HoppyBrew ships none) the empty
+ * With no styles at all (every fresh install starts with none) the empty
  * state says where they come from and offers writers "Load styles", the same
  * refresh as the actions menu's "Refresh from Source" (`BeerStylesLoadPanel`).
  */
@@ -55,6 +59,9 @@ const {
   selectedCategory,
   sortBy,
   sortOrder,
+  selectedBeverage,
+  showBeverage,
+  beverageOptions,
   fetchBeerStyles,
   fetchGuidelineSources,
   uniqueCategories,
@@ -103,13 +110,13 @@ const goToStyle = (styleId: number) => {
 <template>
   <ListPage
     :loading="loading"
-    loading-label="Loading beer styles…"
+    loading-label="Loading styles…"
     :error="error"
     :empty="noStyles"
     :no-matches="filteredStyles.length === 0"
     empty-icon="lucide:beer"
-    empty-title="No beer styles yet"
-    empty-description="HoppyBrew does not come with a style list. It downloads the current one when you ask for it."
+    empty-title="No styles yet"
+    empty-description="HoppyBrew starts with an empty style list. It loads the styles when you ask for them."
     no-matches-title="No styles found"
     no-matches-description="Try adjusting your filters."
     @clear-filters="clearFilters"
@@ -131,7 +138,13 @@ const goToStyle = (styleId: number) => {
     <!-- Scraper refresh status (#46) -->
     <template #notices>
       <!-- With no styles the load panel below reports the run instead. -->
-      <BeerStyleRefreshStatus v-if="refreshRun && !noStyles" :run="refreshRun" :summary="refreshSummary" />
+      <BeerStyleRefreshStatus
+        v-if="refreshRun && !noStyles"
+        :run="refreshRun"
+        :summary="refreshSummary"
+        :can-retry="canLoadStyles && !refreshInProgress"
+        @retry="triggerRefresh"
+      />
     </template>
 
     <!-- Stats overview - compact info bar (wraps on mobile, like the calendar legend) -->
@@ -142,12 +155,15 @@ const goToStyle = (styleId: number) => {
     <template #toolbar>
       <BeerStylesFilters
         v-model:search="searchQuery"
+        v-model:beverage="selectedBeverage"
         v-model:source="selectedSource"
         v-model:category="selectedCategory"
         v-model:sort-by="sortBy"
         v-model:view-mode="viewMode"
         :sources="guidelineSources"
         :categories="uniqueCategories"
+        :beverage-options="beverageOptions"
+        :show-beverage="showBeverage"
         @clear="clearFilters"
       />
     </template>
@@ -171,6 +187,7 @@ const goToStyle = (styleId: number) => {
       :sources="guidelineSources"
       :color-unit="colorUnit"
       :is-selected="isStyleSelected"
+      :show-beverage="showBeverage"
       @open="goToStyle"
       @filter-source="filterBySource"
     />
@@ -185,6 +202,7 @@ const goToStyle = (styleId: number) => {
       :sort-order="sortOrder"
       :select-all="selectAll"
       :is-selected="isStyleSelected"
+      :show-beverage="showBeverage"
       @open="goToStyle"
       @filter-source="filterBySource"
       @sort="toggleSort"
