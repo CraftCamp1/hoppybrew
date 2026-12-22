@@ -12,6 +12,29 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-22
+
+Shared Recipes: a public collection of beer and cider recipes, inside the app.
+This release has a small database migration (0102), which runs by itself at
+startup: pull the new image and restart.
+
+The collection is at <https://hoppybrew.github.io/recipes/>. It starts with 25
+beers and 4 ciders written for it; nobody has brewed them yet, and they say
+so.
+
+### Added
+
+- **Shared Recipes** in the Library menu: search the collection, filter it by
+  beer or cider and by style, and copy a recipe to your own recipes. The copy
+  keeps its author, its licence (CC BY 4.0) and a link to the original. (#52)
+- **Share** on a recipe of your own: see exactly what will be public, then
+  submit it through a form on GitHub. Notes are left out unless you tick them,
+  and prices, suppliers, stock and batches are never included. A person reads
+  every recipe before it is added. (#52)
+- Setting `HOPPYBREW_SHARED_RECIPES_URL`: where the shared recipes come from.
+  Leave it empty to switch them off. Your server contacts the address only
+  when somebody opens the page, and sends nothing about your install. (#52)
+
 ## [2.8.0] - 2026-12-22
 
 Cider styles: a cider recipe can now be compared with 16 cider and perry
