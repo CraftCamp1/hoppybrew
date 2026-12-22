@@ -12,6 +12,11 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.9.1] - 2026-12-22
+
+A fix for the dashboard's warnings. No database migration: pull the new image
+and restart.
+
 ### Fixed
 
 - The dashboard no longer calls a task overdue while it is still running (a
