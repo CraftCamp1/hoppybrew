@@ -13,6 +13,7 @@ import { useBatchIngredientRows } from '@/composables/useBatchIngredientRows'
 import { useBatchIngredientOrders } from '@/composables/useBatchIngredientOrders'
 import { useSupplierCatalog } from '@/composables/useSupplierCatalog'
 import { storedColourToEbc } from '@/lib/colour'
+import { isWortBased } from '@/lib/beverageTypes'
 import type { PlanningPhaseEmit, PlanningPhaseProps, usePlanningPhaseBasics } from './basics'
 
 export function usePlanningPhaseIngredients(
@@ -84,7 +85,14 @@ export function usePlanningPhaseIngredients(
 
 
   // Recipe calculated stats
-  const recipeStats = computed(() => ({
+  //
+  // A drink not made from wort (a cider) has no bitterness and no colour, and
+  // its recipe's gravities are the must estimate, which the batch carries as
+  // the plan of its as-brewed figures (`modules/as_brewed.py`). Those are
+  // read here; nothing is made up for a figure the plan does not have.
+  const plannedFigure = (key: string) =>
+    props.batch.as_brewed?.figures?.find((figure) => figure.key === key)?.planned ?? 0
+  const recipeStats = computed(() => isWortBased(props.batch.beverage_type) ? ({
     abv: props.batch.recipe?.abv || 6.0,
     ibu: props.batch.recipe?.ibu || 45,
     og: props.batch.recipe?.og || 1.064,
@@ -94,6 +102,12 @@ export function usePlanningPhaseIngredients(
     color: Math.round(
       storedColourToEbc(props.batch.recipe?.est_color || props.batch.recipe?.srm) ?? 12
     ),
+  }) : ({
+    abv: props.batch.recipe?.abv || plannedFigure('abv'),
+    ibu: 0,
+    og: props.batch.recipe?.og || plannedFigure('og'),
+    fg: props.batch.recipe?.fg || plannedFigure('fg'),
+    color: 0,
   }))
 
   // The style the batch is compared against (#20) and the picker's shared
@@ -117,7 +131,8 @@ export function usePlanningPhaseIngredients(
     computed(() => props.batch),
     recipeStats,
     (payload) => emit('update-batch', payload),
-    buildUrl
+    buildUrl,
+    () => props.batch.beverage_type
   )
 
   // Bar position helpers for style guide visualization

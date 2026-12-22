@@ -483,6 +483,14 @@ class Batches(Base):
         cascade="all, delete-orphan",
         order_by="BatchAnnotation.starts_at",
     )
+    # The process steps recorded as done (``0100``): a cider's must prepared,
+    # treated and pitched. See ``modules/batch_steps.py``.
+    steps = relationship(
+        "BatchStep",
+        back_populates="batch",
+        cascade="all, delete-orphan",
+        order_by="BatchStep.done_at, BatchStep.id",
+    )
     batch_ingredients = relationship(
         "BatchIngredient",
         back_populates="batch",

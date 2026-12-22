@@ -7,6 +7,7 @@
  */
 import { calendarDay } from '~/composables/calendarDay'
 import type { BatchTask, BatchTaskCreate } from '~/composables/useBatches'
+import { beverageTypeDefinition } from '~/lib/beverageTypes'
 
 export const BATCH_MILESTONE_TYPES = [
   { key: 'brew_day',   icon: 'mdi:fire',             label: 'Brew Day',   color: 'text-amber-500'  },
@@ -100,18 +101,23 @@ export function batchDryHopOffset(hops: readonly ScheduleHop[] | null | undefine
  * The bodies of the `POST /batches/{id}/tasks` calls "Seed Defaults" makes,
  * dated from the brew day and ordered after the `taskCount` tasks already there.
  * `hops` are the batch's hop additions: Dry Hop is only included when one of
- * them is a dry hop.
+ * them is a dry hop. `beverageType` is the batch's; none is a beer.
  */
 export function batchSeedTaskBodies(
   brewDate: string | Date | null | undefined,
   taskCount: number,
-  hops?: readonly ScheduleHop[] | null
+  hops?: readonly ScheduleHop[] | null,
+  beverageType?: string | null
 ): BatchTaskCreate[] {
   const dryHopOffset = batchDryHopOffset(hops)
+  // What the drink leaves out or calls something else (lib/beverageTypes.ts):
+  // a cider has no water to collect and a must day for a brew day.
+  const { skip, rename } = beverageTypeDefinition(beverageType).schedule
   return BATCH_SEED_TASKS
     .filter(s => s.milestone_type !== 'dry_hop' || dryHopOffset !== null)
+    .filter(s => !skip.includes(s.title))
     .map((s, i) => ({
-      title: s.title, is_milestone: s.is_milestone, milestone_type: s.milestone_type,
+      title: rename[s.title] ?? s.title, is_milestone: s.is_milestone, milestone_type: s.milestone_type,
       scheduled_date:
         batchTaskOffsetDate(brewDate, s.milestone_type === 'dry_hop' ? dryHopOffset! : s.offset) || null,
       duration_days: s.duration_days,

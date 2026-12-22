@@ -40,6 +40,10 @@ import {
   isBottleConditioned,
   packagedIntoText,
 } from '@/lib/conditioningPage'
+import { useBeverageNoun } from '@/composables/useBeverageNoun'
+
+// What the batch on screen makes, for the sentences below: "beer", "cider".
+const { noun } = useBeverageNoun()
 
 const props = defineProps<{
   batch: Batch
@@ -177,7 +181,7 @@ const startHint = computed(() => {
     s.pressure_source === 'none'
       ? 'no pressure on the fermenter'
       : `${props.format.pressure(s.pressure_psi) ?? ''} on the fermenter`
-  const basis = `what the beer held at ${props.format.temperature(s.temperature_c)} with ${pressure}`
+  const basis = `what the ${noun.value} held at ${props.format.temperature(s.temperature_c)} with ${pressure}`
   return overridden.value
     ? `Your figure. The estimate would be ${two(s.estimated_volumes)} vol: ${basis}.`
     : `Estimated: ${basis}. Enter your own if you know better (after spunding, for example).`
@@ -320,7 +324,7 @@ async function saveStart(value: number | null) {
 
         <!-- Where the estimate starts. -->
         <section v-if="start" class="space-y-2" data-testid="setup-start-co2">
-          <Label for="start-co2" class="text-sm font-semibold">CO2 in the beer at packaging</Label>
+          <Label for="start-co2" class="text-sm font-semibold">CO2 in the {{ noun }} at packaging</Label>
           <div class="flex flex-wrap items-center gap-2">
             <Input
               id="start-co2"

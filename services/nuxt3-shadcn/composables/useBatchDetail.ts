@@ -93,6 +93,7 @@ export function useBatchDetail() {
     batchId,
     brewDate: () => batch.value?.brew_date,
     hops: () => batch.value?.inventory_hops,
+    beverageType: () => batch.value?.beverage_type,
     fetchTasks,
     createTask,
     updateTask,

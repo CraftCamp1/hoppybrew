@@ -13,7 +13,7 @@
       <AlertDialogHeader>
         <AlertDialogTitle>How was it?</AlertDialogTitle>
         <AlertDialogDescription>
-          What this beer actually tasted like, and what you would give it out
+          What this {{ noun }} actually tasted like, and what you would give it out
           of 100. Leave either empty if you would rather not say; an empty
           field reads "not recorded".
         </AlertDialogDescription>
@@ -141,6 +141,10 @@ import { Textarea } from '@/components/ui/textarea'
 import { useBatches } from '@/composables/useBatches'
 import type { Batch } from '@/composables/useBatches'
 import { useToast } from '@/composables/useToast'
+import { useBeverageNoun } from '@/composables/useBeverageNoun'
+
+// What the batch on screen makes, for the sentences below: "beer", "cider".
+const { noun } = useBeverageNoun()
 
 const props = defineProps<{
   open: boolean

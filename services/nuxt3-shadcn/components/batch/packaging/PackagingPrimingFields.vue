@@ -8,6 +8,10 @@
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { PackagingForm, PackagingRaw } from '@/composables/packagingSheet'
+import { useBeverageNoun } from '@/composables/useBeverageNoun'
+
+// What the batch on screen makes, for the sentences below: "beer", "cider".
+const { noun, Noun } = useBeverageNoun()
 
 defineProps<{
   form: PackagingForm
@@ -43,7 +47,7 @@ defineProps<{
       />
     </div>
     <div class="space-y-2">
-      <Label for="pkg-priming-temp">Beer temperature (C)</Label>
+      <Label for="pkg-priming-temp">{{ Noun }} temperature (C)</Label>
       <Input
         id="pkg-priming-temp"
         v-model="raw.priming_temp_c"
@@ -61,7 +65,7 @@ defineProps<{
         up does not come back when it cools.
       -->
       <p class="text-xs text-muted-foreground">
-        The highest temperature the beer has reached since
+        The highest temperature the {{ noun }} has reached since
         fermentation finished -- usually just its temperature now.
         That is what sets how much CO2 is already dissolved in it.
       </p>

@@ -26,7 +26,7 @@
         <AlertDialogDescription data-testid="packaging-sheet-description">
           {{
             recordOnly
-              ? 'Record how this beer was kegged or bottled. The batch stays in conditioning.'
+              ? `Record how this ${noun} was kegged or bottled. The batch stays in conditioning.`
               : 'Record how you kegged or bottled it, and HoppyBrew moves the batch into conditioning.'
           }}
           Only the date and what you packaged into are required -- leave
@@ -118,6 +118,10 @@ import PackagingActions from '@/components/batch/packaging/PackagingActions.vue'
 import { usePackagingSheet } from '@/composables/usePackagingSheet'
 import type { Batch, BatchPackageResult } from '@/composables/useBatches'
 import type { PackagingPreset } from '@/composables/packagingSheet'
+import { useBeverageNoun } from '@/composables/useBeverageNoun'
+
+// What the batch on screen makes, for the sentences below: "beer", "cider".
+const { noun } = useBeverageNoun()
 
 const props = defineProps<{
   open: boolean

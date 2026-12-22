@@ -28,7 +28,7 @@ import Database.Models as models
 from Database.enums import BATCH_STATUS_TRANSITIONS, READY_TO_DRINK_DAYS, BatchStatus
 from Database.Models.fermentation_readings import utcnow
 from Database.timestamps import utc_now
-from modules import batch_annotations
+from modules import batch_annotations, batch_steps
 from modules.brewing_calculations import calculate_abv
 from modules.colour import COLOUR_SOURCE_COMPUTED
 from modules.recipe_ownership import detach_library_rows
@@ -769,11 +769,18 @@ def change_status(
     # batch back and forth between phases must not rewrite it. The brewer
     # corrects it through ``PUT /batches/{id}`` when the button and the pitch
     # were not the same moment -- batch 34's were 8 hours apart (7 Dec 2026).
+    #
+    # A batch that recorded its pitch as a process step (a cider: 0100) has
+    # said when the yeast went in, and that is the time used, unless it is
+    # still to come. No such step, as on every beer: now, as before.
     if (
         new_status is BatchStatus.FERMENTING
         and db_batch.fermentation_started_at is None
     ):
-        db_batch.fermentation_started_at = utcnow()
+        now = utcnow()
+        db_batch.fermentation_started_at = (
+            batch_steps.pitch_time(db, db_batch, now) or now
+        )
         # The pitch time is set: the timeline's pitch and plan notes (#672).
         batch_annotations.sync_plan_notes(db, db_batch)
 

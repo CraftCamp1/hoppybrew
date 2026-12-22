@@ -16,6 +16,8 @@ export interface BatchTasksOptions {
   brewDate: () => string | Date | null | undefined
   /** The batch's hop additions: the default Dry Hop is only added for a dry hop. */
   hops?: () => readonly ScheduleHop[] | null | undefined
+  /** The batch's `beverage_type`: a cider's default schedule has no water day. */
+  beverageType?: () => string | null | undefined
   fetchTasks: (batchId: string | number) => Promise<BatchTask[]>
   createTask: (batchId: string | number, data: BatchTaskCreate) => Promise<BatchTask | null>
   updateTask: (
@@ -27,7 +29,7 @@ export interface BatchTasksOptions {
 }
 
 export function useBatchTasks(options: BatchTasksOptions) {
-  const { batchId, brewDate, hops, fetchTasks, createTask, updateTask, deleteTask } = options
+  const { batchId, brewDate, hops, beverageType, fetchTasks, createTask, updateTask, deleteTask } = options
 
   // ── Inline task list ───────────────────────────────────────────────────────────
   const tasks        = ref<BatchTask[]>([])
@@ -86,7 +88,7 @@ export function useBatchTasks(options: BatchTasksOptions) {
   async function seedDefaults() {
     seeding.value = true
     const results = await Promise.all(
-      batchSeedTaskBodies(brewDate(), tasks.value.length, hops?.()).map(body => createTask(batchId, body))
+      batchSeedTaskBodies(brewDate(), tasks.value.length, hops?.(), beverageType?.()).map(body => createTask(batchId, body))
     )
     tasks.value.push(...results.filter(Boolean) as BatchTask[])
     seeding.value = false

@@ -127,7 +127,9 @@ const START_PRESSURE: Record<string, string> = {
 /** The popover's sentences: what the estimate is made from. */
 export function carbonationBasis(
   estimate: CarbonationEstimate | null | undefined,
-  format: EstimateFormat
+  format: EstimateFormat,
+  /** What is conditioning, inside the sentences: "beer", "cider". */
+  noun = 'beer'
 ): string[] {
   if (!estimate?.available || !estimate.start || !estimate.target) return []
   const lines: string[] = []
@@ -140,7 +142,7 @@ export function carbonationBasis(
         ? START_PRESSURE.none
         : `${format.pressure(start.pressure_psi) ?? ''} (${START_PRESSURE[start.pressure_source]})`
     lines.push(
-      `Starts from ${vol(start.volumes)} vol at packaging: what the beer held at ` +
+      `Starts from ${vol(start.volumes)} vol at packaging: what the ${noun} held at ` +
         `${format.temperature(start.temperature_c)} (${START_TEMPERATURE[start.temperature_source]}) ` +
         `with ${pressure}. Change it in Setup if you know better.`
     )
@@ -164,7 +166,7 @@ export function carbonationBasis(
   } else {
     const settles = estimate.settles_at_volumes
     lines.push(
-      `Kept ${where} (${from}), the beer settles at ` +
+      `Kept ${where} (${from}), the ${noun} settles at ` +
         `${settles == null ? 'its equilibrium' : `${vol(settles)} vol`}` +
         (days == null
           ? '.'

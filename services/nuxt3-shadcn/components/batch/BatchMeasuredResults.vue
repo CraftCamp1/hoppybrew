@@ -6,6 +6,11 @@ import { hasAnyVolume } from '@/composables/brewVolumes'
 import { usePressureUnit } from '@/composables/usePressureUnit'
 import { formatPressure } from '~/lib/pressure'
 import type { Batch } from '@/composables/useBatches'
+import { useBeverageNoun } from '@/composables/useBeverageNoun'
+import { isWortBased } from '@/lib/beverageTypes'
+
+// What the batch on screen makes, for the sentences below: "beer", "cider".
+const { noun, Noun } = useBeverageNoun()
 
 /**
  * Read-only results card for a batch, in two sections.
@@ -50,6 +55,9 @@ const estimated = computed<Record<string, unknown>>(
 )
 
 const anyVolume = computed(() => hasAnyVolume(props.batch))
+// "Where the wort went" is a wort's volumes and its efficiency: a drink not
+// made from wort (a cider) has no such card (lib/beverageTypes.ts).
+const wortBased = computed(() => isWortBased(props.batch?.beverage_type))
 
 const hasData = computed(() =>
   Object.values(measured.value).some((v) => v !== null && v !== undefined)
@@ -187,7 +195,7 @@ const packagingRows = computed(() => {
           : null,
       },
       { label: 'Priming sugar amount', value: fmtNum(b.priming_sugar_g, ' g') },
-      { label: 'Beer temperature when primed', value: fmtNum(b.priming_temp_c, ' C') }
+      { label: `${Noun.value} temperature when primed`, value: fmtNum(b.priming_temp_c, ' C') }
     )
   }
 
@@ -248,7 +256,7 @@ const achievedCo2 = computed(() => {
 
     <!-- Where the wort went (#457). Folded when nothing was recorded: on a
          finished beer a column of "not recorded" is not a result. -->
-    <BatchBrewVolumes :batch="batch" :collapsible="!anyVolume" />
+    <BatchBrewVolumes v-if="wortBased" :batch="batch" :collapsible="!anyVolume" />
   </template>
 
   <!-- The packaging record. -->
@@ -260,7 +268,7 @@ const achievedCo2 = computed(() => {
       </CardTitle>
       <CardDescription>
         <template v-if="hasPackagingRecord">
-          What was recorded when this beer was packaged.
+          What was recorded when this {{ noun }} was packaged.
         </template>
         <template v-else>
           Nothing has been recorded for this batch's packaging yet.
@@ -274,7 +282,7 @@ const achievedCo2 = computed(() => {
         class="rounded-lg border border-border bg-muted/30 p-4"
         data-testid="packaging-achieved-co2"
       >
-        <p class="text-xs text-muted-foreground">Carbonation in the beer</p>
+        <p class="text-xs text-muted-foreground">Carbonation in the {{ noun }}</p>
         <p class="text-3xl font-bold">
           {{ achievedCo2 }}
           <span class="text-base font-normal">volumes of CO2</span>

@@ -16,21 +16,46 @@
  * cannot exist on one side only. `Record<BeverageType, ...>` below does the
  * same job inside this file: a type without a definition does not compile.
  *
- * What reads this today: the type badge, the list filter, the batch page's
- * phase labels, and the recipe pages (which type can be created and brewed,
- * the figures shown, the ingredient options). The step list and the planning
- * cards are each type's answers for the batch screens that become type-aware
- * next; for beer they are what those screens show now.
+ * What reads this: the type badge, the list filter, the recipe pages (which
+ * type can be created and brewed, the figures shown, the ingredient options)
+ * and the batch page -- its phase labels, which planning cards show, the
+ * steps of the brewing phase, the cleaning checklist, the first schedule and
+ * the word for the drink in a sentence.
+ *
+ * The option lists of the ingredient selects live here too, so there is one
+ * copy of each: the recipe editor's (`composables/recipeIngredientEditor.ts`
+ * re-exports them) and the batch planning card's add-a-misc form
+ * (`components/batch/planning/MiscCard.vue`).
  *
  * Nothing here touches Vue or the network.
  */
-import { BREW_DAY_PHASES } from '@/composables/brewDay'
-import {
-  FERMENTABLE_TYPES,
-  MISC_TYPES,
-  MISC_USES,
-  YEAST_TYPES,
-} from '@/composables/recipeIngredientEditor'
+import { BREW_DAY_CLEANING_TASKS, BREW_DAY_PHASES } from '@/composables/brewDay'
+
+/**
+ * The choices the recipe editor's selects offer for a beer: the BeerXML
+ * words, which are what the importers store. A stored value outside a list is
+ * offered too (`withCurrent` in the editor), so opening an imported row never
+ * changes it behind the brewer's back.
+ */
+export const FERMENTABLE_TYPES = ['Grain', 'Sugar', 'Extract', 'Dry Extract', 'Adjunct']
+export const YEAST_TYPES = ['Ale', 'Lager', 'Wheat', 'Wine', 'Champagne']
+export const MISC_TYPES = ['Spice', 'Fining', 'Water Agent', 'Herb', 'Flavor', 'Other']
+export const MISC_USES = ['Boil', 'Mash', 'Primary', 'Secondary', 'Bottling']
+
+/**
+ * What a beer batch's planning card offers when a forgotten misc is added to
+ * the batch (#66). Not the recipe editor's lists: a "Water Agent" lives in
+ * the water section of the planning page, so this form calls it "Water
+ * Treatment", which keeps the addition on the Miscellaneous card.
+ */
+export const BATCH_MISC_TYPES = ['Water Treatment', 'Fining', 'Nutrient', 'Herb', 'Spice', 'Flavor', 'Other']
+export const BATCH_MISC_USES = ['Mash', 'Boil', 'Primary', 'Secondary', 'Bottling']
+
+/** What a cider's additives are, and when they go in. */
+export const CIDER_MISC_TYPES = [
+  'Nutrient', 'Enzyme', 'Stabiliser', 'Acid', 'Tannin', 'Fining', 'Spice', 'Herb', 'Flavor', 'Other',
+]
+export const CIDER_MISC_USES = ['Must', 'Primary', 'Secondary', 'Stabilise', 'Bottling']
 
 /** The allowed values, in the order lists and filters show them. */
 export const BEVERAGE_TYPES = ['beer', 'cider'] as const
@@ -99,6 +124,20 @@ export interface LibraryTypeFilter {
   except?: readonly string[]
 }
 
+/** The add-a-misc form of the batch planning page (`planning/MiscCard.vue`). */
+export interface BatchMiscOptions {
+  /** The card's title and what it says when it is empty. */
+  title: string
+  emptyText: string
+  types: readonly string[]
+  uses: readonly string[]
+  /** What the form starts on, and what an unknown library word becomes. */
+  defaultType: string
+  defaultUse: string
+  /** Library words (lower case) that mean one of `types` under another name. */
+  typeAliases: Readonly<Record<string, string>>
+}
+
 export interface BeverageIngredientOptions {
   /** Whether the recipe has a hop list at all. */
   hops: boolean
@@ -119,6 +158,28 @@ export interface BeverageIngredientOptions {
   /** What the fermentable and the misc lists are called on the recipe page. */
   fermentablesLabel: string
   miscsLabel: string
+  /** The batch planning card's own add-a-misc form. */
+  batchMisc: BatchMiscOptions
+}
+
+/** The words of the brewing phase that differ by drink. */
+export interface BrewDayText {
+  /** The day itself: "Brew Day - 06/12/2026", "Back to Brew Day". */
+  name: string
+  /** The planning page's button that starts it. */
+  startLabel: string
+  /** What the planning page says there is to finalise first. */
+  planningHint: string
+  /** The card under the steps: who the session is for. */
+  sessionText: string
+  /** The quick-note box of the phase's log. */
+  notePlaceholder: string
+}
+
+/** One line of the light cleaning checklist that ends the brewing phase. */
+export interface CleaningTask {
+  key: string
+  label: string
 }
 
 export interface BeverageTypeDefinition {
@@ -141,8 +202,25 @@ export interface BeverageTypeDefinition {
   brewHint: string
   /** The recipe's brewing-method `type` (All Grain, Extract, ...) applies. */
   hasMethod: boolean
+  /**
+   * The drink starts as wort: mashed (or dissolved) and boiled. Such a batch
+   * has a mash and a brewhouse efficiency, kettle volumes, a bitterness and a
+   * colour. Juice has none of them. The backend's definition says the same
+   * (`wort` in `modules/beverage_types.py`), and the contract holds both.
+   */
+  wort: boolean
+  /** The drink inside a sentence: "this beer", "the cider". */
+  noun: string
   phases: Record<BeveragePhase, BeveragePhaseText>
+  brewDay: BrewDayText
   steps: readonly BeverageStep[]
+  cleaningTasks: readonly CleaningTask[]
+  /**
+   * What this drink changes in the first schedule (`BATCH_SEED_TASKS` in
+   * `composables/batchSchedule.ts`), by task title: the tasks it has no use
+   * for, and the ones it calls something else.
+   */
+  schedule: { skip: readonly string[]; rename: Readonly<Record<string, string>> }
   planningCards: readonly PlanningCard[]
   figures: readonly BeverageFigure[]
   ingredients: BeverageIngredientOptions
@@ -174,6 +252,8 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     brewable: true,
     brewHint: '',
     hasMethod: true,
+    wort: true,
+    noun: 'beer',
     phases: {
       planning: {
         label: 'Planning',
@@ -198,8 +278,18 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
         description: 'Brewing process completed. Ready for consumption.',
       },
     },
+    brewDay: {
+      name: 'Brew Day',
+      startLabel: 'Start Brew Day',
+      planningHint:
+        'Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.',
+      sessionText: 'Active brewing session for',
+      notePlaceholder: 'Add brew day notes...',
+    },
     // The guided brew day's own cards, so there is one list of them.
     steps: BREW_DAY_PHASES.map((phase) => step(phase.key, phase.label, phase.icon, 'brewing')),
+    cleaningTasks: BREW_DAY_CLEANING_TASKS,
+    schedule: { skip: [], rename: {} },
     planningCards: [
       'style',
       'equipment',
@@ -227,6 +317,15 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
       library: { fermentable: { except: ['Juice'] } },
       fermentablesLabel: 'Fermentables',
       miscsLabel: 'Miscellaneous',
+      batchMisc: {
+        title: 'Miscellaneous',
+        emptyText: 'No miscellaneous additions',
+        types: BATCH_MISC_TYPES,
+        uses: BATCH_MISC_USES,
+        defaultType: 'Other',
+        defaultUse: 'Boil',
+        typeAliases: { 'water agent': 'Water Treatment' },
+      },
     },
   },
   cider: {
@@ -236,10 +335,11 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     badgeClass:
       'border-lime-300 bg-lime-50 text-lime-800 dark:border-lime-700 dark:bg-lime-950/40 dark:text-lime-300',
     creatable: true,
-    // Until the cider batch screens exist (the Must workflow).
-    brewable: false,
-    brewHint: 'Brewing a cider recipe is coming in the next release.',
+    brewable: true,
+    brewHint: '',
     hasMethod: false,
+    wort: false,
+    noun: 'cider',
     phases: {
       planning: {
         label: 'Planning',
@@ -264,6 +364,14 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
         description: 'The cider is finished. Ready for consumption.',
       },
     },
+    brewDay: {
+      name: 'Must day',
+      startLabel: 'Start must day',
+      planningHint:
+        'Finalise the juice, additives, yeast and schedule — then start must day to advance the batch.',
+      sessionText: 'Preparing the must for',
+      notePlaceholder: 'Add must day notes...',
+    },
     steps: [
       step('prepare_must', 'Prepare must', 'mdi:cup-water', 'brewing'),
       step('treat_must', 'Treat must', 'mdi:pill', 'brewing', { optional: true, waitHours: 24 }),
@@ -275,7 +383,17 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
       }),
       step('back_sweeten', 'Back-sweeten', 'mdi:spoon-sugar', 'fermenting', { optional: true }),
     ],
-    planningCards: ['style', 'equipment', 'fermentables', 'miscs', 'yeast', 'fermentationProfile'],
+    cleaningTasks: [
+      { key: 'press', label: 'Rinse the press, juicer or buckets before the juice dries on' },
+      { key: 'tools', label: 'Rinse the funnel, spoon, jug and hydrometer' },
+      { key: 'spills', label: 'Wipe up spilled juice (it turns sticky, and it draws fruit flies)' },
+      { key: 'tomorrow', label: 'Leave the deep clean for tomorrow' },
+    ],
+    // No water to collect, and the brew day is this drink's must day.
+    schedule: { skip: ['Water Collection'], rename: { 'Brew Day': 'Must Day' } },
+    // No equipment card: what it shows is the brewhouse (efficiency, boil-off,
+    // trub loss), and a cider has none of them.
+    planningCards: ['style', 'fermentables', 'miscs', 'yeast', 'fermentationProfile'],
     figures: ['og', 'fg', 'abv', 'fermentedAbv', 'finalAbv'],
     ingredients: {
       hops: false,
@@ -283,21 +401,26 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
       // Juice in litres with its gravity; honey, concentrate and sweeteners
       // are weighed like sugar (a sweetener is one the yeast leaves alone).
       fermentableTypes: ['Juice', 'Sugar'],
-      miscTypes: [
-        'Nutrient', 'Enzyme', 'Stabiliser', 'Acid', 'Tannin', 'Fining', 'Spice', 'Herb', 'Flavor', 'Other',
-      ],
-      miscUses: ['Must', 'Primary', 'Secondary', 'Stabilise', 'Bottling'],
+      miscTypes: CIDER_MISC_TYPES,
+      miscUses: CIDER_MISC_USES,
       yeastTypes: ['Wine', 'Champagne', 'Ale'],
       library: {
         fermentable: { only: ['Juice', 'Sugar'] },
-        misc: {
-          only: [
-            'Nutrient', 'Enzyme', 'Stabiliser', 'Acid', 'Tannin', 'Fining', 'Spice', 'Herb', 'Flavor', 'Other',
-          ],
-        },
+        misc: { only: CIDER_MISC_TYPES },
       },
       fermentablesLabel: 'Juice and sugars',
       miscsLabel: 'Additives',
+      // The same words as the recipe: an additive added on the batch reads
+      // like one that came with the recipe.
+      batchMisc: {
+        title: 'Additives',
+        emptyText: 'No additives',
+        types: CIDER_MISC_TYPES,
+        uses: CIDER_MISC_USES,
+        defaultType: 'Other',
+        defaultUse: 'Must',
+        typeAliases: {},
+      },
     },
   },
 }
@@ -347,6 +470,40 @@ export function suggestedLibraryEntries<T extends { type?: string | null }>(
     if (filter.only) return has(filter.only, type)
     return !has(filter.except, type)
   })
+}
+
+/** Whether the batch planning page shows this card for a batch of this type. */
+export function beverageHasPlanningCard(value: unknown, card: PlanningCard): boolean {
+  return beverageTypeDefinition(value).planningCards.includes(card)
+}
+
+/** Whether a batch of this type starts as wort (`wort` above). */
+export function isWortBased(value: unknown): boolean {
+  return beverageTypeDefinition(value).wort
+}
+
+/** The drink inside a sentence: "beer", "cider". */
+export function beverageNoun(value: unknown): string {
+  return beverageTypeDefinition(value).noun
+}
+
+/**
+ * A library misc's `type` as one of the batch form's options: the option of
+ * that name, an alias of it, or the form's default.
+ */
+export function batchMiscTypeFor(value: unknown, libraryType?: string | null): string {
+  const options = beverageTypeDefinition(value).ingredients.batchMisc
+  const word = String(libraryType || '').toLowerCase().trim()
+  const aliased = options.typeAliases[word]
+  if (aliased) return aliased
+  return options.types.find((option) => option.toLowerCase() === word) || options.defaultType
+}
+
+/** A library misc's `use` as one of the batch form's options, or its default. */
+export function batchMiscUseFor(value: unknown, libraryUse?: string | null): string {
+  const options = beverageTypeDefinition(value).ingredients.batchMisc
+  const word = String(libraryUse || '').toLowerCase().trim()
+  return options.uses.find((option) => option.toLowerCase() === word) || options.defaultUse
 }
 
 /** The types the app offers when creating a recipe, in order. */

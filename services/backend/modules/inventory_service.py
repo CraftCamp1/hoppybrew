@@ -1149,6 +1149,11 @@ def recipe_availability(
         ("misc", recipe.miscs),
     ):
         for row in rows:
+            # A cider's juice is measured in litres and is not kept in stock
+            # (docs/beverage-types.md): it has no stock to be short of, and
+            # its litres are not the kilograms this answers in.
+            if item_type == "fermentable" and row.amount_is_weight is False:
+                continue
             availability.append(
                 availability_entry(
                     row.id,

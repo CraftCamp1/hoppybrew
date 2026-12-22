@@ -298,10 +298,10 @@ describe('a cider recipe', () => {
     expect(match.dataset.ebc).toBe('undefined')
   })
 
-  it('cannot be brewed from the app yet, and says when', async () => {
+  it('can be brewed: Start Batch is not blocked', async () => {
     const page = await mountPage()
     const hint = page.findComponent(RecipeDetailActionBar).props('brewBlockedHint')
-    expect(hint).toBe('Brewing a cider recipe is coming in the next release.')
+    expect(hint).toBe('')
   })
 })
 

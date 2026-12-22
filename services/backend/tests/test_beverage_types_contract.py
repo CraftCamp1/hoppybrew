@@ -48,9 +48,14 @@ def test_labels_and_steps_are_the_contract_s():
     for entry in CONTRACT["types"]:
         definition = beverage_types.definition(entry["key"])
         assert definition.label == entry["label"]
+        # Whether a batch of it has an efficiency, a bitterness and a colour:
+        # the pages hide what the server does not work out.
+        assert definition.wort is entry["wort"]
+        assert beverage_types.is_wort_based(entry["key"]) is entry["wort"]
         assert [
             {
                 "key": step.key,
+                "label": step.label,
                 "phase": step.phase,
                 "optional": step.optional,
                 "wait_hours": step.wait_hours,

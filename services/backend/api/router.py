@@ -31,6 +31,7 @@ from .endpoints import (
     fermentation_plan,
     carbonation_estimate,
     batch_annotations,
+    batch_steps,
     users,
     trigger_beer_styles_processing,
     homeassistant,
@@ -153,6 +154,9 @@ router.include_router(
 router.include_router(
     batch_annotations.router, tags=["fermentation"], dependencies=_READ_WRITE
 )
+# The process steps a batch records as done (0100): read by anyone who reads
+# the batch, written by a writer. Its GET writes nothing.
+router.include_router(batch_steps.router, tags=["batches"], dependencies=_READ_WRITE)
 # The control-room dashboard reads batches, tasks, readings and stock, which a
 # viewer may read (#309), so it takes the same guard. Of the routers that stay
 # writer-only it shows only this much: the name, type and last-seen time of a

@@ -16,8 +16,11 @@ the one list both sides' tests are held to, so the two cannot disagree about
 which types and steps exist.
 
 The frontend's definition holds what only a screen needs (icons, which cards
-and figures show). This one holds what the server needs: the labels, and the
-step keys a batch of each type may record.
+and figures show). This one holds what the server needs: the labels, the
+step keys a batch of each type may record (``modules/batch_steps.py``), what
+the task for a step's wait is called, and whether the drink starts as wort --
+which decides whether a batch has an efficiency, a bitterness and a colour to
+work out (``modules/brew_losses.py``, ``modules/as_brewed.py``).
 
 Pure data: nothing here reads the database.
 """
@@ -44,6 +47,10 @@ class ProcessStep:
     optional: bool = False
     #: How long to wait after the step before going on, when it has a wait.
     wait_hours: Optional[float] = None
+    #: What the step is called, on the timeline note recording it.
+    label: str = ""
+    #: The title of the Brew Schedule task that says the wait is over.
+    wait_task_title: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -51,10 +58,21 @@ class BeverageTypeDefinition:
     key: str
     label: str
     steps: Tuple[ProcessStep, ...]
+    #: The drink starts as wort, mashed (or dissolved) and boiled, so a batch
+    #: of it has a mash and a brewhouse efficiency, a bitterness and a colour.
+    #: Juice has none of them.
+    wort: bool = True
 
     @property
     def step_keys(self) -> Tuple[str, ...]:
         return tuple(step.key for step in self.steps)
+
+    def step(self, key: str) -> Optional[ProcessStep]:
+        """The step called ``key``, or None when this type has none."""
+        for step in self.steps:
+            if step.key == key:
+                return step
+        return None
 
 
 _BREWING = BatchStatus.BREWING.value
@@ -68,26 +86,35 @@ BEVERAGE_TYPE_DEFINITIONS: Dict[str, BeverageTypeDefinition] = {
         # The guided brew day's cards (``BREW_DAY_PHASES`` in the frontend's
         # ``composables/brewDay.ts``).
         steps=(
-            ProcessStep("init", _BREWING),
-            ProcessStep("mashing", _BREWING),
-            ProcessStep("boil", _BREWING),
-            ProcessStep("chilling", _BREWING),
-            ProcessStep("cleaning", _BREWING),
+            ProcessStep("init", _BREWING, label="Initialization"),
+            ProcessStep("mashing", _BREWING, label="Mashing"),
+            ProcessStep("boil", _BREWING, label="Boil"),
+            ProcessStep("chilling", _BREWING, label="Chilling"),
+            ProcessStep("cleaning", _BREWING, label="Cleaning"),
         ),
     ),
     "cider": BeverageTypeDefinition(
         key="cider",
         label="Cider",
+        wort=False,
         steps=(
-            ProcessStep("prepare_must", _BREWING),
+            ProcessStep("prepare_must", _BREWING, label="Prepare must"),
             # Campden on unpasteurised juice, then about a day before the
             # yeast goes in.
-            ProcessStep("treat_must", _BREWING, optional=True, wait_hours=24),
-            ProcessStep("pitch", _BREWING),
-            ProcessStep("cleaning", _BREWING),
+            ProcessStep(
+                "treat_must", _BREWING, optional=True, wait_hours=24,
+                label="Treat must",
+                wait_task_title="Campden wait over: pitch the yeast",
+            ),
+            ProcessStep("pitch", _BREWING, label="Pitch yeast"),
+            ProcessStep("cleaning", _BREWING, label="Cleaning"),
             # After fermentation, before or after the cider is kegged.
-            ProcessStep("stabilise", _FERMENTING, optional=True, wait_hours=24),
-            ProcessStep("back_sweeten", _FERMENTING, optional=True),
+            ProcessStep(
+                "stabilise", _FERMENTING, optional=True, wait_hours=24,
+                label="Stabilise",
+                wait_task_title="Stabiliser wait over: back-sweeten or package",
+            ),
+            ProcessStep("back_sweeten", _FERMENTING, optional=True, label="Back-sweeten"),
         ),
     ),
 }
@@ -131,6 +158,17 @@ def step_keys(beverage_type: Optional[str]) -> Tuple[str, ...]:
     return definition(beverage_type).step_keys
 
 
+def is_wort_based(beverage_type: Optional[str]) -> bool:
+    """Whether a drink of this type starts as wort; see ``BeverageTypeDefinition.wort``.
+
+    No type, or one this server does not know (a row from a newer release),
+    is read as the default type: a figure is never dropped on a guess.
+    """
+    if not is_beverage_type(beverage_type):
+        beverage_type = DEFAULT_BEVERAGE_TYPE
+    return definition(beverage_type).wort
+
+
 __all__ = [
     "BEVERAGE_TYPE_DEFINITIONS",
     "BeverageTypeDefinition",
@@ -138,5 +176,6 @@ __all__ = [
     "STEP_PHASES",
     "definition",
     "is_beverage_type",
+    "is_wort_based",
     "step_keys",
 ]

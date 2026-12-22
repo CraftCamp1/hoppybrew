@@ -30,6 +30,25 @@ export interface MustRowLike {
   has_preservatives?: boolean | null
 }
 
+/**
+ * One of a batch's own fermentable rows (`inventory_fermentables`), as a must
+ * reads it. `stage` says at which step of the batch a row was added, for one
+ * added after the recipe was copied.
+ */
+export interface BatchMustRow extends MustRowLike {
+  id?: number | string | null
+  yield_?: number | null
+  stage?: string | null
+}
+
+/** The batch's own fermentable rows, or none. */
+export function batchMustRows(
+  batch: { inventory_fermentables?: unknown } | null | undefined
+): BatchMustRow[] {
+  const rows = batch?.inventory_fermentables
+  return Array.isArray(rows) ? (rows as BatchMustRow[]) : []
+}
+
 /** Whether the row's amount is litres. */
 export function isLitres(row: MustRowLike): boolean {
   return row.amount_is_weight === false
@@ -95,4 +114,75 @@ export function mustTotals(rows: readonly MustRowLike[] | null | undefined): { l
     else kg += amount
   }
   return { litres, kg }
+}
+
+/**
+ * What a must is treated with before the yeast goes in, as the Treat must
+ * step offers it. The names, types and doses are the starter library's
+ * (`seeds/starter_library_data.py`), so an addition made here is the same
+ * ingredient as one picked from the library, and stock finds it by name.
+ */
+export interface MustTreatment {
+  key: string
+  name: string
+  type: string
+  /** Grams per litre of must, for the suggested amount. */
+  gramsPerLitre: number
+  /** Names that mean this treatment is already on the batch. */
+  match: RegExp
+  hint: string
+}
+
+export const MUST_TREATMENTS: readonly MustTreatment[] = [
+  {
+    key: 'campden',
+    name: 'Campden (potassium metabisulphite, E224)',
+    type: 'Stabiliser',
+    gramsPerLitre: 0.1,
+    match: /campden|metabisul/i,
+    hint:
+      'Sulphite holds wild yeast and bacteria back. About 1 g of powder per 10 L, ' +
+      'or 1 tablet (0.44 g) per 4.5 L.',
+  },
+  {
+    key: 'pectic',
+    name: 'Pectic enzyme',
+    type: 'Enzyme',
+    gramsPerLitre: 0.1,
+    match: /pecti/i,
+    hint:
+      'Breaks down pectin, for a clearer cider. Follow the dose on the packet; sulphite slows ' +
+      'it, so add it about 12 hours after the Campden.',
+  },
+]
+
+/** The `use` of an additive that goes into the must, as the recipe editor names it. */
+export const MUST_USE = 'Must'
+
+/** Whether an additive's `use` says it goes into the must. */
+export function isMustUse(use: string | null | undefined): boolean {
+  return (use ?? '').trim().toLowerCase() === MUST_USE.toLowerCase()
+}
+
+/** A treatment's suggested amount for `litres` of must, in grams to one decimal; null without a volume. */
+export function suggestedTreatmentGrams(treatment: MustTreatment, litres: number | null | undefined): number | null {
+  if (litres == null || !Number.isFinite(litres) || litres <= 0) return null
+  return Math.round(litres * treatment.gramsPerLitre * 10) / 10
+}
+
+/**
+ * The litres of must a batch holds, for a dose: what was measured into the
+ * fermenter, else the juice rows' litres, else the batch size.
+ */
+export function mustLitres(batch: {
+  fermenter_volume_l?: number | null
+  batch_size?: number | null
+  inventory_fermentables?: unknown
+} | null | undefined): number | null {
+  const measured = Number(batch?.fermenter_volume_l)
+  if (Number.isFinite(measured) && measured > 0) return measured
+  const { litres } = mustTotals(batchMustRows(batch))
+  if (litres > 0) return litres
+  const size = Number(batch?.batch_size)
+  return Number.isFinite(size) && size > 0 ? size : null
 }

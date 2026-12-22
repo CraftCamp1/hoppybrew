@@ -26,6 +26,7 @@
  *    long over-carbonates.
  */
 import type { Batch } from '@/composables/useBatches'
+import { isWortBased } from '@/lib/beverageTypes'
 
 /** A family of beer styles with the carbonation range brewers usually use. */
 export interface StyleCo2Family {
@@ -201,11 +202,18 @@ const finite = (value: unknown): number | null => {
   return Number.isFinite(n) ? n : null
 }
 
-/** What to aim for: the batch's own target, the style's usual level, or 2.4. */
+/**
+ * What to aim for: the batch's own target, the style's usual level, or 2.4.
+ *
+ * The style families are beer's. A drink not made from wort (a cider) has
+ * none, whatever its style is called: "English Cider" is not an English ale.
+ */
 export function suggestedTarget(
-  batch: Pick<Batch, 'target_co2_volumes' | 'recipe'> | null | undefined
+  batch: Pick<Batch, 'target_co2_volumes' | 'recipe' | 'beverage_type'> | null | undefined
 ): TargetSuggestion {
-  const family = styleCo2Family(batch?.recipe?.style_name)
+  const family = isWortBased(batch?.beverage_type)
+    ? styleCo2Family(batch?.recipe?.style_name)
+    : null
   const range = family ? { min: family.min, max: family.max } : { ...FALLBACK_CO2_RANGE }
   const recorded = finite(batch?.target_co2_volumes)
   if (recorded !== null && recorded > 0) {
@@ -254,12 +262,14 @@ export function formatKegTemp(celsius: number, unit: 'celsius' | 'fahrenheit' = 
 export function guideSentence(
   pressureText: string | null,
   psi: number | null,
-  tempText: string
+  tempText: string,
+  /** What is in the keg, inside the sentence: "beer", "cider". */
+  noun = 'beer'
 ): string | null {
   if (psi === null || pressureText === null) return null
   if (psi <= 0) {
     return (
-      `At ${tempText} the beer already holds that much CO2 without any ` +
+      `At ${tempText} the ${noun} already holds that much CO2 without any ` +
       'pressure. Pick a colder temperature or a higher target.'
     )
   }

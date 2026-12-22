@@ -118,6 +118,10 @@ class InventoryFermentable(Base):
     # one added on the planning card -- and ``brew_losses.batch_grain_bill``
     # then asks the batch's snapshot by name.
     add_after_boil = Column(Boolean, nullable=True)
+    # When the row goes in (mash/boil/fermentation), as on RecipeFermentable.
+    # The batch's own (``0100``): nothing copies the recipe row's into it, so
+    # it is NULL until somebody says.
+    stage = Column(String, nullable=True)
     alpha = Column(Float, nullable=True)
     beta = Column(Float, nullable=True)
     form = Column(String, nullable=True)

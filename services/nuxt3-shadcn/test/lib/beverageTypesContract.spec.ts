@@ -12,17 +12,16 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { BREW_DAY_PHASES } from '@/composables/brewDay'
-import {
-  FERMENTABLE_TYPES,
-  MISC_TYPES,
-  MISC_USES,
-  YEAST_TYPES,
-} from '@/composables/recipeIngredientEditor'
+import { BREW_DAY_CLEANING_TASKS, BREW_DAY_PHASES } from '@/composables/brewDay'
+import * as recipeEditor from '@/composables/recipeIngredientEditor'
 import {
   BEVERAGE_TYPE_DEFINITIONS,
   BEVERAGE_TYPES,
   DEFAULT_BEVERAGE_TYPE,
+  FERMENTABLE_TYPES,
+  MISC_TYPES,
+  MISC_USES,
+  YEAST_TYPES,
   beveragePhaseText,
   beverageSteps,
   beverageTypeDefinition,
@@ -30,11 +29,13 @@ import {
   beverageTypesInUse,
   creatableBeverageTypes,
   isBeverageType,
+  isWortBased,
   type BeveragePhase,
 } from '@/lib/beverageTypes'
 
 interface ContractStep {
   key: string
+  label: string
   phase: string
   optional: boolean
   wait_hours: number | null
@@ -42,6 +43,7 @@ interface ContractStep {
 interface ContractType {
   key: string
   label: string
+  wort: boolean
   steps: ContractStep[]
 }
 interface Contract {
@@ -72,9 +74,13 @@ describe('the contract with the backend', () => {
 
     expect(definition.key).toBe(type.key)
     expect(definition.label).toBe(type.label)
+    // Whether a batch of it has an efficiency, a bitterness and a colour.
+    expect(definition.wort).toBe(type.wort)
+    expect(isWortBased(type.key)).toBe(type.wort)
     expect(
       definition.steps.map((step) => ({
         key: step.key,
+        label: step.label,
         phase: step.phase,
         optional: step.optional,
         wait_hours: step.waitHours,
@@ -135,6 +141,35 @@ describe('beer is what the app already was', () => {
     expect(ingredients.yeastTypes).toBe(YEAST_TYPES)
   })
 
+  it('holds the one copy of the option lists, which the recipe editor passes on', () => {
+    // The lists moved here from the editor; the editor still exports them
+    // under the same names, and they are the same arrays -- `optionFor` in
+    // the editor tells the misc types apart by identity.
+    expect(recipeEditor.FERMENTABLE_TYPES).toBe(FERMENTABLE_TYPES)
+    expect(recipeEditor.MISC_TYPES).toBe(MISC_TYPES)
+    expect(recipeEditor.MISC_USES).toBe(MISC_USES)
+    expect(recipeEditor.YEAST_TYPES).toBe(YEAST_TYPES)
+    // What a beer recipe's selects offered before the move, word for word.
+    expect(FERMENTABLE_TYPES).toEqual(['Grain', 'Sugar', 'Extract', 'Dry Extract', 'Adjunct'])
+    expect(YEAST_TYPES).toEqual(['Ale', 'Lager', 'Wheat', 'Wine', 'Champagne'])
+    expect(MISC_TYPES).toEqual(['Spice', 'Fining', 'Water Agent', 'Herb', 'Flavor', 'Other'])
+    expect(MISC_USES).toEqual(['Boil', 'Mash', 'Primary', 'Secondary', 'Bottling'])
+  })
+
+  it('has every planning card, a brew day and the brew day\'s own cleaning list', () => {
+    const beer = BEVERAGE_TYPE_DEFINITIONS.beer
+    expect(beer.planningCards).toEqual([
+      'style', 'equipment', 'waterVolumes', 'fermentables', 'hops', 'miscs',
+      'waterProfile', 'waterAdditions', 'mashProfile', 'boilSchedule', 'yeast', 'fermentationProfile',
+    ])
+    expect(beer.wort).toBe(true)
+    expect(beer.noun).toBe('beer')
+    expect(beer.brewDay.name).toBe('Brew Day')
+    expect(beer.brewDay.startLabel).toBe('Start Brew Day')
+    expect(beer.cleaningTasks).toBe(BREW_DAY_CLEANING_TASKS)
+    expect(beer.schedule).toEqual({ skip: [], rename: {} })
+  })
+
   it('can be created', () => {
     expect(BEVERAGE_TYPE_DEFINITIONS.beer.creatable).toBe(true)
   })
@@ -183,15 +218,14 @@ describe('cider', () => {
     ])
   })
 
-  it('can be created as a recipe, and not brewed yet', () => {
+  it('can be created as a recipe, and brewed', () => {
     expect(cider.creatable).toBe(true)
     expect(creatableBeverageTypes().map((type) => type.key)).toEqual(['beer', 'cider'])
-    // Until the cider batch screens exist, the app says so and offers no
-    // "Start Batch"; beer has no such hint.
-    expect(cider.brewable).toBe(false)
-    expect(cider.brewHint).toMatch(/next release/)
-    expect(beverageTypeDefinition('beer').brewable).toBe(true)
-    expect(beverageTypeDefinition('beer').brewHint).toBe('')
+    // Every type's batch screens exist, so nothing is held back with a hint.
+    for (const key of BEVERAGE_TYPES) {
+      expect(beverageTypeDefinition(key).brewable, key).toBe(true)
+      expect(beverageTypeDefinition(key).brewHint, key).toBe('')
+    }
   })
 })
 

@@ -6,6 +6,7 @@
     <PlanningPhaseHeader
       :status="props.batch?.status"
       :read-only="readOnly"
+      :beverage-type="batch.beverage_type"
       @start-brew="$emit('start-brew')"
       @view-phase="(phase) => $emit('view-phase', phase)"
     />
@@ -34,18 +35,22 @@
          `grid-cols-1` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 gap-6" :class="topRowColumns">
       <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
       <BatchStyleComparisonCard
+        v-if="hasCard('style')"
         :recipe-stats="recipeStats"
         :style-guide="styleGuide"
         :style-name="selectedStyle?.name || batch.recipe?.style || (readOnly ? 'No style' : 'Select Style')"
         :read-only="readOnly"
+        :icon="beverage.icon"
+        :figures="styleFigures"
         @open-selector="openStyleSelector"
       />
 
       <!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
       <BatchEquipmentProfileCard
+        v-if="hasCard('equipment')"
         :equipment="selectedEquipment"
         :planned-og="batch.planned_og_basis"
         :read-only="readOnly"
@@ -64,6 +69,7 @@
 
       <!-- Water Card (#22) — extracted to planning/WaterVolumesCard.vue (#66) -->
       <WaterVolumesCard
+        v-if="hasCard('waterVolumes')"
         v-model:mash-water="waterValues.mashWater"
         v-model:sparge-water="waterValues.spargeWater"
         v-model:total-water="waterValues.totalWater"
@@ -84,9 +90,13 @@
 
     <!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
     <FermentablesCard
+      v-if="hasCard('fermentables')"
       v-model:rows="fermentablesData"
+      :must="beverage.ingredients.must"
+      :title="beverage.ingredients.fermentablesLabel"
+      :sources="beverage.ingredients.must ? mustRows : undefined"
       :weight="fermentablesWeight"
-      :need-shopping-count="fermentablesNeedShopping.length"
+      :need-shopping-count="fermentablesMissingCount"
       :on-order-count="fermentablesOnOrder.length"
       :read-only="readOnly"
       @amount-input="onFermentableAmountChange"
@@ -100,9 +110,10 @@
     />
 
     <!-- Hops + Misc -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 gap-6" :class="hopsMiscColumns">
       <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
       <HopsCard
+        v-if="hasCard('hops')"
         v-model:rows="hopsData"
         :weight="hopsWeight"
         :ibu="recipeStats.ibu"
@@ -117,9 +128,11 @@
 
       <!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
       <MiscCard
+        v-if="hasCard('miscs')"
         :batch-id="batch?.id"
-        :miscs="regularMiscs"
+        :miscs="shownMiscs"
         :read-only="readOnly"
+        :beverage-type="batch.beverage_type"
         @pair="openPairing"
         @order="openMiscOrderDialog"
         @remove-order="removeMiscFromShoppingList"
@@ -129,10 +142,11 @@
 
     <!-- Water Profile Card — extracted, with its fetches and selection, to
          planning/WaterProfileCard.vue (#66) -->
-    <WaterProfileCard :batch="batch" :read-only="readOnly" @update-batch="(data) => emit('update-batch', data)" />
+    <WaterProfileCard v-if="hasCard('waterProfile')" :batch="batch" :read-only="readOnly" @update-batch="(data) => emit('update-batch', data)" />
 
     <!-- Water Additions Card — extracted to WaterAdditionsCard.vue (#66) -->
     <BatchWaterAdditionsCard
+      v-if="hasCard('waterAdditions')"
       :water-miscs="waterMiscs"
       :read-only="readOnly"
       @order="openMiscOrderDialog"
@@ -141,6 +155,7 @@
 
     <!-- Mash Profile Card (#25) — extracted to MashProfileCard.vue (#66) -->
     <BatchMashProfileCard
+      v-if="hasCard('mashProfile')"
       :mash-profiles="mashProfiles"
       :mash-steps="mashSteps"
       :total-mash-time="totalMashTime"
@@ -153,11 +168,12 @@
     />
 
     <!-- Boil Schedule Card — extracted to BoilScheduleCard.vue (#66) -->
-    <BatchBoilScheduleCard :boil-time="equipmentBoilTime" :groups="boilScheduleGroups" />
+    <BatchBoilScheduleCard v-if="hasCard('boilSchedule')" :boil-time="equipmentBoilTime" :groups="boilScheduleGroups" />
 
     <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
     <YeastCard
+      v-if="hasCard('yeast')"
       :batch="batch"
       :batch-size="targetBatchSize"
       :og="recipeStats.og"
@@ -167,6 +183,7 @@
 
 		    <!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
 		    <BatchFermentationProfileCard
+		      v-if="hasCard('fermentationProfile')"
 		      :fermentation-profiles="fermentationProfiles"
 		      :fermentation-steps="fermentationStepsView"
 		      :fermentation-chart-steps="fermentationChartSteps"
@@ -218,7 +235,7 @@
 	</template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import IngredientPairingDialog from '~/components/batch/IngredientPairingDialog.vue'
 import BatchInfoCard from '~/components/batch/planning/BatchInfoCard.vue'
 import EquipmentSelectDialog from '~/components/batch/planning/EquipmentSelectDialog.vue'
@@ -236,6 +253,8 @@ import { usePlanningPhaseBasics } from '@/composables/batchPlanningPhase/basics'
 import { usePlanningPhaseIngredients } from '@/composables/batchPlanningPhase/ingredients'
 import type { PlanningBatch } from '@/composables/batchPlanningPhase/basics'
 import type { BatchStatus, BatchUpdate } from '@/composables/useBatches'
+import { beverageHasFigure, beverageTypeDefinition, type PlanningCard } from '@/lib/beverageTypes'
+import { batchMustRows, isLitres } from '@/lib/must'
 
 const props = defineProps<{
   batch: PlanningBatch
@@ -280,6 +299,42 @@ const {
   supplierCatalog, orders,
   addSingleFermentableToShoppingList, openHopOrderDialog, openMiscOrderDialog,
 } = usePlanningPhaseIngredients(props, emit, basics)
+
+// Which cards this batch has, and what they are called, is its beverage
+// type's (lib/beverageTypes.ts). A beer has every card, as it always did; a
+// cider has no water, hops, mash or boil to plan.
+const beverage = computed(() => beverageTypeDefinition(props.batch?.beverage_type))
+const hasCard = (card: PlanningCard) => beverage.value.planningCards.includes(card)
+const TOP_ROW: PlanningCard[] = ['style', 'equipment', 'waterVolumes']
+// Columns from md up, by how many cards the row holds; one column below it
+// always (`grid-cols-1` on the element, #449). Whole class names, so
+// Tailwind finds them.
+const MD_COLUMNS = ['', '', 'md:grid-cols-2', 'md:grid-cols-3']
+const topRowColumns = computed(() => MD_COLUMNS[TOP_ROW.filter(hasCard).length])
+const hopsMiscColumns = computed(() => MD_COLUMNS[hasCard('hops') && hasCard('miscs') ? 2 : 1])
+// The style card's bars: a drink without a bitterness or a colour has no bar for it.
+const styleFigures = computed(() =>
+  (['abv', 'ibu', 'og', 'colour'] as const).filter((figure) =>
+    beverageHasFigure(props.batch?.beverage_type, figure)
+  )
+)
+// A drink with no water section shows a water agent with its other additions.
+const shownMiscs = computed(() =>
+  hasCard('waterAdditions')
+    ? regularMiscs.value
+    : [...regularMiscs.value, ...waterMiscs.value].sort((a, b) => a._idx - b._idx)
+)
+
+const mustRows = computed(() => batchMustRows(props.batch))
+// A juice is litres, which stock and the shopping list do not count, so it is
+// never "missing" (planning/FermentablesCard.vue).
+const fermentablesMissingCount = computed(() => {
+  if (!beverage.value.ingredients.must) return fermentablesNeedShopping.value.length
+  const litreIds = new Set(mustRows.value.filter(isLitres).map((row) => Number(row.id)))
+  return fermentablesNeedShopping.value.filter(
+    (row) => row.batch_item_id == null || !litreIds.has(row.batch_item_id)
+  ).length
+})
 
 // Ingredient pairing dialog — declared after all three ingredient refs to avoid TDZ
 const pairingDialogOpen = ref(false)

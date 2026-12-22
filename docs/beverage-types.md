@@ -18,8 +18,8 @@ definition:
 | Part | Where |
 |---|---|
 | The allowed values, the default | `BEVERAGE_TYPES` in `services/backend/Database/enums.py` (read by the CHECK constraints, the migration and the API schema) |
-| Label and process steps (key, phase, optional, wait) | `services/backend/modules/beverage_types.py` |
-| Label, icon, phase names, steps, which planning cards and figures show, ingredient options | `services/nuxt3-shadcn/lib/beverageTypes.ts` |
+| Label, whether it is made from wort, and process steps (key, label, phase, optional, wait) | `services/backend/modules/beverage_types.py` |
+| Label, icon, noun, phase names, steps, which planning cards and figures show, ingredient options, brew-day wording, cleaning list, schedule defaults | `services/nuxt3-shadcn/lib/beverageTypes.ts` |
 | The list both sides are tested against | `services/backend/tests/fixtures/beverage_types_contract.json` |
 
 The frontend holds what only a screen needs; the backend holds the values and
@@ -57,8 +57,63 @@ Statuses are the same for every type; only names and cards differ.
 |---|---|---|
 | Planning | as before | juice and sugar, additives, yeast, fermentation profile; no water, hops, mash or boil |
 | `brewing` | "Brewing": initialization, mashing, boil, chilling, cleaning | "Must": prepare must, treat must (optional, 24 h wait), pitch yeast, cleaning |
-| Fermentation | as before | same page, plus stabilise (optional, 24 h wait) and back-sweeten (optional); both also reachable from Conditioning |
+| Fermentation | as before | same page; stabilise (optional, 24 h wait) and back-sweeten (optional) are planned, see below |
 | Conditioning, Complete | as before | same pages |
+
+## Cider batches
+
+A batch is started from a cider recipe like any other ("Brew this" on the
+recipe, or the new-batch form, whose recipe list can be narrowed by type) and
+takes the recipe's type.
+
+**Planning** shows the cards the definition lists (`planningCards`): style
+(ABV and OG only), juice and sugars, additives, yeast and the fermentation
+profile. Juice is measured in litres and is not tracked in stock or on the
+shopping list; sugar and sweeteners are weighed and are. The option lists of
+the additives form come from the definition (`ingredients.batchMisc`), where
+the beer lists that used to live in `MiscCard.vue` now are, unchanged
+(`test/components/planningMiscOptions.spec.ts`). "Seed Defaults" on the Brew
+Schedule leaves out "Water Collection" and names the day "Must Day"; it is
+still the `brew_day` milestone.
+
+**Must** (`components/batch/must/`) draws the definition's steps of the
+`brewing` phase in the brew day's card:
+
+| Step | What it records |
+|---|---|
+| Prepare must | The juice and sugar rows are listed, with the preservative warning for a juice that has one. Volume into the fermenter and OG go into the batch's own columns (`fermenter_volume_l`, `measured_og`), with the brew day's prompt. |
+| Treat must (optional) | Campden and pectic enzyme can be added to the batch as additive rows (`use` "Must"). Recording the step starts a wait, 24 hours unless changed; the page counts it down. |
+| Pitch yeast | Warns while the wait is still running, and can still be recorded. Its time becomes the batch's `fermentation_started_at` when fermentation starts. |
+| Cleaning | A cider list, ticked in `brew_day_state` like the brew day's. |
+
+### Steps API
+
+A step done is a row of `batch_steps` (migration `0100_cider_batches`): batch,
+step key, done at, wait hours, and optional volume before, gravity before,
+gravity after and notes. The API keeps one record per batch and step key.
+
+- `GET /batches/{id}/steps` lists them, oldest first.
+- `POST /batches/{id}/steps` records a step (201) or changes the record its
+  key already has (200). The key must be one of the batch's type's steps.
+  `wait_hours` left out on a first record takes the step's default; 0 means no
+  wait. The answer carries `wait_until`.
+- `DELETE /batches/{id}/steps/{step_id}` takes a record back.
+
+A wait puts a task on the Brew Schedule for the day it ends (`task_id` on the
+record), which is how the calendar and the dashboard's "due today" show it;
+taking the record back removes the task, unless it was already ticked off.
+Each recorded step except the pitch also writes a system note on the batch's
+timeline.
+
+What was added at a step is the batch's own ingredient rows.
+`inventory_fermentables.stage` (nullable, same migration) says at which step a
+row goes in; it is for back-sweetening and is not written yet.
+
+**Fermentation, packaging and Conditioning** are the pages a beer uses. For a
+cider `as_brewed` holds only OG, FG, ABV and attenuation, the efficiency
+figures of `brew_losses` are null, the "where the wort went" card is not
+shown, and the carbonation guide does not read the style name as a beer
+family. The batch header shows the type badge.
 
 ## Cider recipes
 
@@ -132,14 +187,13 @@ concentrate, sweeteners and the usual additives; an existing install gets
 them with `python -m seeds starter_library`, which adds what is missing and
 changes nothing else.
 
-A batch cannot be started from a cider recipe in the app yet (`brewable:
-false` in the frontend definition); the API does not refuse it. Planned, in
-order:
+Also built: cider batches from the recipe to packaging and conditioning, as
+described above.
 
-1. Cider batches up to packaging: planning cards by type, the Must workflow,
-   recorded steps with their waits.
-2. Stabilising, back-sweetening and final ABV, the related warnings, and
-   statistics split by type.
+Planned: stabilising, back-sweetening and final ABV, the warnings that go
+with them (a fermentable sweetener in a bottle, re-fermentation), and
+statistics split by type. Until then the fermentation chart's ABV line and
+the dashboard read a cider's gravities as they read a beer's.
 
 ## Adding a type
 

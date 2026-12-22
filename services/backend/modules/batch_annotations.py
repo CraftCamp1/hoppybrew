@@ -36,6 +36,14 @@ written here, each once, keyed by ``system_key`` (unique per batch):
     chart" action, as a window. Hiding the same stretch again writes nothing.
     Putting readings back leaves the note: it records that they were hidden.
 
+``step:<step key>``
+    One per process step the batch has recorded as done (``0100``: a cider's
+    must prepared, treated, stabilised), at the time it was done and, when the
+    step has a wait, as a window to the end of it. Titled with the step's
+    label; its text is the record's notes. Written, moved and removed by
+    ``modules/batch_steps`` with the record itself. The ``pitch`` step has
+    none: the ``pitch`` note above marks it.
+
 What is deliberately *not* written: a single reading hidden by itself (the
 readings table's eye button), device assignments, and future plan steps.
 

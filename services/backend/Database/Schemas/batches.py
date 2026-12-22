@@ -202,8 +202,9 @@ class BrewLosses(BaseModel):
 
     steps: List[BrewLossStep]
     boil_minutes: Optional[float] = None
-    mash_efficiency: EfficiencyFigure
-    brewhouse_efficiency: EfficiencyFigure
+    # Null for a batch of a drink with no mash (a cider), which has neither.
+    mash_efficiency: Optional[EfficiencyFigure] = None
+    brewhouse_efficiency: Optional[EfficiencyFigure] = None
     # The recipe's own (planned) efficiency, to set the measured one against.
     planned_efficiency_pct: Optional[float] = None
     where_it_went: Optional[WhereItWent] = None

@@ -99,6 +99,8 @@
             :notes-revision="notesRevision"
             @start-fermentation="startFermentation"
             @update-batch="handleBatchUpdate"
+            @refetch="fetchBatch"
+            @steps-changed="loadTasks"
           />
         </KeepAlive>
 
@@ -117,9 +119,11 @@
         <!-- Where the wort went: the transfer into the fermenter is what this
              phase starts with, so it is here -- under the chart and folded,
              because the trend is what this page is for. Outside the
-             KeepAlive, which takes exactly one child. -->
+             KeepAlive, which takes exactly one child. A drink not made from
+             wort (a cider) has no kettle volumes and no efficiency, so it has
+             no such card: its volume into the fermenter is on the Must step. -->
         <BatchBrewVolumes
-          v-if="viewingPhase === 'fermenting'"
+          v-if="viewingPhase === 'fermenting' && isWortBased(currentBatch.beverage_type)"
           :batch="currentBatch"
           collapsible
         />
@@ -234,6 +238,8 @@ import BatchHeader from '@/components/batch/BatchHeader.vue'
 import BatchPhaseNavigation from '@/components/batch/BatchPhaseNavigation.vue'
 import { batchPhaseLoaders, preloadBatchPhases } from '@/components/batch/phaseChunks'
 import { BREW_SCHEDULE_ID, useBatchDetail } from '@/composables/useBatchDetail'
+import { provideBeverageType } from '@/composables/useBeverageNoun'
+import { isWortBased } from '@/lib/beverageTypes'
 
 // Each phase, the Brew Schedule and the dialogs in chunks of their own
 // (#647); see `components/batch/phaseChunks.ts`.
@@ -285,6 +291,7 @@ const {
   seeding,
   editingTask,
   showTaskEditDialog,
+  loadTasks,
   toggleTaskComplete,
   removeTask,
   openTaskEdit,
@@ -295,6 +302,10 @@ const {
   newSubtaskTitle,
   addSubtask,
 } = useBatchDetail()
+
+// What this batch makes, for every sentence under this page that names it
+// ("this beer", "the cider"): composables/useBeverageNoun.ts.
+provideBeverageType(() => currentBatch.value?.beverage_type)
 
 // Set page title
 useHead({

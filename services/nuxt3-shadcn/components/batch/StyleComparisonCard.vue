@@ -6,6 +6,10 @@
  * against the selected style's ranges. Extracted from the oversized
  * BatchPlanningPhase.vue (#66) — it takes its data via props and emits a single
  * `openSelector` event when the style chip is clicked.
+ *
+ * `figures` names the bars to draw; all four when not given. A cider has no
+ * bitterness and no colour, so its batch page asks for ABV and OG only
+ * (lib/beverageTypes.ts).
  */
 import {
   Card,
@@ -36,13 +40,23 @@ interface RecipeStats {
   color: number
 }
 
-const props = defineProps<{
-  recipeStats: RecipeStats
-  styleGuide: StyleGuide
-  styleName: string
-  /** A viewer: the style is shown, not picked (#628). */
-  readOnly?: boolean
-}>()
+type StyleFigure = 'abv' | 'ibu' | 'og' | 'colour'
+
+const props = withDefaults(
+  defineProps<{
+    recipeStats: RecipeStats
+    styleGuide: StyleGuide
+    styleName: string
+    /** A viewer: the style is shown, not picked (#628). */
+    readOnly?: boolean
+    /** The card's icon: the drink's own. */
+    icon?: string
+    /** The bars to draw. */
+    figures?: readonly StyleFigure[]
+  }>(),
+  { icon: 'mdi:beer', figures: () => ['abv', 'ibu', 'og', 'colour'] }
+)
+const shows = (figure: StyleFigure) => props.figures.includes(figure)
 
 defineEmits<{ (e: 'openSelector'): void }>()
 
@@ -75,7 +89,7 @@ function getOgBarWidth(): number {
     <CardHeader class="pb-3">
       <div class="flex items-center justify-between">
         <CardTitle class="flex items-center gap-2 text-base">
-          <Icon name="mdi:beer" class="h-5 w-5 text-amber-600" />
+          <Icon :name="icon" class="h-5 w-5 text-amber-600" />
           Style
         </CardTitle>
         <Badge v-if="readOnly" variant="outline" class="text-xs">
@@ -95,7 +109,7 @@ function getOgBarWidth(): number {
     </CardHeader>
     <CardContent class="space-y-2">
       <!-- ABV -->
-      <div class="flex items-center gap-2">
+      <div v-if="shows('abv')" class="flex items-center gap-2">
         <span class="text-sm text-muted-foreground w-10">ABV</span>
         <div class="relative flex-1 h-5 bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
           <div
@@ -113,7 +127,7 @@ function getOgBarWidth(): number {
       </div>
 
       <!-- IBU -->
-      <div class="flex items-center gap-2">
+      <div v-if="shows('ibu')" class="flex items-center gap-2">
         <span class="text-sm text-muted-foreground w-10">IBU</span>
         <div class="relative flex-1 h-5 bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
           <div
@@ -131,7 +145,7 @@ function getOgBarWidth(): number {
       </div>
 
       <!-- OG -->
-      <div class="flex items-center gap-2">
+      <div v-if="shows('og')" class="flex items-center gap-2">
         <span class="text-sm text-muted-foreground w-10">OG</span>
         <div class="relative flex-1 h-5 bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
           <div
@@ -149,7 +163,7 @@ function getOgBarWidth(): number {
       </div>
 
       <!-- Color (EBC) -->
-      <div class="flex items-center gap-2">
+      <div v-if="shows('colour')" class="flex items-center gap-2">
         <span class="text-sm text-muted-foreground w-10">EBC</span>
         <div
           class="relative flex-1 h-5 rounded overflow-hidden"

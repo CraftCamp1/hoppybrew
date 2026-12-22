@@ -139,8 +139,11 @@ import {
   suggestedKegTemp,
   suggestedTarget,
 } from '@/lib/carbonationGuide'
+import { useBeverageNoun } from '@/composables/useBeverageNoun'
+import { isWortBased } from '@/lib/beverageTypes'
 
 const props = defineProps<{ batch: Batch }>()
+const { noun } = useBeverageNoun()
 
 const { canWrite, load: loadCurrentUser } = useCurrentUser()
 const { updateCarbonationPlan } = useBatches()
@@ -208,13 +211,21 @@ const sentence = computed(() => {
   return guideSentence(
     formatPressure(psi.value, pressureFirst.value),
     psi.value,
-    formatKegTemp(tempC.value, tempUnit.value)
+    formatKegTemp(tempC.value, tempUnit.value),
+    noun.value
   )
 })
 
 const volumesHint = computed(() => {
   const { source, range, family } = target.value
   const span = `${formatVolumes(range.min)}–${formatVolumes(range.max)}`
+  // The usual levels are beer's: another drink is not told where "most
+  // beers" sit, nor given a range nobody measured for it.
+  if (!isWortBased(props.batch?.beverage_type)) {
+    return source === 'batch'
+      ? 'Saved on this batch.'
+      : `No usual level to go by for a ${noun.value}: still, lightly sparkling and sparkling are all made. Set the one you want.`
+  }
   if (source === 'batch') {
     return family
       ? `Saved on this batch. Usual for ${family.label}: ${span}.`

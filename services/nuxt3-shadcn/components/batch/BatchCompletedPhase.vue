@@ -242,6 +242,10 @@ import BatchTasteSheet from '@/components/batch/BatchTasteSheet.vue'
 import { batchIdentity } from '@/composables/useBatchLabel'
 import { phaseStartDate } from '@/composables/useBatchPhase'
 import type { Batch, WorkflowHistoryEntry } from '@/composables/useBatches'
+import { useBeverageNoun } from '@/composables/useBeverageNoun'
+
+// What the batch on screen makes, for the sentences below: "beer", "cider".
+const { noun } = useBeverageNoun()
 
 const props = withDefaults(
   defineProps<{
@@ -302,12 +306,12 @@ const headline = computed(() => {
     return 'No tasting recorded yet. Write down what it tasted like while you remember.'
   }
   if (props.batch?.taste_rating != null && props.batch?.taste_notes) {
-    return 'What this beer tasted like, and what you gave it.'
+    return `What this ${noun.value} tasted like, and what you gave it.`
   }
   if (props.batch?.taste_rating != null) {
-    return 'What you gave this beer.'
+    return `What you gave this ${noun.value}.`
   }
-  return 'What this beer tasted like.'
+  return `What this ${noun.value} tasted like.`
 })
 
 function onArchiveConfirmChange(value: boolean) {

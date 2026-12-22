@@ -81,11 +81,12 @@ describe('the action bar', () => {
     })
 
   it('disables Start Batch and says why when the recipe cannot be brewed yet', async () => {
-    const wrapper = mountBar('Brewing a cider recipe is coming in the next release.')
+    // No type is blocked today; the bar still honours a hint when given one.
+    const wrapper = mountBar('Brewing this drink is not in the app yet.')
     const blocked = wrapper.find('[data-testid="start-batch-blocked"]')
     expect(blocked.attributes('disabled')).toBeDefined()
     expect(blocked.text()).toContain('Start Batch')
-    expect(blocked.text()).toContain('coming in the next release')
+    expect(blocked.text()).toContain('not in the app yet')
     expect(wrapper.find('[data-testid="start-batch-action"]').exists()).toBe(false)
     await blocked.trigger('click')
     expect(wrapper.emitted('start-batch')).toBeUndefined()
@@ -268,12 +269,13 @@ describe('styles of the recipe\'s own drink', () => {
   })
 
   it('the matcher asks for matches among styles of the recipe\'s type', async () => {
-    mount(StyleMatchCard, {
+    const wrapper = mount(StyleMatchCard, {
       props: { recipeOg: 1.047, recipeFg: 1.0, recipeAbv: 6.2, beverageType: 'cider', canWrite: true },
       global: { stubs },
     })
     await flushPromises()
     await flushPromises()
+    expect(wrapper.text()).toContain('recognized cider styles')
     const match = asked.find((url) => url.includes('match-detailed'))!
     const params = new URLSearchParams(match.split('?')[1])
     expect(params.get('beverage_type')).toBe('cider')
@@ -283,9 +285,13 @@ describe('styles of the recipe\'s own drink', () => {
   })
 
   it('the matcher sends no type when it is given none, as before', async () => {
-    mount(StyleMatchCard, { props: { recipeOg: 1.05, recipeIbu: 30, canWrite: true }, global: { stubs } })
+    const wrapper = mount(StyleMatchCard, {
+      props: { recipeOg: 1.05, recipeIbu: 30, canWrite: true },
+      global: { stubs },
+    })
     await flushPromises()
     await flushPromises()
+    expect(wrapper.text()).toContain('recognized beer styles')
     const match = asked.find((url) => url.includes('match-detailed'))!
     expect(new URLSearchParams(match.split('?')[1]).has('beverage_type')).toBe(false)
   })

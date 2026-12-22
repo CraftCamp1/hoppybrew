@@ -18,6 +18,7 @@ import type { ColorUnit } from '@/composables/userPreferences/options'
 import type { RecipeIngredientKind } from '@/composables/useRecipes'
 import { pickWriteFields, type WriteSchemaName } from '@/composables/writePayload'
 import { JUICE_TYPE, brixToSg, isNonFermentableSweetener } from '@/lib/must'
+import { FERMENTABLE_TYPES, MISC_TYPES, MISC_USES, YEAST_TYPES } from '@/lib/beverageTypes'
 
 export type IngredientKind = RecipeIngredientKind
 
@@ -56,15 +57,16 @@ export const WRITE_SCHEMA: Record<IngredientKind, WriteSchemaName> = {
  * "First Wort", "Whirlpool"; "Dry Hop" adds none). A stored value outside the
  * list is offered too (`withCurrent`), so opening an imported row never
  * changes it behind the brewer's back.
+ *
+ * The four lists that differ by drink (fermentable, yeast and misc types,
+ * misc uses) are defined once, in `lib/beverageTypes.ts`, and passed on from
+ * here under the names this file has always exported.
  */
-export const FERMENTABLE_TYPES = ['Grain', 'Sugar', 'Extract', 'Dry Extract', 'Adjunct']
+export { FERMENTABLE_TYPES, MISC_TYPES, MISC_USES, YEAST_TYPES }
 export const HOP_USES = ['Boil', 'First Wort', 'Whirlpool', 'Dry Hop']
 export const HOP_FORMS = ['Pellet', 'Leaf', 'Plug', 'Cryo']
-export const YEAST_TYPES = ['Ale', 'Lager', 'Wheat', 'Wine', 'Champagne']
 export const YEAST_FORMS = ['Dry', 'Liquid', 'Slant', 'Culture']
 export const YEAST_UNITS = ['pkg', 'g']
-export const MISC_TYPES = ['Spice', 'Fining', 'Water Agent', 'Herb', 'Flavor', 'Other']
-export const MISC_USES = ['Boil', 'Mash', 'Primary', 'Secondary', 'Bottling']
 export const MISC_UNITS = ['g', 'ml', 'items']
 /** How a juice's gravity is typed: as specific gravity or in degrees Brix. */
 export const GRAVITY_UNITS = ['SG', 'Brix'] as const

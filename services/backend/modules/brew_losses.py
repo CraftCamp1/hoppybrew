@@ -99,6 +99,8 @@ import dataclasses
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from modules import beverage_types
+
 # lb/US gal -> kg/L. One "point per pound per gallon" is this many points per
 # kilogram per litre.
 PPG_TO_PKL = 8.3454
@@ -745,7 +747,16 @@ def derive_for_batch(batch: Any) -> Dict[str, Any]:
 
     The grain bill is only read when an efficiency or the mash loss per kg
     could be worked out, so a batch with neither costs no extra query.
+
+    A batch of a drink not made from wort (a cider:
+    ``beverage_types.is_wort_based``) has no mash and so no efficiency: its
+    ``mash_efficiency``, ``brewhouse_efficiency`` and
+    ``planned_efficiency_pct`` are None, and its bill is not read -- juice
+    counted as mashed grain would make up an efficiency. Its volumes, steps
+    and ``where_it_went`` are worked out as for any batch.
     """
+    if not beverage_types.is_wort_based(getattr(batch, "beverage_type", None)):
+        return _derive_without_a_mash(batch)
     recipe = getattr(batch, "recipe", None)
     boil_minutes = getattr(recipe, "boil_time", None) if recipe is not None else None
     planned = getattr(recipe, "efficiency", None) if recipe is not None else None
@@ -774,6 +785,27 @@ def derive_for_batch(batch: Any) -> Dict[str, Any]:
         spilled_step=getattr(batch, "spilled_step", None),
         pre_boil_gravity=pre_boil_gravity,
     )
+
+
+def _derive_without_a_mash(batch: Any) -> Dict[str, Any]:
+    """:func:`derive_for_batch` for a drink with no mash; see there."""
+    recipe = getattr(batch, "recipe", None)
+    result = derive_brew_losses(
+        water_in_l=batch.water_in_volume_l,
+        pre_boil_l=batch.pre_boil_volume_l,
+        post_boil_l=batch.post_boil_volume_l,
+        fermenter_l=batch.fermenter_volume_l,
+        packaged_l=batch.packaged_volume_l,
+        boil_minutes=getattr(recipe, "boil_time", None) if recipe is not None else None,
+        kettle_left_l=getattr(batch, "kettle_left_volume_l", None),
+        fermenter_left_l=getattr(batch, "fermenter_left_volume_l", None),
+        spilled_l=getattr(batch, "spilled_volume_l", None),
+        spilled_step=getattr(batch, "spilled_step", None),
+    )
+    result["mash_efficiency"] = None
+    result["brewhouse_efficiency"] = None
+    result["planned_efficiency_pct"] = None
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -886,8 +918,26 @@ def planned_og_basis(
 
 
 def planned_og_basis_for_batch(batch: Any) -> Dict[str, Optional[float]]:
-    """:func:`planned_og_basis` for an ORM ``Batches`` row: its recipe copy and bill."""
+    """:func:`planned_og_basis` for an ORM ``Batches`` row: its recipe copy and bill.
+
+    A batch of a drink not made from wort (a cider) has no efficiency to
+    re-work an OG at: ``efficiency_pct`` and ``kettle_sugar_share`` are None
+    and ``og`` is the recipe copy's ``og``, else its ``est_og`` (the must
+    estimate). Its bill is not read.
+    """
     recipe = getattr(batch, "recipe", None)
+    if not beverage_types.is_wort_based(getattr(batch, "beverage_type", None)):
+        og = None
+        for column in ("og", "est_og"):
+            value = getattr(recipe, column, None)
+            if value is not None and 1.0 < value < 1.2:
+                og = value
+                break
+        return {
+            "og": og,
+            "efficiency_pct": None,
+            "kettle_sugar_share": None,
+        }
     return planned_og_basis(
         getattr(recipe, "og", None),
         getattr(recipe, "efficiency", None),
@@ -930,7 +980,9 @@ def _pick(losses: Dict[str, Any], path: tuple) -> Optional[float]:
             if step["key"] == name:
                 return step[field]
         return None
-    return losses[name][field]
+    # None for a batch with no mash (a cider): it has no efficiency to count.
+    figure = losses[name]
+    return figure[field] if figure is not None else None
 
 
 def equipment_averages(

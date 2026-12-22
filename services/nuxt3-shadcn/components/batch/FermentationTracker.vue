@@ -102,8 +102,8 @@
       {{ feedingDevices.map((d) => d.name).join(', ') }}.
       {{
         feedingDevices.length === 1
-          ? 'Its readings keep landing here. Once it is out of the beer, unassign it in'
-          : 'Their readings keep landing here. Once they are out of the beer, unassign them in'
+          ? `Its readings keep landing here. Once it is out of the ${noun}, unassign it in`
+          : `Their readings keep landing here. Once they are out of the ${noun}, unassign them in`
       }}
       <NuxtLink to="/settings#devices" class="font-medium underline"
         >Settings &gt; External Devices</NuxtLink
@@ -200,7 +200,7 @@
               class="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted-foreground"
               data-testid="chart-empty"
             >
-              Nothing to chart yet. Record how the beer was packaged in Setup, or add a reading.
+              Nothing to chart yet. Record how the {{ noun }} was packaged in Setup, or add a reading.
             </p>
             <FermentationChartNoteBox
               v-if="chartClick"
@@ -398,6 +398,10 @@ import { useFermentationChart } from '@/composables/useFermentationChart'
 import { useFermentationNotes } from '@/composables/useFermentationNotes'
 import { useFermentationReadingForm } from '@/composables/useFermentationReadingForm'
 import { conditioningMetricToggles, METRIC_TOGGLES } from '@/composables/fermentationTracker'
+import { useBeverageNoun } from '@/composables/useBeverageNoun'
+
+// What the batch on screen makes, for the sentences below: "beer", "cider".
+const { noun } = useBeverageNoun()
 
 const props = defineProps<{
   batchId: number | string

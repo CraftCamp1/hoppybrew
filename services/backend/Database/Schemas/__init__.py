@@ -174,6 +174,7 @@ from .batch_annotations import (
     BatchAnnotationCreate,
     BatchAnnotationUpdate,
 )
+from .batch_steps import BatchStep, BatchStepRecord
 from .recipe_versions import (
     RecipeVersionBase,
     RecipeVersionCreate,
@@ -369,6 +370,8 @@ __all__ = [
     "BatchAnnotation",
     "BatchAnnotationCreate",
     "BatchAnnotationUpdate",
+    "BatchStep",
+    "BatchStepRecord",
     "RecipeVersionBase",
     "RecipeVersionCreate",
     "RecipeVersion",

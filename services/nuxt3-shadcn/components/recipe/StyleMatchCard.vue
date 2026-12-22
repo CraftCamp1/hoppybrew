@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { beverageNoun } from '~/lib/beverageTypes'
 import { errorMessage } from '~/lib/errors'
 import { plural } from '~/lib/plural'
 /**
@@ -304,7 +305,7 @@ const declaredFitNote = computed(() => {
                         Style Match
                     </CardTitle>
                     <CardDescription>
-                        How well this recipe matches recognized beer styles
+                        How well this recipe matches recognized {{ beverageNoun(beverageType) }} styles
                     </CardDescription>
                 </div>
                 <Button v-if="matches.length > 0" variant="ghost" size="sm" @click="expanded = !expanded">

@@ -1,28 +1,30 @@
 {
-  "about": "The beverage types and their process steps, as both sides must define them. services/backend/tests/test_beverage_types_contract.py holds modules/beverage_types.py and Database/enums.py to this file; services/nuxt3-shadcn/test/lib/beverageTypesContract.spec.ts holds lib/beverageTypes.ts to it. See docs/beverage-types.md.",
+  "about": "The beverage types and their process steps, as both sides must define them: each type's label and whether it starts as wort (a wort has an efficiency, a bitterness and a colour; juice has none), and each step's key, label, phase, whether it may be left out and its wait. services/backend/tests/test_beverage_types_contract.py holds modules/beverage_types.py and Database/enums.py to this file; services/nuxt3-shadcn/test/lib/beverageTypesContract.spec.ts holds lib/beverageTypes.ts to it. See docs/beverage-types.md.",
   "default": "beer",
   "types": [
     {
       "key": "beer",
       "label": "Beer",
+      "wort": true,
       "steps": [
-        { "key": "init", "phase": "brewing", "optional": false, "wait_hours": null },
-        { "key": "mashing", "phase": "brewing", "optional": false, "wait_hours": null },
-        { "key": "boil", "phase": "brewing", "optional": false, "wait_hours": null },
-        { "key": "chilling", "phase": "brewing", "optional": false, "wait_hours": null },
-        { "key": "cleaning", "phase": "brewing", "optional": false, "wait_hours": null }
+        { "key": "init", "label": "Initialization", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "mashing", "label": "Mashing", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "boil", "label": "Boil", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "chilling", "label": "Chilling", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "cleaning", "label": "Cleaning", "phase": "brewing", "optional": false, "wait_hours": null }
       ]
     },
     {
       "key": "cider",
       "label": "Cider",
+      "wort": false,
       "steps": [
-        { "key": "prepare_must", "phase": "brewing", "optional": false, "wait_hours": null },
-        { "key": "treat_must", "phase": "brewing", "optional": true, "wait_hours": 24 },
-        { "key": "pitch", "phase": "brewing", "optional": false, "wait_hours": null },
-        { "key": "cleaning", "phase": "brewing", "optional": false, "wait_hours": null },
-        { "key": "stabilise", "phase": "fermenting", "optional": true, "wait_hours": 24 },
-        { "key": "back_sweeten", "phase": "fermenting", "optional": true, "wait_hours": null }
+        { "key": "prepare_must", "label": "Prepare must", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "treat_must", "label": "Treat must", "phase": "brewing", "optional": true, "wait_hours": 24 },
+        { "key": "pitch", "label": "Pitch yeast", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "cleaning", "label": "Cleaning", "phase": "brewing", "optional": false, "wait_hours": null },
+        { "key": "stabilise", "label": "Stabilise", "phase": "fermenting", "optional": true, "wait_hours": 24 },
+        { "key": "back_sweeten", "label": "Back-sweeten", "phase": "fermenting", "optional": true, "wait_hours": null }
       ]
     }
   ]

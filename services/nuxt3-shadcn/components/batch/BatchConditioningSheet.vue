@@ -22,7 +22,7 @@
           390x844, which is what this sentence did on the first preview run.
         -->
         <AlertDialogDescription>
-          How this beer is kept while it conditions in the keg or the bottle.
+          How this {{ noun }} is kept while it conditions in the keg or the bottle.
           Leave anything you have not measured empty. An empty field reads
           "not recorded".
         </AlertDialogDescription>
@@ -39,9 +39,9 @@
             data-testid="conditioning-start-date"
           />
           <p class="text-xs text-muted-foreground">
-            Conditioning starts on the day you keg or bottle the beer, and
+            Conditioning starts on the day you keg or bottle the {{ noun }}, and
             HoppyBrew fills this in from the packaging date. Change it if the
-            beer really went in on another day.
+            {{ noun }} really went in on another day.
           </p>
         </div>
 
@@ -169,6 +169,10 @@ import { Textarea } from '@/components/ui/textarea'
 import { useBatches } from '@/composables/useBatches'
 import { useToast } from '@/composables/useToast'
 import type { Batch } from '@/composables/useBatches'
+import { useBeverageNoun } from '@/composables/useBeverageNoun'
+
+// What the batch on screen makes, for the sentences below: "beer", "cider".
+const { noun } = useBeverageNoun()
 
 const props = defineProps<{
   open: boolean

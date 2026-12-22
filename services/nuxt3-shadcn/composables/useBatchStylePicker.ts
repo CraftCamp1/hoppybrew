@@ -13,6 +13,7 @@
  */
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import type { BeerStyle } from '~/types/beer-style'
+import { DEFAULT_BEVERAGE_TYPE, beverageTypeOf } from '~/lib/beverageTypes'
 
 export interface GuidelineSource {
   id: number
@@ -64,8 +65,18 @@ export function useBatchStylePicker(
   batch: Ref<StylePickerBatch>,
   recipeStats: ComputedRef<RecipeStats>,
   onConfirm: (payload: { style_id: number }) => void,
-  buildUrl: (path: string) => string
+  buildUrl: (path: string) => string,
+  /** The batch's `beverage_type`; none is a beer. */
+  beverageType: () => string | null | undefined = () => undefined
 ) {
+  // A beer is offered every style and scored as it always was. Another drink
+  // is offered its own styles only (`GET /beer-styles?beverage_type=`), and
+  // the "this is a beer, not a cider style" gate below does not apply to it.
+  const otherDrink = () => {
+    const type = beverageTypeOf(beverageType())
+    return type === DEFAULT_BEVERAGE_TYPE ? null : type
+  }
+
   // Style selection state
   const styleDialogOpen = ref(false)
 
@@ -132,7 +143,10 @@ export function useBatchStylePicker(
         }
       }
 
-      const response = await fetch(buildUrl('/beer-styles?limit=1000'))
+      const drink = otherDrink()
+      const response = await fetch(
+        buildUrl(`/beer-styles?limit=1000${drink ? `&beverage_type=${drink}` : ''}`)
+      )
       if (response.ok) {
         const styles = await response.json()
         allStyles.value = styles.map((s: BeerStyle) => ({
@@ -191,7 +205,7 @@ export function useBatchStylePicker(
     const styleIsNonBeer = NON_BEER_SUBCATEGORIES.some(
       nb => (style.subcategory ?? '').toLowerCase().includes(nb.toLowerCase())
     )
-    if (recipeLooksLikeBeer && styleIsNonBeer) return 2
+    if (!otherDrink() && recipeLooksLikeBeer && styleIsNonBeer) return 2
 
     // ── Name bonus (max +15, applied after base score) ────────────────────────
     let nameBonus = 0

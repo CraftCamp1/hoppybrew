@@ -164,6 +164,13 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onOpenSelector",
         ],
         "props": {
+          "figures": [
+            "abv",
+            "ibu",
+            "og",
+            "colour",
+          ],
+          "icon": "mdi:beer",
           "read-only": false,
           "recipe-stats": {
             "abv": 6.2,
@@ -320,6 +327,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -355,6 +363,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 90,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.00",
         },
       },
@@ -849,8 +858,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -859,7 +868,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -867,7 +876,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -1052,8 +1061,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -1062,7 +1071,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -1070,7 +1079,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -1217,8 +1226,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -1227,7 +1236,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -1235,7 +1244,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -1410,6 +1419,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -1445,6 +1455,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 90,
             },
           ],
+          "title": "Fermentables",
           "weight": "6.26",
         },
       },
@@ -1845,8 +1856,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -1855,7 +1866,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -1863,7 +1874,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -2038,6 +2049,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -2073,6 +2085,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 90,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.00",
         },
       },
@@ -2473,8 +2486,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -2483,7 +2496,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -2491,7 +2504,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -2666,6 +2679,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -2701,6 +2715,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 90,
             },
           ],
+          "title": "Fermentables",
           "weight": "7.50",
         },
       },
@@ -3101,8 +3116,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -3111,7 +3126,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -3119,7 +3134,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -3332,8 +3347,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -3342,7 +3357,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -3350,7 +3365,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -3388,6 +3403,13 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onOpenSelector",
         ],
         "props": {
+          "figures": [
+            "abv",
+            "ibu",
+            "og",
+            "colour",
+          ],
+          "icon": "mdi:beer",
           "read-only": false,
           "recipe-stats": {
             "abv": 6.2,
@@ -3577,8 +3599,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -3587,7 +3609,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -3595,7 +3617,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -3751,8 +3773,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -3761,7 +3783,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -3769,7 +3791,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -3925,8 +3947,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -3935,7 +3957,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -3943,7 +3965,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -4143,8 +4165,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -4153,7 +4175,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -4161,7 +4183,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -4329,8 +4351,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -4339,7 +4361,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -4347,7 +4369,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -4515,8 +4537,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -4525,7 +4547,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -4533,7 +4555,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -4633,6 +4655,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -4668,6 +4691,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 90,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.75",
         },
       },
@@ -4806,8 +4830,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -4816,7 +4840,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -4824,7 +4848,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -4924,6 +4948,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -4959,6 +4984,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 90,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.75",
         },
       },
@@ -5053,8 +5079,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -5063,7 +5089,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -5071,7 +5097,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -5180,6 +5206,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -5215,6 +5242,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 90,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.75",
         },
       },
@@ -5309,8 +5337,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -5319,7 +5347,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -5327,7 +5355,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -5438,6 +5466,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 0,
           "on-order-count": 2,
           "read-only": false,
@@ -5476,6 +5505,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 90,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.75",
         },
       },
@@ -5570,8 +5600,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -5580,7 +5610,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -5588,7 +5618,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -5703,6 +5733,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -5740,6 +5771,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 90,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.75",
         },
       },
@@ -5834,8 +5866,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -5844,7 +5876,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -5852,7 +5884,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -5958,6 +5990,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 2,
           "on-order-count": 0,
           "read-only": false,
@@ -5994,6 +6027,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "supplierProductId": 501,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.75",
         },
       },
@@ -6088,8 +6122,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -6098,7 +6132,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -6106,7 +6140,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -6297,8 +6331,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -6307,7 +6341,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -6315,7 +6349,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -6471,6 +6505,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -6509,6 +6544,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "supplierProductId": 501,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.75",
         },
       },
@@ -6603,8 +6639,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -6613,7 +6649,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -6621,7 +6657,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -6799,6 +6835,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -6837,6 +6874,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 601,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.75",
         },
       },
@@ -6931,8 +6969,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -6941,7 +6979,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -6949,7 +6987,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -7087,8 +7125,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -7097,7 +7135,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -7105,7 +7143,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -7228,8 +7266,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -7238,7 +7276,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -7246,7 +7284,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -7407,6 +7445,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -7444,6 +7483,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 601,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.75",
         },
       },
@@ -7552,8 +7592,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -7562,7 +7602,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -7570,7 +7610,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -7791,8 +7831,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -7801,7 +7841,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -7809,7 +7849,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -8055,8 +8095,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -8065,7 +8105,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -8073,7 +8113,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -8360,8 +8400,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -8370,7 +8410,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -8378,7 +8418,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -8690,8 +8730,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -8700,7 +8740,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -8708,7 +8748,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -8947,8 +8987,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -8957,7 +8997,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -8965,7 +9005,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -9088,8 +9128,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -9098,7 +9138,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -9106,7 +9146,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -9332,8 +9372,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -9342,7 +9382,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -9350,7 +9390,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -9582,8 +9622,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -9592,7 +9632,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -9600,7 +9640,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -9777,8 +9817,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -9787,7 +9827,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -9795,7 +9835,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -9925,8 +9965,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -9935,7 +9975,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -9943,7 +9983,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -10143,8 +10183,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -10153,7 +10193,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -10161,7 +10201,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -10291,8 +10331,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -10301,7 +10341,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -10309,7 +10349,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -10445,8 +10485,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -10455,7 +10495,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -10463,7 +10503,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -10586,8 +10626,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -10596,7 +10636,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -10604,7 +10644,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -10727,8 +10767,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -10737,7 +10777,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -10745,7 +10785,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -10965,6 +11005,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": false,
@@ -11000,6 +11041,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
               "wantedItemId": 90,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.00",
         },
       },
@@ -11596,8 +11638,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -11606,7 +11648,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -11614,7 +11656,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -11958,7 +12000,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -11966,7 +12008,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -12119,7 +12161,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -12127,7 +12169,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -12451,7 +12493,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -12459,7 +12501,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -12677,6 +12719,13 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
           "onOpenSelector",
         ],
         "props": {
+          "figures": [
+            "abv",
+            "ibu",
+            "og",
+            "colour",
+          ],
+          "icon": "mdi:beer",
           "read-only": true,
           "recipe-stats": {
             "abv": 6.2,
@@ -12833,6 +12882,7 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 1,
           "on-order-count": 1,
           "read-only": true,
@@ -12868,6 +12918,7 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
               "wantedItemId": 90,
             },
           ],
+          "title": "Fermentables",
           "weight": "5.00",
         },
       },
@@ -13360,7 +13411,7 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
       </div><button data-variant="outline" class="shrink-0"><span data-icon="mdi:arrow-left" class="mr-2 h-4 w-4"></span> Back to Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
@@ -13370,7 +13421,7 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -13378,7 +13429,7 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -13499,7 +13550,7 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
       </div><button data-variant="outline" class="shrink-0"><span data-icon="mdi:arrow-left" class="mr-2 h-4 w-4"></span> Back to Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
@@ -13509,7 +13560,7 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -13517,7 +13568,7 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -13564,8 +13615,8 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -13574,7 +13625,7 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -13582,7 +13633,7 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>
@@ -13748,6 +13799,13 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
           "onOpenSelector",
         ],
         "props": {
+          "figures": [
+            "abv",
+            "ibu",
+            "og",
+            "colour",
+          ],
+          "icon": "mdi:beer",
           "read-only": false,
           "recipe-stats": {
             "abv": 6,
@@ -13859,10 +13917,12 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
           "onUpdate:rows",
         ],
         "props": {
+          "must": false,
           "need-shopping-count": 0,
           "on-order-count": 0,
           "read-only": false,
           "rows": [],
+          "title": "Fermentables",
           "weight": "0.00",
         },
       },
@@ -14106,8 +14166,8 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">Planning phase</p>
-        <p class="text-sm text-muted-foreground"> Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch. </p>
-      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day </button>
+        <p class="text-sm text-muted-foreground">Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.</p>
+      </div><button class="shrink-0"><span data-icon="mdi:play" class="mr-2 h-4 w-4"></span> Start Brew Day</button>
     </div>
   </div><!-- Batch Information — extracted to planning/BatchInfoCard.vue (#66) -->
   <div data-stub="BatchInfoCard"></div><!-- Brew Schedule slot (injected from parent page) -->
@@ -14116,7 +14176,7 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
          \`grid-cols-1\` below md, as on the two grids further down: a grid with
          no column definition sizes its track to the widest child's
          min-content, which on a phone was wider than the screen (#449). -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     <!-- Style Comparison Card (#20) — extracted to StyleComparisonCard.vue (#66) -->
     <div data-stub="BatchStyleComparisonCard"></div><!-- Equipment Profile Card (#21) — extracted to EquipmentProfileCard.vue (#66) -->
     <div data-stub="BatchEquipmentProfileCard"></div><!-- Equipment Selection Dialog — extracted to planning/EquipmentSelectDialog.vue (#66) -->
@@ -14124,7 +14184,7 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
     <div data-stub="WaterVolumesCard"></div>
   </div><!-- Fermentables Card (#23) — extracted to planning/FermentablesCard.vue (#66) -->
   <div data-stub="FermentablesCard"></div><!-- Hops + Misc -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <!-- Hops Card (#24) — extracted to planning/HopsCard.vue (#66) -->
     <div data-stub="HopsCard"></div><!-- Miscellaneous Card — extracted, with its add-a-misc form, to planning/MiscCard.vue (#66) -->
     <div data-stub="MiscCard"></div>

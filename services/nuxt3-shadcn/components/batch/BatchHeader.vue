@@ -54,6 +54,13 @@
             >
               {{ formatStatus(batch.status) }}
             </Badge>
+            <!-- What the batch makes, when it is not a beer (lib/beverageTypes.ts):
+                 beside nothing but beer the badge would say nothing. -->
+            <BeverageTypeBadge
+              v-if="showBeverageType"
+              :type="batch.beverage_type"
+              class="shrink-0"
+            />
           </div>
           <!--
             The recipe is dropped here when the title above already fell back
@@ -157,6 +164,8 @@ import { Icon } from '#components'
 import { batchDisplayName, titleIsRecipeName } from '@/composables/useBatchLabel'
 import { nextCompact } from '@/composables/useSidebar'
 import type { Batch, BatchStatus } from '@/composables/useBatches'
+import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
+import { DEFAULT_BEVERAGE_TYPE, beverageTypeOf } from '@/lib/beverageTypes'
 
 const props = defineProps<{
   batch: Batch
@@ -165,6 +174,9 @@ const props = defineProps<{
 
 /** See `useBatchLabel`: the brewer's name, else the recipe, else "Batch #N". */
 const title = computed(() => batchDisplayName(props.batch) ?? 'Batch')
+const showBeverageType = computed(
+  () => beverageTypeOf(props.batch.beverage_type) !== DEFAULT_BEVERAGE_TYPE
+)
 const titleIsRecipe = computed(() => titleIsRecipeName(props.batch))
 
 const emit = defineEmits<{

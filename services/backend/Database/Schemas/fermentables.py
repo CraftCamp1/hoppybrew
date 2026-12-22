@@ -119,6 +119,7 @@ class InventoryFermentableBase(FermentableBase):
     form: Optional[str] = None  # Specific to hops
     use: Optional[str] = None  # Specific to hops and miscs
     amount_is_weight: Optional[bool] = None  # Specific to miscs and yeasts
+    stage: Optional[str] = None  # mash/boil/fermentation, as on a recipe row
     product_id: Optional[str] = None  # Specific to yeasts
     min_temperature: TemperatureC = None  # Specific to yeasts
     max_temperature: TemperatureC = None  # Specific to yeasts

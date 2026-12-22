@@ -22,6 +22,7 @@ import {
   carbonationHeadline,
   type EstimateFormat,
 } from '@/lib/carbonationEstimate'
+import { useBeverageNoun } from '@/composables/useBeverageNoun'
 
 const props = defineProps<{
   estimate: CarbonationEstimate
@@ -33,7 +34,8 @@ const uid = useId()
 const bottles = computed(() => props.estimate.method === 'bottles')
 const fill = computed(() => carbonationFill(props.estimate))
 const headline = computed(() => carbonationHeadline(props.estimate, props.format))
-const basis = computed(() => carbonationBasis(props.estimate, props.format))
+const { noun } = useBeverageNoun()
+const basis = computed(() => carbonationBasis(props.estimate, props.format, noun.value))
 
 // The glyph's inside is 22 units tall, from y = 4 down to y = 26.
 const INSIDE = { top: 4, height: 22 }

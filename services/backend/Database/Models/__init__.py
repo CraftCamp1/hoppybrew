@@ -54,6 +54,7 @@ from .devices import Device
 from .device_assignments import DeviceAssignment
 from .fermentation_readings import FermentationReadings
 from .batch_annotations import BatchAnnotation
+from .batch_steps import BatchStep
 from .recipe_versions import RecipeVersion
 from .recipe_attachments import RecipeAttachment
 from .order_attachments import OrderAttachment
@@ -138,6 +139,7 @@ __all__ = [
     "DeviceAssignment",
     "FermentationReadings",
     "BatchAnnotation",
+    "BatchStep",
     "RecipeVersion",
     "RecipeAttachment",
     "OrderAttachment",

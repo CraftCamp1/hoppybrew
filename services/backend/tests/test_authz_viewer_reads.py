@@ -78,6 +78,8 @@ READABLE_BY_A_VIEWER = {
     "fermentation_plan",
     "carbonation_estimate",
     "batch_annotations",
+    # The process steps a batch has recorded (0100): read with the batch.
+    "batch_steps",
     "dashboard",
     "yeast_management",
     "ingredient_library",
@@ -326,6 +328,7 @@ def test_a_viewer_gets_past_the_guard_on_every_read(world):
         "/batches/{batch_id}/fermentation/plan",
         "/batches/{batch_id}/conditioning/carbonation",
         "/batches/{batch_id}/annotations",
+        "/batches/{batch_id}/steps",
         "/batches/{batch_id}/tasks",
         "/inventory/hops",
         "/inventory/fermentables",

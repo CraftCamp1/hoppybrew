@@ -102,8 +102,12 @@ export interface WhereItWent {
 export interface BrewLosses {
   steps: BrewLossStep[]
   boil_minutes: number | null
-  mash_efficiency: EfficiencyFigure
-  brewhouse_efficiency: EfficiencyFigure
+  /**
+   * Null for a drink not made from wort (a cider): juice is not mashed, so
+   * there is no efficiency to work out (`modules/brew_losses.py`).
+   */
+  mash_efficiency: EfficiencyFigure | null
+  brewhouse_efficiency: EfficiencyFigure | null
   planned_efficiency_pct: number | null
   where_it_went?: WhereItWent | null
 }
@@ -499,10 +503,14 @@ const BASIS_NAMES: Record<EfficiencyBasis, string> = {
 
 export function efficiencyRows(losses: BrewLosses | null | undefined): EfficiencyRow[] {
   if (!losses) return []
-  const rows: [EfficiencyRow['key'], string, EfficiencyFigure][] = [
+  const candidates: [EfficiencyRow['key'], string, EfficiencyFigure | null | undefined][] = [
     ['mash', 'Mash efficiency (into the kettle)', losses.mash_efficiency],
     ['brewhouse', 'Brewhouse efficiency (into the fermenter)', losses.brewhouse_efficiency],
   ]
+  // A drink with no mash has no efficiency: no row, not a row that says nothing.
+  const rows = candidates.filter(
+    (row): row is [EfficiencyRow['key'], string, EfficiencyFigure] => row[2] != null
+  )
   return rows.map(([key, label, figure]) => {
     const row: EfficiencyRow = {
       key,

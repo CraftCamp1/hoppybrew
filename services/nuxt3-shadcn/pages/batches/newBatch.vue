@@ -12,13 +12,37 @@
     <form @submit.prevent="createBatch">
       <div class="mb-4 space-y-2">
         <Label for="recipe">Recipe</Label>
+        <!-- Which drink: only while the recipes hold more than one, so a
+             beer-only library sees the picker it always did. The batch takes
+             its type from the recipe (lib/beverageTypes.ts). -->
+        <div
+          v-if="showBeverage"
+          class="flex flex-wrap gap-2"
+          role="group"
+          aria-label="Beverage"
+          data-testid="new-batch-beverage-filter"
+        >
+          <Button
+            v-for="option in beverageChoices"
+            :key="option.value"
+            type="button"
+            size="sm"
+            class="min-h-11 px-4"
+            :variant="selectedBeverage === option.value ? 'default' : 'outline'"
+            :aria-pressed="selectedBeverage === option.value"
+            :data-testid="`new-batch-beverage-${option.value}`"
+            @click="selectedBeverage = option.value"
+          >
+            {{ option.label }}
+          </Button>
+        </div>
         <Select v-model="newBatch.recipe_id" required>
           <SelectTrigger id="recipe">
             <SelectValue placeholder="Select a recipe" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem
-              v-for="recipe in brewableRecipes"
+              v-for="recipe in pickableRecipes"
               :key="recipe.id"
               :value="recipe.id"
             >
@@ -26,6 +50,14 @@
             </SelectItem>
           </SelectContent>
         </Select>
+        <p
+          v-if="showBeverage && chosenRecipe"
+          class="flex items-center gap-2 text-sm text-muted-foreground"
+          data-testid="new-batch-beverage-note"
+        >
+          <BeverageTypeBadge :type="chosenRecipe.beverage_type" />
+          The batch takes its type from the recipe.
+        </p>
         <p v-if="notBrewableYet" class="text-sm text-muted-foreground" data-testid="not-brewable-note">
           {{ notBrewableYet }}
         </p>
@@ -106,11 +138,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import InventoryAvailabilityCheck from '@/components/batch/InventoryAvailabilityCheck.vue'
+import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
+import { useBeverageTypeFilter, type BeverageTypeChoice } from '@/composables/useBeverageTypeFilter'
 import { pickWriteFields } from '@/composables/writePayload'
 import { refusedAs } from '@/composables/useApi'
 import { useBatches } from '@/composables/useBatches'
 import { useRecipes } from '@/composables/useRecipes'
-import { beverageTypeDefinition } from '@/lib/beverageTypes'
+import { beverageTypeDefinition, beverageTypeOf } from '@/lib/beverageTypes'
 
 import type { Recipe } from '~/types/recipe'
 
@@ -139,6 +173,20 @@ const notBrewableYet = computed(() => {
   )
   return [...hints].join(' ')
 })
+// The picker by drink: All / Beer / Cider, from the types the brewable
+// recipes hold, remembered in this browser like the list pages' filter
+// (`useBeverageTypeFilter`). Hidden, and no filter at all, with one type.
+const beverageFilter = useBeverageTypeFilter<Recipe>('new-batch', () => brewableRecipes.value)
+const selectedBeverage = beverageFilter.selected
+const showBeverage = beverageFilter.visible
+const beverageChoices = computed<{ value: BeverageTypeChoice; label: string }[]>(() => [
+  { value: 'all', label: 'All' },
+  ...beverageFilter.options.value,
+])
+const pickableRecipes = computed(() => beverageFilter.apply(brewableRecipes.value))
+const chosenRecipe = computed(() =>
+  recipes.value.find((recipe) => String(recipe.id) === String(newBatch.value.recipe_id))
+)
 const newBatch = ref<NewBatch>({
   recipe_id: '',
   batch_name: '',
@@ -209,10 +257,27 @@ watch(
   }
 )
 
+// The recipe on the form is always one the picker offers. Arriving from a
+// recipe's "Brew this", the filter follows that recipe's type; narrowing the
+// filter away from the chosen recipe clears the choice.
+function showChosenRecipeType() {
+  const chosen = chosenRecipe.value
+  if (!chosen || !showBeverage.value || selectedBeverage.value === 'all') return
+  const type = beverageTypeOf(chosen.beverage_type)
+  if (selectedBeverage.value !== type) selectedBeverage.value = type
+}
+watch(selectedBeverage, (choice) => {
+  const chosen = chosenRecipe.value
+  if (chosen && choice !== 'all' && beverageTypeOf(chosen.beverage_type) !== choice) {
+    newBatch.value.recipe_id = ''
+  }
+})
+
 async function fetchRecipes() {
   try {
     loading.value = true
     recipes.value = await listRecipes().catch(refusedAs('Failed to fetch recipes'))
+    showChosenRecipeType()
   } catch (error) {
     console.error(error)
   } finally {

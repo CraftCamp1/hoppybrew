@@ -48,7 +48,9 @@ def _brewhouse_efficiency(b) -> Optional[float]:
     """
     if b.measured_og is None or b.fermenter_volume_l is None:
         return None
-    return b.brew_losses["brewhouse_efficiency"]["pct"]
+    # None altogether for a batch with no mash (a cider).
+    figure = b.brew_losses["brewhouse_efficiency"]
+    return figure["pct"] if figure is not None else None
 
 
 def _batch(b) -> ds.Batch:

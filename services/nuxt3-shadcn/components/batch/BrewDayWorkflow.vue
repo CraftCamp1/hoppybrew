@@ -20,13 +20,13 @@
  * so nothing that must outlive that may live in a card.
  */
 import { computed, reactive, ref, watch, onMounted, onBeforeUnmount } from 'vue'
-import { Card, CardContent } from '@/components/ui/card'
 import BrewDayBoilPhase from '@/components/batch/brewday/BrewDayBoilPhase.vue'
 import BrewDayBrewTimer from '@/components/batch/brewday/BrewDayBrewTimer.vue'
 import BrewDayChillPhase from '@/components/batch/brewday/BrewDayChillPhase.vue'
 import BrewDayCleaningPhase from '@/components/batch/brewday/BrewDayCleaningPhase.vue'
 import BrewDayInitPhase from '@/components/batch/brewday/BrewDayInitPhase.vue'
 import BrewDayMashPhase from '@/components/batch/brewday/BrewDayMashPhase.vue'
+import BrewDayStepCard from '@/components/batch/brewday/BrewDayStepCard.vue'
 import {
   BREW_DAY_INIT_TASKS,
   BREW_DAY_PHASES,
@@ -168,31 +168,24 @@ watch(() => props.batch?.equipment_id, mashData.loadEquipment)
   <div class="space-y-3">
     <BrewDayBrewTimer v-if="clock.elapsed.value" :elapsed="clock.elapsed.value" @reset="resetBrewTimer" />
 
-    <!-- Independent collapsible phase cards -->
-    <Card v-for="phase in BREW_DAY_PHASES" :key="phase.key">
-      <button
-        type="button"
-        class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-        @click="toggle(phase.key)"
-      >
-        <span class="flex items-center gap-2.5">
-          <Icon :name="phase.icon" class="h-5 w-5 text-amber-600" />
-          <span class="font-medium">{{ phase.label }}</span>
-          <span
-            v-if="phase.key === 'init' && initDoneCount > 0"
-            class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
-          >
-            {{ initDoneCount }}/{{ BREW_DAY_INIT_TASKS.length }}
-          </span>
+    <!-- Independent collapsible phase cards (brewday/BrewDayStepCard.vue) -->
+    <BrewDayStepCard
+      v-for="phase in BREW_DAY_PHASES"
+      :key="phase.key"
+      :icon="phase.icon"
+      :label="phase.label"
+      :open="isOpen(phase.key)"
+      @toggle="toggle(phase.key)"
+    >
+      <template #badge>
+        <span
+          v-if="phase.key === 'init' && initDoneCount > 0"
+          class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+        >
+          {{ initDoneCount }}/{{ BREW_DAY_INIT_TASKS.length }}
         </span>
-        <Icon
-          name="lucide:chevron-down"
-          class="h-4 w-4 text-muted-foreground transition-transform"
-          :class="isOpen(phase.key) ? 'rotate-180' : ''"
-        />
-      </button>
+      </template>
 
-      <CardContent v-if="isOpen(phase.key)" class="border-t pt-3">
         <BrewDayInitPhase
           v-if="phase.key === 'init'"
           :state="state"
@@ -241,7 +234,6 @@ watch(() => props.batch?.equipment_id, mashData.loadEquipment)
         <BrewDayCleaningPhase v-else-if="phase.key === 'cleaning'" :state="state" />
         <!-- Fallback (shouldn't hit) -->
         <p v-else class="text-sm text-muted-foreground">Coming soon.</p>
-      </CardContent>
-    </Card>
+    </BrewDayStepCard>
   </div>
 </template>

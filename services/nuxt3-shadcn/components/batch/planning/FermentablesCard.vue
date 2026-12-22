@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { plural } from '~/lib/plural'
 /**
  * The Fermentables card of the planning phase (#23): amounts, share of the
@@ -11,6 +12,14 @@ import { plural } from '~/lib/plural'
  * own handler, which re-derives the percentages), `amount-commit` (the box
  * was left with a new value: the parent saves it, #604), `pair`, `order`,
  * `remove-order`, `quick-mark`, `quick-unmark`.
+ *
+ * A must (`must`, for a cider batch: lib/beverageTypes.ts) is the same table
+ * read differently, like the recipe page's block (`lib/must.ts`). A juice row
+ * is litres and shows its gravity; a weighed row shows the share of it that
+ * is sugar; the share of the grist and the malt colour have no column.
+ * `sources` are the batch's own fermentable rows, which say which row is
+ * which. Stock and the shopping list count kilograms of malt, so a litre row
+ * has neither: its on-hand, status and action cells are empty.
  */
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -18,15 +27,24 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import type { FermentablePlanningRow } from '@/composables/useBatchIngredientRows'
 import { storedColourToEbc } from '@/lib/colour'
+import { PRESERVATIVE_WARNING, isLitres, type BatchMustRow } from '@/lib/must'
 
-defineProps<{
-  /** Total grain weight in kg, already formatted. */
-  weight: string
-  needShoppingCount: number
-  onOrderCount: number
-  /** A viewer: the amounts are shown, not edited (the API refuses the write). */
-  readOnly?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** Total grain weight in kg, already formatted. */
+    weight: string
+    needShoppingCount: number
+    onOrderCount: number
+    /** A viewer: the amounts are shown, not edited (the API refuses the write). */
+    readOnly?: boolean
+    /** The rows are a must: juice in litres, sugar and sweeteners by weight. */
+    must?: boolean
+    title?: string
+    /** The batch's `inventory_fermentables`, read for a must's row details. */
+    sources?: readonly BatchMustRow[] | null
+  }>(),
+  { must: false, title: 'Fermentables', sources: null }
+)
 
 const rows = defineModel<FermentablePlanningRow[]>('rows', { required: true })
 
@@ -41,6 +59,38 @@ const emit = defineEmits<{
   'quick-mark': [idx: number]
   'quick-unmark': [idx: number]
 }>()
+
+// A must's row details, from the batch's own row of the same id.
+const sourceOf = (ferm: FermentablePlanningRow): BatchMustRow | undefined =>
+  props.must && ferm.batch_item_id != null
+    ? (props.sources ?? []).find((row) => row.id != null && Number(row.id) === ferm.batch_item_id)
+    : undefined
+/** A juice: measured in litres, with no stock or shopping list behind it. */
+const inLitres = (ferm: FermentablePlanningRow) => {
+  const source = sourceOf(ferm)
+  return !!source && isLitres(source)
+}
+const unitOf = (ferm: FermentablePlanningRow) => (inLitres(ferm) ? 'L' : 'kg')
+/** "SG 1.050" for a juice, "100% sugar" for what is weighed. */
+const strengthOf = (ferm: FermentablePlanningRow) => {
+  const source = sourceOf(ferm)
+  if (!source) return '—'
+  if (isLitres(source)) return source.potential ? `SG ${source.potential.toFixed(3)}` : '—'
+  return source.yield_ ? `${source.yield_}% sugar` : '—'
+}
+/** "20 L juice + 1 kg weighed": a must's total is two amounts. */
+const mustTotal = computed(() => {
+  let litres = 0
+  let kg = 0
+  for (const ferm of rows.value) {
+    if (inLitres(ferm)) litres += Number(ferm.amount) || 0
+    else kg += Number(ferm.amount) || 0
+  }
+  const parts = []
+  if (litres > 0) parts.push(`${Number(litres.toFixed(2))} L`)
+  if (kg > 0) parts.push(`${Number(kg.toFixed(2))} kg`)
+  return parts.join(' + ') || '0 L'
+})
 
 // Get stock text color class
 const getStockClass = (ferm: FermentablePlanningRow) => {
@@ -78,11 +128,12 @@ const getGrainColor = (stored?: number) => {
     <CardHeader class="pb-3">
       <div class="flex items-center justify-between">
         <CardTitle class="flex items-center gap-2">
-          <Icon name="mdi:grain" class="h-5 w-5 text-amber-600" />
-          Fermentables
+          <Icon :name="must ? 'mdi:food-apple' : 'mdi:grain'" class="h-5 w-5 text-amber-600" />
+          {{ title }}
         </CardTitle>
         <div class="flex items-center gap-3">
-          <span class="text-sm text-muted-foreground">Total: <strong>{{ weight }}kg</strong></span>
+          <span v-if="must" class="text-sm text-muted-foreground" data-testid="must-total">Total: <strong>{{ mustTotal }}</strong></span>
+          <span v-else class="text-sm text-muted-foreground">Total: <strong>{{ weight }}kg</strong></span>
         </div>
       </div>
     </CardHeader>
@@ -93,8 +144,11 @@ const getGrainColor = (stored?: number) => {
             <tr class="border-b text-left">
               <th class="pb-2 font-medium text-muted-foreground">Ingredient</th>
               <th class="pb-2 font-medium text-muted-foreground text-right">Required</th>
-              <th class="pb-2 font-medium text-muted-foreground text-right">%</th>
-              <th class="pb-2 font-medium text-muted-foreground text-right">Color</th>
+              <th v-if="must" class="pb-2 font-medium text-muted-foreground text-right">Strength</th>
+              <template v-else>
+                <th class="pb-2 font-medium text-muted-foreground text-right">%</th>
+                <th class="pb-2 font-medium text-muted-foreground text-right">Color</th>
+              </template>
               <th class="pb-2 font-medium text-muted-foreground text-right">On Hand</th>
               <th class="pb-2 font-medium text-muted-foreground text-center">Status</th>
               <th class="pb-2 font-medium text-muted-foreground text-center">Action</th>
@@ -105,7 +159,7 @@ const getGrainColor = (stored?: number) => {
               v-for="(ferm, idx) in rows" 
               :key="idx"
               class="border-b last:border-0"
-              :class="{
+              :class="inLitres(ferm) ? {} : {
                 'bg-red-50 dark:bg-red-900/10': ferm.stockAmount < ferm.amount && !ferm.onOrder,
                 'bg-amber-50 dark:bg-amber-900/10': ferm.onOrder && (ferm.stockAmount + ferm.orderAmount) >= ferm.amount,
                 'bg-orange-50 dark:bg-orange-900/10': ferm.onOrder && (ferm.stockAmount + ferm.orderAmount) < ferm.amount
@@ -114,6 +168,7 @@ const getGrainColor = (stored?: number) => {
               <td class="py-2">
                 <div class="flex items-center gap-2">
                   <div
+                    v-if="!must"
                     class="w-3 h-3 rounded-full border"
                     :style="{ backgroundColor: getGrainColor(ferm.color) }"
                   ></div>
@@ -129,6 +184,22 @@ const getGrainColor = (stored?: number) => {
                   </button>
                 </div>
                 <span class="text-xs text-muted-foreground">{{ ferm.type }}</span>
+                <!-- A must: what the juice's label says, and a sweetener the
+                     yeast leaves alone (the recipe page's badges). -->
+                <span v-if="sourceOf(ferm)" class="ml-1 inline-flex flex-wrap gap-1 align-middle">
+                  <Badge v-if="sourceOf(ferm)?.pasteurised" variant="outline" class="text-xs">pasteurised</Badge>
+                  <Badge
+                    v-if="sourceOf(ferm)?.has_preservatives"
+                    variant="outline"
+                    class="text-xs border-amber-400 text-amber-700 dark:text-amber-300"
+                    :title="PRESERVATIVE_WARNING"
+                    data-testid="must-row-preservatives"
+                  >
+                    <Icon name="lucide:alert-triangle" class="mr-1 h-3 w-3" />
+                    preservatives
+                  </Badge>
+                  <Badge v-if="sourceOf(ferm)?.not_fermentable" variant="outline" class="text-xs">not fermented</Badge>
+                </span>
               </td>
               <td class="py-2 text-right">
                 <div class="flex items-center justify-end gap-1">
@@ -138,17 +209,25 @@ const getGrainColor = (stored?: number) => {
                     step="0.1"
                     min="0"
                     data-testid="fermentable-amount"
-                    :aria-label="`${ferm.name} amount in kg`"
+                    :aria-label="`${ferm.name} amount in ${unitOf(ferm)}`"
                     :disabled="readOnly"
                     class="h-7 w-20 text-sm text-right font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     @input="emit('amount-input', idx, $event)"
                     @change="emit('amount-commit', idx, $event)"
                   />
-                  <span class="text-muted-foreground w-6">kg</span>
+                  <span class="text-muted-foreground w-6">{{ unitOf(ferm) }}</span>
                 </div>
               </td>
-              <td class="py-2 text-right">{{ ferm.percentage }}%</td>
-              <td class="py-2 text-right">{{ grainEbcLabel(ferm.color) }}</td>
+              <td v-if="must" class="py-2 text-right whitespace-nowrap" data-testid="must-row-strength">{{ strengthOf(ferm) }}</td>
+              <template v-else>
+                <td class="py-2 text-right">{{ ferm.percentage }}%</td>
+                <td class="py-2 text-right">{{ grainEbcLabel(ferm.color) }}</td>
+              </template>
+              <!-- A juice has no stock or shopping list behind it. -->
+              <td v-if="inLitres(ferm)" colspan="3" class="py-2 text-center text-xs text-muted-foreground" data-testid="must-row-untracked">
+                not tracked in stock
+              </td>
+              <template v-else>
               <td class="py-2 text-right">
                 <div class="flex flex-col items-end">
                   <span :class="getStockClass(ferm)">
@@ -241,6 +320,7 @@ const getGrainColor = (stored?: number) => {
                   <Icon name="mdi:cart-remove" class="h-4 w-4 text-amber-600 hover:text-red-500" />
                 </Button>
               </td>
+              </template>
             </tr>
           </tbody>
         </table>

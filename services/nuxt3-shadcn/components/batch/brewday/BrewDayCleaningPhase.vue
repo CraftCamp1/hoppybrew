@@ -2,11 +2,21 @@
 /**
  * The Cleaning card: a light end-of-day checklist. Extracted from
  * BrewDayWorkflow.vue (#66); the ticks live in the workflow's `state`.
+ *
+ * `tasks` is the checklist; the brew day's own when not given. A cider's
+ * must day has a press and buckets to rinse, not a kettle
+ * (`cleaningTasks` in lib/beverageTypes.ts).
  */
 import { Checkbox } from '@/components/ui/checkbox'
 import { BREW_DAY_CLEANING_TASKS, type BrewDayState } from '@/composables/brewDay'
 
-defineProps<{ state: BrewDayState }>()
+withDefaults(
+  defineProps<{
+    state: BrewDayState
+    tasks?: readonly { key: string; label: string }[]
+  }>(),
+  { tasks: () => BREW_DAY_CLEANING_TASKS }
+)
 </script>
 
 <template>
@@ -15,7 +25,7 @@ defineProps<{ state: BrewDayState }>()
   </p>
   <div class="space-y-2.5">
     <label
-      v-for="task in BREW_DAY_CLEANING_TASKS"
+      v-for="task in tasks"
       :key="task.key"
       class="flex cursor-pointer items-center gap-3 rounded-md p-1.5 hover:bg-muted/50"
     >

@@ -39,15 +39,34 @@ How each one moves
   difference is the brew day and not a different formula.
 - **BU:GU**: bitterness over gravity points, from the two above.
 
+A drink that is not made from wort
+----------------------------------
+
+A cider (``beverage_types.is_wort_based`` says which types) has no hops, no
+grain and no kettle, so it has the first four rows only -- OG, FG, ABV and
+apparent attenuation -- and ``basis`` is always null
+(:func:`derive_juice_as_brewed`). Two things differ in how they are worked
+out:
+
+- **The plan** is the recipe copy's ``og`` and ``fg``, else its ``est_og`` and
+  ``est_fg``: a cider recipe's own figures are the must estimate
+  (``modules/must.py``) unless somebody typed others.
+- **The expected FG is the recipe's FG itself**, not an attenuation applied to
+  the measured OG. Juice and sugar ferment out whatever the must started at;
+  what is left is what the recipe's non-fermentable rows put in, and that does
+  not grow with the OG. A final gravity may also be at or a little under
+  1.000 (alcohol is lighter than water), which a beer's never is.
+
 Derived on read and never stored, like ``brew_losses`` and ``co2_volumes``.
-Pure: ``derive_for_batch`` reads an ORM batch, ``derive_as_brewed`` plain
-values.
+Pure: ``derive_for_batch`` reads an ORM batch, ``derive_as_brewed`` and
+``derive_juice_as_brewed`` plain values.
 """
 
 from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from modules import beverage_types
 from modules.brewing_calculations import ABV_FACTOR, calculate_abv, tinseth_bigness
 from modules.colour import grist_colour_srm, srm_to_ebc
 
@@ -70,6 +89,19 @@ def _gravity(value: Any) -> Optional[float]:
     """A specific gravity worth computing with: above 1.000 and below 1.200."""
     number = _positive(value)
     return number if number is not None and 1.0 < number < 1.2 else None
+
+
+#: The lowest final gravity read as one for a drink that ferments dry. A dry
+#: cider or wine ends between about 0.990 and 1.002; below this is a typo.
+DRY_FG_FLOOR = 0.98
+#: At or under this, a planned FG is "dry" (1.000 to three decimals).
+DRY_FG = 1.0005
+
+
+def _final_gravity(value: Any) -> Optional[float]:
+    """A final gravity of a drink that may ferment dry: 0.980 up to 1.200."""
+    number = _positive(value)
+    return number if number is not None and DRY_FG_FLOOR <= number < 1.2 else None
 
 
 def _round(value: Optional[float], places: int) -> Optional[float]:
@@ -254,6 +286,77 @@ def derive_as_brewed(
     return {"basis": basis, "figures": rows}
 
 
+def derive_juice_as_brewed(
+    *,
+    measured_og: Any,
+    measured_fg: Any = None,
+    measured_abv: Any = None,
+    recipe_og: Any = None,
+    recipe_fg: Any = None,
+) -> Dict[str, Any]:
+    """The as-brewed figures of a drink made from juice; see the module docstring.
+
+    The same rows, statuses and rounding as :func:`derive_as_brewed`, without
+    the three that need hops, grain and a kettle.
+    """
+    og = _gravity(measured_og)
+    fg_measured = _final_gravity(measured_fg)
+    plan_og = _gravity(recipe_og)
+    plan_fg = _final_gravity(recipe_fg)
+
+    plan_att = None
+    if plan_og is not None and plan_fg is not None and plan_fg < plan_og:
+        plan_att = (plan_og - plan_fg) / (plan_og - 1.0)
+
+    stored_abv = _positive(measured_abv)
+    fg_value: Optional[float] = None
+    fg_status = NOT_RECORDED
+    fg_note = None
+    if fg_measured is not None:
+        fg_value, fg_status = fg_measured, MEASURED
+    elif og is not None and stored_abv is not None:
+        implied = og - stored_abv / ABV_FACTOR
+        if DRY_FG_FLOOR <= implied < og:
+            fg_value, fg_status = implied, MEASURED
+            fg_note = "From the measured OG and ABV."
+    if fg_value is None and og is not None and plan_fg is not None and plan_fg < og:
+        fg_value, fg_status = plan_fg, EXPECTED
+        fg_note = (
+            "Assuming it ferments dry."
+            if plan_fg <= DRY_FG
+            else "The recipe's FG: what its unfermentable sugar leaves."
+        )
+
+    att_value = None
+    if og is not None and fg_value is not None and fg_value < og:
+        att_value = (og - fg_value) / (og - 1.0) * 100.0
+
+    abv_value: Optional[float] = None
+    abv_status = NOT_RECORDED
+    if stored_abv is not None and (fg_status == MEASURED or og is None):
+        abv_value, abv_status = stored_abv, MEASURED
+    elif og is not None and fg_value is not None and fg_value < og:
+        abv_value = calculate_abv(og, fg_value)
+        abv_status = MEASURED if fg_status == MEASURED else EXPECTED
+    plan_abv = (
+        calculate_abv(plan_og, plan_fg)
+        if plan_og is not None and plan_fg is not None and plan_fg < plan_og
+        else None
+    )
+
+    rows: List[Dict[str, Any]] = [
+        _row("og", "Original gravity", "", og, plan_og, MEASURED, 3),
+        _row("fg", "Final gravity", "", fg_value, plan_fg, fg_status, 3, fg_note),
+        _row("abv", "ABV", "%", abv_value, plan_abv, abv_status, 1),
+        _row(
+            "attenuation", "Apparent attenuation", "%", att_value,
+            None if plan_att is None else plan_att * 100.0,
+            fg_status, 0,
+        ),
+    ]
+    return {"basis": None, "figures": rows}
+
+
 def derive_for_batch(batch: Any) -> Dict[str, Any]:
     """:func:`derive_as_brewed` for an ORM ``Batches`` row.
 
@@ -261,8 +364,25 @@ def derive_for_batch(batch: Any) -> Dict[str, Any]:
     bill from the same place ``brew_losses`` takes it (the batch's inventory
     rows, else the recipe copy's fermentables); the planned trub loss from the
     batch's equipment profile.
+
+    A batch of a drink not made from wort (a cider) gets
+    :func:`derive_juice_as_brewed` instead.
     """
     recipe = getattr(batch, "recipe", None)
+    if not beverage_types.is_wort_based(getattr(batch, "beverage_type", None)):
+        return derive_juice_as_brewed(
+            measured_og=getattr(batch, "measured_og", None),
+            measured_fg=getattr(batch, "measured_fg", None),
+            measured_abv=getattr(batch, "measured_abv", None),
+            # The recipe's own figure when it is one, else the must estimate.
+            recipe_og=(
+                _gravity(getattr(recipe, "og", None)) or getattr(recipe, "est_og", None)
+            ),
+            recipe_fg=(
+                _final_gravity(getattr(recipe, "fg", None))
+                or getattr(recipe, "est_fg", None)
+            ),
+        )
     equipment = getattr(batch, "equipment_profile", None)
     grain_bill = None
     if getattr(batch, "measured_og", None) is not None:

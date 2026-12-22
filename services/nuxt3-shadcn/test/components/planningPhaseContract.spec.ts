@@ -529,3 +529,102 @@ describe('BatchPlanningPhase contract', () => {
     expect(steps).toMatchSnapshot()
   })
 })
+
+/**
+ * A cider batch on the same phase (docs/beverage-types.md): the cards its
+ * definition lists, and what they are handed. Not a snapshot: the cards a
+ * cider must not see are named, so adding one to the page fails here.
+ */
+describe('BatchPlanningPhase for a cider batch', () => {
+  const CIDER = {
+    id: 7,
+    batch_name: 'Dry House Cider #1',
+    batch_number: 3,
+    batch_size: 20,
+    status: 'planning',
+    beverage_type: 'cider',
+    fermentation_profile_id: 31,
+    recipe: { id: 71, name: 'Dry House Cider', style: 'New World Cider', abv: 7.6, og: 1.062, fg: 1.004 },
+    inventory_fermentables: [
+      { id: 31, name: 'Apple juice, fresh-pressed', amount: 17, amount_is_weight: false, potential: 1.05 },
+      { id: 32, name: 'Table sugar', amount: 0.5, amount_is_weight: true, yield_: 100 },
+    ],
+    inventory_hops: [],
+    inventory_miscs: [
+      { id: 51, name: 'Yeast nutrient (for juice)', amount: 5, unit: 'g', use: 'Must', type: 'Nutrient' },
+      { id: 52, name: 'Malic acid', amount: 3, unit: 'g', type: 'Water Agent' },
+    ],
+    inventory_yeasts: [{ id: 61, name: 'Cider yeast (M02)' }],
+  }
+  const CIDER_STYLES = 'GET /beer-styles?limit=1000&beverage_type=cider'
+
+  beforeEach(() => {
+    ROUTES[CIDER_STYLES] = [
+      { id: 91, name: 'New World Cider', guideline_source_id: 1, abv_min: 5, abv_max: 8, og_min: 1.045, og_max: 1.065, fg_min: 0.995, fg_max: 1.02 },
+    ]
+  })
+  afterEach(() => {
+    delete ROUTES[CIDER_STYLES]
+  })
+
+  it('shows juice and sugars, additives, yeast and the fermentation profile, and none of the wort cards', async () => {
+    await mountPhase(CIDER as never)
+
+    for (const hidden of [
+      'BatchEquipmentProfileCard', 'WaterVolumesCard', 'HopsCard', 'WaterProfileCard',
+      'BatchWaterAdditionsCard', 'BatchMashProfileCard', 'BatchBoilScheduleCard',
+    ] as const) {
+      expect(seen.has(hidden), hidden).toBe(false)
+    }
+    for (const shown of [
+      'BatchInfoCard', 'BatchStyleComparisonCard', 'FermentablesCard', 'MiscCard', 'YeastCard',
+      'BatchFermentationProfileCard',
+    ] as const) {
+      expect(seen.has(shown), shown).toBe(true)
+    }
+    // The schedule slot is still the page's.
+    expect(wrapper!.find('.brew-schedule-slot').exists()).toBe(true)
+  })
+
+  it('words the header for a must day', async () => {
+    await mountPhase(CIDER as never)
+
+    const text = wrapper!.text()
+    expect(text).toContain('Finalise the juice, additives, yeast and schedule')
+    expect(text).toContain('Start must day')
+    expect(text).not.toMatch(/brew day/i)
+  })
+
+  it('hands the cards the cider figures and its own rows', async () => {
+    await mountPhase(CIDER as never)
+
+    const style = props('BatchStyleComparisonCard')
+    expect(style.icon).toBe('mdi:food-apple')
+    expect(style.figures).toEqual(['abv', 'og'])
+    expect(style['recipe-stats']).toMatchObject({ abv: 7.6, og: 1.062, ibu: 0, color: 0 })
+
+    const juice = props('FermentablesCard')
+    expect(juice.must).toBe(true)
+    expect(juice.title).toBe('Juice and sugars')
+    expect((juice.sources as Array<{ name: string }>).map((row) => row.name)).toEqual([
+      'Apple juice, fresh-pressed', 'Table sugar',
+    ])
+    // Juice is not kept in stock: only the sugar can be missing.
+    expect(juice['need-shopping-count']).toBe(1)
+
+    const additives = props('MiscCard')
+    expect(additives['beverage-type']).toBe('cider')
+    // With no water card, an acid filed as a water agent is listed here.
+    expect((additives.miscs as Array<{ name: string }>).map((row) => row.name)).toEqual([
+      'Yeast nutrient (for juice)', 'Malic acid',
+    ])
+  })
+
+  it('asks for the cider styles only', async () => {
+    await mountPhase(CIDER as never)
+
+    const asked = log.filter((entry) => Array.isArray(entry) && entry[0] === 'fetch').map((entry) => (entry as string[])[2])
+    expect(asked).toContain('/beer-styles?limit=1000&beverage_type=cider')
+    expect(asked).not.toContain('/beer-styles?limit=1000')
+  })
+})
