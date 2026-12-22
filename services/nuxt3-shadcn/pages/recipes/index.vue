@@ -295,6 +295,12 @@ onMounted(async () => {
     @clear-filters="clearFilters"
   >
     <template #actions>
+      <Button variant="outline" as-child>
+        <NuxtLink to="/library/recipes" data-testid="browse-shared-recipes">
+          <Icon name="lucide:users" class="w-4 h-4 mr-2" />
+          Shared Recipes
+        </NuxtLink>
+      </Button>
       <Button @click="router.push('/recipes/newRecipe')">
         <Icon name="lucide:plus" class="w-4 h-4 mr-2" />
         New Recipe
@@ -400,6 +406,9 @@ onMounted(async () => {
           <Icon name="lucide:plus" class="mr-2 h-4 w-4" />
           Create First Recipe
         </NuxtLink>
+      </Button>
+      <Button variant="outline" as-child>
+        <NuxtLink to="/library/recipes">Copy a shared recipe</NuxtLink>
       </Button>
     </template>
 

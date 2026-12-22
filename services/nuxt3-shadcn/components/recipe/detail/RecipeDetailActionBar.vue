@@ -36,6 +36,7 @@ const emit = defineEmits<{
   'start-batch': []
   clone: []
   scale: []
+  share: []
   delete: []
 }>()
 </script>
@@ -109,6 +110,13 @@ to="/recipes"
             <DropdownMenuItem data-testid="scale-recipe-action" @click="emit('scale')">
               <Icon name="lucide:scaling" class="mr-2 h-4 w-4" />
               Scale to another batch size
+            </DropdownMenuItem>
+            <!-- Opens the preview of what would be public; it sends nothing.
+                 A snapshot is a batch's record, shared as the recipe it came
+                 from. -->
+            <DropdownMenuItem v-if="!isSnapshot" data-testid="share-recipe-action" @click="emit('share')">
+              <Icon name="lucide:share-2" class="mr-2 h-4 w-4" />
+              Share
             </DropdownMenuItem>
             <!-- A snapshot goes when its batch is deleted, not before. -->
             <template v-if="!isSnapshot">

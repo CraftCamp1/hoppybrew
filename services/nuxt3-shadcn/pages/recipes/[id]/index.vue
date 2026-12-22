@@ -18,6 +18,8 @@ import RecipeDetailImage from '@/components/recipe/detail/RecipeDetailImage.vue'
 import RecipeDetailParametersCard from '@/components/recipe/detail/RecipeDetailParametersCard.vue'
 import RecipeDetailSnapshotBanner from '@/components/recipe/detail/RecipeDetailSnapshotBanner.vue'
 import RecipeDetailVitalsCard from '@/components/recipe/detail/RecipeDetailVitalsCard.vue'
+import ShareRecipeDialog from '@/components/recipe/shared/ShareRecipeDialog.vue'
+import SharedRecipeCredit from '@/components/recipe/shared/SharedRecipeCredit.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { Button } from '@/components/ui/button'
 import RecipeIngredientDialog from '@/components/recipe/RecipeIngredientDialog.vue'
@@ -26,6 +28,7 @@ import { useRecipeDetail } from '@/composables/useRecipeDetail'
 import { useRecipeIngredientEditor } from '@/composables/useRecipeIngredientEditor'
 import { beverageTypeDefinition } from '@/lib/beverageTypes'
 import { storedColourToEbc } from '@/lib/colour'
+import { sharedMashProfile, sharedWaterProfiles } from '@/lib/sharedRecipe'
 import { PRESERVATIVE_WARNING, juicesWithPreservatives } from '@/lib/must'
 
 const {
@@ -98,6 +101,18 @@ const brewBlockedHint = computed(() => (beverage.value.brewable ? '' : beverage.
 const preservativeJuices = computed(() =>
   isMust.value ? juicesWithPreservatives(recipe.value?.fermentables) : []
 )
+// A copy of a shared recipe (docs/shared-recipes.md) keeps its credit, its
+// mash and its water there: a recipe has no fields of its own for them.
+const sharedSource = computed(() => recipe.value?.shared_source ?? null)
+const waterProfiles = computed(() => {
+  const own = recipe.value?.water_profiles
+  return own?.length ? own : sharedWaterProfiles(sharedSource.value?.water)
+})
+const mashProfile = computed(
+  () => recipe.value?.mash_profile ?? sharedMashProfile(sharedSource.value?.mash)
+)
+const shareOpen = ref(false)
+
 const {
   ingredientDialogOpen,
   ingredientKind,
@@ -154,6 +169,7 @@ useHead({
         @start-batch="startBatchFromRecipe"
         @clone="cloneRecipe"
         @scale="scaleSheetOpen = true"
+        @share="shareOpen = true"
         @delete="deleteDialogOpen = true"
       />
 
@@ -177,6 +193,14 @@ useHead({
         v-model:open="deleteDialogOpen"
         :recipe-name="recipe.name"
         @confirm="deleteRecipe"
+      />
+
+      <!-- What sharing this recipe would publish; opened from the menu -->
+      <ShareRecipeDialog
+        v-if="canWrite && !isSnapshot"
+        v-model:open="shareOpen"
+        :recipe-id="recipe.id"
+        :recipe-name="recipe.name"
       />
 
       <!-- Header with Recipe Info -->
@@ -208,6 +232,9 @@ useHead({
           :assign-owner="assignOwner"
         />
       </div>
+
+      <!-- Whose recipe a copy of a shared one is; the licence asks for it -->
+      <SharedRecipeCredit v-if="sharedSource" :source="sharedSource" copy :show-style="!recipe.style" />
 
       <!-- Recipe Parameters Card -->
       <RecipeDetailParametersCard :recipe="recipe" :is-edit-mode="isEditMode" :form="form" />
@@ -334,8 +361,8 @@ useHead({
           :style-guideline="recipe.style_guideline" :recipe-o-g="recipe.og || recipe.est_og"
           :recipe-f-g="recipe.fg || recipe.est_fg" :recipe-a-b-v="recipe.abv || recipe.est_abv"
           :recipe-i-b-u="recipe.ibu" :recipe-s-r-m="recipe.est_color" />
-        <WaterBlock v-if="recipe.water_profiles" :water="recipe.water_profiles" />
-        <MashBlock v-if="recipe.mash_profile" :mash="recipe.mash_profile" />
+        <WaterBlock v-if="waterProfiles.length" :water="waterProfiles" />
+        <MashBlock v-if="mashProfile" :mash="mashProfile" />
         <FermentationBlock :recipe="recipe" />
         <NotesBlock :recipe="recipe" />
       </div>

@@ -46,6 +46,8 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
 - **Recipes**: fermentables, hops, yeast, extras, mash, water and fermentation,
   with OG, FG, ABV, IBU and colour calculated as you edit. Scale a recipe to a
   new batch size, and see how well it matches a beer style.
+- **Shared recipes**: browse a public collection of beer and cider recipes,
+  copy one to your own, and share yours. See [Shared recipes](#shared-recipes).
 - **Batches**: follow each batch from planning through brew day and
   fermentation. Keg or bottle it to move it into conditioning, where the page
   follows the kegs or the bottles, then finish it with tasting notes.
@@ -117,6 +119,42 @@ docker compose -f docker-compose.example.yml exec app python -m seeds starter_li
 
 The design, the API and the calculations are described in
 [docs/beverage-types.md](docs/beverage-types.md).
+
+## Shared recipes
+
+**Library > Shared Recipes** shows recipes that brewers have shared with
+everyone, in a [public collection on GitHub](https://github.com/hoppybrew/recipes).
+Search it, filter it by beer, cider or style, look at a recipe in full, and
+copy it to your own recipes. The copy is an ordinary recipe that you can change
+and brew. It keeps its author's name, its licence and a link to the original.
+A recipe marked **Not brewed yet** has not been tried by its author.
+
+**To share a recipe of your own**, open it, choose **Share** in its menu and
+fill in the name to credit and a description. The window shows exactly the text
+that will be public. Your account, prices, suppliers, stock, batches and
+tasting notes are never in it, and the recipe's notes only if you tick them.
+HoppyBrew then opens a form on GitHub with the text filled in. You submit it
+there yourself, so you need a GitHub account. A maintainer looks at it before it
+is published. Shared recipes are under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): anyone may use them
+if they credit you, so only share what you wrote yourself.
+
+**What your server sends:** when somebody opens Shared Recipes, your HoppyBrew
+server, not the browser, fetches the list and the recipe from
+`https://hoppybrew.github.io/recipes/`, which GitHub hosts. GitHub sees your
+server's internet address and the name HoppyBrew, and nothing about you, your
+recipes or your install. The list is kept for an hour. Nothing is fetched at
+startup or in the background.
+
+**To switch it off**, set this in `.env` and restart:
+
+```bash
+HOPPYBREW_SHARED_RECIPES_URL=
+```
+
+The same setting takes the https address of a collection of your own. The file
+format and how it all works are in
+[docs/shared-recipes.md](docs/shared-recipes.md).
 
 ## Quick start
 
@@ -238,6 +276,7 @@ description and its default. Most people only need these:
 | `HOPPYBREW_PORT` | Port on the host, default `3010`. |
 | `HOPPYBREW_ADMIN_PASSWORD` | Choose the first admin's password (at least 8 characters) instead of getting a random one. Only used on the very first start. |
 | `HOPPYBREW_DEMO_DATA` | `true` adds the demo brewery to an empty database, once. |
+| `HOPPYBREW_SHARED_RECIPES_URL` | Where [Shared Recipes](#shared-recipes) come from. Set it to nothing to switch them off. |
 | `LOG_LEVEL` | `INFO` by default; `DEBUG` when you are chasing a problem. |
 
 Uploaded pictures and attachments are kept in the `uploads` volume, and the

@@ -59,6 +59,7 @@ from .endpoints import (
     dashboard,
     video_library,
     video_library_admin,
+    shared_recipes,
 )
 
 # Router-level authorization (issues #217, #309).
@@ -102,6 +103,10 @@ _ADMIN = [Depends(require_admin_if_auth_enabled)]
 router = APIRouter()
 router.include_router(recipes.router, tags=["recipes"], dependencies=_READ_WRITE)
 router.include_router(batches.router, tags=["batches"], dependencies=_READ_WRITE)
+# The public recipe collection: anyone signed in browses, a writer copies.
+router.include_router(
+    shared_recipes.router, tags=["shared_recipes"], dependencies=_READ_WRITE
+)
 router.include_router(hops.router, tags=["hops"], dependencies=_READ_WRITE)
 router.include_router(miscs.router, tags=["miscs"], dependencies=_READ_WRITE)
 router.include_router(yeasts.router, tags=["yeasts"], dependencies=_READ_WRITE)

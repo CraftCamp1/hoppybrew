@@ -49,9 +49,10 @@
           <SidebarNavItem title="Orders" path="/inventory/orders" icon="lucide:clipboard-list" />
         </SidebarNavGroup>
 
-        <!-- Library Section. Videos only: Recipe Collection and Articles were
-             invented placeholder content and come back with real content. -->
+        <!-- Library Section: what other people made. Shared Recipes is the
+             public collection, not your own recipes (Brewing, Recipes). -->
         <SidebarNavGroup title="Library" icon="lucide:library" :default-open="false">
+          <SidebarNavItem title="Shared Recipes" path="/library/recipes" icon="lucide:users" />
           <SidebarNavItem title="Videos" path="/library/videos" icon="lucide:play-circle" />
         </SidebarNavGroup>
 

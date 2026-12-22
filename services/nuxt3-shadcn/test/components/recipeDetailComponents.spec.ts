@@ -89,13 +89,13 @@ describe('RecipeDetailActionBar', () => {
   it('offers every action for an ordinary recipe and sends each one', async () => {
     const wrapper = mountBar({ isEditMode: false, isSnapshot: false })
     expect(texts(wrapper, '.menu-item')).toEqual([
-      'Start Batch', 'Clone', 'Scale to another batch size', 'Delete',
+      'Start Batch', 'Clone', 'Scale to another batch size', 'Share', 'Delete',
     ])
     expect(wrapper.find('a').attributes('href')).toBe('/recipes')
     for (const item of wrapper.findAll('.menu-item')) await item.trigger('click')
     await wrapper.find('[data-testid="edit-recipe-action"]').trigger('click')
     expect(Object.keys(wrapper.emitted())).toEqual(
-      expect.arrayContaining(['start-batch', 'toggle-mode', 'clone', 'scale', 'delete'])
+      expect.arrayContaining(['start-batch', 'toggle-mode', 'clone', 'scale', 'share', 'delete'])
     )
     expect(wrapper.emitted('save')).toBeUndefined()
   })

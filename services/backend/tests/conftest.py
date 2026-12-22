@@ -13,6 +13,9 @@ os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
 # existing suite runs unauthenticated with them disabled; tests that exercise
 # enforcement (tests/test_authz.py) flip settings.AUTH_ENABLED True themselves.
 os.environ["AUTH_ENABLED"] = "false"
+# No test fetches the public recipe collection: off here, and the tests of it
+# (test_shared_recipes*.py) switch it on with a stand-in for the network.
+os.environ["HOPPYBREW_SHARED_RECIPES_URL"] = ""
 
 import importlib
 import logging

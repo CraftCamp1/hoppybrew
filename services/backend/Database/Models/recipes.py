@@ -8,6 +8,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    JSON,
     String,
 )
 from sqlalchemy.orm import relationship
@@ -140,6 +141,20 @@ class Recipes(Base):
         index=True,
     )
     owner = relationship("Users", foreign_keys=[owner_id])
+
+    # Where a recipe copied from the Shared Recipes page came from (``0102``):
+    # the credit its licence asks for (name, author, licence, link), a
+    # fingerprint of what was copied, and what the published recipe says that
+    # this table has no column for (description, tags, mash, water). Written
+    # by ``modules/shared_recipes.py``, never by a client: it is on no write
+    # schema. NULL for every other recipe.
+    #
+    # Not ``origin_recipe_id``: that is "the brewed snapshot of", inside this
+    # install. Not ``brewer`` either, which the brewer may edit. A clone and a
+    # brewed snapshot carry it along: they are still that author's recipe.
+    #
+    # ``none_as_null``: Python's None is SQL NULL, not the JSON ``null``.
+    shared_source = Column(JSON(none_as_null=True), nullable=True)
 
     # When this row was added to this install, and when it was last edited
     # (#318). ``timestamptz``, stamped by the database's own ``now()``, so the

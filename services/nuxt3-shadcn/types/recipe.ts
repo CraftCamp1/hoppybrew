@@ -9,6 +9,7 @@
 
 import type { BeerStyle } from './beer-style'
 import type { OwnerRef } from './owner'
+import type { SharedRecipeSource } from './sharedRecipe'
 
 export interface StyleProfile {
   name?: string
@@ -164,6 +165,11 @@ export interface Recipe {
   equipment?: EquipmentProfile | null
   water_profiles?: WaterProfile[]
   mash_profile?: MashProfile
+  /**
+   * The shared recipe this one was copied from: its credit, its mash and its
+   * water. Read-only; no request takes it.
+   */
+  shared_source?: SharedRecipeSource | null
 }
 
 export interface RecipeCreate {

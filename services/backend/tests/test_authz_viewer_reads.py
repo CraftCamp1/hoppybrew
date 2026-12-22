@@ -96,6 +96,9 @@ READABLE_BY_A_VIEWER = {
     # The suppliers (#767): the Products page names each product's shop, and
     # the supplier page shows the shop and its scrapes.
     "suppliers",
+    # The Shared Recipes page: a viewer browses; copying and sharing are
+    # POSTs, a writer's.
+    "shared_recipes",
 }
 
 # A writer for every method, reads included. Exactly as before #309.

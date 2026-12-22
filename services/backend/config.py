@@ -68,6 +68,10 @@ _PLACEHOLDERS = frozenset(
 )
 
 
+#: The project's own public recipe collection, https://github.com/hoppybrew/recipes.
+DEFAULT_SHARED_RECIPES_URL = "https://hoppybrew.github.io/recipes/"
+
+
 def is_placeholder(value: Optional[str]) -> bool:
     """Is ``value`` a known example placeholder (case-insensitive)?"""
     if not value:
@@ -290,6 +294,15 @@ class Settings:
         self.DEVICE_INGEST_BASE_URL: Optional[str] = (
             os.getenv("DEVICE_INGEST_BASE_URL", "").strip().rstrip("/") or None
         )
+
+        # Where the Shared Recipes page reads its recipes: a public address
+        # that serves ``index.json`` and ``recipes/<slug>.json``. https only.
+        # Read when somebody opens the page and at no other time. Set but
+        # empty, the feature is off and nothing is ever fetched.
+        # See modules/shared_recipes.py.
+        self.SHARED_RECIPES_URL: str = os.getenv(
+            "HOPPYBREW_SHARED_RECIPES_URL", DEFAULT_SHARED_RECIPES_URL
+        ).strip()
 
         # Logging. The level logger_config applies to the root logger: a
         # level name, any case; an unknown one means INFO (#620).

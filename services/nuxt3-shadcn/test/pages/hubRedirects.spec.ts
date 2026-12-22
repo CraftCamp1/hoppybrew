@@ -83,9 +83,9 @@ describe('the sidebar', () => {
     expect(hrefs).not.toContain('/profiles')
     expect(hrefs).not.toContain('/inventory')
     expect(hrefs).not.toContain('/library')
-    // Placeholder pages with invented recipes, authors and awards: not
-    // offered until they have real content.
-    expect(hrefs).not.toContain('/library/recipes')
+    // Shared Recipes is back with real content; Articles was a placeholder
+    // page and is not offered until it has some.
+    expect(hrefs).toContain('/library/recipes')
     expect(hrefs).not.toContain('/library/articles')
     expect(hrefs).toContain('/library/videos')
     for (const list of ['/profiles/equipment', '/profiles/mash', '/profiles/water', '/profiles/fermentation']) {
@@ -98,11 +98,13 @@ describe('the sidebar', () => {
 describe('the library', () => {
   it('has only the pages with real content behind them', () => {
     // Recipe Collection and Articles were cards of invented recipes, authors
-    // and awards ("2023 NHA Gold Winner"). Removed rather than hidden; they
-    // come back, as real pages, when there is real content for them.
+    // and awards ("2023 NHA Gold Winner"). Removed rather than hidden. The
+    // recipes are back as the shared recipes (docs/shared-recipes.md).
     const pages = Object.keys(import.meta.glob('/pages/library/**/*.vue')).sort()
     expect(pages).toEqual([
       '/pages/library/index.vue',
+      '/pages/library/recipes/[slug].vue',
+      '/pages/library/recipes/index.vue',
       '/pages/library/videos/[id].vue',
       '/pages/library/videos/index.vue',
     ])

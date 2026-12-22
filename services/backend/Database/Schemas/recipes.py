@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 from .hops import RecipeHopBase, RecipeHop
 from .fermentables import RecipeFermentableBase, RecipeFermentable
 from .miscs import RecipeMiscBase, RecipeMisc
@@ -177,6 +177,27 @@ class BrewedBatchRef(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class SharedSource(BaseModel):
+    """The published recipe a copy was made from: its credit, and the parts of
+    it ``recipes`` has no columns for. Read-only, and tolerant of what an older
+    or a newer version stored: a read must never fail on it."""
+
+    slug: Optional[str] = None
+    name: Optional[str] = None
+    author: Optional[str] = None
+    licence: Optional[str] = None
+    url: Optional[str] = None
+    copied_on: Optional[str] = None
+    description: Optional[str] = None
+    brewed: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
+    # The style as published, for when it is not among the installed styles.
+    style: Optional[Dict[str, Any]] = None
+    based_on: Optional[Dict[str, Any]] = None
+    mash: Optional[Dict[str, Any]] = None
+    water: Optional[Dict[str, Any]] = None
+
+
 class Recipe(RecipeBase):
     id: int
     # Always set on a stored recipe (the column is NOT NULL). A plain string
@@ -210,6 +231,10 @@ class Recipe(RecipeBase):
     # as the epoch or as today.
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+    # Set on a recipe copied from the Shared Recipes page: who wrote it, under
+    # which licence, and where it is published. Response-only: the credit is
+    # not a client's to write or to clear.
+    shared_source: Optional[SharedSource] = None
     # Override with full schemas that include IDs
     hops: List[RecipeHop] = Field(default_factory=list)
     fermentables: List[RecipeFermentable] = Field(default_factory=list)

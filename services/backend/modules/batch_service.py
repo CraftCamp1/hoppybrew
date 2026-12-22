@@ -429,6 +429,9 @@ def create_batch(
         style_id=recipe.style_id,
         image_url=recipe.image_url,
         equipment_id=recipe.equipment_id,
+        # The credit of a recipe copied from the Shared Recipes page goes
+        # where the recipe goes.
+        shared_source=recipe.shared_source,
         owner_id=owner_id,
     )
     db.add(batch_recipe)

@@ -128,6 +128,17 @@ Database/Models, Database/Schemas, other modules
   The pre-check is a `name_check=` argument the router fills from its own
   `_assert_name_available`, so a test can switch it off there and reach the
   database's net.
+- `modules/shared_recipes.py` — the public recipe collection
+  (`docs/shared-recipes.md`): the one place that contacts it, its cache, the
+  list with search and filters, one recipe, the copy to a user's own recipes
+  (through `recipe_service.create_recipe`) and the preview of what sharing a
+  recipe would publish. The read functions take plain arguments and no
+  request, so other backend code can call them. Its errors carry their detail
+  and `api/endpoints/shared_recipes.py` maps them to 404/409/502/503.
+- `modules/shared_recipe_format.py` — the shared file format, both ways: the
+  Pydantic models of a file, a file as this app's recipe and a recipe as a
+  file, and the figures worked out by the app's own estimate code. No network
+  and no database.
 - `modules/product_scraping.py` — HTML parsing (package size, description,
   best image) extracted from `api/endpoints/supplier_products.py`.
 - `modules/style_matching.py` — beer-style scoring/confidence extracted from

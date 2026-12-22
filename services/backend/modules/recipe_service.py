@@ -579,6 +579,27 @@ def _refresh_ibu(recipe: "models.Recipes", batch_size: float) -> None:
     recipe.ibu = calculate_recipe_metrics(recipe, batch_size, recipe.boil_size).ibu
 
 
+def compute_figures(db: Session, recipe: "models.Recipes") -> None:
+    """Work out every figure of a recipe that has just been written.
+
+    What the single-ingredient routes keep up to date one change at a time
+    (:func:`refresh_ingredient_metrics`), done once over the whole recipe: the
+    estimated OG, FG and ABV, and for a beer the IBU and the colour. Flushes;
+    does not commit.
+    """
+    db.flush()
+    db.expire(recipe, ["hops", "fermentables", "yeasts"])
+    refresh_estimates(recipe)
+    batch_size = _batch_size(recipe)
+    if batch_size <= 0 or not _has_beer_figures(recipe):
+        return
+    _refresh_ibu(recipe, batch_size)
+    recipe.est_color = calculate_recipe_metrics(recipe, batch_size, recipe.boil_size).srm
+    recipe.est_color_source = (
+        COLOUR_SOURCE_COMPUTED if recipe.est_color is not None else None
+    )
+
+
 def refresh_ingredient_metrics(
     db: Session, recipe: "models.Recipes", segment: str
 ) -> None:
@@ -823,8 +844,20 @@ def unlink_ingredient(
 # --------------------------------------------------------------------------
 
 
-def create_recipe(db: Session, recipe: "schemas.RecipeBase", owner_id: Optional[int]):
+def create_recipe(
+    db: Session,
+    recipe: "schemas.RecipeBase",
+    owner_id: Optional[int],
+    *,
+    shared_source: Optional[dict] = None,
+    computed: bool = False,
+):
     """Create a recipe and its ingredient rows, owned by ``owner_id``.
+
+    ``shared_source`` is the credit of a copy from the Shared Recipes page and
+    ``computed`` asks for every figure to be worked out from the ingredients
+    (:func:`compute_figures`) in the same transaction; both are for
+    ``modules/shared_recipes.py`` and neither can come from a request body.
 
     ``owner_id`` is taken from the token by the router and never from the body
     -- it is not on ``RecipeBase`` (#444). Returns the recipe, eager-loaded.
@@ -849,12 +882,15 @@ def create_recipe(db: Session, recipe: "schemas.RecipeBase", owner_id: Optional[
         beverage_type=recipe.beverage_type or DEFAULT_BEVERAGE_TYPE,
         owner_id=owner_id,
         est_color_source=colour_source_for(recipe.est_color, COLOUR_SOURCE_ENTERED),
+        shared_source=shared_source,
     )
     try:
         db.add(db_recipe)
         db.flush()  # assigns db_recipe.id for the ingredient rows
         # Persist the child ingredient rows via the shared helper (#234).
         replace_recipe_ingredients(db, db_recipe.id, recipe, delete_existing=False)
+        if computed:
+            compute_figures(db, db_recipe)
         db.commit()
     except Exception:
         db.rollback()
