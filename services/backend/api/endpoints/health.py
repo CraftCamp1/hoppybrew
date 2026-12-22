@@ -35,7 +35,7 @@ class HealthResponse(BaseModel):
             "example": {
                 "status": "ok",
                 "detail": "API is up; the database schema was migrated at startup.",
-                "version": "2.9.1",
+                "version": "2.10.0",
                 "revision": "655502a4c1d2",
             }
         }
@@ -50,7 +50,7 @@ class VersionResponse(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "version": "2.9.1",
+                "version": "2.10.0",
                 "git_sha": "a1b2c3d4e5f6",
                 "build_date": "2026-06-08",
             }

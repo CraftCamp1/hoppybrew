@@ -12,8 +12,12 @@ and do not link to issues here.
 
 ## [Unreleased]
 
-This has two small database migrations (0103 and 0104), which run by themselves
-at startup.
+## [2.10.0] - 2026-12-22
+
+An optional AI chat, a Flavour Wheel for learning to name what you taste, and
+two new ways to look through the styles. This release has two small database
+migrations (0103 and 0104), which run by themselves at startup: pull the new
+image and restart.
 
 ### Added
 
@@ -30,19 +34,20 @@ at startup.
   knows words like "butter" or "nail polish", or through a few questions when
   you cannot name it. Each flavour says where it comes from and where it
   belongs. For one that should not be there, it says why it happens, whether
-  it is safe, whether it goes away, and what to do now and next time.
+  it is safe, whether it goes away, and what to do now and next time. (#73)
 - **Pick flavours** for a batch, next to the tasting notes and the rating.
-  They show on the batch, and tapping one opens its card.
+  They show on the batch, and tapping one opens its card. (#73)
 - A tasting can be written while the beer is still conditioning, from
-  **Setup** on the conditioning page.
+  **Setup** on the conditioning page. (#73)
 - **Chart view on the Styles page**: every style as a row, grouped by family,
   with the guideline's alcohol and bitterness ranges as bars in the beer's own
   colour. Your recipes and the shared recipes are marked on the bars. It shows
-  one guideline at a time; pick another under Source.
+  one guideline at a time; pick another under Source. (#70)
 - **Find by taste** on the Styles page: choose a taste (hoppy, roasty, tart,
   apple and pear, ...), then a finer one, and see which styles have it and
-  which of your own and the shared recipes are in that style.
+  which of your own and the shared recipes are in that style. (#70)
 - Shared Recipes can be opened on one style with `?style=` in the address.
+  (#70)
 - A message when a new version of HoppyBrew is ready, with a Reload button. An
   open or installed app used to stay on the old version, without a word, until
   every HoppyBrew window was closed. (#58)
@@ -52,10 +57,11 @@ at startup.
 - An open connection can no longer hold up a restart: the container stops
   within a few seconds. (#71)
 - **Edit tasting** is no longer shown to viewers, who could not save it.
+  (#73)
 - Your server now also asks for the list of shared recipes when somebody opens
   the chart or Find by taste, not only on the Shared Recipes page. It still
   sends nothing about your install, and an empty
-  `HOPPYBREW_SHARED_RECIPES_URL` still switches it off.
+  `HOPPYBREW_SHARED_RECIPES_URL` still switches it off. (#70)
 - Updated dependencies: starlette 1.11, pydantic 2.14, httpx 0.29, redis client
   8, passlib 1.9 (existing passwords keep working), Vue 3.5.48, vue-router 5.7,
   the PWA module 2, jsdom 31 and the Node base image. Removed two frontend
