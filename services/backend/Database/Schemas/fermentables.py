@@ -137,7 +137,11 @@ class InventoryFermentableBase(FermentableBase):
 
 
 class InventoryFermentableCreate(InventoryFermentableBase):
-    pass
+    # The batch the row belongs to, as ``InventoryMiscCreate`` has it: what a
+    # cider is back-sweetened with is a fermentable row of the batch, added
+    # after fermentation with the stage "Back-sweeten" (``modules/must.py``).
+    # Left out of a PUT, the row stays on the batch it is on.
+    batch_id: Optional[int] = None
 
 
 class InventoryFermentable(InventoryFermentableBase):

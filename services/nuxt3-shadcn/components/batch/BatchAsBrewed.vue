@@ -13,10 +13,17 @@
  * from `batch.brew_losses`, against the recipe's planned efficiency (#457).
  * Part of the results at the end of a batch; the
  * fermentation page carries the same figures as one line above its chart.
+ *
+ * A cider adds what was done to it after fermentation (`batch.finishing`):
+ * a back-sweetened one has a "Fermented ABV" and a "Final ABV" row, which
+ * the backend sends like any other figure, and the line under the table says
+ * whether it was stabilised and what it was sweetened with.
  */
 import { computed } from 'vue'
 import { hasAsBrewed, resultRows, type AsBrewed } from '@/composables/asBrewed'
 import type { BrewLosses } from '@/composables/brewVolumes'
+import { formatStepMoment } from '@/lib/batchSteps'
+import type { BatchFinishing } from '@/lib/finishing'
 
 const props = defineProps<{
   asBrewed: AsBrewed | null | undefined
@@ -25,7 +32,15 @@ const props = defineProps<{
    * recipe's planned one (#457), right after the OG it explains.
    */
   brewLosses?: BrewLosses | null
+  /** `batch.finishing`: a cider's stabilising and back-sweetening; null for a beer. */
+  finishing?: BatchFinishing | null
 }>()
+
+const sweetenedWith = computed(() =>
+  (props.finishing?.sweeteners ?? [])
+    .map((row) => `${row.amount ?? ''} ${row.unit} ${row.name}`.trim())
+    .join(', ')
+)
 
 const rows = computed(() => resultRows(props.asBrewed, props.brewLosses))
 const visible = computed(() => hasAsBrewed(props.asBrewed))
@@ -84,6 +99,24 @@ const visible = computed(() => hasAsBrewed(props.asBrewed))
           </tbody>
         </table>
       </div>
+      <dl
+        v-if="finishing"
+        class="mt-3 flex flex-wrap gap-x-6 gap-y-1 border-t pt-3 text-sm"
+        data-testid="as-brewed-finishing"
+      >
+        <div class="flex gap-2" data-testid="as-brewed-stabilised">
+          <dt class="text-muted-foreground">Stabilised</dt>
+          <dd class="font-medium">
+            {{ finishing.stabilised ? formatStepMoment(finishing.stabilised_at) ?? 'yes' : 'no' }}
+          </dd>
+        </div>
+        <div class="flex gap-2" data-testid="as-brewed-back-sweetened">
+          <dt class="text-muted-foreground">Back-sweetened</dt>
+          <dd class="font-medium">
+            {{ finishing.back_sweetened || sweetenedWith ? sweetenedWith || 'yes' : 'no' }}
+          </dd>
+        </div>
+      </dl>
     </CardContent>
   </Card>
 </template>

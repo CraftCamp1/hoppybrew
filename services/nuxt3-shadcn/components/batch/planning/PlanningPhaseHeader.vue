@@ -8,7 +8,7 @@
             {{ brewDay.planningHint }}
           </template>
           <template v-else>
-            This batch is already in {{ currentPhaseLabel }} — changes you make here are saved straight to it. Head back when you're done.
+            This batch is already {{ currentPhasePhrase }} — changes you make here are saved straight to it. Head back when you're done.
           </template>
         </p>
       </div>
@@ -70,5 +70,12 @@ const PHASE_LABELS = computed<Record<string, string>>(() => ({
 const isPlanning = computed(() => (props.status ?? 'planning') === 'planning')
 const currentPhaseLabel = computed(
   () => PHASE_LABELS.value[props.status ?? ''] || brewDay.value.name
+)
+// "in Fermentation", and for the brewing phase the drink's own words: "in
+// Brew Day", "on its must day" ("in Must day" read as a place).
+const currentPhasePhrase = computed(() =>
+  currentPhaseLabel.value === brewDay.value.name
+    ? brewDay.value.inProgress
+    : `in ${currentPhaseLabel.value}`
 )
 </script>

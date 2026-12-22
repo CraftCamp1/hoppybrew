@@ -28,7 +28,7 @@ import Database.Models as models
 from Database.enums import BATCH_STATUS_TRANSITIONS, READY_TO_DRINK_DAYS, BatchStatus
 from Database.Models.fermentation_readings import utcnow
 from Database.timestamps import utc_now
-from modules import batch_annotations, batch_steps
+from modules import batch_annotations, batch_steps, must
 from modules.brewing_calculations import calculate_abv
 from modules.colour import COLOUR_SOURCE_COMPUTED
 from modules.recipe_ownership import detach_library_rows
@@ -579,6 +579,12 @@ def batch_list_query(db: Session, beverage_type: Optional[str] = None) -> Query:
         selectinload(models.Batches.inventory_hops),
         selectinload(models.Batches.inventory_miscs),
         selectinload(models.Batches.inventory_yeasts),
+        # The step records a cider's ``finishing`` reads: one query for the
+        # page, instead of one per cider on it.
+        selectinload(models.Batches.steps),
+        # The keg rows every batch answers with (``kegs``): likewise one
+        # query for the page, not one per batch.
+        selectinload(models.Batches.kegs),
         joinedload(models.Batches.batch_log),
     )
     if beverage_type is not None:
@@ -997,6 +1003,23 @@ def _name_key(row) -> str:
     return (row.name or "").strip().casefold()
 
 
+def _recipe_rows(batch: "models.Batches", batch_attr: str) -> list:
+    """The batch's rows of one kind that are the recipe it was brewed from.
+
+    Every row, but for a fermentable that went in at back-sweetening
+    (``must.BACK_SWEETEN_STAGE``): that is an addition to the finished cider,
+    recorded with the amount that went in. It is no part of the starting must,
+    so the brewed-recipe snapshot does not take it and scaling the batch does
+    not multiply it. Without this, the litre of juice a cider was sweetened
+    with would pair by name with the juice of the must, or be added to the
+    snapshot as more must.
+    """
+    rows = list(getattr(batch, batch_attr))
+    if batch_attr == "inventory_fermentables":
+        return must.starting_rows(rows)
+    return rows
+
+
 #: Columns where no value on the batch row means "not known" rather than
 #: "none": the snapshot keeps what it has. A batch fermentable's
 #: ``add_after_boil`` is NULL on a row from before the column (#602) and on
@@ -1127,6 +1150,9 @@ def refresh_brewed_snapshot(db: Session, batch: "models.Batches") -> bool:
       stock link: the availability check matches stock by name);
     - a snapshot row with no match is removed.
 
+    What went into a cider at back-sweetening is not read (``_recipe_rows``):
+    the snapshot is the recipe that was brewed, the starting must.
+
     Batch-level: the batch's pot (``equipment_id``, chosen on the planning
     card) and its size go onto the snapshot. The size because the batch's
     amounts are for the batch's size since #604 (``scale_batch`` saves them
@@ -1162,7 +1188,7 @@ def refresh_brewed_snapshot(db: Session, batch: "models.Batches") -> bool:
     for attr, (batch_attr, columns, identity) in SNAPSHOT_KINDS.items():
         model_cls = RECIPE_INGREDIENTS[attr][0]
         snapshot_rows = getattr(snapshot, attr)
-        batch_rows = getattr(batch, batch_attr)
+        batch_rows = _recipe_rows(batch, batch_attr)
         pairs, added, removed = _pair_rows(
             snapshot_rows, batch_rows, columns, identity
         )
@@ -1484,10 +1510,11 @@ def _scale_rows(batch: "models.Batches", factor: float) -> None:
     """Multiply the batch's malt, hop and misc amounts by ``factor``; no commit.
 
     Rounded to what can be weighed (``SCALED_KINDS``); a misc's
-    ``batch_size`` follows. The batch's own size is the caller's.
+    ``batch_size`` follows. The batch's own size is the caller's. What went
+    in at back-sweetening is left as recorded (``_recipe_rows``).
     """
     for kind, decimals in SCALED_KINDS.items():
-        for row in getattr(batch, BATCH_INGREDIENT_ROWS[kind]):
+        for row in _recipe_rows(batch, BATCH_INGREDIENT_ROWS[kind]):
             _store_amount(row, _scaled_amount(row, factor, decimals))
             if kind == "miscs" and row.batch_size is not None:
                 # Litres, to 10 ml: 23 L scaled to 19 is 19, not
@@ -1594,7 +1621,7 @@ def unscaled_batch_candidates(db: Session) -> List[UnscaledBatch]:
             planned = {}
             for snap in getattr(snapshot, attr):
                 planned.setdefault(_name_key(snap), snap.amount)
-            for row in getattr(batch, BATCH_INGREDIENT_ROWS[attr]):
+            for row in _recipe_rows(batch, BATCH_INGREDIENT_ROWS[attr]):
                 key = _name_key(row)
                 if key not in planned or not row.amount or not planned[key]:
                     continue
@@ -1912,7 +1939,12 @@ def packaging_warnings(db_batch, request) -> List[str]:
     """
     warnings = []
 
-    if db_batch.measured_fg is None:
+    # A back-sweetened cider's ABV is from the gravity before the sweetener
+    # went in (``_back_sweetened_abv``), so it does not wait for an FG.
+    if db_batch.measured_fg is None and (
+        db_batch.measured_abv is None
+        or must.back_sweetening_for_batch(db_batch) is None
+    ):
         warnings.append(
             "No measured FG recorded, so the final ABV cannot be computed."
         )
@@ -1937,6 +1969,10 @@ def packaging_warnings(db_batch, request) -> List[str]:
             "No keg pressure recorded, so the carbonation this batch reached "
             "cannot be worked out."
         )
+
+    # A cider sweetened with something the yeast can eat, and not stabilised.
+    if must.refermentation_risk(db_batch):
+        warnings.append(must.REFERMENTATION_WARNING)
 
     return warnings
 
@@ -2021,6 +2057,29 @@ def resolve_kegs(db_batch, request) -> Tuple[Optional[List[dict]], Optional[floa
             )
         )
     return rows, total
+
+
+def _back_sweetened_abv(db_batch, measured_og) -> Optional[float]:
+    """The final ABV of a back-sweetened cider, or None when that is not this.
+
+    The sweetener raised the gravity after the alcohol was made, so "OG minus
+    FG" would understate it. The alcohol is from ``measured_og`` down to the
+    gravity just before the sweetener went in (the batch's ``back_sweeten``
+    step record), thinned by the litres the sweetener added
+    (``modules/must.py``). None for a beer, for a cider with no back-sweeten
+    record, and when the record has no gravity before or it is not below the
+    OG: the caller then works the ABV out as it does for every other batch.
+    """
+    if measured_og is None:
+        return None
+    sweetening = must.back_sweetening_for_batch(db_batch)
+    if sweetening is None:
+        return None
+    return must.final_abv(
+        must.fermented_abv(measured_og, sweetening.gravity_before),
+        sweetening.volume_before_l,
+        sweetening.volume_added_l,
+    )
 
 
 def upsert_milestone(
@@ -2193,7 +2252,16 @@ def record_packaging(
     # ABV from OG and FG, so a batch packaged through the form is always
     # consistent with its own gravities. An explicit measured_abv wins: a
     # refractometer or a lab figure legitimately differs from the formula.
-    if (
+    # A back-sweetened cider's FG is the sweetened one, so its ABV is the
+    # final ABV instead: what fermented before the sweetener, thinned by it.
+    sweetened_abv = (
+        _back_sweetened_abv(db_batch, request.measured_og)
+        if request.measured_abv is None
+        else None
+    )
+    if sweetened_abv is not None:
+        db_batch.measured_abv = sweetened_abv
+    elif (
         request.measured_abv is None
         and request.measured_og is not None
         and request.measured_fg is not None

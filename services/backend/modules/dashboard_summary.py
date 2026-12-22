@@ -47,9 +47,11 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
+from Database.enums import BEVERAGE_TYPES, DEFAULT_BEVERAGE_TYPE
 from modules.brewing_calculations import calculate_abv, calculate_attenuation
-from modules import device_quiet
+from modules import beverage_types, device_quiet
 from modules.brew_losses import RECENT_BREWS
+from modules.must import BackSweetening
 
 # ``packaging`` is a legacy status (2.3.0): ongoing, but it has no lane of its
 # own -- a batch still in it is shown in the conditioning lane.
@@ -70,6 +72,10 @@ TEMP_TOLERANCE_C = 1.0
 TEMP_CRITICAL_C = 3.0
 LOW_BATTERY_V = 3.6
 GRAVITY_JUMP = 0.010
+# How far a back-sweetening's recorded time may lie outside the two readings
+# of a gravity jump and still explain it: the brewer writes it down after
+# stirring the sweetener in, or rounds the time.
+BACK_SWEETEN_SLACK = timedelta(hours=1)
 FLAT_ANGLE_DEGREES = 80.0
 SPARKLINE_HOURS = 48
 UPCOMING_DAYS = 14
@@ -188,6 +194,10 @@ class Vessel:
     plan: Optional[dict] = None  # modules.fermentation_plan.build_plan(...)
     og: Optional[float] = None
     og_source: Optional[str] = None  # "measured" | "recipe"
+    # The batch's recorded back-sweetening (a cider's), or None: the gravity
+    # rise it made is no suspicious reading, and the ABV after it is not "OG
+    # minus the latest gravity" (``modules/must.py``).
+    back_sweetening: Optional[BackSweetening] = None
 
 
 @dataclass
@@ -208,6 +218,12 @@ class Batch:
     # derived on read from its OG, fermenter volume and grain bill. None
     # unless that figure is "recorded".
     brewhouse_efficiency_pct: Optional[float] = None
+    # The gravity fermentation reached, where that is not ``measured_fg``: a
+    # back-sweetened cider's gravity just before the sweetener went in. The
+    # attenuation is counted to it; None means ``measured_fg`` is it.
+    fermented_gravity: Optional[float] = None
+    # What the batch makes (docs/beverage-types.md).
+    beverage_type: str = DEFAULT_BEVERAGE_TYPE
 
 
 @dataclass
@@ -281,16 +297,63 @@ def _battery(readings: Sequence[Reading]) -> Optional[float]:
     return None
 
 
-def gravity_jumps(readings: Sequence[Reading]) -> List[tuple]:
-    """Consecutive usable gravity readings further apart than GRAVITY_JUMP."""
+def _spans(before: Reading, after: Reading, event_at: Optional[datetime]) -> bool:
+    """Whether ``event_at`` lies between the two readings, give or take the slack."""
+    event_at = aware(event_at)
+    if event_at is None:
+        return False
+    return (
+        aware(before.time) - BACK_SWEETEN_SLACK
+        <= event_at
+        <= aware(after.time) + BACK_SWEETEN_SLACK
+    )
+
+
+def gravity_jumps(
+    readings: Sequence[Reading], back_sweetened_at: Optional[datetime] = None
+) -> List[tuple]:
+    """Consecutive usable gravity readings further apart than GRAVITY_JUMP.
+
+    Not a jump that spans a recorded back-sweetening: the sweetener is why the
+    gravity moved. "Spans" is that ``back_sweetened_at`` lies between the two
+    readings, or up to ``BACK_SWEETEN_SLACK`` (an hour) before the first or
+    after the second -- the record's time is the brewer's, written down after
+    the stirring. Up or down alike: a hydrometer in a cider that is being
+    stirred reads anything.
+    """
     usable = sorted(
-        (r for r in readings if r.usable_gravity is not None), key=lambda r: r.time
+        (r for r in readings if r.usable_gravity is not None),
+        key=lambda r: aware(r.time),
     )
     jumps = []
     for before, after in zip(usable, usable[1:]):
-        if abs(after.usable_gravity - before.usable_gravity) > GRAVITY_JUMP:
-            jumps.append((before, after))
+        if abs(after.usable_gravity - before.usable_gravity) <= GRAVITY_JUMP:
+            continue
+        if _spans(before, after, back_sweetened_at):
+            continue
+        jumps.append((before, after))
     return jumps
+
+
+def _after_sweetening(
+    vessel: Vessel, readings: Sequence[Reading], latest: Optional[Reading]
+) -> Optional[BackSweetening]:
+    """The back-sweetening the latest gravity was read after, or None.
+
+    With the last gravity read before it standing in for a record that does
+    not say what the gravity was.
+    """
+    sweetening = vessel.back_sweetening
+    if sweetening is None or latest is None or not sweetening.applies_to(latest.time):
+        return None
+    earlier = [
+        r for r in readings
+        if r.usable_gravity is not None and not sweetening.applies_to(r.time)
+    ]
+    last_before = max(earlier, key=lambda r: r.time, default=None)
+    return sweetening.with_gravity_before(
+        None if last_before is None else last_before.usable_gravity
+    )
 
 
 def vessel_view(vessel: Vessel, now: datetime) -> dict:
@@ -361,6 +424,17 @@ def vessel_view(vessel: Vessel, now: datetime) -> dict:
     ]
 
     gravity = latest_gravity.usable_gravity if latest_gravity else None
+    attenuation = attenuation_pct(vessel.og, gravity)
+    abv = abv_pct(vessel.og, gravity)
+    # Read after a back-sweetening: the alcohol made before it, thinned by
+    # what was added, plus what has fermented since -- not "OG minus this".
+    sweetening = _after_sweetening(vessel, readings, latest_gravity)
+    if sweetening is not None:
+        sweetened_abv = sweetening.abv(vessel.og, gravity)
+        sweetened_attenuation = sweetening.attenuation(vessel.og, gravity)
+        if sweetened_abv is not None and sweetened_attenuation is not None:
+            abv = round(sweetened_abv, 2)
+            attenuation = round(sweetened_attenuation, 1)
     battery = _battery(readings)
     return {
         "device_id": vessel.device_id,
@@ -381,8 +455,13 @@ def vessel_view(vessel: Vessel, now: datetime) -> dict:
         "temperature_delta_c": delta,
         "og": vessel.og,
         "og_source": vessel.og_source,
-        "attenuation_pct": attenuation_pct(vessel.og, gravity),
-        "abv_pct": abv_pct(vessel.og, gravity),
+        "attenuation_pct": attenuation,
+        "abv_pct": abv,
+        "back_sweetened_at": (
+            aware(vessel.back_sweetening.done_at)
+            if vessel.back_sweetening is not None
+            else None
+        ),
         "battery_v": battery,
         "battery_low": battery is not None and battery < LOW_BATTERY_V,
         "last_seen_at": last_seen,
@@ -464,7 +543,7 @@ def vessel_attention(view: dict, readings: Sequence[Reading], now: datetime) -> 
                 batch_id=view["batch_id"],
             )
         )
-    jumps = gravity_jumps(readings)
+    jumps = gravity_jumps(readings, view.get("back_sweetened_at"))
     if jumps:
         before, after = jumps[-1]
         items.append(
@@ -637,43 +716,17 @@ def _comparison(pairs: List[tuple], digits: int) -> dict:
     }
 
 
-def figures(
-    batches: Sequence[Batch],
-    ready_dates: Dict[int, date],
-    today: date,
-) -> dict:
-    """Year-to-date, next ready, planned vs actual. Finished batches count here."""
-    year = today.year
-    brewed = [
-        b for b in batches
-        if b.status in BREWED_STATUSES and b.brew_date is not None
-    ]
-    this_year = [b for b in brewed if b.brew_date.year == year]
-    by_month = [0.0] * 12
-    for batch in this_year:
-        by_month[batch.brew_date.month - 1] += batch.batch_size or 0
-    by_month = [round(v, 1) for v in by_month[: today.month]]
+def _brewed_figures(ordered: Sequence[Batch], year: int) -> dict:
+    """The year's litres and count, and planned vs actual, of brewed batches.
 
-    ongoing_ids = {b.id for b in batches if b.status in ONGOING_STATUSES}
-    names = {b.id: b.name for b in batches}
-    candidates = []
-    for batch in batches:
-        if batch.id not in ongoing_ids:
-            continue
-        when = batch.ready_to_drink_date or ready_dates.get(batch.id)
-        if when is not None and when >= today:
-            candidates.append((when, batch.id))
-    next_ready = None
-    if candidates:
-        when, batch_id = min(candidates)
-        next_ready = {
-            "batch_id": batch_id,
-            "batch_name": names[batch_id],
-            "date": when,
-            "days_until": (when - today).days,
-        }
+    ``ordered`` is brewed batches, oldest brew first: every one of them for
+    the totals, one drink's for a row of ``by_type``.
 
-    ordered = sorted(brewed, key=lambda b: b.brew_date)
+    The attenuation of a back-sweetened cider is counted to the gravity
+    before the sweetener went in (``Batch.fermented_gravity``): its FG is the
+    sweetened one, and says nothing about how far it fermented.
+    """
+    this_year = [b for b in ordered if b.brew_date.year == year]
     og_pairs = [
         (b.recipe_og, b.measured_og) for b in ordered
         if b.recipe_og and b.measured_og
@@ -687,25 +740,14 @@ def figures(
         if b.batch_size and b.packaged_volume_l
     ]
     attenuations = [
-        attenuation_pct(b.measured_og, b.measured_fg)
+        attenuation_pct(b.measured_og, b.fermented_gravity or b.measured_fg)
         for b in ordered
-        if b.measured_og and b.measured_fg
+        if b.measured_og and (b.fermented_gravity or b.measured_fg)
     ]
     attenuations = [a for a in attenuations if a is not None]
-    # Newest first and at most RECENT_BREWS, the window the planner's
-    # equipment card averages over, so both say "measured over N brews" of
-    # the same kind of thing.
-    efficiencies = [
-        b.brewhouse_efficiency_pct for b in reversed(ordered)
-        if b.brewhouse_efficiency_pct is not None
-    ][:RECENT_BREWS]
-
     return {
-        "year": year,
         "litres_ytd": round(sum(b.batch_size or 0 for b in this_year), 1),
         "batches_ytd": len(this_year),
-        "litres_by_month": by_month,
-        "next_ready": next_ready,
         "og": _comparison(og_pairs, 3),
         "fg": _comparison(fg_pairs, 3),
         "volume": _comparison(volume_pairs, 1),
@@ -714,6 +756,92 @@ def figures(
             if attenuations
             else {"sample_size": 0, "mean_pct": None}
         ),
+    }
+
+
+def figures(
+    batches: Sequence[Batch],
+    ready_dates: Dict[int, date],
+    today: date,
+) -> dict:
+    """Year-to-date, next ready, planned vs actual. Finished batches count here.
+
+    ``by_type`` is the same figures per drink (``_brewed_figures``), in
+    ``BEVERAGE_TYPES`` order, for the drinks that have a brewed batch -- and
+    empty unless more than one has. The efficiency is not split: only a drink
+    with a mash has one.
+    """
+    year = today.year
+    brewed = [
+        b for b in batches
+        if b.status in BREWED_STATUSES and b.brew_date is not None
+    ]
+    this_year = [b for b in brewed if b.brew_date.year == year]
+    by_month = [0.0] * 12
+    for batch in this_year:
+        by_month[batch.brew_date.month - 1] += batch.batch_size or 0
+    by_month = [round(v, 1) for v in by_month[: today.month]]
+
+    ongoing_ids = {b.id for b in batches if b.status in ONGOING_STATUSES}
+    names = {b.id: b.name for b in batches}
+    types = {b.id: b.beverage_type for b in batches}
+    candidates = []
+    for batch in batches:
+        if batch.id not in ongoing_ids:
+            continue
+        when = batch.ready_to_drink_date or ready_dates.get(batch.id)
+        if when is not None and when >= today:
+            candidates.append((when, batch.id))
+    next_ready = None
+    if candidates:
+        when, batch_id = min(candidates)
+        next_ready = {
+            "batch_id": batch_id,
+            "batch_name": names[batch_id],
+            "beverage_type": types[batch_id],
+            "date": when,
+            "days_until": (when - today).days,
+        }
+
+    ordered = sorted(brewed, key=lambda b: b.brew_date)
+    # Newest first and at most RECENT_BREWS, the window the planner's
+    # equipment card averages over, so both say "measured over N brews" of
+    # the same kind of thing.
+    efficiencies = [
+        b.brewhouse_efficiency_pct for b in reversed(ordered)
+        if b.brewhouse_efficiency_pct is not None
+    ][:RECENT_BREWS]
+
+    # Per drink, only where there is more than one: a brewery of beer alone
+    # reads the totals, which are then the beer's.
+    brewed_types = {b.beverage_type for b in ordered}
+    by_type = []
+    if len(brewed_types) > 1:
+        known = [key for key in BEVERAGE_TYPES if key in brewed_types]
+        for key in known + sorted(brewed_types - set(known)):
+            definition = beverage_types.BEVERAGE_TYPE_DEFINITIONS.get(key)
+            by_type.append(
+                {
+                    "beverage_type": key,
+                    "label": definition.label if definition is not None else key,
+                    **_brewed_figures(
+                        [b for b in ordered if b.beverage_type == key], year
+                    ),
+                }
+            )
+
+    totals = _brewed_figures(ordered, year)
+    return {
+        "year": year,
+        "litres_ytd": totals["litres_ytd"],
+        "batches_ytd": totals["batches_ytd"],
+        "litres_by_month": by_month,
+        "next_ready": next_ready,
+        "og": totals["og"],
+        "fg": totals["fg"],
+        "volume": totals["volume"],
+        "attenuation": totals["attenuation"],
+        "by_type": by_type,
         # The brewhouse efficiency the brews measured. With none measured
         # there is still no figure: say so rather than invent one from the
         # recipe's planned value.

@@ -31,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { planningStorageKey } from '@/composables/batchPlanningStorage'
+import { beverageTypeDefinition } from '@/lib/beverageTypes'
 import type { Batch } from '@/composables/useBatches'
 import type { InventoryYeast } from '~/types/inventory'
 
@@ -70,6 +71,11 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update-batch': [data: Partial<Batch>]
 }>()
+
+// Whether this drink's yeast is pitched by the calculator's rates at all, and
+// what the card says when it is not (`pitching` in lib/beverageTypes.ts). A
+// cider's is not: the card shows the note in the calculator's place.
+const pitching = computed(() => beverageTypeDefinition(props.batch?.beverage_type).pitching)
 
 // Yeast calculator (per-batch, stored locally for now)
 const yeastCalcOpen = ref(false)
@@ -278,7 +284,7 @@ const yeasts = computed(() => {
           <Icon name="mdi:bacteria" class="h-5 w-5 text-purple-600" />
           Yeast
         </CardTitle>
-        <div class="flex items-center gap-1">
+        <div v-if="pitching.calculator" class="flex items-center gap-1">
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <Button variant="ghost" size="icon" class="h-7 w-7" title="Yeast help">
@@ -324,7 +330,14 @@ const yeasts = computed(() => {
       </div>
     </CardHeader>
     <CardContent>
-      <div class="p-3 bg-purple-50 dark:bg-purple-900/30 rounded-lg space-y-2 mb-4">
+      <p
+        v-if="!pitching.calculator && pitching.note"
+        class="mb-4 rounded-lg bg-purple-50 p-3 text-sm text-muted-foreground dark:bg-purple-900/30"
+        data-testid="yeast-pitching-note"
+      >
+        {{ pitching.note }}
+      </p>
+      <div v-if="pitching.calculator" class="p-3 bg-purple-50 dark:bg-purple-900/30 rounded-lg space-y-2 mb-4" data-testid="yeast-pitch-summary">
         <div class="flex justify-between text-sm">
           <span class="text-muted-foreground">Pitch Rate</span>
           <span class="font-medium">{{ yeastCalcSummary.pitchRate }} M cells/mL/°P</span>

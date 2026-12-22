@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from modules import as_brewed, beverage_types, brew_losses
+from modules import as_brewed, beverage_types, brew_losses, must
 from modules.as_brewed import derive_juice_as_brewed
 from modules.brewing_calculations import ABV_FACTOR
 
@@ -326,3 +326,141 @@ def test_a_beer_s_planned_og_basis_is_what_it_was():
     assert brew_losses.planned_og_basis_for_batch(batch) == brew_losses.planned_og_basis(
         1.050, 75.0, brew_losses.batch_grain_bill(batch)
     )
+
+
+# --- as brewed: a cider that was back-sweetened --------------------------------
+
+SWEETENED_KEYS = ["og", "fg", "abv_fermented", "abv", "attenuation"]
+
+
+def _sweetening(**fields):
+    values = dict(
+        gravity_before=1.000, gravity_after=1.012, volume_before_l=19.0,
+        volume_added_l=1.0,
+    )
+    values.update(fields)
+    return must.BackSweetening(**values)
+
+
+def test_a_back_sweetened_cider_has_the_fermented_abv_before_the_final_one():
+    result = derive_juice_as_brewed(
+        measured_og=1.050, measured_fg=1.012, measured_abv=0.038 * ABV_FACTOR,
+        recipe_og=1.050, recipe_fg=1.000, back_sweetening=_sweetening(),
+    )
+
+    assert [row["key"] for row in result["figures"]] == SWEETENED_KEYS
+    assert result["basis"] is None
+    rows = figures(result)
+    assert rows["abv_fermented"] == {
+        "key": "abv_fermented", "label": "Fermented ABV", "unit": "%", "value": 6.6,
+        "planned": 6.6, "status": "measured", "note": None,
+    }
+    # Not the 5.0 % that "OG minus the sweetened FG" stored.
+    assert rows["abv"] == {
+        "key": "abv", "label": "Final ABV", "unit": "%", "value": 6.2,
+        "planned": 6.6, "status": "measured",
+        "note": "The fermented ABV, thinned by what the back-sweetening added.",
+    }
+    assert rows["fg"] == {**rows["fg"], "value": 1.012, "status": "measured", "note": None}
+    # To the gravity before the sweetener, not the 76 % the sweetened FG gives.
+    assert rows["attenuation"] == {
+        **rows["attenuation"], "value": 100, "status": "measured",
+        "note": "To the gravity before back-sweetening.",
+    }
+
+
+def test_a_weighed_sweetener_leaves_the_final_abv_at_the_fermented_one():
+    rows = figures(derive_juice_as_brewed(
+        measured_og=1.050, measured_fg=1.006, recipe_og=1.050, recipe_fg=1.000,
+        back_sweetening=_sweetening(volume_added_l=0.0),
+    ))
+
+    assert rows["abv_fermented"]["value"] == rows["abv"]["value"] == 6.6
+    assert rows["abv"]["label"] == "Final ABV"
+    assert rows["abv"]["note"] is None
+
+
+def test_a_back_sweetening_without_a_gravity_before_keeps_the_stored_abv():
+    rows = figures(derive_juice_as_brewed(
+        measured_og=1.050, measured_fg=1.012, measured_abv=6.1,
+        recipe_og=1.050, recipe_fg=1.000,
+        back_sweetening=_sweetening(gravity_before=None),
+    ))
+
+    assert rows["abv_fermented"]["value"] is None
+    assert rows["abv_fermented"]["status"] == "not_recorded"
+    assert rows["abv_fermented"]["note"] == "No gravity was recorded before the back-sweetening."
+    assert rows["abv"] == {**rows["abv"], "label": "Final ABV", "value": 6.1, "status": "measured"}
+    # Not counted to the sweetened FG.
+    assert rows["attenuation"]["value"] is None
+    assert rows["attenuation"]["status"] == "not_recorded"
+
+
+def test_a_back_sweetened_cider_s_fg_is_never_the_recipe_s_dry_one():
+    unpackaged = figures(derive_juice_as_brewed(
+        measured_og=1.050, recipe_og=1.050, recipe_fg=1.000,
+        back_sweetening=_sweetening(),
+    ))
+    unknown = figures(derive_juice_as_brewed(
+        measured_og=1.050, measured_abv=6.2, recipe_og=1.050, recipe_fg=1.000,
+        back_sweetening=_sweetening(gravity_after=None),
+    ))
+
+    assert unpackaged["fg"]["value"] == 1.012
+    assert unpackaged["fg"]["status"] == "measured"
+    assert unpackaged["fg"]["note"] == "The gravity after back-sweetening."
+    assert unpackaged["abv"]["value"] == 6.2
+    # Nor implied from an ABV that is no longer "OG minus FG".
+    assert unknown["fg"]["value"] is None
+    assert unknown["fg"]["status"] == "not_recorded"
+
+
+def _step(step_key, **fields):
+    values = dict(
+        id=1, step_key=step_key, done_at=None, wait_hours=None,
+        volume_before_l=None, gravity_before=None, gravity_after=None,
+    )
+    values.update(fields)
+    return SimpleNamespace(**values)
+
+
+def test_a_cider_batch_with_a_back_sweeten_record_gets_the_five_rows():
+    sweetener = _row(
+        1.0, "Juice", potential=1.050, yield_=None, color=None,
+        amount_is_weight=False, stage=must.BACK_SWEETEN_STAGE,
+    )
+    batch = _batch(
+        "cider", JUICE + [sweetener], CIDER_RECIPE,
+        measured_og=1.050, measured_fg=1.012, measured_abv=4.99, batch_size=20.0,
+        steps=[_step("back_sweeten", gravity_before=1.000, volume_before_l=19.0)],
+    )
+
+    result = as_brewed.derive_for_batch(batch)
+
+    assert [row["key"] for row in result["figures"]] == SWEETENED_KEYS
+    assert figures(result)["abv"]["value"] == 6.2
+    assert figures(result)["abv_fermented"]["value"] == 6.6
+
+
+def test_a_cider_batch_that_was_only_stabilised_keeps_its_four_rows():
+    plain = _batch("cider", JUICE, CIDER_RECIPE, measured_og=1.050, measured_fg=0.998)
+    stabilised = _batch(
+        "cider", JUICE, CIDER_RECIPE, measured_og=1.050, measured_fg=0.998,
+        steps=[_step("stabilise"), _step("pitch")],
+    )
+
+    assert as_brewed.derive_for_batch(stabilised) == as_brewed.derive_for_batch(plain)
+    assert [row["key"] for row in as_brewed.derive_for_batch(plain)["figures"]] == JUICE_KEYS
+    assert figures(as_brewed.derive_for_batch(plain))["abv"]["label"] == "ABV"
+
+
+def test_a_beer_batch_is_not_asked_about_back_sweetening():
+    """Whatever steps it has: its seven rows are worked out as before."""
+    beer = _batch(measured_og=1.052, fermenter_volume_l=20.0)
+    with_steps = _batch(
+        measured_og=1.052, fermenter_volume_l=20.0,
+        steps=[_step("back_sweeten", gravity_before=1.010)],
+    )
+
+    assert as_brewed.derive_for_batch(with_steps) == as_brewed.derive_for_batch(beer)
+    assert [row["key"] for row in as_brewed.derive_for_batch(beer)["figures"]] == BEER_KEYS

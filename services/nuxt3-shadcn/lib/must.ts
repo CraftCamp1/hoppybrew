@@ -41,12 +41,26 @@ export interface BatchMustRow extends MustRowLike {
   stage?: string | null
 }
 
-/** The batch's own fermentable rows, or none. */
+/** The `stage` of a batch fermentable row that went in at back-sweetening (`modules/must.py`). */
+export const BACK_SWEETEN_STAGE = 'Back-sweeten'
+
+/** Whether a batch fermentable row went in at back-sweetening; the server's own match. */
+export function isBackSweetenRow(row: { stage?: string | null } | null | undefined): boolean {
+  const stage = row?.stage
+  return typeof stage === 'string' && stage.trim().toLowerCase() === BACK_SWEETEN_STAGE.toLowerCase()
+}
+
+/**
+ * The batch's own fermentable rows of the starting must, or none. What went
+ * in at back-sweetening is a row of the batch too, but not of its must: it is
+ * left out here, as the server leaves it out (`starting_rows`), and read with
+ * `backSweetenRows` (lib/finishing.ts).
+ */
 export function batchMustRows(
   batch: { inventory_fermentables?: unknown } | null | undefined
 ): BatchMustRow[] {
   const rows = batch?.inventory_fermentables
-  return Array.isArray(rows) ? (rows as BatchMustRow[]) : []
+  return Array.isArray(rows) ? (rows as BatchMustRow[]).filter((row) => !isBackSweetenRow(row)) : []
 }
 
 /** Whether the row's amount is litres. */

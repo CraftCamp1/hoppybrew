@@ -49,6 +49,7 @@ import {
   type MiscPlanningRow,
   type StockItemLite,
 } from './batchIngredientRows/types'
+import { isBackSweetenRow } from '@/lib/must'
 import { stockLookup } from './batchIngredientRows/stock'
 import { amountBoxes } from './batchIngredientRows/amounts'
 import { shoppingListButtons } from './batchIngredientRows/shoppingList'
@@ -104,7 +105,11 @@ export function useBatchIngredientRows(
   }
 
   function hydrateFermentablesFromBatch() {
-    const source = (batch.value?.inventory_fermentables || []) as Record<string, unknown>[]
+    // What a cider was back-sweetened with is a row of the batch too, but not
+    // of the bill this card plans and shops for (lib/must.ts).
+    const source = ((batch.value?.inventory_fermentables || []) as Record<string, unknown>[]).filter(
+      (item) => !isBackSweetenRow(item as { stage?: string | null })
+    )
     const rows: FermentablePlanningRow[] = source.map((item) => {
       const originalAmount = Number(item.amount || 0)
       const batchItemId = item.id != null ? Number(item.id) : undefined

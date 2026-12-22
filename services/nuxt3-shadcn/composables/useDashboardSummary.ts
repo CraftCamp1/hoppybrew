@@ -68,6 +68,11 @@ export interface DashboardVessel {
   og_source: 'measured' | 'recipe' | null
   attenuation_pct: number | null
   abv_pct: number | null
+  /**
+   * When a cider was back-sweetened, if it was: the ABV above then counts the
+   * alcohol made before it, and the gravity's jump there raises no alert.
+   */
+  back_sweetened_at?: string | null
   battery_v: number | null
   battery_low: boolean
   last_seen_at: string | null
@@ -107,6 +112,23 @@ export interface Comparison {
   last_actual: number | null
 }
 
+/**
+ * The key figures of one beverage type, in the shapes of the totals: sent
+ * once batches of more than one type have been brewed (`figures.by_type`).
+ * No efficiency: that is a brewhouse's, and stays a beer's.
+ */
+export interface FiguresOfType {
+  beverage_type: string
+  /** "Beer", "Cider". */
+  label: string
+  litres_ytd: number
+  batches_ytd: number
+  og: Comparison
+  fg: Comparison
+  volume: Comparison
+  attenuation: { sample_size: number; mean_pct: number | null }
+}
+
 export interface DashboardFigures {
   year: number
   litres_ytd: number
@@ -117,7 +139,11 @@ export interface DashboardFigures {
     batch_name: string
     date: string
     days_until: number
+    /** What the batch makes, for the card's title; absent from an older server. */
+    beverage_type?: string | null
   } | null
+  /** Per type, when more than one has been brewed; else empty (or absent, from an older server). */
+  by_type?: FiguresOfType[]
   og: Comparison
   fg: Comparison
   volume: Comparison

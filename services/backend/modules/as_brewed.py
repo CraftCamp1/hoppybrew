@@ -57,6 +57,20 @@ out:
   not grow with the OG. A final gravity may also be at or a little under
   1.000 (alcohol is lighter than water), which a beer's never is.
 
+A cider that was back-sweetened (a ``back_sweeten`` step record) has a fifth
+row, and three of the four are worked out differently, because its FG is the
+sweetened one:
+
+- **Fermented ABV** (``abv_fermented``, before ``abv``): from the measured OG
+  down to the gravity just before the sweetener went in.
+- **ABV** is labelled "Final ABV" and is the fermented ABV thinned by the
+  litres the sweetener added (``must.final_abv``) -- whatever ABV is stored.
+  Without a gravity before, there is no fermented ABV and the final one is
+  the stored figure, if there is one.
+- **Attenuation** is counted to the gravity before, not to the FG.
+- **FG** is the measured one, else the record's gravity after; never the
+  recipe's dry FG, and never implied from the ABV.
+
 Derived on read and never stored, like ``brew_losses`` and ``co2_volumes``.
 Pure: ``derive_for_batch`` reads an ORM batch, ``derive_as_brewed`` and
 ``derive_juice_as_brewed`` plain values.
@@ -66,7 +80,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from modules import beverage_types
+from modules import beverage_types, must
 from modules.brewing_calculations import ABV_FACTOR, calculate_abv, tinseth_bigness
 from modules.colour import grist_colour_srm, srm_to_ebc
 
@@ -293,11 +307,13 @@ def derive_juice_as_brewed(
     measured_abv: Any = None,
     recipe_og: Any = None,
     recipe_fg: Any = None,
+    back_sweetening: Optional[must.BackSweetening] = None,
 ) -> Dict[str, Any]:
     """The as-brewed figures of a drink made from juice; see the module docstring.
 
     The same rows, statuses and rounding as :func:`derive_as_brewed`, without
-    the three that need hops, grain and a kettle.
+    the three that need hops, grain and a kettle. ``back_sweetening`` is the
+    batch's recorded back-sweetening, if it has one: it adds the fermented ABV.
     """
     og = _gravity(measured_og)
     fg_measured = _final_gravity(measured_fg)
@@ -309,6 +325,19 @@ def derive_juice_as_brewed(
         plan_att = (plan_og - plan_fg) / (plan_og - 1.0)
 
     stored_abv = _positive(measured_abv)
+    if back_sweetening is not None:
+        return {
+            "basis": None,
+            "figures": _back_sweetened_rows(
+                og=og,
+                fg_measured=fg_measured,
+                stored_abv=stored_abv,
+                plan_og=plan_og,
+                plan_fg=plan_fg,
+                plan_att=plan_att,
+                back_sweetening=back_sweetening,
+            ),
+        }
     fg_value: Optional[float] = None
     fg_status = NOT_RECORDED
     fg_note = None
@@ -357,6 +386,71 @@ def derive_juice_as_brewed(
     return {"basis": None, "figures": rows}
 
 
+def _back_sweetened_rows(
+    *,
+    og: Optional[float],
+    fg_measured: Optional[float],
+    stored_abv: Optional[float],
+    plan_og: Optional[float],
+    plan_fg: Optional[float],
+    plan_att: Optional[float],
+    back_sweetening: must.BackSweetening,
+) -> List[Dict[str, Any]]:
+    """The five rows of a cider that was back-sweetened; see the module docstring."""
+    gravity_before = _final_gravity(back_sweetening.gravity_before)
+    gravity_after = _final_gravity(back_sweetening.gravity_after)
+
+    fg_value, fg_status, fg_note = None, NOT_RECORDED, None
+    if fg_measured is not None:
+        fg_value, fg_status = fg_measured, MEASURED
+    elif gravity_after is not None:
+        fg_value, fg_status = gravity_after, MEASURED
+        fg_note = "The gravity after back-sweetening."
+
+    fermented = must.fermented_abv(og, gravity_before)
+    fermented_note = None
+    if fermented is None:
+        fermented_note = (
+            "No gravity was recorded before the back-sweetening."
+            if gravity_before is None
+            else None
+        )
+    final = must.final_abv(
+        fermented, back_sweetening.volume_before_l, back_sweetening.volume_added_l
+    )
+    final_note = None
+    if final is not None and final != fermented:
+        final_note = "The fermented ABV, thinned by what the back-sweetening added."
+    elif final is None and stored_abv is not None:
+        final = stored_abv
+
+    att_value = None
+    att_note = None
+    if og is not None and gravity_before is not None and gravity_before < og:
+        att_value = (og - gravity_before) / (og - 1.0) * 100.0
+        att_note = "To the gravity before back-sweetening."
+
+    plan_abv = (
+        calculate_abv(plan_og, plan_fg)
+        if plan_og is not None and plan_fg is not None and plan_fg < plan_og
+        else None
+    )
+    return [
+        _row("og", "Original gravity", "", og, plan_og, MEASURED, 3),
+        _row("fg", "Final gravity", "", fg_value, plan_fg, fg_status, 3, fg_note),
+        _row(
+            "abv_fermented", "Fermented ABV", "%", fermented, plan_abv, MEASURED, 1,
+            fermented_note,
+        ),
+        _row("abv", "Final ABV", "%", final, plan_abv, MEASURED, 1, final_note),
+        _row(
+            "attenuation", "Apparent attenuation", "%", att_value,
+            None if plan_att is None else plan_att * 100.0,
+            MEASURED, 0, att_note,
+        ),
+    ]
+
+
 def derive_for_batch(batch: Any) -> Dict[str, Any]:
     """:func:`derive_as_brewed` for an ORM ``Batches`` row.
 
@@ -382,6 +476,7 @@ def derive_for_batch(batch: Any) -> Dict[str, Any]:
                 _final_gravity(getattr(recipe, "fg", None))
                 or getattr(recipe, "est_fg", None)
             ),
+            back_sweetening=must.back_sweetening_for_batch(batch),
         )
     equipment = getattr(batch, "equipment_profile", None)
     grain_bill = None

@@ -57,8 +57,8 @@ Statuses are the same for every type; only names and cards differ.
 |---|---|---|
 | Planning | as before | juice and sugar, additives, yeast, fermentation profile; no water, hops, mash or boil |
 | `brewing` | "Brewing": initialization, mashing, boil, chilling, cleaning | "Must": prepare must, treat must (optional, 24 h wait), pitch yeast, cleaning |
-| Fermentation | as before | same page; stabilise (optional, 24 h wait) and back-sweeten (optional) are planned, see below |
-| Conditioning, Complete | as before | same pages |
+| Fermentation | as before | same page, with an "After fermentation" card above "Keg or bottle it": stabilise (optional, 24 h wait) and back-sweeten (optional) |
+| Conditioning, Complete | as before | same pages; the "After fermentation" card is in the Conditioning page's Setup view too |
 
 ## Cider batches
 
@@ -107,13 +107,66 @@ timeline.
 
 What was added at a step is the batch's own ingredient rows.
 `inventory_fermentables.stage` (nullable, same migration) says at which step a
-row goes in; it is for back-sweetening and is not written yet.
+row goes in: what a cider is back-sweetened with has the stage `Back-sweeten`.
 
 **Fermentation, packaging and Conditioning** are the pages a beer uses. For a
 cider `as_brewed` holds only OG, FG, ABV and attenuation, the efficiency
 figures of `brew_losses` are null, the "where the wort went" card is not
 shown, and the carbonation guide does not read the style name as a beer
 family. The batch header shows the type badge.
+
+### After fermentation
+
+The "After fermentation" card (`components/batch/finishing/`) draws the
+definition's steps of the `fermenting` phase. It is on the Fermentation page
+and in the Conditioning page's Setup view, because both steps are done in the
+fermenter by some and in the keg by others. A beer has no such steps and no
+card.
+
+| Step | What it records |
+|---|---|
+| Stabilise (optional) | Potassium sorbate and Campden can be added to the batch as additive rows (`use` "Stabilise"). Recording the step starts a wait, 24 hours unless changed, with the countdown and the Brew Schedule task of Treat must. The card says that sorbate does the work and Campden alone is not enough. |
+| Back-sweeten (optional) | What went in is added as fermentable rows of the batch with the stage `Back-sweeten`: juice in litres with its gravity, sugar or a non-fermentable sweetener by weight. The record holds the gravity before and after and the volume before. A helper says how much juice reaches a target gravity or ABV: it asks `POST /calculators/back-sweeten` (`modules/must.back_sweeten_plan`), like every calculator, so no formula lives in the browser. |
+
+A back-sweetening row is not part of the must: the planning card, the Must
+page, scaling and the as-brewed snapshot leave it out
+(`modules/must.starting_rows`, `batchMustRows` in `lib/must.ts`).
+
+**The two ABVs.** The alcohol is made before the sweetener goes in, so it is
+counted from the measured OG to the gravity before sweetening (fermented ABV),
+and juice thins it: `final = fermented x V / (V + V added)`, where `V` is the
+record's volume before (without one: the packaged volume, else the volume into
+the fermenter, else the batch size) and `V added` the litres of the
+back-sweetening rows. A
+weighed sweetener's own volume is ignored. Both are worked out on every read
+(`modules/must.finishing_for_batch`) and come with the batch as `finishing`,
+which is null for a beer. The packaging save stores the final ABV as
+`measured_abv` when the ABV box is left empty. `as_brewed` then has a
+"Fermented ABV" and a "Final ABV" row, and the results say whether the cider
+was stabilised.
+
+**The warning.** A fermentable sweetener in a cider with no stabilise record
+can ferment again: a keg carbonates further and the cider dries out, and
+bottles must stay cold. `finishing.warning` carries the sentence. It is shown
+on the Back-sweeten card, in the packaging sheet (and in the save's
+`warnings`), and under the Conditioning header, there with a note that the
+carbonation estimate is unreliable meanwhile.
+
+**Readings after a back-sweetening.** The sweetener raises the gravity. A
+reading taken at or after the step's time counts the alcohol there was plus
+whatever the gravity has fallen since from the gravity after
+(`BackSweetening.abv`), in the fermentation chart's figures and on the
+dashboard; the dashboard's gravity-jump alert ignores the jump across the
+step. The step's timeline note marks it on the trend.
+
+### Statistics
+
+The dashboard's key figures (litres, OG, FG, volume, attenuation) are also
+counted per type (`figures.by_type`) and shown as a split once batches of
+more than one type have been brewed. Brewhouse efficiency is a beer's only.
+A back-sweetened cider's attenuation is counted to the gravity before. The
+recipe list's average ABV follows the type filter, and the Home Assistant
+batch sensors carry a `beverage_type` attribute.
 
 ## Cider recipes
 
@@ -190,10 +243,10 @@ changes nothing else.
 Also built: cider batches from the recipe to packaging and conditioning, as
 described above.
 
-Planned: stabilising, back-sweetening and final ABV, the warnings that go
-with them (a fermentable sweetener in a bottle, re-fermentation), and
-statistics split by type. Until then the fermentation chart's ABV line and
-the dashboard read a cider's gravities as they read a beer's.
+Also built: stabilising, back-sweetening, the fermented and the final ABV,
+the re-fermentation warning and statistics by type, as described above.
+
+Not built: pasteurising, and a per-keg record of what was sweetened where.
 
 ## Adding a type
 

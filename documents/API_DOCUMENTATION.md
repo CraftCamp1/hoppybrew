@@ -484,6 +484,7 @@ POST /calculators/yeast-starter     Calculate yeast starter size
 POST /calculators/dilution          Calculate dilution for target gravity
 POST /calculators/hop-schedule      Calculate hop schedule with IBU contributions
 POST /calculators/hop-substitutions Get hop substitution suggestions
+POST /calculators/back-sweeten      Juice to bring a finished cider to a target gravity or ABV
 ```
 
 All calculators take and return litres, kilograms, grams and degrees Celsius.

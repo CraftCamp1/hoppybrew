@@ -20,7 +20,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { numberOrDash } from '@/composables/numberOrDash'
-import { recipeDisplayAbv } from '@/composables/recipeAbv'
+import { averageRecipeAbv, recipeDisplayAbv } from '@/composables/recipeAbv'
 import { storedColourIn } from '@/lib/colour'
 import { recipeVitals } from '@/composables/recipeVitals'
 import { RECIPE_DETAIL_TYPES, recipeDetailSrmColor } from '@/composables/recipeDetail'
@@ -130,10 +130,15 @@ const stats = computed(() => {
     allGrain: recipes.value.filter(r => r.type === 'All Grain').length,
     partialMash: recipes.value.filter(r => r.type === 'Partial Mash').length,
     extract: recipes.value.filter(r => r.type === 'Extract').length,
-    avgAbv: recipes.value.length > 0
-      ? recipes.value.reduce((sum, r) => sum + (recipeDisplayAbv(r) ?? 0), 0) / recipes.value.length
-      : 0,
+    // Over the chosen beverage type only: a cider's ABV is not a beer's.
+    avgAbv: averageRecipeAbv(beverageFilter.apply(recipes.value)),
   }
+})
+
+// "Avg. ABV", and of which drink once the list is narrowed to one.
+const avgAbvLabel = computed(() => {
+  const chosen = beverageOptions.value.find((option) => option.value === selectedBeverage.value)
+  return chosen ? `Avg. ABV, ${chosen.label.toLowerCase()}` : 'Avg. ABV'
 })
 
 // Filtered and sorted recipes
@@ -310,7 +315,7 @@ onMounted(async () => {
         <ListStatCard label="Extract" :value="stats.extract" icon="lucide:flask-conical"
           tone="bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400" interactive
           :active="selectedType === 'Extract'" @select="selectedType = 'Extract'" />
-        <ListStatCard label="Avg. ABV" :value="`${formatNumber(stats.avgAbv, 1)}%`" icon="lucide:percent"
+        <ListStatCard :label="avgAbvLabel" :value="`${formatNumber(stats.avgAbv, 1)}%`" icon="lucide:percent"
           tone="bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400" />
       </div>
     </template>

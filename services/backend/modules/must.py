@@ -49,7 +49,26 @@ The three figures
   the formula the beer estimate uses. The recipe's own ``og`` and ``fg``,
   when it has them, take precedence, as they do for beer.
 
-Not here yet: back-sweetening after fermentation, and the ABV after it.
+After fermentation
+------------------
+A cider can be stabilised (sulphite and sorbate, so the yeast cannot start
+again) and back-sweetened. What went in at back-sweetening is a fermentable
+row of the batch with the stage :data:`BACK_SWEETEN_STAGE`: it is not part of
+the starting must (:func:`starting_rows`), and it changes two things.
+
+- **The ABV.** The alcohol was made before the sweetener went in, from the OG
+  down to the gravity just before it (:func:`fermented_abv`). A sweetener
+  measured in litres (juice) thins it: ``fermented x V / (V + V_added)``
+  (:func:`final_abv`). A weighed sweetener's own volume is ignored: a few
+  hundred grams of sugar in 20 L move the figure by less than its last digit.
+- **What a reading means.** The sweetener raises the gravity, so "OG minus
+  this reading" understates the alcohol from then on. A reading taken after
+  a back-sweetening counts the alcohol there was, plus whatever the gravity
+  has fallen since from the gravity just after it -- a fermentation that
+  started again (:meth:`BackSweetening.abv`).
+
+A fermentable sweetener in a cider that was not stabilised can ferment again
+(:data:`REFERMENTATION_WARNING`).
 
 None, never a guess: with no liquid there is no must, and a fermentable row
 whose amount or strength is unknown would understate the OG if it were left
@@ -61,11 +80,13 @@ Pure: no database access.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, Iterable, List, Optional
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, Iterable, List, Optional
 
+from modules import beverage_types
 from modules.brew_losses import PPG_TO_PKL, SUCROSE_PPG, Fermentable
-from modules.brewing_calculations import calculate_abv
+from modules.brewing_calculations import ABV_FACTOR, calculate_abv
 
 #: The fermentable ``type`` of a juice row, as the recipe editor writes it.
 JUICE_TYPE = "Juice"
@@ -75,6 +96,19 @@ SUGAR_LITRES_PER_KG = 0.62
 DRY_FG = 1.0
 #: Points x litres one kilogram of pure sugar gives (sucrose, 46 ppg).
 _SUCROSE_PKL = SUCROSE_PPG * PPG_TO_PKL
+
+#: The ``stage`` of a batch fermentable row that went in at back-sweetening.
+BACK_SWEETEN_STAGE = "Back-sweeten"
+#: The process steps (``modules/beverage_types.py``) the figures here read.
+STABILISE_STEP = "stabilise"
+BACK_SWEETEN_STEP = "back_sweeten"
+#: Said wherever a fermentable sweetener meets a cider that was not
+#: stabilised: the batch's ``finishing``, the packaging warnings.
+REFERMENTATION_WARNING = (
+    "A fermentable sweetener went in without stabilising: the yeast can start "
+    "again. A keg carbonates further and the cider dries out; bottles must "
+    "stay cold, or they can burst."
+)
 
 
 @dataclass(frozen=True)
@@ -193,3 +227,370 @@ def must_abv(og: Optional[float], fg: Optional[float]) -> Optional[float]:
         return calculate_abv(og, fg)
     except ValueError:
         return None
+
+
+# --------------------------------------------------------------------------- #
+# After fermentation: stabilising and back-sweetening
+# --------------------------------------------------------------------------- #
+
+
+def is_back_sweetener(row: Any) -> bool:
+    """Whether a batch fermentable row went in at back-sweetening."""
+    stage = getattr(row, "stage", None)
+    return (
+        isinstance(stage, str)
+        and stage.strip().casefold() == BACK_SWEETEN_STAGE.casefold()
+    )
+
+
+def starting_rows(rows: Optional[Iterable[Any]]) -> List[Any]:
+    """``rows`` without what went in at back-sweetening: the starting must."""
+    return [row for row in rows or () if not is_back_sweetener(row)]
+
+
+def back_sweeteners(rows: Optional[Iterable[Any]]) -> List[Any]:
+    """The rows of ``rows`` that went in at back-sweetening."""
+    return [row for row in rows or () if is_back_sweetener(row)]
+
+
+def is_fermentable_sweetener(row: Any) -> bool:
+    """A back-sweetening row the yeast can eat: not marked ``not_fermentable``."""
+    return is_back_sweetener(row) and getattr(row, "not_fermentable", None) is not True
+
+
+def litres_added(rows: Optional[Iterable[Any]]) -> float:
+    """The litres the back-sweetening rows of ``rows`` added.
+
+    The rows measured in litres (``amount_is_weight`` is False). A weighed
+    sweetener's own volume is ignored.
+    """
+    total = 0.0
+    for row in back_sweeteners(rows):
+        amount = getattr(row, "amount", None)
+        if getattr(row, "amount_is_weight", None) is False and amount and amount > 0:
+            total += float(amount)
+    return total
+
+
+def _number(value: Any) -> Optional[float]:
+    try:
+        return None if value is None else float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def fermented_abv(og: Any, gravity_before: Any) -> Optional[float]:
+    """The ABV fermentation made: from ``og`` down to ``gravity_before``.
+
+    ``gravity_before`` is the gravity just before the sweetener went in (or
+    the FG of a cider that was not sweetened). None when either is missing or
+    the gravity is not below the OG.
+    """
+    og = _number(og)
+    gravity_before = _number(gravity_before)
+    if og is None or gravity_before is None or og <= 0 or gravity_before <= 0:
+        return None
+    if og <= gravity_before:
+        return None
+    return (og - gravity_before) * ABV_FACTOR
+
+
+def dilution(volume_before_l: Any, volume_added_l: Any) -> float:
+    """``V / (V + V_added)``; 1 when nothing was added or ``V`` is unknown."""
+    before = _number(volume_before_l)
+    added = _number(volume_added_l)
+    if before is None or before <= 0 or added is None or added <= 0:
+        return 1.0
+    return before / (before + added)
+
+
+def final_abv(
+    fermented: Optional[float], volume_before_l: Any = None, volume_added_l: Any = None
+) -> Optional[float]:
+    """``fermented x V / (V + V_added)``: the ABV in the glass.
+
+    ``fermented`` itself when nothing was added in litres or the volume
+    before is unknown. 6.56 % in 19 L topped up with 1 L of juice is 6.23 %.
+    """
+    if fermented is None:
+        return None
+    return fermented * dilution(volume_before_l, volume_added_l)
+
+
+def back_sweeten_plan(
+    volume_l: float,
+    gravity: float,
+    juice_gravity: Optional[float] = None,
+    original_gravity: Optional[float] = None,
+    target_gravity: Optional[float] = None,
+    target_abv: Optional[float] = None,
+) -> Dict[str, Optional[float]]:
+    """How much juice brings a finished cider to a gravity or to an ABV.
+
+    The Back-sweeten card's helper (``POST /calculators/back-sweeten``), asked
+    before anything is recorded. ``volume_l`` of cider at ``gravity`` gets
+    juice of ``juice_gravity``:
+
+    - to ``target_gravity``: a blend by volume, ``V x (Gt - G) / (Gj - Gt)``.
+      19 L at 1.000 to 1.004 with a 1.048 juice: 1.73 L.
+    - to ``target_abv``: the dilution above turned around,
+      ``V x (A / At - 1)``, where ``A`` is the fermented ABV from
+      ``original_gravity`` down to ``gravity``. 19 L from 1.050 at 1.000
+      (6.56 %) to 6 %: 1.78 L.
+
+    Answers ``juice_l`` (two decimals), and for that amount ``gravity_after``
+    (four decimals; None without a juice gravity) and ``abv_after`` (two
+    decimals; None without an OG above the gravity), with ``abv_now``, the
+    fermented ABV the cider has before anything goes in.
+
+    ``ValueError`` with the sentence for the brewer when no amount gets
+    there: a target gravity not above the gravity now, a juice not sweeter
+    than the target, a target ABV not below the ABV now, or no OG to count an
+    ABV from.
+    """
+    if (target_gravity is None) == (target_abv is None):
+        raise ValueError("Give a target gravity or a target ABV, one of the two.")
+    now = fermented_abv(original_gravity, gravity)
+    if target_gravity is not None:
+        if juice_gravity is None:
+            raise ValueError("A target gravity needs the gravity of the juice.")
+        if target_gravity <= gravity:
+            raise ValueError("The target is not above the gravity the cider has now.")
+        if juice_gravity <= target_gravity:
+            raise ValueError(
+                "The juice is not sweeter than the target: no amount of it gets there."
+            )
+        juice = volume_l * (target_gravity - gravity) / (juice_gravity - target_gravity)
+    else:
+        if now is None:
+            raise ValueError(
+                "This needs the measured OG of the batch, above the gravity before."
+            )
+        if target_abv >= now:
+            raise ValueError(
+                "The target is not below the ABV the cider has now: juice can only thin it."
+            )
+        juice = volume_l * (now / target_abv - 1)
+    juice = round(juice, 2)
+    after = None
+    if juice_gravity is not None:
+        after = round(
+            (volume_l * gravity + juice * juice_gravity) / (volume_l + juice), 4
+        )
+    return {
+        "juice_l": juice,
+        "gravity_after": after,
+        "abv_now": None if now is None else round(now, 2),
+        "abv_after": None if now is None else round(final_abv(now, volume_l, juice), 2),
+    }
+
+
+def _utc(value: Optional[datetime]) -> Optional[datetime]:
+    """Naive times are UTC, as everywhere the database hands one back."""
+    if value is None:
+        return None
+    return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+
+
+@dataclass(frozen=True)
+class BackSweetening:
+    """A recorded back-sweetening, as much of it as a later reading needs.
+
+    ``gravity_before`` and ``gravity_after`` are the gravities just before and
+    just after the sweetener went in; ``volume_before_l`` the cider it went
+    into and ``volume_added_l`` the litres it added.
+    """
+
+    done_at: Optional[datetime] = None
+    gravity_before: Optional[float] = None
+    gravity_after: Optional[float] = None
+    volume_before_l: Optional[float] = None
+    volume_added_l: float = 0.0
+
+    def applies_to(self, when: Optional[datetime]) -> bool:
+        """Whether a reading taken at ``when`` was taken at or after it."""
+        done_at = _utc(self.done_at)
+        when = _utc(when)
+        return done_at is not None and when is not None and when >= done_at
+
+    def with_gravity_before(self, gravity: Optional[float]) -> "BackSweetening":
+        """This, with ``gravity`` where the record has no gravity before."""
+        if self.gravity_before is not None or gravity is None:
+            return self
+        return replace(self, gravity_before=gravity)
+
+    def refermented_points(self, gravity: Any) -> float:
+        """How far ``gravity`` has fallen below the gravity just after; never < 0.
+
+        0 when the record has no gravity after: the figures are then held
+        where the back-sweetening left them.
+        """
+        gravity = _number(gravity)
+        if self.gravity_after is None or gravity is None:
+            return 0.0
+        return max(0.0, self.gravity_after - gravity)
+
+    def abv(self, og: Any, gravity: Any) -> Optional[float]:
+        """The ABV at a reading of ``gravity`` taken after the back-sweetening.
+
+        ``(og - gravity_before) x 131.25 x dilution``, plus
+        ``max(0, gravity_after - gravity) x 131.25`` for a fermentation that
+        started again. None when the fermented ABV cannot be worked out.
+        """
+        fermented = fermented_abv(og, self.gravity_before)
+        if fermented is None:
+            return None
+        return (
+            final_abv(fermented, self.volume_before_l, self.volume_added_l)
+            + self.refermented_points(gravity) * ABV_FACTOR
+        )
+
+    def attenuation(self, og: Any, gravity: Any) -> Optional[float]:
+        """The apparent attenuation, in percent, at a reading taken after it.
+
+        The same fermented points -- ``og - gravity_before`` and whatever has
+        fermented since -- over ``og - 1``. Above 100 once a fermentation that
+        started again has eaten into the sweetener: that sugar was not in the
+        OG. None when it cannot be worked out.
+        """
+        og = _number(og)
+        if og is None or og <= 1.0 or fermented_abv(og, self.gravity_before) is None:
+            return None
+        points = (og - self.gravity_before) + self.refermented_points(gravity)
+        return points / (og - 1.0) * 100.0
+
+
+def _latest_step(steps: Optional[Iterable[Any]], step_key: str) -> Optional[Any]:
+    """The record of ``step_key`` among ``steps``: the latest, if several."""
+    found = [step for step in steps or () if getattr(step, "step_key", None) == step_key]
+    if not found:
+        return None
+    far_past = datetime.min.replace(tzinfo=timezone.utc)
+    return max(
+        found,
+        key=lambda step: (
+            _utc(getattr(step, "done_at", None)) or far_past,
+            getattr(step, "id", None) or 0,
+        ),
+    )
+
+
+def _volume_before(batch: Any, step: Any) -> Optional[float]:
+    """The cider the sweetener went into: the record's, else the batch's.
+
+    Without a volume on the record it is the packaged volume (what is in the
+    keg the sweetener went into; the one total, never the keg rows), then the
+    volume into the fermenter, then the batch size.
+    """
+    for value in (
+        getattr(step, "volume_before_l", None),
+        getattr(batch, "packaged_volume_l", None),
+        getattr(batch, "fermenter_volume_l", None),
+        getattr(batch, "batch_size", None),
+    ):
+        number = _number(value)
+        if number is not None and number > 0:
+            return number
+    return None
+
+
+def back_sweetening_for_batch(batch: Any) -> Optional[BackSweetening]:
+    """The batch's back-sweetening, or None: none recorded, or a drink of wort.
+
+    From the latest ``back_sweeten`` step record and the batch's
+    back-sweetening rows.
+    """
+    if beverage_types.is_wort_based(getattr(batch, "beverage_type", None)):
+        return None
+    step = _latest_step(getattr(batch, "steps", None), BACK_SWEETEN_STEP)
+    if step is None:
+        return None
+    return BackSweetening(
+        done_at=_utc(getattr(step, "done_at", None)),
+        gravity_before=_number(getattr(step, "gravity_before", None)),
+        gravity_after=_number(getattr(step, "gravity_after", None)),
+        volume_before_l=_volume_before(batch, step),
+        volume_added_l=litres_added(getattr(batch, "inventory_fermentables", None)),
+    )
+
+
+def refermentation_risk(batch: Any) -> bool:
+    """A fermentable sweetener went in and no ``stabilise`` step is recorded."""
+    if beverage_types.is_wort_based(getattr(batch, "beverage_type", None)):
+        return False
+    rows = getattr(batch, "inventory_fermentables", None) or ()
+    if not any(is_fermentable_sweetener(row) for row in rows):
+        return False
+    return _latest_step(getattr(batch, "steps", None), STABILISE_STEP) is None
+
+
+def _rounded(value: Optional[float], places: int = 2) -> Optional[float]:
+    return None if value is None else round(value, places)
+
+
+def finishing_for_batch(batch: Any) -> Optional[Dict[str, Any]]:
+    """What was done to a cider after fermentation, and the ABV it leaves.
+
+    None for a drink made from wort. Derived on every read (the batch
+    response's ``finishing``) from the batch's ``stabilise`` and
+    ``back_sweeten`` step records, its back-sweetening rows and its measured
+    gravities; nothing here is stored.
+
+    Not back-sweetened: the fermented ABV is from the measured OG and FG, and
+    the final ABV is the same figure. Back-sweetened: the fermented ABV is
+    from the measured OG and the record's gravity before, and the final ABV
+    is that, thinned by the litres added.
+    """
+    if beverage_types.is_wort_based(getattr(batch, "beverage_type", None)):
+        return None
+    steps = list(getattr(batch, "steps", None) or ())
+    rows = back_sweeteners(getattr(batch, "inventory_fermentables", None))
+    stabilise = _latest_step(steps, STABILISE_STEP)
+    sweetening = back_sweetening_for_batch(batch)
+    og = getattr(batch, "measured_og", None)
+
+    stabilised_at = _utc(getattr(stabilise, "done_at", None))
+    wait_hours = _number(getattr(stabilise, "wait_hours", None))
+    wait_until = None
+    if stabilised_at is not None and wait_hours is not None and wait_hours > 0:
+        wait_until = stabilised_at + timedelta(hours=wait_hours)
+
+    if sweetening is not None:
+        fermented = fermented_abv(og, sweetening.gravity_before)
+        final = final_abv(
+            fermented, sweetening.volume_before_l, sweetening.volume_added_l
+        )
+        volume_before = sweetening.volume_before_l
+    else:
+        fermented = fermented_abv(og, getattr(batch, "measured_fg", None))
+        final = fermented
+        volume_before = _volume_before(batch, None)
+
+    at_risk = refermentation_risk(batch)
+    return {
+        "stabilised": stabilise is not None,
+        "stabilised_at": stabilised_at,
+        "stabilise_wait_until": wait_until,
+        "back_sweetened": sweetening is not None,
+        "back_sweetened_at": None if sweetening is None else sweetening.done_at,
+        "gravity_before": None if sweetening is None else sweetening.gravity_before,
+        "gravity_after": None if sweetening is None else sweetening.gravity_after,
+        "volume_before_l": volume_before,
+        "volume_added_l": round(
+            litres_added(getattr(batch, "inventory_fermentables", None)), 3
+        ),
+        "sweeteners": [
+            {
+                "id": getattr(row, "id", None),
+                "name": getattr(row, "name", None) or "",
+                "amount": _number(getattr(row, "amount", None)),
+                "unit": "L" if getattr(row, "amount_is_weight", None) is False else "kg",
+                "fermentable": getattr(row, "not_fermentable", None) is not True,
+            }
+            for row in rows
+        ],
+        "fermented_abv": _rounded(fermented),
+        "final_abv": _rounded(final),
+        "refermentation_risk": at_risk,
+        "warning": REFERMENTATION_WARNING if at_risk else None,
+    }

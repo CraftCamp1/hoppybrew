@@ -11,6 +11,7 @@ import Database.Schemas as schemas
 from typing import List, Literal, Optional
 from Database.Models.fermentation_readings import SOURCE_MANUAL
 from Database.timestamps import as_utc
+from modules import must
 from modules.brewing_calculations import calculate_abv, calculate_attenuation
 from modules import batch_annotations
 from logger_config import get_logger
@@ -250,6 +251,13 @@ def get_fermentation_chart_data(batch_id: int, db: Session = Depends(get_db)):
     being handled) are left out of every array -- so out of the chart and the
     stat cards built from it -- and listed in ``excluded_reading_id`` instead.
     The readings list endpoint still returns them, flagged.
+
+    A cider that was back-sweetened (a ``back_sweeten`` step record): the
+    sweetener raised the gravity, so from the moment it went in a reading's
+    ABV is the alcohol made before it, thinned by the litres added, plus
+    whatever has fermented since, and its attenuation counts the same points
+    (``modules/must.py::BackSweetening``). The gravity before is the record's,
+    else the last reading before it. Readings before it are as they were.
     """
     # Verify batch exists and get original gravity
     batch = db.query(models.Batches).filter(models.Batches.id == batch_id).first()
@@ -270,6 +278,11 @@ def get_fermentation_chart_data(batch_id: int, db: Session = Depends(get_db)):
         .order_by(models.FermentationReadings.timestamp)
         .all()
     )
+
+    # A cider's recorded back-sweetening, and the last gravity read before it
+    # for a record that does not say what the gravity was.
+    sweetening = must.back_sweetening_for_batch(batch)
+    gravity_before_sweetening = None
 
     # Build parallel arrays for charting
     timestamps = []
@@ -310,6 +323,20 @@ def get_fermentation_chart_data(batch_id: int, db: Session = Depends(get_db)):
             attenuation.append(None)
             continue
         gravity.append(reading.gravity)
+
+        if sweetening is not None and reading.gravity:
+            if sweetening.applies_to(reading.timestamp):
+                after = sweetening.with_gravity_before(gravity_before_sweetening)
+                sweetened_abv = after.abv(original_gravity, reading.gravity)
+                sweetened_attenuation = after.attenuation(
+                    original_gravity, reading.gravity
+                )
+                if sweetened_abv is not None and sweetened_attenuation is not None:
+                    abv.append(round(sweetened_abv, 2))
+                    attenuation.append(round(sweetened_attenuation, 1))
+                    continue
+            else:
+                gravity_before_sweetening = reading.gravity
 
         # Calculate ABV and attenuation if we have both OG and current gravity
         if original_gravity and reading.gravity:

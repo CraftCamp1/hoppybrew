@@ -627,4 +627,14 @@ describe('BatchPlanningPhase for a cider batch', () => {
     expect(asked).toContain('/beer-styles?limit=1000&beverage_type=cider')
     expect(asked).not.toContain('/beer-styles?limit=1000')
   })
+
+  it('asks for no mash and no equipment list: it has neither card', async () => {
+    await mountPhase(CIDER as never)
+
+    const asked = log.filter((entry) => Array.isArray(entry) && entry[0] === 'fetch').map((entry) => String((entry as string[])[2]))
+    expect(asked.filter((url) => url.startsWith('/mash'))).toEqual([])
+    expect(asked.filter((url) => url.startsWith('/equipment-profiles'))).toEqual([])
+    // The fermentation profiles are still read: that card is a cider's too.
+    expect(asked.some((url) => url.includes('fermentation'))).toBe(true)
+  })
 })

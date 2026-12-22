@@ -249,6 +249,47 @@ class AsBrewed(BaseModel):
     figures: List[AsBrewedFigure]
 
 
+class FinishingSweetener(BaseModel):
+    """One thing that went in at back-sweetening: a batch fermentable row."""
+
+    id: Optional[int] = None
+    name: str
+    amount: Optional[float] = None
+    # Litres for a liquid (juice), kilograms for anything weighed.
+    unit: Literal["L", "kg"]
+    # False for what the yeast leaves alone (``not_fermentable``).
+    fermentable: bool
+
+
+class Finishing(BaseModel):
+    """What was done to a cider after fermentation; derived on every read.
+
+    See ``modules/must.py::finishing_for_batch``. Null for a drink made from
+    wort.
+    """
+
+    stabilised: bool
+    stabilised_at: Optional[datetime] = None
+    stabilise_wait_until: Optional[datetime] = None
+    back_sweetened: bool
+    back_sweetened_at: Optional[datetime] = None
+    # The gravity just before and just after the sweetener went in, from the
+    # batch's latest ``back_sweeten`` step record.
+    gravity_before: Optional[float] = None
+    gravity_after: Optional[float] = None
+    # The record's, else the volume into the fermenter, else the batch size.
+    volume_before_l: Optional[float] = None
+    # The litres the back-sweetening rows added (a weighed row adds none).
+    volume_added_l: float = 0.0
+    sweeteners: List[FinishingSweetener] = Field(default_factory=list)
+    # What fermentation made, and that thinned by the litres added.
+    fermented_abv: Optional[float] = None
+    final_abv: Optional[float] = None
+    # A fermentable sweetener went in and no ``stabilise`` step is recorded.
+    refermentation_risk: bool = False
+    warning: Optional[str] = None
+
+
 BATCH_BASE_EXAMPLE = {
     "batch_name": "Citrus IPA - March Run",
     "batch_number": 1,
@@ -809,6 +850,10 @@ class Batch(BatchBase):
     # The recipe copy's OG and efficiency and the kettle sugar's share of the
     # OG, by ``Batches.planned_og_basis``; never stored.
     planned_og_basis: Optional[PlannedOgBasis] = None
+    # A cider's after-fermentation steps -- stabilised, back-sweetened, the
+    # ABV that leaves -- by ``Batches.finishing``; never stored. Null for a
+    # drink made from wort.
+    finishing: Optional[Finishing] = None
 
     # Complete (#368 T7d). Backfilled from ``brewfather_data.notes``
     # by ``0068`` onto 10 batches (notes) and 8 (rating); null on the rest,

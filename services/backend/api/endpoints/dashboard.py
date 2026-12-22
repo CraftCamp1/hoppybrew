@@ -28,7 +28,7 @@ from auth import owner_id_of, require_active_user
 from database import get_db
 from logger_config import get_logger
 from modules import dashboard_summary as ds
-from modules import fermentation_plan, ntfy_notify
+from modules import fermentation_plan, must, ntfy_notify
 
 logger = get_logger(__name__)
 
@@ -55,10 +55,14 @@ def _brewhouse_efficiency(b) -> Optional[float]:
 
 def _batch(b) -> ds.Batch:
     recipe = b.recipe
+    # A back-sweetened cider fermented to the gravity before the sweetener.
+    sweetening = must.back_sweetening_for_batch(b)
     return ds.Batch(
         id=b.id,
         name=b.batch_name,
         status=(b.status or "").lower(),
+        beverage_type=b.beverage_type or ds.DEFAULT_BEVERAGE_TYPE,
+        fermented_gravity=sweetening.gravity_before if sweetening is not None else None,
         batch_size=b.batch_size,
         brew_date=ds._as_date(b.brew_date),
         batch_number=b.batch_number,
@@ -183,6 +187,8 @@ def get_dashboard_summary(
             # from: loaded in two queries, not one per measured batch.
             joinedload(models.Batches.recipe).selectinload(models.Recipes.fermentables),
             selectinload(models.Batches.inventory_fermentables),
+            # A cider's back-sweetening, for its attenuation and its vessel.
+            selectinload(models.Batches.steps),
         )
         .all()
     )
@@ -234,6 +240,7 @@ def get_dashboard_summary(
             plan=plans[batch.id],
             og=og,
             og_source=("measured" if batch.measured_og else "recipe") if og else None,
+            back_sweetening=must.back_sweetening_for_batch(batch),
         )
         view = ds.vessel_view(vessel, now)
         vessels.append(view)

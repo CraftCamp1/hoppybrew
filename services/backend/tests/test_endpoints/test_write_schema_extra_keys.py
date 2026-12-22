@@ -268,6 +268,7 @@ _SCHEMA_OF_CALCULATOR = {
     "/calculators/yeast-starter": "YeastStarterRequest",
     "/calculators/hop-decay": "HopDecayRequest",
     "/calculators/water-chemistry": "WaterChemistryRequest",
+    "/calculators/back-sweeten": "BackSweetenRequest",
 }
 _CALCULATOR_CONTRACT = json.loads(
     (Path(__file__).resolve().parents[1] / "fixtures" / "calculator_contract.json")

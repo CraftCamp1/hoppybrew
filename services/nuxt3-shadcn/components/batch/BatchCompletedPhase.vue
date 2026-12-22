@@ -10,7 +10,11 @@
       they are all together (the packaged page that also showed the record
       is gone since 2.3.0).
     -->
-    <BatchAsBrewed :as-brewed="batch?.as_brewed" :brew-losses="batch?.brew_losses" />
+    <BatchAsBrewed
+      :as-brewed="batch?.as_brewed"
+      :brew-losses="batch?.brew_losses"
+      :finishing="batch?.finishing"
+    />
     <BatchMeasuredResults :batch="batch" />
     <BatchMeasuredResults :batch="batch" section="packaging" />
 

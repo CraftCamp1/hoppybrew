@@ -652,6 +652,65 @@ class WaterChemistryResponse(BaseModel):
     )
 
 
+class BackSweetenRequest(WriteModel):
+    """A finished cider and what to bring it to: a gravity or an ABV, one of the two."""
+
+    volume_l: float = Field(
+        ..., gt=0, le=100000, description="The cider the juice goes into, in litres"
+    )
+    gravity: float = Field(
+        ..., ge=0.98, le=1.2, description="The cider's gravity before sweetening"
+    )
+    juice_gravity: Optional[float] = Field(
+        None, ge=1.0, le=1.2, description="The gravity of the juice (e.g., 1.048)"
+    )
+    original_gravity: Optional[float] = Field(
+        None, ge=0.98, le=1.2, description="The batch's measured OG, for the ABVs"
+    )
+    target_gravity: Optional[float] = Field(
+        None, ge=0.98, le=1.2, description="The gravity to sweeten up to"
+    )
+    target_abv: Optional[float] = Field(
+        None, gt=0, le=25, description="The ABV to thin down to, in percent"
+    )
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "volume_l": 19.0,
+                "gravity": 1.000,
+                "juice_gravity": 1.048,
+                "original_gravity": 1.050,
+                "target_gravity": 1.004,
+            }
+        }
+    )
+
+
+class BackSweetenResponse(BaseModel):
+    juice_l: float = Field(..., description="Juice to add, in litres")
+    gravity_after: Optional[float] = Field(
+        None, description="The gravity with that juice in; null without a juice gravity"
+    )
+    abv_now: Optional[float] = Field(
+        None, description="The ABV the fermentation made; null without an OG"
+    )
+    abv_after: Optional[float] = Field(
+        None, description="The ABV with that juice in; null without an OG"
+    )
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "juice_l": 1.73,
+                "gravity_after": 1.004,
+                "abv_now": 6.56,
+                "abv_after": 6.01,
+            }
+        }
+    )
+
+
 # Endpoints
 
 
@@ -1197,3 +1256,30 @@ def calc_hop_decay(request: HopDecayRequest) -> HopDecayResponse:
         request.recipe_ref_alpha,
     )
     return HopDecayResponse(**result)
+
+
+@router.post(
+    "/calculators/back-sweeten",
+    response_model=BackSweetenResponse,
+    summary="Juice to back-sweeten a cider",
+    response_description="Juice for a target gravity or ABV, and what it leaves",
+)
+def calc_back_sweeten(request: BackSweetenRequest) -> BackSweetenResponse:
+    """How much juice brings a finished cider up to a gravity or down to an ABV.
+
+    Send ``target_gravity`` (with ``juice_gravity``) or ``target_abv`` (with
+    ``original_gravity``), one of the two. A target no amount of juice reaches
+    is a 422 whose detail is the sentence for the brewer.
+    """
+    try:
+        result = calculator_service.back_sweeten(
+            request.volume_l,
+            request.gravity,
+            request.juice_gravity,
+            request.original_gravity,
+            request.target_gravity,
+            request.target_abv,
+        )
+    except CalculatorError as exc:
+        raise _http_error(exc) from exc
+    return BackSweetenResponse(**result)

@@ -10,7 +10,19 @@
       :saving-pitch="savingPitch"
       :as-brewed="batch.as_brewed ?? null"
       :notes-revision="notesRevision"
+      :steps-revision="stepsRevision"
       @update-pitch-time="updatePitchTime"
+    />
+
+    <!-- The optional steps between a finished fermentation and packaging, for
+         a drink that has them: a cider's Stabilise and Back-sweeten
+         (finishing/AfterFermentation.vue). A beer has none. -->
+    <AfterFermentation
+      v-if="hasFinishingSteps"
+      :batch="batch"
+      :read-only="readOnly"
+      @changed="$emit('refetch')"
+      @steps-changed="onStepsChanged"
     />
 
     <!-- Moving the batch on: a row of buttons, not a card (owner, 7 Dec 2026 --
@@ -61,9 +73,12 @@ import { Icon } from '#components'
 import { computed, onMounted, ref, watch } from 'vue'
 import FermentationTracker from '@/components/batch/FermentationTracker.vue'
 import BatchPackagingSheet from '@/components/batch/BatchPackagingSheet.vue'
+import AfterFermentation from '@/components/batch/finishing/AfterFermentation.vue'
 import type { FermentationPlan } from '@/composables/useFermentationSeries'
 import type { Batch } from '@/composables/useBatches'
+import { useCurrentUser } from '@/composables/useCurrentUser'
 import { useFermentationReadings } from '@/composables/useFermentationReadings'
+import { beverageSteps } from '@/lib/beverageTypes'
 
 const props = defineProps<{
   batch: Batch
@@ -72,6 +87,22 @@ const props = defineProps<{
 }>()
 
 const { getFermentationPlan } = useFermentationReadings()
+const { readOnly } = useCurrentUser()
+
+/** Whether this drink has steps after fermentation (lib/beverageTypes.ts). */
+const hasFinishingSteps = computed(
+  () => beverageSteps(props.batch?.beverage_type, 'fermenting').length > 0
+)
+/**
+ * A step was recorded or taken back: the tracker reads its notes and its
+ * chart again (the ABV line is counted differently from a back-sweetening
+ * on), and the page its tasks.
+ */
+const stepsRevision = ref(0)
+function onStepsChanged() {
+  stepsRevision.value += 1
+  emit('steps-changed')
+}
 
 /**
  * The packaging sheet. Viewing a phase is not being in it: the endpoint
@@ -117,6 +148,10 @@ const emit = defineEmits<{
   // Used for one thing only: a corrected pitch time (`updatePitchTime`). It
   // must never carry `status`: `PUT /batches/{id}` refuses it (#399).
   'update-batch': [data: Partial<Batch>]
+  /** A row or a step of the After fermentation card changed: read the batch again. */
+  refetch: []
+  /** A step was recorded or taken back: its task changed. */
+  'steps-changed': []
 }>()
 
 /** A corrected pitch time goes through the batch update like any field. */

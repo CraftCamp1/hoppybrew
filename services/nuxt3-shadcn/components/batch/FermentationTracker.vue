@@ -90,6 +90,10 @@
       </template>
     </FermentationTrackerHeader>
 
+    <!-- What the page has to say right under its header: a cider that can
+         ferment again in the keg (BatchConditioningPhase.vue). -->
+    <slot name="below-header" />
+
     <!-- The beer is in kegs, but a hydrometer is still assigned: whatever it
          sends from the bench or the next fermenter lands on this batch.
          Packaging unassigns it; until then, this says where to do it. -->
@@ -298,15 +302,18 @@
 
       <!-- Setup (conditioning): how it was packaged, the target and what
            it takes, where the estimate starts, the dates and the notes. -->
-      <ConditioningSetupView
-        v-else-if="kegPhase && view === 'setup' && batch"
-        :batch="batch"
-        :estimate="page.estimate.value"
-        :format="page.format.value"
-        :can-act="page.canAct.value"
-        @open-packaging="emit('open-packaging', $event)"
-        @open-conditioning="emit('open-conditioning')"
-      />
+      <template v-else-if="kegPhase && view === 'setup' && batch">
+        <ConditioningSetupView
+          :batch="batch"
+          :estimate="page.estimate.value"
+          :format="page.format.value"
+          :can-act="page.canAct.value"
+          @open-packaging="emit('open-packaging', $event)"
+          @open-conditioning="emit('open-conditioning')"
+        />
+        <!-- What else is set up in the keg: a cider's After fermentation card. -->
+        <slot name="setup-extra" />
+      </template>
     </template>
 
     <FermentationReadingDialog
@@ -431,6 +438,12 @@ const props = defineProps<{
   asBrewed?: AsBrewed | null
   /** Bumped by the page when it saved a note itself (header "Notes", #550). */
   notesRevision?: number
+  /**
+   * Bumped by the page when a process step was recorded or taken back (a
+   * cider's After fermentation card): the step's note is new, and the chart's
+   * ABV is counted differently from a back-sweetening on.
+   */
+  stepsRevision?: number
   /**
    * Which page shows the tracker. `conditioning`: the conditioning page --
    * its own views and header, only the readings typed in since the beer was
@@ -720,6 +733,19 @@ watch(
 watch(
   () => props.notesRevision,
   () => fetchAnnotations()
+)
+
+// A process step recorded or taken back: its note, and on the fermentation
+// page the chart's figures, which the server works out from the step.
+watch(
+  () => props.stepsRevision,
+  () => {
+    if (kegPhase.value) {
+      fetchAnnotations()
+      return
+    }
+    Promise.all([fetchChartData(), fetchAnnotations({ render: false })]).then(drawWhenLaidOut)
+  }
 )
 
 // The plan arrives separately (and changes when the pitch time is corrected).

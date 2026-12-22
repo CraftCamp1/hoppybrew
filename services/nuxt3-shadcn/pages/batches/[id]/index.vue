@@ -113,6 +113,8 @@
             @start-conditioning="startConditioning"
             @packaged="handlePackaged"
             @update-batch="handleBatchUpdate"
+            @refetch="fetchBatch"
+            @steps-changed="loadTasks"
           />
         </KeepAlive>
 
@@ -139,6 +141,8 @@
             @conditioning-saved="handleConditioningSaved"
             @complete-batch="completeBatch"
             @update-batch="handleBatchUpdate"
+            @refetch="fetchBatch"
+            @steps-changed="loadTasks"
           />
         </KeepAlive>
 

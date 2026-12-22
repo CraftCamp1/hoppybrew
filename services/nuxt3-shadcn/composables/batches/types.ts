@@ -11,6 +11,7 @@ import type { OwnerRef } from '~/types/owner'
 import type { BrewDayPayload, BrewLosses, SpillStep } from '@/composables/brewVolumes'
 import type { PlannedOgBasis } from '@/composables/useBatchEquipmentSelection'
 import type { AsBrewed } from '@/composables/asBrewed'
+import type { BatchFinishing } from '@/lib/finishing'
 import type {
   InventoryFermentable,
   InventoryHop,
@@ -230,6 +231,11 @@ export interface Batch {
   brewfather_data?: BrewfatherData | null
   /** The as-brewed figures, derived by the backend on every read. */
   as_brewed?: AsBrewed | null
+  /**
+   * What was done to a cider after fermentation (stabilised, back-sweetened)
+   * and the ABV it leaves; null for a beer. Derived on every read.
+   */
+  finishing?: BatchFinishing | null
   // The batch's own copies of the recipe's ingredients.
   inventory_fermentables?: InventoryFermentable[]
   inventory_hops?: InventoryHop[]

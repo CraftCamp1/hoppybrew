@@ -21,6 +21,7 @@ import Database.Models as models
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 from pydantic import BaseModel
+from Database.enums import DEFAULT_BEVERAGE_TYPE
 from Database.timestamps import as_utc, utc_now
 
 
@@ -120,6 +121,8 @@ def get_batches_for_homeassistant(db: Session = Depends(get_db)):
             "batch_number": batch.batch_number,
             "batch_size": batch.batch_size,
             "batch_size_unit": "L",
+            # What the batch makes: "beer" or "cider" (docs/beverage-types.md).
+            "beverage_type": batch.beverage_type or DEFAULT_BEVERAGE_TYPE,
             "brewer": batch.brewer,
             "brew_date": batch.brew_date.isoformat(),
             "created_at": batch.created_at.isoformat(),
@@ -195,6 +198,7 @@ def get_batch_for_homeassistant(batch_id: int, db: Session = Depends(get_db)):
         "batch_name": batch.batch_name,
         "batch_size": batch.batch_size,
         "batch_size_unit": "L",
+        "beverage_type": batch.beverage_type or DEFAULT_BEVERAGE_TYPE,
         "brewer": batch.brewer,
         "brew_date": batch.brew_date.isoformat(),
         "created_at": batch.created_at.isoformat(),

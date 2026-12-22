@@ -10,6 +10,7 @@ import pytest
 
 from modules import dashboard_summary as ds
 from modules import fermentation_plan
+from modules.must import BackSweetening
 
 UTC = timezone.utc
 PITCH = datetime(2026, 12, 7, 17, 45, tzinfo=UTC)
@@ -279,9 +280,11 @@ def test_figures_count_finished_batches_but_state_sample_sizes():
     assert len(result["litres_by_month"]) == 12
     assert result["litres_by_month"][3] == 20 and result["litres_by_month"][11] == 50
     assert result["next_ready"] == {
-        "batch_id": 34, "batch_name": "Autumn's Amber",
+        "batch_id": 34, "batch_name": "Autumn's Amber", "beverage_type": "beer",
         "date": date(2026, 12, 30), "days_until": 22,
     }
+    # One drink: the totals are its figures, and there is nothing to split.
+    assert result["by_type"] == []
     assert result["og"]["sample_size"] == 2
     assert result["og"]["mean_delta"] == pytest.approx(-0.001)
     assert result["fg"]["sample_size"] == 1
@@ -345,3 +348,224 @@ def test_expiring_stock_links_to_the_inventory_page_itself():
     (item,) = ds.stock_attention(2)
     assert item["kind"] == "stock_expiring"
     assert item["link"] == "/inventory/manage"
+
+
+# --- a cider that was back-sweetened ------------------------------------------
+
+
+def sweetened(minutes_ago, **fields):
+    values = dict(
+        done_at=NOW - timedelta(minutes=minutes_ago), gravity_before=1.000,
+        gravity_after=1.012, volume_before_l=19.0, volume_added_l=1.0,
+    )
+    values.update(fields)
+    return BackSweetening(**values)
+
+
+def cider_vessel(readings, sweetening=None, og=1.050):
+    cider = vessel(readings, og=og)
+    cider.back_sweetening = sweetening
+    return cider
+
+
+def test_a_jump_that_spans_a_back_sweetening_is_not_suspicious():
+    readings = [reading(45, gravity=1.000), reading(30, gravity=1.000), reading(15, gravity=1.012)]
+
+    plain = ds.vessel_view(cider_vessel(readings), NOW)
+    told = ds.vessel_view(cider_vessel(readings, sweetened(20)), NOW)
+
+    assert "suspicious_reading" in kinds(ds.vessel_attention(plain, readings, NOW))
+    assert plain["back_sweetened_at"] is None
+    assert "suspicious_reading" not in kinds(ds.vessel_attention(told, readings, NOW))
+    assert told["back_sweetened_at"] == NOW - timedelta(minutes=20)
+
+
+@pytest.mark.parametrize("minutes_ago", [20, 30, 15, 89, -44])
+def test_the_recorded_time_may_be_an_hour_off_either_side(minutes_ago):
+    """Between the two readings (30 and 15 minutes ago), or up to an hour
+    before the first or after the second."""
+    readings = [reading(30, gravity=1.000), reading(15, gravity=1.012)]
+    at = NOW - timedelta(minutes=minutes_ago)
+
+    assert ds.gravity_jumps(readings, at) == []
+
+
+@pytest.mark.parametrize("minutes_ago", [91, 300, -46])
+def test_a_jump_far_from_the_back_sweetening_is_still_a_jump(minutes_ago):
+    readings = [reading(30, gravity=1.000), reading(15, gravity=1.012)]
+    at = NOW - timedelta(minutes=minutes_ago)
+
+    assert len(ds.gravity_jumps(readings, at)) == 1
+    assert len(ds.gravity_jumps(readings)) == 1
+
+
+def test_only_the_jump_at_the_back_sweetening_is_forgiven():
+    readings = [
+        reading(600, gravity=1.020), reading(585, gravity=1.002),
+        reading(30, gravity=1.000), reading(15, gravity=1.012),
+    ]
+
+    [(before, after)] = ds.gravity_jumps(readings, NOW - timedelta(minutes=20))
+
+    assert (before.gravity, after.gravity) == (1.020, 1.002)
+
+
+def test_the_vessel_s_abv_after_a_back_sweetening_is_not_og_minus_the_reading():
+    readings = [reading(30, gravity=1.000), reading(15, gravity=1.012)]
+
+    plain = ds.vessel_view(cider_vessel(readings), NOW)
+    told = ds.vessel_view(cider_vessel(readings, sweetened(20)), NOW)
+
+    # As for every batch without one: 38 points of alcohol.
+    assert plain["abv_pct"] == 4.99
+    assert plain["attenuation_pct"] == 76.0
+    # 50 points fermented, thinned 19 : 20.
+    assert told["abv_pct"] == 6.23
+    assert told["attenuation_pct"] == 100.0
+
+
+def test_a_fermentation_that_started_again_adds_to_the_vessel_s_abv():
+    readings = [reading(30, gravity=1.000), reading(15, gravity=1.012), reading(5, gravity=1.008)]
+
+    told = ds.vessel_view(cider_vessel(readings, sweetened(20)), NOW)
+
+    assert told["abv_pct"] == round(6.5625 * 0.95 + 0.004 * 131.25, 2)
+    assert told["attenuation_pct"] == 108.0
+
+
+def test_the_last_reading_before_stands_in_for_a_missing_gravity_before():
+    readings = [reading(45, gravity=1.004), reading(30, gravity=1.003), reading(15, gravity=1.012)]
+
+    told = ds.vessel_view(
+        cider_vessel(readings, sweetened(20, gravity_before=None, gravity_after=None)), NOW
+    )
+
+    # 47 points, thinned 19 : 20.
+    assert told["abv_pct"] == 5.86
+    assert told["attenuation_pct"] == 94.0
+
+
+def test_a_reading_before_the_back_sweetening_is_read_as_ever():
+    readings = [reading(30, gravity=1.010), reading(15, gravity=1.004)]
+
+    told = ds.vessel_view(cider_vessel(readings, sweetened(5)), NOW)
+    plain = ds.vessel_view(cider_vessel(readings), NOW)
+
+    assert told["abv_pct"] == plain["abv_pct"] == 6.04
+    assert told["attenuation_pct"] == plain["attenuation_pct"] == 92.0
+
+
+def test_with_nothing_to_go_on_the_vessel_falls_back_to_the_plain_figure():
+    readings = [reading(15, gravity=1.012)]
+
+    told = ds.vessel_view(
+        cider_vessel(readings, sweetened(20, gravity_before=None)), NOW
+    )
+
+    assert told["abv_pct"] == 4.99
+
+
+# --- the figures, per drink ---------------------------------------------------
+
+
+def brewery():
+    return [
+        ds.Batch(34, "Autumn's Amber", "fermenting", batch_size=50, brew_date=date(2026, 12, 6),
+                 measured_og=1.060, recipe_og=1.060, recipe_fg=1.015),
+        ds.Batch(30, "Spring Ale", "complete", batch_size=20, brew_date=date(2026, 4, 2),
+                 measured_og=1.050, measured_fg=1.010, recipe_og=1.052, recipe_fg=1.012,
+                 packaged_volume_l=18),
+        ds.Batch(40, "House Cider", "conditioning", beverage_type="cider", batch_size=20,
+                 brew_date=date(2026, 10, 3), measured_og=1.050, measured_fg=1.012,
+                 recipe_og=1.050, recipe_fg=1.000, packaged_volume_l=19,
+                 fermented_gravity=1.000),
+        ds.Batch(41, "Planned Cider", "planning", beverage_type="cider", batch_size=20,
+                 brew_date=date(2026, 12, 20)),
+        ds.Batch(2, "Old", "archived", batch_size=50, brew_date=date(2024, 5, 28)),
+    ]
+
+
+def test_figures_are_split_by_drink_once_there_is_more_than_one():
+    result = ds.figures(brewery(), {40: date(2026, 12, 20), 34: date(2026, 12, 30)}, TODAY)
+
+    assert [row["beverage_type"] for row in result["by_type"]] == ["beer", "cider"]
+    beer, cider = result["by_type"]
+    assert beer == {
+        "beverage_type": "beer", "label": "Beer",
+        "litres_ytd": 70, "batches_ytd": 2,
+        "og": {"sample_size": 2, "mean_delta": pytest.approx(-0.001),
+               "last_planned": 1.060, "last_actual": 1.060},
+        "fg": {"sample_size": 1, "mean_delta": pytest.approx(-0.002),
+               "last_planned": 1.012, "last_actual": 1.010},
+        "volume": {"sample_size": 1, "mean_delta": -2.0, "last_planned": 20, "last_actual": 18},
+        "attenuation": {"sample_size": 1, "mean_pct": 80.0},
+    }
+    assert cider == {
+        "beverage_type": "cider", "label": "Cider",
+        "litres_ytd": 20, "batches_ytd": 1,
+        "og": {"sample_size": 1, "mean_delta": 0.0, "last_planned": 1.050, "last_actual": 1.050},
+        "fg": {"sample_size": 1, "mean_delta": 0.012, "last_planned": 1.000, "last_actual": 1.012},
+        "volume": {"sample_size": 1, "mean_delta": -1.0, "last_planned": 20, "last_actual": 19},
+        # To the gravity before the sweetener, not the sweetened FG's 76 %.
+        "attenuation": {"sample_size": 1, "mean_pct": 100.0},
+    }
+    # The totals are every drink's, as they were.
+    assert result["litres_ytd"] == 90
+    assert result["batches_ytd"] == 3
+    assert result["og"]["sample_size"] == 3
+    assert result["attenuation"] == {"sample_size": 2, "mean_pct": 90.0}
+    assert result["next_ready"] == {
+        "batch_id": 40, "batch_name": "House Cider", "beverage_type": "cider",
+        "date": date(2026, 12, 20), "days_until": 12,
+    }
+
+
+def test_a_drink_that_was_only_planned_is_no_reason_to_split():
+    batches = [b for b in brewery() if b.id != 40]
+
+    assert ds.figures(batches, {}, TODAY)["by_type"] == []
+
+
+def test_a_brewery_of_cider_alone_is_not_split_either():
+    batches = [b for b in brewery() if b.beverage_type == "cider"]
+
+    result = ds.figures(batches, {}, TODAY)
+
+    assert result["by_type"] == []
+    assert result["batches_ytd"] == 1
+
+
+def test_a_drink_with_nothing_brewed_this_year_still_has_its_row():
+    batches = brewery()
+    batches[2].brew_date = date(2025, 10, 3)
+
+    cider = ds.figures(batches, {}, TODAY)["by_type"][1]
+
+    assert (cider["litres_ytd"], cider["batches_ytd"]) == (0, 0)
+    assert cider["og"]["sample_size"] == 1
+
+
+def test_the_totals_of_a_beer_brewery_are_what_they_were():
+    """Every key and value ``figures`` gave before it knew of drinks."""
+    batches = [b for b in brewery() if b.beverage_type == "beer"]
+
+    result = ds.figures(batches, {34: date(2026, 12, 30)}, TODAY)
+
+    assert result == {
+        "year": 2026,
+        "litres_ytd": 70,
+        "batches_ytd": 2,
+        "litres_by_month": [0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 50],
+        "next_ready": {
+            "batch_id": 34, "batch_name": "Autumn's Amber", "beverage_type": "beer",
+            "date": date(2026, 12, 30), "days_until": 22,
+        },
+        "og": {"sample_size": 2, "mean_delta": pytest.approx(-0.001),
+               "last_planned": 1.060, "last_actual": 1.060},
+        "fg": {"sample_size": 1, "mean_delta": pytest.approx(-0.002),
+               "last_planned": 1.012, "last_actual": 1.010},
+        "volume": {"sample_size": 1, "mean_delta": -2.0, "last_planned": 20, "last_actual": 18},
+        "attenuation": {"sample_size": 1, "mean_pct": 80.0},
+        "by_type": [],
+        "efficiency": {"sample_size": 0, "mean_pct": None, "source": "none"},
+    }

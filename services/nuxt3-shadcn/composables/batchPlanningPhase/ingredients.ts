@@ -13,7 +13,7 @@ import { useBatchIngredientRows } from '@/composables/useBatchIngredientRows'
 import { useBatchIngredientOrders } from '@/composables/useBatchIngredientOrders'
 import { useSupplierCatalog } from '@/composables/useSupplierCatalog'
 import { storedColourToEbc } from '@/lib/colour'
-import { isWortBased } from '@/lib/beverageTypes'
+import { beverageHasPlanningCard, isWortBased } from '@/lib/beverageTypes'
 import type { PlanningPhaseEmit, PlanningPhaseProps, usePlanningPhaseBasics } from './basics'
 
 export function usePlanningPhaseIngredients(
@@ -41,12 +41,15 @@ export function usePlanningPhaseIngredients(
 
   onMounted(async () => {
     fetchStyles()
-    fetchEquipmentProfiles()
-    fetchMashProfiles()
+    // The equipment and the mash lists are for the cards that show them: a
+    // drink with no equipment or mash card (a cider) asks for neither.
+    const type = props.batch?.beverage_type
+    if (beverageHasPlanningCard(type, 'equipment')) fetchEquipmentProfiles()
+    if (beverageHasPlanningCard(type, 'mashProfile')) fetchMashProfiles()
     fetchFermentationProfiles()
 
     // Restore per-batch selections (prefer DB-backed fields; fallback to localStorage).
-    restoreMashSelection()
+    if (beverageHasPlanningCard(type, 'mashProfile')) restoreMashSelection()
     restoreFermentationSelection()
 
     await fetchStockSnapshot()

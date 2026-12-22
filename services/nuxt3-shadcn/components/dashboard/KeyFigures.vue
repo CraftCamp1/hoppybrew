@@ -15,8 +15,9 @@
 import { computed } from 'vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import Sparkline from '@/components/dashboard/Sparkline.vue'
-import type { Comparison, DashboardFigures } from '@/composables/useDashboardSummary'
+import type { Comparison, DashboardFigures, FiguresOfType } from '@/composables/useDashboardSummary'
 import { lossSourceLabel } from '@/composables/useBatchEquipmentSelection'
+import { beverageNoun, isWortBased } from '@/lib/beverageTypes'
 import { formatShortDate } from '@/lib/dates'
 
 const props = defineProps<{ figures: DashboardFigures }>()
@@ -44,6 +45,31 @@ const measuredEfficiency = computed(() => {
     : null
 })
 
+/**
+ * The figures per beverage type, once more than one has been brewed
+ * (docs/beverage-types.md): a cider's attenuation and its distance from the
+ * plan are not a beer's, and one mean over both says nothing about either.
+ * Empty for a brewery of one type, whose card is the totals as before.
+ */
+const byType = computed<FiguresOfType[]>(() => f.value.by_type ?? [])
+type TargetFigures = Pick<FiguresOfType, 'og' | 'fg' | 'volume' | 'attenuation'>
+const targetGroups = computed<
+  { key: string; label: string | null; figures: TargetFigures; efficiency: boolean }[]
+>(() =>
+  byType.value.length
+    ? byType.value.map((type) => ({
+        key: type.beverage_type,
+        label: type.label,
+        figures: type,
+        // The brewhouse efficiency is a mash's: with the drink made from wort.
+        efficiency: isWortBased(type.beverage_type),
+      }))
+    : [{ key: '', label: null, figures: f.value, efficiency: true }]
+)
+
+/** "Next beer ready", "Next cider ready": the next batch's own drink. */
+const nextReadyTitle = computed(() => `Next ${beverageNoun(f.value.next_ready?.beverage_type)} ready`)
+
 const money = (value: number | null) =>
   value == null ? '—' : value.toLocaleString(undefined, { style: 'currency', currency: 'EUR' })
 
@@ -61,6 +87,15 @@ const readyDate = computed(() =>
       <CardContent>
         <p class="text-2xl font-semibold" data-testid="figure-litres">{{ f.litres_ytd }} L</p>
         <p class="text-xs text-muted-foreground">{{ sample(f.batches_ytd) }}</p>
+        <p
+          v-if="byType.length"
+          class="text-xs text-muted-foreground"
+          data-testid="figure-litres-by-type"
+        >
+          <template v-for="(type, at) in byType" :key="type.beverage_type">
+            <template v-if="at"> · </template>{{ type.label }} {{ type.litres_ytd }} L ({{ type.batches_ytd }})
+          </template>
+        </p>
         <Sparkline
           class="mt-2"
           :points="monthPoints"
@@ -75,7 +110,7 @@ const readyDate = computed(() =>
 
     <Card>
       <CardHeader class="pb-1">
-        <CardTitle class="text-sm font-medium text-muted-foreground">Next beer ready</CardTitle>
+        <CardTitle class="text-sm font-medium text-muted-foreground">{{ nextReadyTitle }}</CardTitle>
       </CardHeader>
       <CardContent data-testid="figure-next-ready">
         <template v-if="f.next_ready">
@@ -97,24 +132,38 @@ const readyDate = computed(() =>
         <CardTitle class="text-sm font-medium text-muted-foreground">Hitting the plan</CardTitle>
       </CardHeader>
       <CardContent>
-        <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm" data-testid="figure-targets">
-          <dt class="text-muted-foreground">OG</dt>
-          <dd>{{ delta(f.og, 3) }} <span v-if="f.og.sample_size" class="text-xs text-muted-foreground">· {{ sample(f.og.sample_size) }}</span></dd>
-          <dt class="text-muted-foreground">FG</dt>
-          <dd>{{ delta(f.fg, 3) }} <span v-if="f.fg.sample_size" class="text-xs text-muted-foreground">· {{ sample(f.fg.sample_size) }}</span></dd>
-          <dt class="text-muted-foreground">Volume</dt>
-          <dd>{{ delta(f.volume, 1, ' L') }} <span v-if="f.volume.sample_size" class="text-xs text-muted-foreground">· {{ sample(f.volume.sample_size) }}</span></dd>
-          <dt class="text-muted-foreground">Attenuation</dt>
-          <dd>
-            <template v-if="f.attenuation.mean_pct != null">{{ f.attenuation.mean_pct.toFixed(0) }}% <span class="text-xs text-muted-foreground">· {{ sample(f.attenuation.sample_size) }}</span></template>
-            <template v-else>no data yet</template>
-          </dd>
-          <dt class="text-muted-foreground" title="Brewhouse efficiency: grain to fermenter">Efficiency</dt>
-          <dd data-testid="figure-efficiency">
-            <template v-if="measuredEfficiency">{{ measuredEfficiency.pct.toFixed(0) }}% <span class="text-xs text-muted-foreground">· {{ measuredEfficiency.label }}</span></template>
-            <template v-else>no data yet <span class="text-xs text-muted-foreground">· not measured yet: needs a brew's OG and fermenter volume</span></template>
-          </dd>
-        </dl>
+        <template v-for="(group, at) in targetGroups" :key="group.key">
+          <p
+            v-if="group.label"
+            class="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+            :class="at ? 'mt-3' : ''"
+          >
+            {{ group.label }}
+          </p>
+          <dl
+            class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm"
+            :data-testid="group.key ? `figure-targets-${group.key}` : 'figure-targets'"
+          >
+            <dt class="text-muted-foreground">OG</dt>
+            <dd>{{ delta(group.figures.og, 3) }} <span v-if="group.figures.og.sample_size" class="text-xs text-muted-foreground">· {{ sample(group.figures.og.sample_size) }}</span></dd>
+            <dt class="text-muted-foreground">FG</dt>
+            <dd>{{ delta(group.figures.fg, 3) }} <span v-if="group.figures.fg.sample_size" class="text-xs text-muted-foreground">· {{ sample(group.figures.fg.sample_size) }}</span></dd>
+            <dt class="text-muted-foreground">Volume</dt>
+            <dd>{{ delta(group.figures.volume, 1, ' L') }} <span v-if="group.figures.volume.sample_size" class="text-xs text-muted-foreground">· {{ sample(group.figures.volume.sample_size) }}</span></dd>
+            <dt class="text-muted-foreground">Attenuation</dt>
+            <dd>
+              <template v-if="group.figures.attenuation.mean_pct != null">{{ group.figures.attenuation.mean_pct.toFixed(0) }}% <span class="text-xs text-muted-foreground">· {{ sample(group.figures.attenuation.sample_size) }}</span></template>
+              <template v-else>no data yet</template>
+            </dd>
+            <template v-if="group.efficiency">
+              <dt class="text-muted-foreground" title="Brewhouse efficiency: grain to fermenter">Efficiency</dt>
+              <dd data-testid="figure-efficiency">
+                <template v-if="measuredEfficiency">{{ measuredEfficiency.pct.toFixed(0) }}% <span class="text-xs text-muted-foreground">· {{ measuredEfficiency.label }}</span></template>
+                <template v-else>no data yet <span class="text-xs text-muted-foreground">· not measured yet: needs a brew's OG and fermenter volume</span></template>
+              </dd>
+            </template>
+          </dl>
+        </template>
       </CardContent>
     </Card>
 

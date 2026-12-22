@@ -6,10 +6,35 @@
       :batch-id="batch.id"
       phase="conditioning"
       :batch="batch"
+      :steps-revision="stepsRevision"
       @finish="$emit('complete-batch')"
       @open-packaging="openPackaging"
       @open-conditioning="showConditioningSheet = true"
-    />
+    >
+      <!-- A fermentable sweetener went in and the cider was not stabilised:
+           the yeast can start again in the keg, and nothing here measures
+           what it makes. -->
+      <template v-if="batch.finishing?.warning" #below-header>
+        <p
+          class="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
+          role="alert"
+          data-testid="conditioning-refermentation-warning"
+        >
+          <Icon name="mdi:alert" class="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{{ batch.finishing.warning }} {{ REFERMENTATION_CARBONATION_NOTE }}</span>
+        </p>
+      </template>
+      <!-- Setup: a cider's Stabilise and Back-sweeten, the same card as on the
+           Fermentation page, since many do both in the keg. -->
+      <template v-if="hasFinishingSteps" #setup-extra>
+        <AfterFermentation
+          :batch="batch"
+          :read-only="readOnly"
+          @changed="$emit('refetch')"
+          @steps-changed="onStepsChanged"
+        />
+      </template>
+    </FermentationTracker>
 
     <BatchConditioningSheet
       v-model:open="showConditioningSheet"
@@ -62,16 +87,25 @@
  *  - **Pass an estimate off as a measurement.** Nothing measures the CO2 in
  *    a keg; every figure made from the estimate is marked as one.
  */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { Icon } from '#components'
 import BatchConditioningSheet from '@/components/batch/BatchConditioningSheet.vue'
 import BatchPackagingSheet from '@/components/batch/BatchPackagingSheet.vue'
 import FermentationTracker from '@/components/batch/FermentationTracker.vue'
+import AfterFermentation from '@/components/batch/finishing/AfterFermentation.vue'
 import type { PackagingPreset } from '@/composables/packagingSheet'
 import type { Batch } from '@/composables/useBatches'
+import { useCurrentUser } from '@/composables/useCurrentUser'
+import { beverageSteps } from '@/lib/beverageTypes'
+import { REFERMENTATION_CARBONATION_NOTE } from '@/lib/finishing'
 
-defineProps<{ batch: Batch }>()
+const props = defineProps<{ batch: Batch }>()
 
-defineEmits<{
+const emit = defineEmits<{
+  /** A row or a step of the After fermentation card changed: read the batch again. */
+  refetch: []
+  /** A step was recorded or taken back: its task changed. */
+  'steps-changed': []
   /** A packaging record was saved; the parent refetches the batch. */
   packaged: []
   /** The conditioning record was saved; the parent refetches the batch. */
@@ -80,6 +114,19 @@ defineEmits<{
   'complete-batch': []
   'update-batch': [data: Partial<Batch>]
 }>()
+
+const { readOnly } = useCurrentUser()
+
+/** Whether this drink has steps after fermentation (lib/beverageTypes.ts). */
+const hasFinishingSteps = computed(
+  () => beverageSteps(props.batch?.beverage_type, 'fermenting').length > 0
+)
+/** A step was recorded or taken back: the tracker reads its notes again, the page its tasks. */
+const stepsRevision = ref(0)
+function onStepsChanged() {
+  stepsRevision.value += 1
+  emit('steps-changed')
+}
 
 const showConditioningSheet = ref(false)
 const showPackagingSheet = ref(false)

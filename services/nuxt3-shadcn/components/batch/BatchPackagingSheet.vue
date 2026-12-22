@@ -42,6 +42,8 @@
 
       <div class="space-y-5 py-4">
         <PackagingBasicsFields :form="form" :raw="raw" :kegs="kegs" />
+        <!-- A cider that was back-sweetened: its final ABV, and the warning. -->
+        <PackagingFinishingNote :finishing="batch.finishing" :raw="raw" :measured-og="batch.measured_og" />
 
         <PackagingCarbonationFields
           :form="form"
@@ -109,6 +111,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import PackagingBasicsFields from '@/components/batch/packaging/PackagingBasicsFields.vue'
+import PackagingFinishingNote from '@/components/batch/packaging/PackagingFinishingNote.vue'
 import PackagingCarbonationFields from '@/components/batch/packaging/PackagingCarbonationFields.vue'
 import PackagingReadyFields from '@/components/batch/packaging/PackagingReadyFields.vue'
 import PackagingActions from '@/components/batch/packaging/PackagingActions.vue'

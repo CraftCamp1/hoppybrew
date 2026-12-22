@@ -81,6 +81,14 @@ class Vessel(BaseModel):
     og_source: Optional[Literal["measured", "recipe"]] = None
     attenuation_pct: Optional[float] = None
     abv_pct: Optional[float] = None
+    back_sweetened_at: Optional[datetime] = Field(
+        None,
+        description=(
+            "When the batch's back-sweetening was recorded (a cider). A reading "
+            "taken after it counts the alcohol made before it, not OG minus the "
+            "reading, and the gravity rise it made is no suspicious reading"
+        ),
+    )
     battery_v: Optional[float] = None
     battery_low: bool = False
     last_seen_at: Optional[datetime] = None
@@ -118,6 +126,7 @@ class PipelineLane(BaseModel):
 class NextReady(BaseModel):
     batch_id: int
     batch_name: str
+    beverage_type: str = "beer"
     date: Date
     days_until: int
 
@@ -155,6 +164,19 @@ class StockFigures(BaseModel):
     shopping_estimated_cost: Optional[float] = None
 
 
+class TypeFigures(BaseModel):
+    """The figures of one drink: the totals' shapes, over its batches alone."""
+
+    beverage_type: str
+    label: str
+    litres_ytd: float
+    batches_ytd: int
+    og: Comparison
+    fg: Comparison
+    volume: Comparison
+    attenuation: Average
+
+
 class Figures(BaseModel):
     year: int
     litres_ytd: float
@@ -166,6 +188,13 @@ class Figures(BaseModel):
     volume: Comparison
     attenuation: Average
     efficiency: MeasuredEfficiency
+    by_type: List[TypeFigures] = Field(
+        default_factory=list,
+        description=(
+            "Per drink, in the order of the types; empty unless batches of more "
+            "than one drink have been brewed"
+        ),
+    )
     stock: StockFigures
 
 

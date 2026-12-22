@@ -166,6 +166,11 @@ export interface BeverageIngredientOptions {
 export interface BrewDayText {
   /** The day itself: "Brew Day - 06/12/2026", "Back to Brew Day". */
   name: string
+  /**
+   * How the planning page says a batch has got there, after "This batch is
+   * already": "in Brew Day", "on its must day".
+   */
+  inProgress: string
   /** The planning page's button that starts it. */
   startLabel: string
   /** What the planning page says there is to finalise first. */
@@ -213,6 +218,14 @@ export interface BeverageTypeDefinition {
   noun: string
   phases: Record<BeveragePhase, BeveragePhaseText>
   brewDay: BrewDayText
+  /**
+   * The planning page's Yeast card: whether it shows the pitch-rate
+   * calculator (cells per millilitre and degree Plato, and the packs that
+   * makes), and the line it shows instead. The calculator's rates are a
+   * brewer's, for wort; a cider or wine yeast is sold by the sachet for a
+   * volume of juice, and the calculator's answer for a must is wrong.
+   */
+  pitching: { calculator: boolean; note: string | null }
   steps: readonly BeverageStep[]
   cleaningTasks: readonly CleaningTask[]
   /**
@@ -280,12 +293,14 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     },
     brewDay: {
       name: 'Brew Day',
+      inProgress: 'in Brew Day',
       startLabel: 'Start Brew Day',
       planningHint:
         'Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.',
       sessionText: 'Active brewing session for',
       notePlaceholder: 'Add brew day notes...',
     },
+    pitching: { calculator: true, note: null },
     // The guided brew day's own cards, so there is one list of them.
     steps: BREW_DAY_PHASES.map((phase) => step(phase.key, phase.label, phase.icon, 'brewing')),
     cleaningTasks: BREW_DAY_CLEANING_TASKS,
@@ -366,11 +381,19 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     },
     brewDay: {
       name: 'Must day',
+      inProgress: 'on its must day',
       startLabel: 'Start must day',
       planningHint:
         'Finalise the juice, additives, yeast and schedule — then start must day to advance the batch.',
       sessionText: 'Preparing the must for',
       notePlaceholder: 'Add must day notes...',
+    },
+    pitching: {
+      calculator: false,
+      note:
+        'One sachet of cider or wine yeast is made for up to about 23 L of juice: sprinkle it ' +
+        'on, no starter needed. Use two for more than that, or for a must above 1.080. Juice ' +
+        'is low in nutrients, so yeast nutrient helps it finish clean.',
     },
     steps: [
       step('prepare_must', 'Prepare must', 'mdi:cup-water', 'brewing'),

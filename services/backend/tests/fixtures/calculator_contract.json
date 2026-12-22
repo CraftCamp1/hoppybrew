@@ -403,6 +403,59 @@
           "No mash water volume given: a mash thickness of 3 L/kg is assumed."
         ]
       }
+    },
+    {
+      "name": "back-sweeten-to-gravity",
+      "page": "components/batch/finishing/BackSweetenStep.vue",
+      "path": "/calculators/back-sweeten",
+      "request": {
+        "volume_l": 19,
+        "gravity": 1.0,
+        "juice_gravity": 1.048,
+        "original_gravity": 1.05,
+        "target_gravity": 1.006
+      },
+      "response": {
+        "juice_l": 2.71,
+        "gravity_after": 1.006,
+        "abv_now": 6.56,
+        "abv_after": 5.74
+      }
+    },
+    {
+      "name": "back-sweeten-to-abv",
+      "page": "components/batch/finishing/BackSweetenStep.vue",
+      "path": "/calculators/back-sweeten",
+      "request": {
+        "volume_l": 19,
+        "gravity": 1.0,
+        "juice_gravity": 1.048,
+        "original_gravity": 1.05,
+        "target_abv": 6
+      },
+      "response": {
+        "juice_l": 1.78,
+        "gravity_after": 1.0041,
+        "abv_now": 6.56,
+        "abv_after": 6.0
+      }
+    },
+    {
+      "name": "back-sweeten-to-gravity-no-og",
+      "page": "components/batch/finishing/BackSweetenStep.vue",
+      "path": "/calculators/back-sweeten",
+      "request": {
+        "volume_l": 19,
+        "gravity": 1.0,
+        "juice_gravity": 1.048,
+        "target_gravity": 1.004
+      },
+      "response": {
+        "juice_l": 1.73,
+        "gravity_after": 1.004,
+        "abv_now": null,
+        "abv_after": null
+      }
     }
   ]
 }

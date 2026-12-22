@@ -366,6 +366,19 @@ class Batches(Base):
 
         return planned_og_basis_for_batch(self)
 
+    @property
+    def finishing(self):
+        """A cider's after-fermentation steps and the ABV they leave; None for beer.
+
+        Derived on read from the batch's ``stabilise`` and ``back_sweeten``
+        step records, its back-sweetening rows (``inventory_fermentables``
+        with the stage ``must.BACK_SWEETEN_STAGE``) and its measured
+        gravities. See ``modules/must.py::finishing_for_batch``.
+        """
+        from modules.must import finishing_for_batch
+
+        return finishing_for_batch(self)
+
     # Relationships:
 
     recipe_id = Column(

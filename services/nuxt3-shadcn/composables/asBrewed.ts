@@ -16,7 +16,9 @@ import { efficiencyRows, type BrewLosses } from '@/composables/brewVolumes'
 export type AsBrewedStatus = 'measured' | 'expected' | 'not_recorded'
 
 export interface AsBrewedFigure {
-  key: 'og' | 'fg' | 'abv' | 'attenuation' | 'ibu' | 'colour' | 'bu_gu'
+  // `abv_fermented` is a back-sweetened cider's: the ABV the fermentation
+  // made, beside `abv`, which is then the final one (docs/beverage-types.md).
+  key: 'og' | 'fg' | 'abv_fermented' | 'abv' | 'attenuation' | 'ibu' | 'colour' | 'bu_gu'
   label: string
   unit: string
   value: number | null
@@ -39,6 +41,7 @@ export type AsBrewedRowKey = AsBrewedFigure['key'] | 'brewhouse_efficiency'
 const DIGITS: Record<AsBrewedRowKey, number> = {
   og: 3,
   fg: 3,
+  abv_fermented: 1,
   abv: 1,
   attenuation: 0,
   ibu: 0,
@@ -151,6 +154,7 @@ export interface AsBrewedKpi {
 const KPI_LABELS: Partial<Record<AsBrewedFigure['key'], string>> = {
   og: 'OG',
   fg: 'FG',
+  abv_fermented: 'Fermented ABV',
   abv: 'ABV',
   ibu: '',
   colour: '',
@@ -174,7 +178,8 @@ export function asBrewedKpis(asBrewed: AsBrewed | null | undefined): AsBrewedKpi
         : 'Expected from what was measured on brew day'
     out.push({
       key: f.key,
-      label: KPI_LABELS[f.key] ?? '',
+      // A back-sweetened cider has two ABVs: the plain one is then the final.
+      label: f.key === 'abv' && f.label === 'Final ABV' ? f.label : KPI_LABELS[f.key] ?? '',
       value,
       status: f.status,
       title: `${f.label}: ${how}${planned ? `; the recipe planned ${planned}` : ''}.${f.note ? ` ${f.note}` : ''}`,

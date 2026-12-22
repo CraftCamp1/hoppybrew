@@ -2,7 +2,8 @@
 
 The brewing calculators behind ``/calculators/*``: ABV, IBU, colour, strike
 water, priming sugar, yeast starter, dilution, carbonation and its two
-inverses, mash pH, the hop schedule, hop substitutions and hop decay.
+inverses, mash pH, the hop schedule, hop substitutions, hop decay and the
+juice to back-sweeten a cider with.
 Extracted from ``api/endpoints/calculators.py``, which now only declares the
 request and response models, calls in here and maps the error below to HTTP
 (the "thin routers + service layer" pattern; see
@@ -42,6 +43,7 @@ from modules.brewing_calculations import (
 )
 from modules.colour import calculate_srm_morey, srm_to_ebc, to_lovibond
 from modules.mash_ph import estimate_mash_ph
+from modules.must import back_sweeten_plan
 
 
 class CalculatorError(Exception):
@@ -191,6 +193,30 @@ def dilution(
         current_og,
         current_volume_l,
         target_og,
+    )
+
+
+def back_sweeten(
+    volume_l: float,
+    gravity: float,
+    juice_gravity: Optional[float],
+    original_gravity: Optional[float],
+    target_gravity: Optional[float],
+    target_abv: Optional[float],
+) -> Dict[str, Optional[float]]:
+    """How much juice brings a finished cider to a gravity or an ABV.
+
+    The formulas are ``modules/must.back_sweeten_plan``; a target no amount
+    of juice reaches is refused with its sentence.
+    """
+    return _answer(
+        back_sweeten_plan,
+        volume_l,
+        gravity,
+        juice_gravity,
+        original_gravity,
+        target_gravity,
+        target_abv,
     )
 
 

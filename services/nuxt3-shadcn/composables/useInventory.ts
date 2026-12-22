@@ -355,6 +355,23 @@ export const useInventory = () => {
   }
 
   /**
+   * Add a fermentable row to a batch (the body carries `batch_id`): what a
+   * cider is back-sweetened with, a row with the stage "Back-sweeten".
+   */
+  async function addBatchFermentable(fermentable: Record<string, unknown>) {
+    await sendApiRequest(buildUrl('/inventory/fermentables'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(fermentable),
+    })
+  }
+
+  /** Take a fermentable row off its batch again. */
+  async function removeBatchFermentable(id: number | string) {
+    await sendApiRequest(buildUrl(`/inventory/fermentables/${id}`), { method: 'DELETE' })
+  }
+
+  /**
    * One stock item, for an ingredient a recipe links to. Uses `$fetch`, like
    * the recipe page it came from, so its errors keep the `data.detail` the
    * page's toasts read.
@@ -428,6 +445,8 @@ export const useInventory = () => {
     // Rejecting requests (#5)
     listLibraryMiscs,
     addBatchMisc,
+    addBatchFermentable,
+    removeBatchFermentable,
     getStockItem,
   }
 }
