@@ -58,7 +58,7 @@ RUN yarn run generate
 # 13 Dec 2026, plus setuptools 70.3.0 (CVE-2025-47273), which this base no
 # longer ships. Both Python stages use the same base so the wheels built here
 # load in the runtime stage.
-FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS builder
+FROM python:3.12.16-slim-trixie@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS builder
 
 WORKDIR /build
 
@@ -80,7 +80,7 @@ RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 # -----------------------------------------------------------------------------
 # Stage 3: Production - runtime only, no build tools, no Node
 # -----------------------------------------------------------------------------
-FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS production
+FROM python:3.12.16-slim-trixie@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS production
 
 # `apt-get upgrade` takes the Debian security fixes published after the base
 # digest was cut (glibc, OpenSSL and zstd had fixed packages on 13 Dec 2026
