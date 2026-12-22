@@ -200,6 +200,54 @@ def test_low_battery_and_gravity_jump():
     assert "suspicious_reading" in found
 
 
+def test_a_task_that_runs_for_days_is_overdue_only_after_its_last_day():
+    def kinds(start, days):
+        task = ds.Task(18, 34, "Conditioning", start, duration_days=days)
+        return [i["kind"] for i in ds.task_attention([task], {34: "Red"}, TODAY)]
+
+    assert kinds(TODAY, 14) == ["task_today"]
+    assert kinds(TODAY - timedelta(days=2), 14) == []
+    assert kinds(TODAY - timedelta(days=13), 14) == []  # its last day
+    assert kinds(TODAY - timedelta(days=14), 14) == ["task_overdue"]
+    for one_day in (None, 0, 0.5, 1):
+        assert kinds(TODAY - timedelta(days=1), one_day) == ["task_overdue"]
+
+
+def _old_schedule():
+    day = TODAY - timedelta(days=1)
+    return [
+        ds.Task(12, 34, "Brew Day", day, is_milestone=True, milestone_type="brew_day"),
+        ds.Task(16, 34, "Sanitation & Cleaning", day),
+        ds.Task(17, 34, "Cleanup Day", day),
+        ds.Task(21, 34, "Cold crash!", day, is_milestone=True, milestone_type="cold_crash"),
+        ds.Task(22, 34, "Kegging Prep", day),
+        ds.Task(19, 34, "Kegging Day", day, is_milestone=True, milestone_type="keg_day"),
+        ds.Task(24, 34, "Buy new hoses", day),
+    ]
+
+
+@pytest.mark.parametrize(
+    "status, left",
+    [
+        ("planning", [12, 16, 17, 21, 22, 19, 24]),
+        ("fermenting", [17, 21, 22, 19, 24]),
+        ("conditioning", [17, 24]),
+    ],
+)
+def test_a_batch_that_moved_on_leaves_its_finished_tasks_behind(status, left):
+    items = ds.task_attention(_old_schedule(), {34: "Red"}, TODAY, {34: status})
+    assert [i["task_id"] for i in items] == left
+
+
+def test_a_beer_kegged_early_has_no_cold_crash_ahead():
+    tasks = [
+        ds.Task(21, 34, "Cold Crash", TODAY, is_milestone=True, milestone_type="cold_crash"),
+        ds.Task(20, 34, "Ready to Drink", TODAY, is_milestone=True, milestone_type="ready"),
+    ]
+    rows = ds.upcoming(tasks, {34: "Red"}, TODAY, {34: "conditioning"})
+    assert [r["task_id"] for r in rows] == [20]
+
+
 def test_tasks_overdue_and_today_only_for_ongoing_batches():
     tasks = [
         ds.Task(1, 34, "Cleanup Day", date(2026, 12, 7)),

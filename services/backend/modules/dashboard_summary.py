@@ -43,6 +43,7 @@ because "due today" means the brewer's today.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Optional, Sequence
@@ -235,6 +236,8 @@ class Task:
     completed: bool = False
     is_milestone: bool = False
     milestone_type: Optional[str] = None
+    # How long it runs: the default schedule's Conditioning is 14 days.
+    duration_days: Optional[float] = None
 
 
 # --- vessels -----------------------------------------------------------------
@@ -563,15 +566,57 @@ def vessel_attention(view: dict, readings: Sequence[Reading], now: datetime) -> 
     return items
 
 
-def task_attention(tasks: Iterable[Task], batch_names: Dict[int, str], today: date) -> List[dict]:
+# What a batch has behind it, by the milestones and the default schedule's plain
+# tasks (``composables/batchSchedule.ts``) that belong to it. Nobody ticks these
+# off as well as moving the batch on, and a beer in kegs cannot be cold crashed
+# late. Any other task ("Cleanup Day", the brewer's own) is still work to do.
+_BREWED = frozenset(
+    {"brew_day", "preparation day", "sanitation & cleaning", "water collection", "brew day"}
+)
+_PACKAGED = _BREWED | {
+    "dry_hop",
+    "cold_crash",
+    "keg_day",
+    "dry hop",
+    "cold crash",
+    "kegging prep",
+    "kegging day",
+}
+_BEHIND: Dict[str, frozenset] = {"fermenting": _BREWED, "conditioning": _PACKAGED}
+
+
+def task_behind(task: Task, status: Optional[str]) -> bool:
+    """Whether the batch's status says this task's part of the brew is over."""
+    behind = _BEHIND.get((status or "").lower(), frozenset())
+    return (task.milestone_type or task.title.strip().lower()) in behind
+
+
+def last_day(task: Task) -> date:
+    """The last day a task runs: 14 days from the 1st end on the 14th."""
+    days = max(1, math.ceil(task.duration_days or 1))
+    return task.scheduled_date + timedelta(days=days - 1)
+
+
+def task_attention(
+    tasks: Iterable[Task],
+    batch_names: Dict[int, str],
+    today: date,
+    statuses: Optional[Dict[int, str]] = None,
+) -> List[dict]:
+    """Open tasks that start today or should have been finished before it.
+
+    A task still running (``last_day``) is neither, and one its batch has moved
+    past (``task_behind``, by ``statuses``) needs nobody.
+    """
     items = []
     for task in tasks:
         if task.completed or task.scheduled_date is None or task.batch_id not in batch_names:
             continue
-        days = (task.scheduled_date - today).days
-        if days > 0:
+        if task_behind(task, (statuses or {}).get(task.batch_id)):
             continue
-        overdue = days < 0
+        overdue = last_day(task) < today
+        if not overdue and task.scheduled_date != today:
+            continue
         items.append(
             _item(
                 "task_overdue" if overdue else "task_today",
@@ -647,11 +692,21 @@ def _ago(when: Optional[datetime], now: datetime) -> str:
 # --- next up, pipeline, figures ---------------------------------------------
 
 
-def upcoming(tasks: Iterable[Task], batch_names: Dict[int, str], today: date) -> List[dict]:
-    """Open tasks of ongoing batches due within UPCOMING_DAYS (today included)."""
+def upcoming(
+    tasks: Iterable[Task],
+    batch_names: Dict[int, str],
+    today: date,
+    statuses: Optional[Dict[int, str]] = None,
+) -> List[dict]:
+    """Open tasks of ongoing batches due within UPCOMING_DAYS (today included).
+
+    Not one the batch has moved past: kegged early, it has no cold crash ahead.
+    """
     rows = []
     for task in tasks:
         if task.completed or task.scheduled_date is None or task.batch_id not in batch_names:
+            continue
+        if task_behind(task, (statuses or {}).get(task.batch_id)):
             continue
         days = (task.scheduled_date - today).days
         if 0 <= days <= UPCOMING_DAYS:

@@ -12,6 +12,12 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Fixed
+
+- The dashboard no longer calls a task overdue while it is still running (a
+  14-day Conditioning was "overdue" on its second day), nor one the batch has
+  moved past, such as Cold Crash and Kegging Day once the beer is in kegs. (#55)
+
 ## [2.9.0] - 2026-12-22
 
 Shared Recipes: a public collection of beer and cider recipes, inside the app.

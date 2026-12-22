@@ -85,6 +85,7 @@ def _task(t) -> ds.Task:
         completed=t.completed_at is not None,
         is_milestone=bool(t.is_milestone),
         milestone_type=t.milestone_type,
+        duration_days=t.duration_days,
     )
 
 
@@ -196,6 +197,7 @@ def get_dashboard_summary(
     ongoing_rows = [b for b in rows if (b.status or "").lower() in ds.ONGOING_STATUSES]
     ongoing_ids = {b.id for b in ongoing_rows}
     names = {b.id: b.batch_name for b in ongoing_rows}
+    statuses = {b.id: b.status for b in ongoing_rows}
 
     tasks = (
         [
@@ -247,7 +249,7 @@ def get_dashboard_summary(
         attention.extend(ds.vessel_attention(view, readings, now))
 
     stock, expiring = _stock(db, today)
-    attention.extend(ds.task_attention(tasks, names, today))
+    attention.extend(ds.task_attention(tasks, names, today, statuses))
     attention.extend(ds.stale_attention([b for b in batches if b.id in ongoing_ids], today))
     attention.extend(ds.stock_attention(expiring))
 
@@ -262,7 +264,7 @@ def get_dashboard_summary(
         today=today,
         attention=ds.sort_attention(attention),
         vessels=vessels,
-        upcoming=ds.upcoming(tasks, names, today),
+        upcoming=ds.upcoming(tasks, names, today, statuses),
         pipeline=ds.pipeline(batches),
         figures=figures,
         system={
