@@ -30,6 +30,8 @@ export type {
   BatchCarbonationPlanPayload,
   BatchTastePayload,
   BatchBrewVolumesPayload,
+  BatchKeg,
+  BatchKegPayload,
   BatchPackagePayload,
   BatchPackageResult,
   PackageDefaults,

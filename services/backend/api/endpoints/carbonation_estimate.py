@@ -168,6 +168,61 @@ def _start(db: Session, batch, method: str, started_at: datetime) -> dict:
     }
 
 
+def _keg_time_constant(keg) -> float:
+    return round(model.keg_time_constant(keg.volume_l, keg.size_l), 3)
+
+
+def _points(summary: dict) -> List[dict]:
+    return [
+        {"time": point["time"], "volumes": round(point["volumes"], 3)}
+        for point in summary["curve"]
+    ]
+
+
+def _per_keg(kegs, time_constants, slowest, keg_curve, target_volumes, as_of) -> dict:
+    """``kegs`` and ``curves`` of the answer: one curve per fill level.
+
+    ``slowest`` is the summary already made for ``time_constants[0]``. The
+    other curves are drawn as far as that one, so the chart's lines end
+    together.
+    """
+    if not kegs:
+        return {"kegs": [], "curves": []}
+    summaries = {time_constants[0]: slowest}
+    end = slowest["curve"][-1]["time"]
+    for tau_days in time_constants[1:]:
+        summaries[tau_days] = model.summarise(
+            "keg", keg_curve(tau_days), target_volumes, as_of, draw_until=end
+        )
+    curves = [
+        {
+            "time_constant_days": tau_days,
+            "kegs": [k.position for k in kegs if _keg_time_constant(k) == tau_days],
+            "points": _points(summaries[tau_days]),
+        }
+        for tau_days in time_constants
+    ]
+    answer = []
+    for keg in kegs:
+        tau_days = _keg_time_constant(keg)
+        summary = summaries[tau_days]
+        answer.append(
+            {
+                "position": keg.position,
+                "label": keg.label,
+                "size_l": keg.size_l,
+                "volume_l": keg.volume_l,
+                "time_constant_days": tau_days,
+                "current_volumes": round(summary["current_volumes"], 3),
+                "percent": round(summary["percent"], 1),
+                "outcome": summary["outcome"],
+                "ready_at": summary["ready_at"],
+                "curve": time_constants.index(tau_days),
+            }
+        )
+    return {"kegs": answer, "curves": curves}
+
+
 def build_estimate(
     db: Session, batch, now: datetime, requested_target: Optional[float] = None
 ) -> dict:
@@ -190,9 +245,16 @@ def build_estimate(
         models.FermentationReadings.source == SOURCE_MANUAL,
         models.FermentationReadings.timestamp >= started_at,
     )
-    if method == "keg":
+    # One time constant per fill level, slowest first; a batch that does not
+    # list its kegs has the full keg's.
+    kegs = list(batch.kegs) if method == "keg" else []
+    time_constants = sorted(
+        {_keg_time_constant(keg) for keg in kegs}, reverse=True
+    ) or [model.KEG_TIME_CONSTANT_DAYS]
+
+    def keg_curve(tau_days: float):
         recorded = batch.carb_pressure_psi
-        pieces = model.keg_pieces(
+        return model.keg_pieces(
             started_at,
             start["volumes"],
             since,
@@ -201,7 +263,11 @@ def build_estimate(
                 target["pressure_psi"] if recorded is None else float(recorded)
             ),
             first_source="target" if recorded is None else "record",
+            tau_days=tau_days,
         )
+
+    if method == "keg":
+        pieces = keg_curve(time_constants[0])
     else:
         known = next(
             (
@@ -226,9 +292,13 @@ def build_estimate(
     else:
         as_of = _left_conditioning_at(db, batch)
     summary = model.summarise(method, pieces, target["volumes"], as_of)
+    per_keg = _per_keg(
+        kegs, time_constants, summary, keg_curve, target["volumes"], as_of
+    )
     conditions = summary.pop("conditions")
     return {
         **answer,
+        **per_keg,
         "available": True,
         "method": method,
         "started_at": started_at,
@@ -247,10 +317,7 @@ def build_estimate(
             "pressure_bar": _bar(conditions["pressure_psi"]),
             "source": conditions["source"],
         },
-        "curve": [
-            {"time": point["time"], "volumes": round(point["volumes"], 3)}
-            for point in summary["curve"]
-        ],
+        "curve": _points(summary),
     }
 
 

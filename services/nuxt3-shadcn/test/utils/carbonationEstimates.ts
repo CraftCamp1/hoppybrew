@@ -1,7 +1,8 @@
 /**
  * Carbonation estimates as `GET /batches/{id}/conditioning/carbonation`
- * answers, for the conditioning page's specs: a keg a week in, bottles two
- * weeks in, and a batch with no packaging record.
+ * answers, for the conditioning page's specs: a keg a week in, three kegs of
+ * which one is half full, bottles two weeks in, and a batch with no packaging
+ * record.
  */
 import type { CarbonationEstimate } from '@/composables/fermentationSeries/conditioning'
 
@@ -45,6 +46,85 @@ export const KEG_ESTIMATE: CarbonationEstimate = {
     { time: '2026-12-20T14:00:00Z', volumes: 2.34 },
     { time: '2026-12-22T01:00:00Z', volumes: 2.4 },
   ],
+}
+
+const FULL_KEG = {
+  label: null,
+  size_l: 19,
+  volume_l: 19,
+  time_constant_days: 3,
+  current_volumes: 2.04,
+  percent: 81.6,
+  outcome: 'carbonating' as const,
+  ready_at: '2026-12-21T22:50:00Z',
+  curve: 0,
+}
+
+/**
+ * The same batch three days in, its record listing three kegs: two full and
+ * one half full, which carbonates in half the time. The top-level figures
+ * are the full kegs' (the slowest).
+ */
+export const KEGS_ESTIMATE: CarbonationEstimate = {
+  ...KEG_ESTIMATE,
+  as_of: '2026-12-17T12:00:00Z',
+  current_volumes: 2.04,
+  percent: 81.6,
+  ready_at: '2026-12-21T22:50:00Z',
+  curve: [
+    { time: '2026-12-14T14:00:00Z', volumes: 1.27 },
+    { time: '2026-12-16T14:00:00Z', volumes: 1.87 },
+    { time: '2026-12-18T14:00:00Z', volumes: 2.18 },
+    { time: '2026-12-20T14:00:00Z', volumes: 2.34 },
+    { time: '2026-12-21T22:50:00Z', volumes: 2.4 },
+  ],
+  kegs: [
+    { position: 1, ...FULL_KEG },
+    { position: 2, ...FULL_KEG },
+    {
+      position: 3,
+      label: null,
+      size_l: 19,
+      volume_l: 9.5,
+      time_constant_days: 1.5,
+      current_volumes: 2.33,
+      percent: 93.2,
+      outcome: 'carbonating',
+      ready_at: '2026-12-18T06:24:00Z',
+      curve: 1,
+    },
+  ],
+  curves: [
+    {
+      time_constant_days: 3,
+      kegs: [1, 2],
+      points: [
+        { time: '2026-12-14T14:00:00Z', volumes: 1.27 },
+        { time: '2026-12-16T14:00:00Z', volumes: 1.87 },
+        { time: '2026-12-18T14:00:00Z', volumes: 2.18 },
+        { time: '2026-12-20T14:00:00Z', volumes: 2.34 },
+        { time: '2026-12-21T22:50:00Z', volumes: 2.4 },
+      ],
+    },
+    {
+      time_constant_days: 1.5,
+      kegs: [3],
+      points: [
+        { time: '2026-12-14T14:00:00Z', volumes: 1.27 },
+        { time: '2026-12-16T14:00:00Z', volumes: 2.18 },
+        { time: '2026-12-18T06:24:00Z', volumes: 2.4 },
+        { time: '2026-12-20T14:00:00Z', volumes: 2.48 },
+        { time: '2026-12-21T22:50:00Z', volumes: 2.5 },
+      ],
+    },
+  ],
+}
+
+/** Three kegs equally full: one curve, and one line of figures. */
+export const EQUAL_KEGS_ESTIMATE: CarbonationEstimate = {
+  ...KEGS_ESTIMATE,
+  kegs: [1, 2, 3].map((position) => ({ position, ...FULL_KEG })),
+  curves: [{ ...KEGS_ESTIMATE.curves![0]!, kegs: [1, 2, 3] }],
 }
 
 /** The regulator set too low: the keg settles short of the target. */

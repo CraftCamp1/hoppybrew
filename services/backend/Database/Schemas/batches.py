@@ -700,6 +700,18 @@ class BatchScaleRequest(WriteModel):
     target_batch_size: float = Field(..., gt=0)
 
 
+class BatchKeg(BaseModel):
+    """A keg of the packaging record, as the batch gives it back."""
+
+    id: int
+    position: int
+    label: Optional[str] = None
+    size_l: float
+    volume_l: float
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class Batch(BatchBase):
     id: int
     recipe_id: int
@@ -763,6 +775,10 @@ class Batch(BatchBase):
     carb_pressure_psi: Optional[float] = None
     carb_temp_c: Optional[float] = None
     ready_to_drink_date: Optional[date] = None
+    # The kegs it went into, when the record lists them (``0101``); empty for
+    # a record that is one total. ``packaged_volume_l`` is their sum for a
+    # kegged batch.
+    kegs: List[BatchKeg] = Field(default_factory=list)
     # The brewer's own figure for the CO2 in the beer at packaging (``0098``);
     # null means the carbonation estimate works it out.
     packaged_co2_volumes: Optional[float] = None

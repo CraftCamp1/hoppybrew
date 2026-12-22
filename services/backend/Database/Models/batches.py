@@ -491,6 +491,14 @@ class Batches(Base):
         cascade="all, delete-orphan",
         order_by="BatchStep.done_at, BatchStep.id",
     )
+    # The kegs the batch was packaged into (``0101``), in the order listed.
+    # None for a batch whose record is one total; see ``BatchKeg``.
+    kegs = relationship(
+        "BatchKeg",
+        back_populates="batch",
+        cascade="all, delete-orphan",
+        order_by="BatchKeg.position, BatchKeg.id",
+    )
     batch_ingredients = relationship(
         "BatchIngredient",
         back_populates="batch",

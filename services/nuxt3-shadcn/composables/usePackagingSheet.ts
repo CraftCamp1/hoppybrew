@@ -25,11 +25,14 @@ import {
   emptyPackagingForm,
   emptyPackagingRaw,
   packagingFormFromBatch,
+  packagingKegsTotal,
   packagingPayload,
   packagingReadyHint,
   packagingSuggestedReadyDate,
   packagingToday,
+  packagingTotalFromKegs,
   type PackagingBatch,
+  type PackagingKegRow,
   type PackagingPreset,
 } from '@/composables/packagingSheet'
 
@@ -52,6 +55,8 @@ export function usePackagingSheet(
 
   const form = reactive(emptyPackagingForm())
   const raw = reactive(emptyPackagingRaw())
+  // The kegs, one by one (`batch_kegs`): empty for a record that is one total.
+  const kegs = reactive<PackagingKegRow[]>([])
 
   const saving = ref(false)
   const saveError = ref<string | null>(null)
@@ -103,6 +108,23 @@ export function usePackagingSheet(
     () => applyReadySuggestion()
   )
 
+  // ── The kegs' total ───────────────────────────────────────────────────────
+
+  /**
+   * A kegged batch that lists its kegs has no total of its own: the packaged
+   * volume is their sum, shown in the (then read-only) volume box so the
+   * priming and CO2 figures that read it keep working. Taking the last keg
+   * away leaves the figure in the box, his to edit again.
+   */
+  watch(
+    () => [form.package_type, kegs.map((keg) => keg.volume_l)],
+    () => {
+      if (!packagingTotalFromKegs(form.package_type, kegs)) return
+      raw.packaged_volume_l = packagingKegsTotal(kegs) ?? ''
+    },
+    { deep: true }
+  )
+
   // ── The live CO2-volumes line ─────────────────────────────────────────────
 
   const { co2Volumes, co2Error, co2Loading, resetCo2, stopCo2, requestCo2OnOpen } =
@@ -114,6 +136,7 @@ export function usePackagingSheet(
     const filled = packagingFormFromBatch(props.batch, packagingToday())
     Object.assign(form, filled.form)
     Object.assign(raw, filled.raw)
+    kegs.splice(0, kegs.length, ...filled.kegs)
     packagingApplyPreset(form, props.preset)
 
     // A date already on the record is his, not a suggestion to be recomputed.
@@ -158,7 +181,7 @@ export function usePackagingSheet(
 
     const { data, error } = await packageBatch(
       String(props.batch?.id),
-      packagingPayload(form, raw)
+      packagingPayload(form, raw, kegs)
     )
 
     saving.value = false
@@ -200,6 +223,7 @@ export function usePackagingSheet(
   return {
     form,
     raw,
+    kegs,
     saving,
     saveError,
     readyDateTouched,

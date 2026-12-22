@@ -155,6 +155,8 @@ export interface Batch {
    * entered it on the conditioning page. Null leaves it to the estimate.
    */
   packaged_co2_volumes?: number | null
+  /** The kegs it went into, when the record lists them; else empty. */
+  kegs?: BatchKeg[]
   /** Derived from the inputs above by the backend, never stored. */
   co2_volumes?: number
 
@@ -368,10 +370,35 @@ export interface BatchTastePayload {
  */
 export type BatchBrewVolumesPayload = BrewDayPayload
 
+/** A keg of the packaging record: what it holds and what went in (litres). */
+export interface BatchKeg {
+  id?: number
+  /** The order they were listed in: 1, 2, 3. */
+  position?: number
+  label?: string | null
+  size_l: number
+  volume_l: number
+}
+
+/**
+ * A keg as the packaging sheet sends it. A box left empty goes as null and
+ * the server says which one, like every other field of the sheet.
+ */
+export interface BatchKegPayload {
+  label?: string | null
+  size_l: number | null
+  volume_l: number | null
+}
+
 export interface BatchPackagePayload {
   packaging_date: string | null
   package_type: 'keg' | 'bottles' | 'both' | null
   packaged_volume_l?: number | null
+  /**
+   * The kegs, one by one. Left out, the server keeps the rows the batch
+   * has; `[]` removes them. For `keg` the packaged volume is their sum.
+   */
+  kegs?: BatchKegPayload[]
   measured_og?: number | null
   measured_fg?: number | null
   measured_abv?: number | null

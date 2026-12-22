@@ -22,6 +22,7 @@ import type { BatchAnnotation } from '@/composables/batchAnnotations'
 import type { ChartToggleKey } from '@/composables/fermentationSeries/layout'
 import {
   CONDITIONING_MIN_SPAN,
+  carbonationCurveKey,
   carbonationLines,
   conditioningPlan,
   conditioningSpan,
@@ -153,6 +154,9 @@ export function useConditioningPage(o: ConditioningPageOptions) {
       hidden: view.hiddenMetrics.includes('carbonation'),
     })
 
+  /** Which carbonation curve is which, when the kegs are at several fill levels. */
+  const curveKey = computed(() => carbonationCurveKey(estimate.value, o.isDark.value))
+
   /** The notes written since conditioning started (all of them without a date). */
   const notesSince = (notes: BatchAnnotation[]) => {
     const start = startMs.value
@@ -212,6 +216,7 @@ export function useConditioningPage(o: ConditioningPageOptions) {
     nothingToChart,
     marks,
     decorate,
+    curveKey,
     minSpan: CONDITIONING_MIN_SPAN,
     notesSince,
     readingsNote,

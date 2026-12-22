@@ -38,6 +38,7 @@ import {
   conditioningStartDay,
   hasPackagingRecord,
   isBottleConditioned,
+  kegsText,
   packagedIntoText,
 } from '@/lib/conditioningPage'
 import { useBeverageNoun } from '@/composables/useBeverageNoun'
@@ -78,6 +79,8 @@ const METHOD_TEXT: Record<string, string> = {
 
 const packagingRows = computed(() => [
   { label: 'Packaged into', value: packagedIntoText(props.batch) },
+  // Only for a record that lists its kegs: no "not recorded" for one total.
+  ...(kegsText(props.batch) ? [{ label: 'Kegs', value: kegsText(props.batch) }] : []),
   { label: 'Packaged on', value: day(props.batch.packaging_date) },
   {
     label: 'Carbonation',
@@ -118,7 +121,11 @@ const dateRows = computed(() => {
   rows.push({ label: 'Ready to drink', value: day(b.ready_to_drink_date) })
   if (props.estimate?.available && props.estimate.ready_at) {
     rows.push({
-      label: 'Carbonated (estimate)',
+      // Kegs that are not equally full: the date is the last keg's.
+      label:
+        (props.estimate.curves?.length ?? 0) > 1
+          ? 'All kegs carbonated (estimate)'
+          : 'Carbonated (estimate)',
       value: `~${props.format.date(props.estimate.ready_at)}`,
       estimate: true,
     })

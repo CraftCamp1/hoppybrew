@@ -41,7 +41,7 @@
       </AlertDialogHeader>
 
       <div class="space-y-5 py-4">
-        <PackagingBasicsFields :form="form" :raw="raw" />
+        <PackagingBasicsFields :form="form" :raw="raw" :kegs="kegs" />
 
         <PackagingCarbonationFields
           :form="form"
@@ -140,6 +140,7 @@ const emit = defineEmits<{
 const {
   form,
   raw,
+  kegs,
   saving,
   saveError,
   touchReadyDate,

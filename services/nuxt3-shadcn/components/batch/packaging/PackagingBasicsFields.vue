@@ -6,11 +6,20 @@
  */
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import type { PackagingForm, PackagingRaw } from '@/composables/packagingSheet'
+import PackagingKegsFields from '@/components/batch/packaging/PackagingKegsFields.vue'
+import {
+  packagingKegsTotal,
+  packagingTotalFromKegs,
+  type PackagingForm,
+  type PackagingKegRow,
+  type PackagingRaw,
+} from '@/composables/packagingSheet'
 
 defineProps<{
   form: PackagingForm
   raw: PackagingRaw
+  /** The kegs listed one by one; none for a record that is one total. */
+  kegs: PackagingKegRow[]
 }>()
 </script>
 
@@ -46,6 +55,8 @@ defineProps<{
     </select>
   </div>
 
+  <PackagingKegsFields :form="form" :kegs="kegs" />
+
   <div class="space-y-2">
     <Label for="pkg-volume">Packaged volume (L)</Label>
     <Input
@@ -56,8 +67,26 @@ defineProps<{
       step="0.1"
       class="h-11"
       placeholder="e.g. 19"
+      :readonly="packagingTotalFromKegs(form.package_type, kegs)"
+      :class="{ 'bg-muted': packagingTotalFromKegs(form.package_type, kegs) }"
     />
-    <p class="text-xs text-muted-foreground">
+    <p
+      v-if="packagingTotalFromKegs(form.package_type, kegs)"
+      class="text-xs text-muted-foreground"
+      data-testid="pkg-volume-from-kegs"
+    >
+      The sum of the kegs above. The priming figure below is worked out from
+      this volume.
+    </p>
+    <p
+      v-else-if="form.package_type === 'both' && kegs.length"
+      class="text-xs text-muted-foreground"
+      data-testid="pkg-volume-with-bottles"
+    >
+      Kegs and bottles together: at least the
+      {{ packagingKegsTotal(kegs) ?? 0 }} L in the kegs above.
+    </p>
+    <p v-else class="text-xs text-muted-foreground">
       What actually went into the keg or bottles, which is usually less
       than the batch size. The priming figure below is worked out from
       this volume.

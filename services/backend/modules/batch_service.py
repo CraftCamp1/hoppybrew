@@ -64,6 +64,10 @@ class PackagingNotAllowed(BatchError):
     """A packaging record was sent for a batch not fermenting or conditioning."""
 
 
+class PackagingKegsRefused(BatchError):
+    """The kegs listed and the rest of the packaging record do not agree."""
+
+
 class RecipeNotFound(BatchError):
     """The recipe a new batch is to be brewed from does not exist."""
 
@@ -1937,6 +1941,88 @@ def packaging_warnings(db_batch, request) -> List[str]:
     return warnings
 
 
+# Two figures for the same volume agree when they are this close, in litres:
+# a total typed to one decimal against a sum of fills typed to two.
+KEG_TOTAL_TOLERANCE_L = 0.05
+
+
+def _litres(value: float) -> str:
+    return "{:g} L".format(round(value, 2))
+
+
+def resolve_kegs(db_batch, request) -> Tuple[Optional[List[dict]], Optional[float]]:
+    """The keg rows this packaging request leaves, and the total it stores.
+
+    Returns ``(rows, total)``. ``rows`` is the new list of kegs (each a dict
+    of ``label``, ``size_l`` and ``volume_l``), or ``None`` to leave the
+    batch's rows as they are; ``total`` is what ``packaged_volume_l`` becomes.
+    Nothing is written here, so a refusal leaves the batch untouched.
+
+    The rules, by what the beer went into:
+
+    - **bottles**: there are no kegs. A list with kegs in it is refused; the
+      rows the batch has are removed (the record was changed to bottles).
+    - **keg**: the packaged volume *is* the kegs' sum. A different total sent
+      alongside is refused rather than silently replaced.
+    - **both**: the kegs are part of it, so the total stays as typed and must
+      be at least their sum.
+
+    ``request.kegs`` left out means the rows the batch has stand, and the
+    same rules are held against them: an older client that knows nothing of
+    kegs cannot leave a total behind that its kegs contradict.
+    """
+    total = request.packaged_volume_l
+    # A request that knows nothing of kegs is one that leaves them out.
+    sent = getattr(request, "kegs", None)
+    if request.package_type == "bottles":
+        if sent:
+            raise PackagingKegsRefused(
+                "A bottled batch has no kegs: send package_type 'keg' or "
+                "'both', or leave the kegs out."
+            )
+        return [], total
+
+    if sent is None:
+        rows = None
+        kegs = [
+            {"label": k.label, "size_l": k.size_l, "volume_l": k.volume_l}
+            for k in db_batch.kegs
+        ]
+        whose = "the kegs this batch lists"
+    else:
+        rows = kegs = [
+            {
+                "label": (k.label or "").strip() or None,
+                "size_l": k.size_l,
+                "volume_l": k.volume_l,
+            }
+            for k in sent
+        ]
+        whose = "the kegs listed"
+    if not kegs:
+        return rows, total
+
+    in_kegs = round(sum(k["volume_l"] for k in kegs), 3)
+    if request.package_type == "keg":
+        if total is not None and abs(total - in_kegs) > KEG_TOTAL_TOLERANCE_L:
+            raise PackagingKegsRefused(
+                "The packaged volume ({total}) is not what {whose} hold "
+                "({kegs}). Leave packaged_volume_l out and it is their sum; "
+                "send an empty kegs list to record one total instead.".format(
+                    total=_litres(total), whose=whose, kegs=_litres(in_kegs)
+                )
+            )
+        return rows, in_kegs
+    if total is not None and total < in_kegs - KEG_TOTAL_TOLERANCE_L:
+        raise PackagingKegsRefused(
+            "The packaged volume ({total}) is less than {whose} hold "
+            "({kegs}); with bottles as well it is at least that.".format(
+                total=_litres(total), whose=whose, kegs=_litres(in_kegs)
+            )
+        )
+    return rows, total
+
+
 def upsert_milestone(
     db: Session, batch_id: int, milestone_type: str, scheduled: Optional[date]
 ) -> None:
@@ -2031,6 +2117,9 @@ def record_packaging(
       date the status move filled in (``conditioning_start_was_automatic``);
       a date the brewer typed is kept.
 
+    The kegs (``request.kegs``, ``0101``) are written with it: see
+    ``resolve_kegs`` for how the list and the packaged volume must agree.
+
     Either way the ``keg_day`` and ``ready`` milestone tasks are pointed at the
     new dates, and every device still assigned to the batch is unassigned
     (``unassign_devices``): the beer has left the fermenter they measure.
@@ -2072,8 +2161,20 @@ def record_packaging(
     else:
         replace_start = conditioning_start_was_automatic(db, db_batch)
 
+    # Before anything is written: a list of kegs that contradicts the rest
+    # of the record is refused whole.
+    keg_rows, packaged_total = resolve_kegs(db_batch, request)
+
     for field in PACKAGING_FIELDS:
         setattr(db_batch, field, getattr(request, field))
+    db_batch.packaged_volume_l = packaged_total
+    if keg_rows is not None:
+        # Replaced, not merged: the list sent is the list. ``delete-orphan``
+        # removes the rows left out.
+        db_batch.kegs = [
+            models.BatchKeg(position=position, **row)
+            for position, row in enumerate(keg_rows, 1)
+        ]
 
     # One temperature for a kegged beer (2.3.0): the conditioning temperature
     # is the keg temperature, which the carbonation guide reads and writes.

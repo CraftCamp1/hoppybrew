@@ -156,6 +156,10 @@ def test_an_imported_completed_batch_has_its_packaging_record(db_session):
     assert batch.measured_fg == pytest.approx(1.010)
     assert batch.measured_abv == pytest.approx(5.25)
     assert batch.packaged_volume_l == pytest.approx(19)
+    # One total, as Brewfather has it: an import says nothing about how the
+    # kegs were filled, so it lists none (``batch_kegs``, 0101).
+    assert batch.kegs == []
+    assert db_session.query(models.BatchKeg).count() == 0
     assert batch.carb_temp_c == pytest.approx(3)
     assert batch.priming_temp_c is None
     assert batch.carb_pressure_psi is None

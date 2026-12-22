@@ -14,7 +14,7 @@
  * Names carry a `packaging` prefix because Nuxt auto-imports every top-level
  * composable export app-wide (`addDays` is already taken).
  */
-import type { BatchPackagePayload } from '@/composables/useBatches'
+import type { BatchKegPayload, BatchPackagePayload } from '@/composables/useBatches'
 
 export type PackagingCarbonationMethod = '' | 'priming' | 'forced' | 'none'
 export type PackagingPackageType = '' | 'keg' | 'bottles' | 'both'
@@ -49,7 +49,7 @@ export interface PackagingRaw {
  * recorded, any of which may be null (or a date-time string for the dates).
  */
 export type PackagingBatch =
-  | ({ id?: unknown; conditioning_temp_c?: unknown } & Partial<
+  | ({ id?: unknown; conditioning_temp_c?: unknown; kegs?: unknown } & Partial<
       Record<keyof PackagingForm | keyof PackagingRaw, unknown>
     >)
   | null
@@ -134,6 +134,131 @@ export function packagingInputValue(value: unknown): PackagingNumberInput {
   return packagingNumber(value) ?? ''
 }
 
+// ---------------------------------------------------------------------------
+// The kegs, one by one
+// ---------------------------------------------------------------------------
+
+/** A keg in the sheet: its boxes as `v-model` leaves them. */
+export interface PackagingKegRow {
+  label: string
+  size_l: PackagingNumberInput
+  volume_l: PackagingNumberInput
+}
+
+/** The size the first keg added starts at: a corny keg. */
+export const PACKAGING_KEG_SIZE_L = 19
+
+/** The quick answers to "how full?", as a share of the keg's size. */
+export const PACKAGING_KEG_FILLS: { label: string; title: string; share: number }[] = [
+  { label: 'Full', title: 'Full', share: 1 },
+  { label: '¾', title: 'Three quarters full', share: 0.75 },
+  { label: '½', title: 'Half full', share: 0.5 },
+]
+
+const litres = (value: number) => Math.round(value * 100) / 100
+
+/** What a keg of `size` holds at a quick fill, or "" without a size. */
+export function packagingKegFill(
+  size: PackagingNumberInput | string,
+  share: number
+): PackagingNumberInput {
+  const n = packagingNumber(size)
+  return n === null || n <= 0 ? '' : litres(n * share)
+}
+
+/**
+ * The next keg: as big as the last one listed (19 L for the first) and full.
+ * Kegs of one batch are usually alike, so adding three is three taps.
+ */
+export function packagingNewKeg(rows: PackagingKegRow[]): PackagingKegRow {
+  const last = rows.length ? packagingNumber(rows[rows.length - 1]!.size_l) : null
+  const size = last !== null && last > 0 ? last : PACKAGING_KEG_SIZE_L
+  return { label: '', size_l: size, volume_l: size }
+}
+
+/** Whether a keg holds exactly a quick fill of its size ("is it full?"). */
+export function packagingKegIsFilled(row: PackagingKegRow, share: number): boolean {
+  const volume = packagingNumber(row.volume_l)
+  return volume !== null && volume === packagingKegFill(row.size_l, share)
+}
+
+/**
+ * A new size for a keg. A keg that was at a quick fill stays at it ("full"
+ * stays full when 19 L becomes 9.5 L); litres typed by hand are left alone.
+ */
+export function packagingKegResize(row: PackagingKegRow, size: PackagingNumberInput): void {
+  const kept = PACKAGING_KEG_FILLS.find((fill) => packagingKegIsFilled(row, fill.share))
+  row.size_l = size
+  if (kept) row.volume_l = packagingKegFill(size, kept.share)
+}
+
+/** The batch's kegs as the sheet's rows; none for a record that is one total. */
+export function packagingKegsFromBatch(batch: PackagingBatch): PackagingKegRow[] {
+  const kegs = batch?.kegs
+  if (!Array.isArray(kegs)) return []
+  return kegs.map((keg) => ({
+    label: typeof keg?.label === 'string' ? keg.label : '',
+    size_l: packagingInputValue(keg?.size_l),
+    volume_l: packagingInputValue(keg?.volume_l),
+  }))
+}
+
+/** Whether what the beer went into has kegs to list. */
+export const packagingHasKegs = (type: PackagingPackageType) =>
+  type === 'keg' || type === 'both'
+
+/** What the kegs listed hold together; null when none has a volume yet. */
+export function packagingKegsTotal(rows: PackagingKegRow[]): number | null {
+  const volumes = rows
+    .map((row) => packagingNumber(row.volume_l))
+    .filter((v): v is number => v !== null)
+  return volumes.length ? litres(volumes.reduce((a, b) => a + b, 0)) : null
+}
+
+/** A keg with more in it than it holds: the server would refuse it. */
+export function packagingKegOverfull(row: PackagingKegRow): boolean {
+  const size = packagingNumber(row.size_l)
+  const volume = packagingNumber(row.volume_l)
+  return size !== null && volume !== null && volume > size
+}
+
+/**
+ * Whether the packaged volume is the kegs' sum and not typed: a kegged
+ * batch that lists its kegs. With bottles as well ("both") the total is
+ * more than the kegs and stays typed.
+ */
+export function packagingTotalFromKegs(
+  type: PackagingPackageType,
+  rows: PackagingKegRow[]
+): boolean {
+  return type === 'keg' && rows.length > 0
+}
+
+/** "3 kegs, 47.5 L" for the line above the list; "" with none listed. */
+export function packagingKegsSummary(rows: PackagingKegRow[]): string {
+  if (!rows.length) return ''
+  const total = packagingKegsTotal(rows)
+  const count = `${rows.length} ${rows.length === 1 ? 'keg' : 'kegs'}`
+  return total === null ? count : `${count}, ${total} L`
+}
+
+/**
+ * The kegs as the request carries them. Always a list, so what is on screen
+ * is what is stored: none listed (or bottles) sends `[]`, which removes the
+ * rows the batch had.
+ */
+export function packagingKegsPayload(
+  type: PackagingPackageType,
+  rows: PackagingKegRow[]
+): BatchKegPayload[] {
+  if (!packagingHasKegs(type)) return []
+  return rows.map((row) => ({
+    label: row.label.trim() || null,
+    size_l: packagingNumber(row.size_l),
+    volume_l: packagingNumber(row.volume_l),
+  }))
+}
+
 /** A date column as the `type="date"` input wants it. */
 export function packagingDateValue(value: unknown): string {
   return value ? String(value).slice(0, 10) : ''
@@ -166,9 +291,10 @@ export function packagingAddDays(dateStr: string, days: number): string {
 export function packagingFormFromBatch(
   batch: PackagingBatch,
   today: string
-): { form: PackagingForm; raw: PackagingRaw } {
+): { form: PackagingForm; raw: PackagingRaw; kegs: PackagingKegRow[] } {
   const b = batch ?? {}
   return {
+    kegs: packagingKegsFromBatch(batch),
     form: {
       packaging_date: packagingDateValue(b.packaging_date) || today,
       package_type: (b.package_type ?? '') as PackagingPackageType,
@@ -256,13 +382,23 @@ export function packagingCo2Request(
   return null
 }
 
-/** The body of `POST /batches/{id}/package`. */
-export function packagingPayload(form: PackagingForm, raw: PackagingRaw): BatchPackagePayload {
+/**
+ * The body of `POST /batches/{id}/package`. For a kegged batch that lists its
+ * kegs the packaged volume is their sum, whatever the box last held.
+ */
+export function packagingPayload(
+  form: PackagingForm,
+  raw: PackagingRaw,
+  kegs: PackagingKegRow[] = []
+): BatchPackagePayload {
   const method = form.carbonation_method === '' ? null : form.carbonation_method
   return {
     packaging_date: form.packaging_date || null,
     package_type: form.package_type === '' ? null : form.package_type,
-    packaged_volume_l: packagingNumber(raw.packaged_volume_l),
+    packaged_volume_l: packagingTotalFromKegs(form.package_type, kegs)
+      ? packagingKegsTotal(kegs)
+      : packagingNumber(raw.packaged_volume_l),
+    kegs: packagingKegsPayload(form.package_type, kegs),
     measured_og: packagingNumber(raw.measured_og),
     measured_fg: packagingNumber(raw.measured_fg),
     measured_abv: packagingNumber(raw.measured_abv),

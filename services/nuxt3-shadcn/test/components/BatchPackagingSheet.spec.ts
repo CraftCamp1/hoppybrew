@@ -524,6 +524,93 @@ describe('BatchPackagingSheet (GitHub #400)', () => {
     expect(saved[0].body!.carb_temp_c).toBeNull()
   })
 
+  describe('the kegs, one by one', () => {
+    it('sends no kegs and the typed volume while none are listed', async () => {
+      const recorded = installFetch(defaultHandler)
+      const wrapper = await mountSheet(held)
+      await wrapper.find('#pkg-type').setValue('keg')
+      await wrapper.find('#pkg-volume').setValue('18.5')
+      await wrapper.find('[data-testid="packaging-save"]').trigger('click')
+      await flushPromises()
+      expect(pkgCalls(recorded)[0].body).toMatchObject({ packaged_volume_l: 18.5, kegs: [] })
+    })
+
+    it('adds three kegs, shows their sum as the volume and saves them', async () => {
+      const recorded = installFetch(defaultHandler)
+      const wrapper = await mountSheet(held)
+      await wrapper.find('#pkg-type').setValue('keg')
+      const add = wrapper.find('[data-testid="pkg-keg-add"]')
+      await add.trigger('click')
+      await add.trigger('click')
+      await add.trigger('click')
+      await wrapper.find('[data-testid="pkg-keg-fill-2-0.5"]').trigger('click')
+      await flushPromises()
+
+      const volume = wrapper.find('#pkg-volume')
+      expect((volume.element as HTMLInputElement).value).toBe('47.5')
+      expect(volume.attributes('readonly')).toBeDefined()
+
+      await wrapper.find('[data-testid="packaging-save"]').trigger('click')
+      await flushPromises()
+      expect(pkgCalls(recorded)[0].body).toMatchObject({
+        package_type: 'keg',
+        packaged_volume_l: 47.5,
+        kegs: [
+          { label: null, size_l: 19, volume_l: 19 },
+          { label: null, size_l: 19, volume_l: 19 },
+          { label: null, size_l: 19, volume_l: 9.5 },
+        ],
+      })
+    })
+
+    it('reopens a saved record with its kegs, and hands the volume back when they go', async () => {
+      installFetch(defaultHandler)
+      const wrapper = await mountSheet(held, {
+        id: 12,
+        status: 'conditioning',
+        package_type: 'keg',
+        packaging_date: '2026-11-02',
+        packaged_volume_l: 25,
+        kegs: [
+          { id: 1, position: 1, label: null, size_l: 19, volume_l: 19 },
+          { id: 2, position: 2, label: 'Small keg', size_l: 9.5, volume_l: 6 },
+        ],
+      })
+      expect(wrapper.find('[data-testid="pkg-kegs-total"]').text()).toBe('2 kegs, 25 L')
+      expect((wrapper.find('[data-testid="pkg-keg-label-1"]').element as HTMLInputElement).value).toBe(
+        'Small keg'
+      )
+      expect((wrapper.find('#pkg-keg-volume-1').element as HTMLInputElement).value).toBe('6')
+
+      await wrapper.find('[data-testid="pkg-keg-remove-1"]').trigger('click')
+      await flushPromises()
+      expect((wrapper.find('#pkg-volume').element as HTMLInputElement).value).toBe('19')
+      await wrapper.find('[data-testid="pkg-keg-remove-0"]').trigger('click')
+      await flushPromises()
+      // No kegs left: the figure stays, and is his to type again.
+      const volume = wrapper.find('#pkg-volume')
+      expect((volume.element as HTMLInputElement).value).toBe('19')
+      expect(volume.attributes('readonly')).toBeUndefined()
+    })
+
+    it('does not send the kegs of a record changed to bottles', async () => {
+      const recorded = installFetch(defaultHandler)
+      const wrapper = await mountSheet(held, {
+        id: 12,
+        status: 'conditioning',
+        package_type: 'keg',
+        packaging_date: '2026-11-02',
+        packaged_volume_l: 19,
+        kegs: [{ id: 1, position: 1, label: null, size_l: 19, volume_l: 19 }],
+      })
+      await wrapper.find('#pkg-type').setValue('bottles')
+      expect(wrapper.find('[data-testid="pkg-kegs"]').exists()).toBe(false)
+      await wrapper.find('[data-testid="packaging-save"]').trigger('click')
+      await flushPromises()
+      expect(pkgCalls(recorded)[0].body).toMatchObject({ package_type: 'bottles', kegs: [] })
+    })
+  })
+
   it('sends empty measurements as null, never as 0', async () => {
     const recorded = installFetch(defaultHandler)
     const wrapper = await mountSheet(held)

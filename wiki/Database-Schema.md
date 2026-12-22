@@ -15,6 +15,7 @@ The HoppyBrew schema is intentionally normalized so recipes, batches, profiles, 
 
 - **`recipes`** – Stores metadata, targets (ABV/IBU), linked fermentables/hops/yeast through association tables, and per-step notes.
 - **`batches`** – Instances of recipes moving through the workflow states. Includes gravity/temperature readings and packaging data.
+- **`batch_kegs`** – The kegs of a batch's packaging record, one row each (size and how much went in). Optional: a batch without rows has one packaged volume.
 - **`batch_logs`** – Timestamped entries captured via the API (brew day notes, fermentation events).
 
 ### Inventory & Ingredients

@@ -11,7 +11,9 @@
  *   taken. Hand readings only: a hydrometer still reporting from the empty
  *   fermenter says nothing about the keg.
  * - **Carbonation**: `CarbonationBattery`. Without a packaging record there
- *   is nothing to estimate from, and the strip asks for one instead.
+ *   is nothing to estimate from, and the strip asks for one instead. When
+ *   the record lists its kegs the battery has a keg per keg, and takes a
+ *   line of its own.
  */
 import { computed } from 'vue'
 import CarbonationBattery from '@/components/batch/conditioning/CarbonationBattery.vue'
@@ -89,7 +91,8 @@ const latestText = computed(() => {
       <span v-else class="italic text-muted-foreground">no reading yet</span>
     </span>
 
-    <span class="sm:border-l sm:pl-4">
+    <!-- Kegs listed one by one: a line of their own under the two above. -->
+    <span :class="estimate?.kegs?.length ? 'basis-full min-w-0' : 'sm:border-l sm:pl-4'" data-testid="strip-carbonation">
       <CarbonationBattery
         v-if="estimate?.available"
         :estimate="estimate"

@@ -13,15 +13,26 @@
  * When the conditions will not bring the beer to its target (the regulator
  * is set too low, the bottles are too cold), there is no date: the line says
  * where it settles instead, in amber.
+ *
+ * A packaging record that lists its kegs gets one keg drawn per keg, each
+ * filled by its own carbonation: a keg with less beer in it is ahead of a
+ * full one. The filling still means carbonation, not beer level, so each
+ * line of figures starts with the litres ("2 × 19 L", "9.5 L"); kegs that
+ * are equally full share a line.
  */
 import { computed, ref, useId } from 'vue'
+import CarbonationGlyph from '@/components/batch/conditioning/CarbonationGlyph.vue'
 import type { CarbonationEstimate } from '@/composables/fermentationSeries/conditioning'
 import {
   carbonationBasis,
   carbonationFill,
   carbonationHeadline,
+  carbonationKegGroups,
+  sharedKegOutlook,
+  type CarbonationHeadline,
   type EstimateFormat,
 } from '@/lib/carbonationEstimate'
+import { formatVolumes } from '@/lib/carbonationGuide'
 import { useBeverageNoun } from '@/composables/useBeverageNoun'
 
 const props = defineProps<{
@@ -37,16 +48,20 @@ const headline = computed(() => carbonationHeadline(props.estimate, props.format
 const { noun } = useBeverageNoun()
 const basis = computed(() => carbonationBasis(props.estimate, props.format, noun.value))
 
-// The glyph's inside is 22 units tall, from y = 4 down to y = 26.
-const INSIDE = { top: 4, height: 22 }
-const level = computed(() => INSIDE.height * fill.value)
+/** The kegs by fill level; empty when the record does not list them. */
+const groups = computed(() => carbonationKegGroups(props.estimate, props.format))
+/** What every group's outlook says alike ("settles short"), said once. */
+const sharedOutlook = computed(() => sharedKegOutlook(groups.value))
+const targetText = computed(() =>
+  props.estimate.target ? formatVolumes(props.estimate.target.volumes) : ''
+)
 
 const pinned = ref(false)
 const hovering = ref(false)
 const open = computed(() => pinned.value || hovering.value)
 
-const toneClass = computed(() => {
-  switch (headline.value?.tone) {
+const toneOf = (tone: CarbonationHeadline['tone'] | undefined) => {
+  switch (tone) {
     case 'ready':
       return 'text-emerald-700 dark:text-emerald-400'
     case 'warn':
@@ -54,19 +69,22 @@ const toneClass = computed(() => {
     default:
       return 'text-teal-700 dark:text-teal-400'
   }
-})
+}
+const toneClass = computed(() => toneOf(headline.value?.tone))
+const outlookClass = (tone: CarbonationHeadline['tone'] | undefined) =>
+  tone === 'warn' ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'
 </script>
 
 <template>
   <span
     v-if="headline"
-    class="relative inline-flex flex-wrap items-center gap-x-1.5"
+    class="relative inline-flex max-w-full flex-wrap items-center gap-x-1.5"
     data-testid="carbonation-battery"
     :data-outcome="estimate.outcome"
   >
     <button
       type="button"
-      class="inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-left hover:bg-muted/60 pointer-coarse:min-h-10"
+      class="inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-0.5 rounded-md px-1 py-0.5 text-left hover:bg-muted/60 pointer-coarse:min-h-10"
       :aria-expanded="open"
       :aria-describedby="`${uid}-basis`"
       aria-label="Estimated carbonation: what it is based on"
@@ -75,66 +93,65 @@ const toneClass = computed(() => {
       @mouseenter="hovering = true"
       @mouseleave="hovering = false"
     >
-      <svg
-        class="h-7 w-5 shrink-0"
-        :class="toneClass"
-        viewBox="0 0 20 30"
-        role="img"
-        :aria-label="`${Math.round(fill * 100)} % of the target`"
-        data-testid="carbonation-glyph"
-        :data-fill="fill.toFixed(2)"
-      >
-        <defs>
-          <clipPath :id="`${uid}-inside`">
-            <!-- A bottle: neck, shoulders, body. A keg: a barrel. -->
-            <path
-              v-if="bottles"
-              d="M8 4 h4 v6 c0 2 3 3 3 6 v8 a2 2 0 0 1 -2 2 h-6 a2 2 0 0 1 -2 -2 v-8 c0 -3 3 -4 3 -6 z"
+      <!-- The record lists its kegs: one glyph per keg, one line per fill level. -->
+      <template v-if="groups.length">
+        <span
+          v-for="group in groups"
+          :key="group.curve"
+          class="inline-flex max-w-full items-center gap-1.5 tabular-nums"
+          data-testid="carbonation-keg-group"
+          :data-outcome="group.kegs[0]?.outcome"
+        >
+          <span class="inline-flex shrink-0 items-center gap-0.5" :class="toneOf(group.headline.tone)">
+            <CarbonationGlyph
+              v-for="keg in group.kegs"
+              :key="keg.position"
+              :fill="group.fill"
+              :label="`Keg ${keg.position}: ${Math.round(group.fill * 100)} % of the target`"
             />
-            <rect v-else x="3" y="4" width="14" height="22" rx="3" />
-          </clipPath>
-        </defs>
-        <!-- The level, clipped to the inside: it rises from the bottom. -->
-        <rect
-          x="0"
-          :y="INSIDE.top + INSIDE.height - level"
-          width="20"
-          :height="level"
-          fill="currentColor"
-          fill-opacity="0.55"
-          :clip-path="`url(#${uid}-inside)`"
-          data-testid="carbonation-level"
-        />
-        <!-- The outline, and what makes it a bottle or a keg. -->
-        <template v-if="bottles">
-          <path
-            d="M8 4 h4 v6 c0 2 3 3 3 6 v8 a2 2 0 0 1 -2 2 h-6 a2 2 0 0 1 -2 -2 v-8 c0 -3 3 -4 3 -6 z"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linejoin="round"
-          />
-          <rect x="7.25" y="1.5" width="5.5" height="2.5" rx="0.75" fill="currentColor" />
-        </template>
-        <template v-else>
-          <rect x="3" y="4" width="14" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="1.5" />
-          <path d="M3 10.5 h14 M3 19.5 h14" stroke="currentColor" stroke-width="1" stroke-opacity="0.6" />
-          <path d="M7 4 v-2 h6 v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-        </template>
-      </svg>
-      <!-- One piece: on a phone the outlook wraps under it, not the "%". -->
-      <span class="whitespace-nowrap tabular-nums">
-        <span class="font-medium" data-testid="carbonation-amount">{{ headline.amount }}</span>
-        <template v-if="headline.percent">
-          <span class="text-muted-foreground"> · {{ headline.percent }}</span>
-        </template>
-      </span>
+          </span>
+          <!-- The figures stay in one piece; on a phone the outlook wraps
+               under them, after the comma. -->
+          <span class="min-w-0">
+            <span class="whitespace-nowrap">
+              <span class="font-medium" data-testid="carbonation-keg-litres">{{ group.litres }}</span>
+              {{ ' ' }}
+              <span data-testid="carbonation-amount">{{ group.amount }}</span>
+              <template v-if="group.headline.percent">
+                <span class="text-muted-foreground"> · {{ group.headline.percent }}</span>
+              </template>
+              <span v-if="!sharedOutlook" class="text-muted-foreground">,</span>
+            </span>
+            <template v-if="!sharedOutlook">
+              {{ ' ' }}
+              <span :class="outlookClass(group.headline.tone)" data-testid="carbonation-keg-outlook">{{
+                group.headline.outlook
+              }}</span>
+            </template>
+          </span>
+        </span>
+      </template>
+      <template v-else>
+        <span class="inline-flex items-center gap-1.5">
+          <CarbonationGlyph :fill="fill" :bottles="bottles" :class="toneClass" />
+          <!-- One piece: on a phone the outlook wraps under it, not the "%". -->
+          <span class="whitespace-nowrap tabular-nums">
+            <span class="font-medium" data-testid="carbonation-amount">{{ headline.amount }}</span>
+            <template v-if="headline.percent">
+              <span class="text-muted-foreground"> · {{ headline.percent }}</span>
+            </template>
+          </span>
+        </span>
+      </template>
     </button>
     <span
-      :class="headline.tone === 'warn' ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'"
+      v-if="!groups.length || sharedOutlook"
+      :class="outlookClass(headline.tone)"
       data-testid="carbonation-outlook"
-    >{{ headline.outlook }}</span>
-    <span class="text-xs text-muted-foreground">(estimate)</span>
+    >{{ groups.length ? sharedOutlook : headline.outlook }}</span>
+    <span class="text-xs text-muted-foreground" data-testid="carbonation-estimate-note">{{
+      groups.length ? `(estimate, target ${targetText} vol)` : '(estimate)'
+    }}</span>
     <!-- Out of the flow: opening it moves nothing. Pointer events off, so it
          never steals the hover from the chart under it. -->
     <span

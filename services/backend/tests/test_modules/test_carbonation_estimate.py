@@ -72,6 +72,61 @@ def test_the_keg_s_time_constant_is_three_days():
     assert closed(10) == pytest.approx(0.964, abs=0.001)
 
 
+def test_a_keg_with_less_in_it_has_a_shorter_time_constant():
+    """It scales with the depth of the beer; a corny is as wide at every size."""
+    full = ce.KEG_TIME_CONSTANT_DAYS
+    assert ce.keg_time_constant(19, 19) == full
+    assert ce.keg_time_constant(9.5, 19) == pytest.approx(full / 2)
+    # 9.5 L is as deep in a 9.5 L corny as in a 19 L one.
+    assert ce.keg_time_constant(9.5, 9.5) == pytest.approx(full / 2)
+    assert ce.keg_time_constant(5, 9.5) == pytest.approx(full * 5 / 19)
+    # A larger keg is another shape: its fill fraction stands in.
+    assert ce.keg_time_constant(50, 50) == full
+    assert ce.keg_time_constant(25, 50) == pytest.approx(full / 2)
+    # A floor, and the full keg's figure when nothing is known.
+    assert ce.keg_time_constant(0.5, 19) == ce.KEG_MIN_TIME_CONSTANT_DAYS
+    assert 0 < ce.KEG_MIN_TIME_CONSTANT_DAYS < full / 2
+    for volume, size in ((None, 19), (19, None), (0, 19), (19, 0), (None, None)):
+        assert ce.keg_time_constant(volume, size) == full
+
+
+def test_a_half_full_keg_is_ready_in_half_the_time():
+    full = ce.keg_pieces(KEGGED, 1.3, [], temperature_c=3, pressure_psi=11)
+    half = ce.keg_pieces(
+        KEGGED, 1.3, [], temperature_c=3, pressure_psi=11,
+        tau_days=ce.keg_time_constant(9.5, 19),
+    )
+    # The same equilibrium and the same start: only the pace differs.
+    assert half[0].equilibrium == full[0].equilibrium
+    assert half[0].start_volumes == full[0].start_volumes == 1.3
+    assert half[0].tau_days == 1.5
+    full_days = (ce.ready_time(full, 2.5) - KEGGED) / days(1)
+    half_days = (ce.ready_time(half, 2.5) - KEGGED) / days(1)
+    assert half_days == pytest.approx(full_days / 2)
+    a_day_in = KEGGED + days(1)
+    assert ce.volumes_at(half, a_day_in) > ce.volumes_at(full, a_day_in)
+
+
+def test_a_quicker_keg_s_curve_can_be_drawn_as_far_as_the_slowest_one_s():
+    full = ce.summarise(
+        "keg",
+        ce.keg_pieces(KEGGED, 1.3, [], temperature_c=3, pressure_psi=11),
+        2.5,
+        KEGGED + days(1),
+    )
+    end = full["curve"][-1]["time"]
+    pieces = ce.keg_pieces(
+        KEGGED, 1.3, [], temperature_c=3, pressure_psi=11, tau_days=1.5
+    )
+    alone = ce.summarise("keg", pieces, 2.5, KEGGED + days(1))
+    together = ce.summarise("keg", pieces, 2.5, KEGGED + days(1), draw_until=end)
+    assert alone["curve"][-1]["time"] == alone["ready_at"] < end
+    assert together["curve"][-1]["time"] == end
+    # Only the drawing changes.
+    for key in ("current_volumes", "ready_at", "outcome", "time_constant_days"):
+        assert together[key] == alone[key]
+
+
 def test_a_keg_approaches_the_equilibrium_of_its_conditions():
     pieces = ce.keg_pieces(KEGGED, 1.4, [], temperature_c=3, pressure_psi=11)
     equilibrium = co2_volumes_from_pressure(11, 3)

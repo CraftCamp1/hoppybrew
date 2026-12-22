@@ -7,6 +7,7 @@ import {
   bottleTestDate,
   conditioningGuide,
   daysUntil,
+  kegsText,
   packagedIntoText,
   conditioningDay,
   conditioningMethod,
@@ -42,6 +43,40 @@ describe('packagedIntoText', () => {
     expect(packagedIntoText({ package_type: 'both', packaged_volume_l: null } as any)).toBe('Kegs and bottles')
     expect(packagedIntoText({ package_type: 'bottles', packaged_volume_l: 18.46 } as any)).toBe('Bottles, 18.5 L')
     expect(packagedIntoText({ package_type: null } as any)).toBeNull()
+  })
+
+  it('counts the kegs when the record lists them', () => {
+    const kegs = [
+      { size_l: 19, volume_l: 19 },
+      { size_l: 19, volume_l: 19 },
+      { size_l: 19, volume_l: 9.5 },
+    ]
+    expect(packagedIntoText({ package_type: 'keg', packaged_volume_l: 47.5, kegs } as any)).toBe('3 kegs, 47.5 L')
+    expect(packagedIntoText({ package_type: 'keg', packaged_volume_l: 19, kegs: kegs.slice(0, 1) } as any)).toBe('1 keg, 19 L')
+    expect(packagedIntoText({ package_type: 'both', packaged_volume_l: 52, kegs } as any)).toBe('3 kegs and bottles, 52 L')
+    expect(packagedIntoText({ package_type: 'keg', packaged_volume_l: 19, kegs: [] } as any)).toBe('Kegs, 19 L')
+  })
+})
+
+describe('kegsText', () => {
+  it('lists the kegs on one line, saying the size of one that is not full', () => {
+    expect(
+      kegsText({
+        package_type: 'keg',
+        kegs: [
+          { size_l: 19, volume_l: 19 },
+          { size_l: 19, volume_l: 19 },
+          { size_l: 19, volume_l: 9.5 },
+          { label: 'Small keg', size_l: 9.5, volume_l: 6 },
+        ],
+      } as any)
+    ).toBe('2 × 19 L, 9.5 L in a 19 L keg, Small keg: 6 L in a 9.5 L keg')
+  })
+
+  it('is nothing for a record that lists none', () => {
+    expect(kegsText({ package_type: 'keg', kegs: [] } as any)).toBeNull()
+    expect(kegsText({ package_type: 'keg' } as any)).toBeNull()
+    expect(kegsText(null)).toBeNull()
   })
 })
 

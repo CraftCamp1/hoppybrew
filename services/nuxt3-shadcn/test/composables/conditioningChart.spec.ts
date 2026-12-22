@@ -12,6 +12,8 @@ import {
   CO2_SERIES_NAME,
   CONDITIONING_MIN_SPAN,
   carbonationAt,
+  carbonationColour,
+  carbonationCurveKey,
   carbonationLines,
   conditioningChartData,
   conditioningPlan,
@@ -20,7 +22,13 @@ import {
   withMarkerLegend,
 } from '@/composables/fermentationSeries/conditioning'
 import { buildFermentationChartOptions, groupBySource } from '@/composables/useFermentationSeries'
-import { BOTTLE_ESTIMATE, KEG_ESTIMATE, NO_RECORD_ESTIMATE } from '../utils/carbonationEstimates'
+import {
+  BOTTLE_ESTIMATE,
+  EQUAL_KEGS_ESTIMATE,
+  KEGS_ESTIMATE,
+  KEG_ESTIMATE,
+  NO_RECORD_ESTIMATE,
+} from '../utils/carbonationEstimates'
 
 const NOW = Date.parse('2026-12-21T12:00:00Z')
 const START = Date.parse('2026-12-14T00:00:00Z')
@@ -239,6 +247,89 @@ describe('withCarbonation', () => {
     const { merged } = options(done)
     expect(merged.series.some((s: any) => s.id === CO2_SERIES_ID)).toBe(true)
     expect(merged.series.some((s: any) => s.id === CO2_AHEAD_SERIES_ID)).toBe(false)
+  })
+})
+
+describe('withCarbonation, for kegs that are not equally full', () => {
+  const AS_OF = Date.parse('2026-12-17T12:00:00Z')
+  const curves = (merged: Record<string, any>) =>
+    merged.series.filter((s: any) => String(s.id).startsWith(CO2_SERIES_ID))
+
+  it('draws one curve per fill level, each named by its litres', () => {
+    const { merged } = options(KEGS_ESTIMATE)
+    expect(curves(merged).map((s: any) => [s.id, s.name])).toEqual([
+      [CO2_SERIES_ID, 'Carbonation, 2 × 19 L (estimate)'],
+      [CO2_AHEAD_SERIES_ID, 'Carbonation, 2 × 19 L (estimate)'],
+      [`${CO2_SERIES_ID}-1`, 'Carbonation, 9.5 L (estimate)'],
+      [`${CO2_AHEAD_SERIES_ID}-1`, 'Carbonation, 9.5 L (estimate)'],
+    ])
+    expect(merged.legend.data).toEqual(
+      expect.arrayContaining(['Carbonation, 2 × 19 L (estimate)', 'Carbonation, 9.5 L (estimate)'])
+    )
+    expect(merged.legend.data).not.toContain(CO2_SERIES_NAME)
+    // One axis and one target line for all of them.
+    expect(merged.yAxis.filter((a: any) => a.id === CO2_AXIS_ID)).toHaveLength(1)
+    expect(curves(merged).filter((s: any) => s.markLine)).toHaveLength(1)
+  })
+
+  it('tells the curves apart by shade, and splits each at the same moment', () => {
+    const { merged } = options(KEGS_ESTIMATE)
+    const [full, , half, halfAhead] = curves(merged)
+    expect(full.lineStyle.color).toBe(carbonationColour(false, 0))
+    expect(half.lineStyle.color).toBe(carbonationColour(false, 1))
+    expect(half.lineStyle.color).not.toBe(full.lineStyle.color)
+    expect(full.data.at(-1)[0]).toBe(AS_OF)
+    expect(half.data.at(-1)[0]).toBe(AS_OF)
+    // The half-full keg is ahead of the full ones at every moment.
+    expect(half.data.at(-1)[1]).toBeGreaterThan(full.data.at(-1)[1])
+    expect(halfAhead.lineStyle.type).not.toBe('solid')
+  })
+
+  it('says which curve is which, for the key under the chart', () => {
+    expect(carbonationCurveKey(KEGS_ESTIMATE)).toEqual([
+      { litres: '2 × 19 L', colour: carbonationColour(false, 0) },
+      { litres: '9.5 L', colour: carbonationColour(false, 1) },
+    ])
+    expect(carbonationCurveKey(KEGS_ESTIMATE, true)[1]!.colour).toBe(carbonationColour(true, 1))
+    expect(carbonationCurveKey(EQUAL_KEGS_ESTIMATE)).toEqual([])
+    expect(carbonationCurveKey(KEG_ESTIMATE)).toEqual([])
+    expect(carbonationCurveKey(null)).toEqual([])
+  })
+
+  it('has a tooltip row per curve', () => {
+    const html = options(KEGS_ESTIMATE).merged.tooltip.formatter([
+      { axisValue: Date.parse('2026-12-16T14:00:00Z') },
+    ])
+    expect(html).toContain('Carbonation, 2 × 19 L: <b>≈ 1.87 vol</b> of 2.5 (estimate)')
+    expect(html).toContain('Carbonation, 9.5 L: <b>≈ 2.18 vol</b> of 2.5 (estimate)')
+  })
+
+  it('draws equal kegs as the one curve it always was', () => {
+    const { merged } = options(EQUAL_KEGS_ESTIMATE)
+    expect(curves(merged).map((s: any) => [s.id, s.name])).toEqual([
+      [CO2_SERIES_ID, CO2_SERIES_NAME],
+      [CO2_AHEAD_SERIES_ID, CO2_SERIES_NAME],
+    ])
+  })
+
+  it('marks when each fill level is ready, the quicker one first', () => {
+    const lines = carbonationLines(KEGS_ESTIMATE, { now: AS_OF, current: true })
+    expect(lines.map((l) => [l.id, l.label?.text, l.value])).toEqual([
+      ['now', 'now', AS_OF],
+      ['carbonation-ready', '2 × 19 L ready (estimate)', Date.parse('2026-12-21T22:50:00Z')],
+      ['carbonation-ready-1', '9.5 L ready (estimate)', Date.parse('2026-12-18T06:24:00Z')],
+    ])
+    // Once the half-full keg is there, only the full ones are still ahead.
+    const later = Date.parse('2026-12-19T00:00:00Z')
+    expect(carbonationLines(KEGS_ESTIMATE, { now: later, current: true }).map((l) => l.id)).toEqual([
+      'now',
+      'carbonation-ready',
+    ])
+    // Equal kegs: the one line, unnamed.
+    expect(carbonationLines(EQUAL_KEGS_ESTIMATE, { now: AS_OF, current: true })[1]).toMatchObject({
+      id: 'carbonation-ready',
+      label: { text: 'ready (estimate)' },
+    })
   })
 })
 

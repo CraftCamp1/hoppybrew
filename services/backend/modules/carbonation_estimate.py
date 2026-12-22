@@ -27,6 +27,18 @@ gives. A shaken keg, a carbonation stone or a burst of high pressure is
 faster; a brewer who does that reads the gauge and overrides nothing here --
 the estimate is simply pessimistic for them.
 
+**A keg that is not full.** CO2 goes into the beer through its surface, and
+has the depth of the beer to work through, so a keg with less in it gets
+there sooner: ``tau`` scales with the depth (``keg_time_constant``). A corny
+keg has the same diameter at every size up to 19 L, so for those the depth is
+the volume and ``tau`` = 3 days x volume / 19; a larger keg is another shape,
+and its fill fraction stands in for the depth. This is a simplification --
+the headspace, the dip tube and how the keg stands are all left out -- and
+it has a floor (``KEG_MIN_TIME_CONSTANT_DAYS``): a few litres in the bottom
+of a keg do not carbonate in hours. Kegs of one batch share everything else:
+the same start, the same equilibrium, the same readings (one regulator, one
+fridge). A batch that does not list its kegs keeps the full keg's 3 days.
+
 **Bottles (priming).** The same curve, from the CO2 already in the beer up to
 the record's target, with ``tau`` = ``BOTTLE_TIME_CONSTANT_DAYS`` at 20 C.
 Yeast works slower in the cold: ``tau`` doubles for every
@@ -68,6 +80,10 @@ from modules.brewing_calculations import (
 # exp(-7/3) = 0.097 and exp(-10/3) = 0.036: about 90 % of the way after a
 # week and 96 % after ten days.
 KEG_TIME_CONSTANT_DAYS = 3.0
+# The keg that time constant is for, and the largest with a corny's diameter.
+KEG_REFERENCE_VOLUME_L = 19.0
+# No keg is taken to be faster than this, however little is in it.
+KEG_MIN_TIME_CONSTANT_DAYS = 0.5
 
 # Time constant of bottle conditioning at ``BOTTLE_REFERENCE_TEMP_C``:
 # exp(-14/5) = 0.06, so two weeks warm closes 94 % of the gap.
@@ -415,6 +431,28 @@ def _steps(
     return steps
 
 
+def keg_time_constant(
+    volume_l: Optional[float], size_l: Optional[float]
+) -> float:
+    """Days: 3 for a full 19 L keg, less in proportion for a shallower beer.
+
+    Up to 19 L a keg is taken to be a corny, whose diameter does not change
+    with its size: the depth of the beer is its volume, whatever the keg
+    holds (9.5 L is as deep in a 9.5 L keg as in a 19 L one). A larger keg is
+    wider or taller in ways this does not know, so its fill fraction stands
+    in. Never under ``KEG_MIN_TIME_CONSTANT_DAYS``; the full keg's figure
+    when the volume or the size is not known.
+    """
+    if not volume_l or not size_l or volume_l <= 0 or size_l <= 0:
+        return KEG_TIME_CONSTANT_DAYS
+    depth = volume_l / (
+        KEG_REFERENCE_VOLUME_L if size_l <= KEG_REFERENCE_VOLUME_L else size_l
+    )
+    return max(
+        KEG_MIN_TIME_CONSTANT_DAYS, KEG_TIME_CONSTANT_DAYS * min(depth, 1.0)
+    )
+
+
 def keg_pieces(
     started_at: datetime,
     start_volumes: float,
@@ -422,8 +460,13 @@ def keg_pieces(
     temperature_c: float,
     pressure_psi: float,
     first_source: str = "record",
+    tau_days: float = KEG_TIME_CONSTANT_DAYS,
 ) -> List[Piece]:
-    """The keg's curve: towards each stretch's equilibrium, ``tau`` 3 days."""
+    """The keg's curve: towards each stretch's equilibrium.
+
+    ``tau_days`` is 3 for a full keg; ``keg_time_constant`` for one that is
+    not.
+    """
     started_at = _aware(started_at)
     return _chain(
         start_volumes,
@@ -431,7 +474,7 @@ def keg_pieces(
             (
                 when,
                 equilibrium_volumes(temperature, pressure),
-                KEG_TIME_CONSTANT_DAYS,
+                tau_days,
                 temperature,
                 pressure,
                 source,
@@ -552,6 +595,7 @@ def summarise(
     pieces: Sequence[Piece],
     target_volumes: float,
     as_of: Optional[datetime],
+    draw_until: Optional[datetime] = None,
 ) -> dict:
     """What the page shows of a curve: now, where it is heading, when ready.
 
@@ -563,6 +607,8 @@ def summarise(
     settles below the target, so there is no ready date), ``over`` (it
     settles more than 0.3 volumes above it) and ``too_cold`` (the bottles are
     below 12 C and are not carbonating).
+
+    ``draw_until`` extends the sampled curve to at least that moment.
     """
     last = pieces[-1]
     ready_at = ready_time(pieces, target_volumes)
@@ -580,6 +626,10 @@ def summarise(
             until = max(until, settled)
     as_of = until if as_of is None else max(_aware(as_of), pieces[0].start)
     until = max(until, as_of)
+    # Kegs of one batch are drawn on one chart: the quicker one's curve runs
+    # on to where the slowest one's ends.
+    if draw_until is not None:
+        until = max(until, _aware(draw_until))
 
     outcome = _outcome(method, pieces, target_volumes, ready_at, as_of)
     if outcome in ("short", "too_cold"):

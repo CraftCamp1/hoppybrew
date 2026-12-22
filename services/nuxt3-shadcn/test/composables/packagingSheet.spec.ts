@@ -14,11 +14,22 @@ import {
   packagingDateValue,
   packagingFormFromBatch,
   packagingInputValue,
+  packagingKegFill,
+  packagingKegIsFilled,
+  packagingKegOverfull,
+  packagingKegResize,
+  packagingKegsFromBatch,
+  packagingKegsPayload,
+  packagingKegsSummary,
+  packagingKegsTotal,
+  packagingNewKeg,
   packagingNumber,
   packagingPayload,
   packagingReadyHint,
   packagingSuggestedReadyDate,
   packagingToday,
+  packagingTotalFromKegs,
+  type PackagingKegRow,
 } from '@/composables/packagingSheet'
 
 const form = (over: Partial<ReturnType<typeof emptyPackagingForm>> = {}) => ({
@@ -129,6 +140,7 @@ describe('packagingFormFromBatch', () => {
     expect(packagingFormFromBatch(null, '2026-12-11')).toEqual({
       form: { ...emptyPackagingForm(), packaging_date: '2026-12-11' },
       raw: emptyPackagingRaw(),
+      kegs: [],
     })
   })
 })
@@ -223,6 +235,7 @@ describe('packagingPayload', () => {
       carb_temp_c: null,
       ready_to_drink_date: null,
       notes: 'hi',
+      kegs: [],
     })
   })
 
@@ -244,6 +257,120 @@ describe('packagingPayload', () => {
   it('keeps the forced branch for a keg', () => {
     const body = packagingPayload(form({ carbonation_method: 'forced' }), everything)
     expect(body).toMatchObject({ carb_pressure_psi: 10.8, carb_temp_c: 4, priming_sugar_type: null, priming_temp_c: null })
+  })
+})
+
+describe('the kegs, one by one', () => {
+  const keg = (over: Partial<PackagingKegRow> = {}): PackagingKegRow => ({
+    label: '',
+    size_l: 19,
+    volume_l: 19,
+    ...over,
+  })
+
+  it('starts the first keg at 19 L and full, and the next like the last one', () => {
+    expect(packagingNewKeg([])).toEqual({ label: '', size_l: 19, volume_l: 19 })
+    expect(packagingNewKeg([keg(), keg({ size_l: 9.5, volume_l: 4, label: 'Small' })])).toEqual({
+      label: '',
+      size_l: 9.5,
+      volume_l: 9.5,
+    })
+    // A size that was cleared is no size to copy.
+    expect(packagingNewKeg([keg({ size_l: '' })]).size_l).toBe(19)
+  })
+
+  it('answers "how full?" in litres of the keg\'s own size', () => {
+    expect(packagingKegFill(19, 1)).toBe(19)
+    expect(packagingKegFill(19, 0.75)).toBe(14.25)
+    expect(packagingKegFill(19, 0.5)).toBe(9.5)
+    expect(packagingKegFill('', 0.5)).toBe('')
+    expect(packagingKegIsFilled(keg({ volume_l: 9.5 }), 0.5)).toBe(true)
+    expect(packagingKegIsFilled(keg({ volume_l: 9.5 }), 1)).toBe(false)
+    expect(packagingKegIsFilled(keg({ volume_l: '' }), 1)).toBe(false)
+  })
+
+  it('keeps a quick fill when the size changes, and leaves typed litres alone', () => {
+    const full = keg()
+    packagingKegResize(full, 9.5)
+    expect(full).toMatchObject({ size_l: 9.5, volume_l: 9.5 })
+    const half = keg({ volume_l: 9.5 })
+    packagingKegResize(half, 30)
+    expect(half.volume_l).toBe(15)
+    const typed = keg({ volume_l: 12 })
+    packagingKegResize(typed, 30)
+    expect(typed).toMatchObject({ size_l: 30, volume_l: 12 })
+  })
+
+  it('adds the kegs up, without the ones that have no volume yet', () => {
+    expect(packagingKegsTotal([])).toBeNull()
+    expect(packagingKegsTotal([keg({ volume_l: '' })])).toBeNull()
+    expect(packagingKegsTotal([keg(), keg(), keg({ volume_l: 9.5 })])).toBe(47.5)
+    // Floats: 0.1 + 0.2 is 0.3 here.
+    expect(packagingKegsTotal([keg({ volume_l: 0.1 }), keg({ volume_l: 0.2 })])).toBe(0.3)
+    expect(packagingKegsSummary([])).toBe('')
+    expect(packagingKegsSummary([keg()])).toBe('1 keg, 19 L')
+    expect(packagingKegsSummary([keg(), keg(), keg({ volume_l: 9.5 })])).toBe('3 kegs, 47.5 L')
+    expect(packagingKegsSummary([keg({ volume_l: '' })])).toBe('1 keg')
+  })
+
+  it('spots a keg holding more than its size', () => {
+    expect(packagingKegOverfull(keg({ volume_l: 19.5 }))).toBe(true)
+    expect(packagingKegOverfull(keg())).toBe(false)
+    expect(packagingKegOverfull(keg({ size_l: '' }))).toBe(false)
+  })
+
+  it('reads the batch\'s kegs into rows, and none from a record without them', () => {
+    expect(packagingKegsFromBatch(null)).toEqual([])
+    expect(packagingKegsFromBatch({ id: 1 })).toEqual([])
+    expect(
+      packagingKegsFromBatch({
+        kegs: [
+          { id: 4, position: 1, label: null, size_l: 19, volume_l: 19 },
+          { id: 5, position: 2, label: 'Small keg', size_l: 9.5, volume_l: 6 },
+        ],
+      })
+    ).toEqual([
+      { label: '', size_l: 19, volume_l: 19 },
+      { label: 'Small keg', size_l: 9.5, volume_l: 6 },
+    ])
+    expect(
+      packagingFormFromBatch({ kegs: [{ size_l: 19, volume_l: 12 }] }, '2026-12-11').kegs
+    ).toEqual([{ label: '', size_l: 19, volume_l: 12 }])
+  })
+
+  it('takes the total from the kegs only for a kegged batch that lists them', () => {
+    expect(packagingTotalFromKegs('keg', [keg()])).toBe(true)
+    expect(packagingTotalFromKegs('keg', [])).toBe(false)
+    expect(packagingTotalFromKegs('both', [keg()])).toBe(false)
+    expect(packagingTotalFromKegs('bottles', [keg()])).toBe(false)
+  })
+
+  it('sends the kegs for a keg record and none for bottles', () => {
+    const rows = [keg({ label: '  Left  ' }), keg({ volume_l: 9.5 }), keg({ size_l: '', volume_l: '' })]
+    expect(packagingKegsPayload('keg', rows)).toEqual([
+      { label: 'Left', size_l: 19, volume_l: 19 },
+      { label: null, size_l: 19, volume_l: 9.5 },
+      // An unfinished row goes as it is: the server says what is missing.
+      { label: null, size_l: null, volume_l: null },
+    ])
+    expect(packagingKegsPayload('both', [keg()])).toHaveLength(1)
+    expect(packagingKegsPayload('bottles', rows)).toEqual([])
+    expect(packagingKegsPayload('', rows)).toEqual([])
+  })
+
+  it('makes the packaged volume the kegs\' sum for a keg record', () => {
+    const rows = [keg(), keg(), keg({ volume_l: 9.5 })]
+    const typed = raw({ packaged_volume_l: 40 })
+    const kegged = packagingPayload(form({ package_type: 'keg' }), typed, rows)
+    expect(kegged.packaged_volume_l).toBe(47.5)
+    expect(kegged.kegs).toHaveLength(3)
+    // With bottles as well the total is more than the kegs: it stays typed.
+    const both = packagingPayload(form({ package_type: 'both' }), typed, rows)
+    expect(both.packaged_volume_l).toBe(40)
+    expect(both.kegs).toHaveLength(3)
+    // Bottles: the rows left in the sheet are not sent.
+    const bottled = packagingPayload(form({ package_type: 'bottles' }), typed, rows)
+    expect(bottled).toMatchObject({ packaged_volume_l: 40, kegs: [] })
   })
 })
 

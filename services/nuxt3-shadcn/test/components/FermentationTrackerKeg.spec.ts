@@ -21,6 +21,7 @@ import { dataSeries, linesOf } from '../composables/chartOptionReaders'
 import { specGlobals } from '../utils/specGlobals'
 import {
   BOTTLE_ESTIMATE,
+  KEGS_ESTIMATE,
   KEG_ESTIMATE,
   NO_RECORD_ESTIMATE,
   SHORT_ESTIMATE,
@@ -212,6 +213,60 @@ describe('the conditioning page', () => {
       expect(text(wrapper, 'carbonation-outlook')).toBe('ready ~22 Dec')
       expect(text(wrapper, 'carbonation-battery')).toContain('(estimate)')
       wrapper.unmount()
+    })
+
+    describe('with the kegs listed one by one', () => {
+      const THREE_KEGS = {
+        ...KEGGED,
+        packaged_volume_l: 47.5,
+        kegs: [
+          { id: 1, position: 1, size_l: 19, volume_l: 19 },
+          { id: 2, position: 2, size_l: 19, volume_l: 19 },
+          { id: 3, position: 3, size_l: 19, volume_l: 9.5 },
+        ],
+      }
+
+      it('counts the kegs in the title and draws one keg per keg', async () => {
+        const wrapper = await mountPage({ batch: THREE_KEGS, estimate: KEGS_ESTIMATE })
+        expect(text(wrapper, 'conditioning-title')).toBe('Conditioning · day 8 · 3 kegs, 47.5 L')
+        expect(
+          wrapper.findAll('[data-testid="carbonation-glyph"]').map((glyph) => glyph.attributes('data-fill'))
+        ).toEqual(['0.82', '0.82', '0.93'])
+        expect(
+          wrapper
+            .findAll('[data-testid="carbonation-keg-group"]')
+            .map((group) => group.text().replace(/\s+/g, ' '))
+        ).toEqual(['2 × 19 L ≈ 2.04 vol · 82 %, ready ~21 Dec', '9.5 L ≈ 2.33 vol · 93 %, ready ~18 Dec'])
+        // A line of its own under the target and the latest reading.
+        expect(wrapper.get('[data-testid="strip-carbonation"]').classes()).toContain('basis-full')
+        wrapper.unmount()
+      })
+
+      it('draws one carbonation curve per fill level', async () => {
+        const wrapper = await mountPage({ batch: THREE_KEGS, estimate: KEGS_ESTIMATE })
+        expect(seriesIds().filter((id: string) => id.startsWith('carbonation'))).toEqual([
+          'carbonation',
+          'carbonation-ahead',
+          'carbonation-1',
+          'carbonation-ahead-1',
+        ])
+        expect(lastOptions().legend.data).toEqual(
+          expect.arrayContaining(['Carbonation, 2 × 19 L (estimate)', 'Carbonation, 9.5 L (estimate)'])
+        )
+        // A phone's chart has no legend: the note under it says which is which.
+        expect(text(wrapper, 'carbonation-curve-key').replace(/\s+/g, ' ')).toBe(
+          'One line per fill level: 2 × 19 L, 9.5 L. A keg with less in it carbonates sooner.'
+        )
+        wrapper.unmount()
+      })
+
+      it('keeps the strip as it was for a record that is one total', async () => {
+        const wrapper = await mountPage()
+        expect(wrapper.get('[data-testid="strip-carbonation"]').classes()).not.toContain('basis-full')
+        expect(wrapper.findAll('[data-testid="carbonation-glyph"]')).toHaveLength(1)
+        expect(wrapper.find('[data-testid="carbonation-curve-key"]').exists()).toBe(false)
+        wrapper.unmount()
+      })
     })
 
     it('fills the keg glyph to the estimate', async () => {

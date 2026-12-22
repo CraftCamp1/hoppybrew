@@ -227,6 +227,17 @@
             The carbonation line is an estimate, not a measurement: solid up to
             {{ page.current.value ? 'now' : 'the end of conditioning' }}, dashed ahead, worked out from the
             readings and the target.
+            <span v-if="page.curveKey.value.length" data-testid="carbonation-curve-key">
+              One line per fill level:
+              <span v-for="(curve, index) in page.curveKey.value" :key="curve.litres" class="whitespace-nowrap">
+                <span
+                  class="mr-1 inline-block h-[3px] w-4 rounded-full align-middle"
+                  :style="{ backgroundColor: curve.colour }"
+                  aria-hidden="true"
+                />{{ curve.litres }}{{ index < page.curveKey.value.length - 1 ? ', ' : '. ' }}
+              </span>
+              A keg with less in it carbonates sooner.
+            </span>
           </p>
         </CardContent>
       </Card>

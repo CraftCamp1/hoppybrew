@@ -229,6 +229,112 @@ def test_a_kegged_batch_is_estimated_from_the_move_into_conditioning(
     assert curve[-1]["volumes"] == pytest.approx(2.4, abs=0.001)
 
 
+# ---------------------------------------------------------------------------
+# kegs listed one by one
+# ---------------------------------------------------------------------------
+
+UNEVEN = [
+    {"size_l": 19.0, "volume_l": 19.0},
+    {"size_l": 19.0, "volume_l": 19.0},
+    {"label": "Third", "size_l": 19.0, "volume_l": 9.5},
+]
+
+
+def test_a_batch_that_does_not_list_its_kegs_has_no_per_keg_figures(
+    client, db_session
+):
+    batch_id, _ = kegged(client, db_session, packaged_volume_l=9.5)
+    body = estimate(client, batch_id)
+    assert body["kegs"] == [] and body["curves"] == []
+    # One total says nothing about how full any keg is: the full keg's pace.
+    assert body["time_constant_days"] == ce.KEG_TIME_CONSTANT_DAYS
+
+
+def test_each_keg_is_followed_at_its_own_pace(client, db_session):
+    batch_id, moved = kegged(client, db_session, days_ago=2.0, kegs=UNEVEN)
+    body = estimate(client, batch_id)
+
+    # Two fill levels, so two curves: the slowest first.
+    curves = body["curves"]
+    assert [(c["time_constant_days"], c["kegs"]) for c in curves] == [
+        (3.0, [1, 2]),
+        (1.5, [3]),
+    ]
+    kegs = body["kegs"]
+    assert [(k["position"], k["label"], k["size_l"], k["volume_l"]) for k in kegs] == [
+        (1, None, 19.0, 19.0),
+        (2, None, 19.0, 19.0),
+        (3, "Third", 19.0, 9.5),
+    ]
+    assert [(k["curve"], k["time_constant_days"]) for k in kegs] == [
+        (0, 3.0),
+        (0, 3.0),
+        (1, 1.5),
+    ]
+
+    # Everything but the pace is shared: start, equilibrium, target.
+    warm = body["start"]["volumes"]
+    settles = co2_volumes_from_pressure(11, 3)
+    for keg in kegs:
+        tau = keg["time_constant_days"]
+        expected = settles + (warm - settles) * 2.718281828 ** (-2 / tau)
+        assert keg["current_volumes"] == pytest.approx(expected, abs=0.005)
+        assert keg["percent"] == pytest.approx(expected / 2.5 * 100, abs=0.3)
+        assert keg["outcome"] == "carbonating"
+    full, _, half = kegs
+    assert half["current_volumes"] > full["current_volumes"]
+    # Half the beer, half the wait.
+    full_wait = when(full["ready_at"]) - moved
+    half_wait = when(half["ready_at"]) - moved
+    assert half_wait.total_seconds() == pytest.approx(
+        full_wait.total_seconds() / 2, rel=0.001
+    )
+
+    # The fields the page already read are the slowest keg's: "ready" is
+    # when every keg is.
+    assert body["time_constant_days"] == 3.0
+    assert body["current_volumes"] == full["current_volumes"]
+    assert body["ready_at"] == full["ready_at"]
+    assert body["curve"] == curves[0]["points"]
+    # Both curves start together and are drawn to the same end.
+    for curve in curves:
+        points = curve["points"]
+        assert when(points[0]["time"]) == moved
+        assert points[0]["volumes"] == warm
+        assert abs(when(points[-1]["time"]) - when(full["ready_at"])) < timedelta(
+            seconds=1
+        )
+    assert curves[1]["points"][-1]["volumes"] > curves[0]["points"][-1]["volumes"]
+
+
+def test_a_keg_ready_before_the_others_says_so(client, db_session):
+    # Five days in: the half-full keg is there, the full ones are not.
+    batch_id, _ = kegged(client, db_session, days_ago=5.0, kegs=UNEVEN)
+    body = estimate(client, batch_id)
+    assert [k["outcome"] for k in body["kegs"]] == [
+        "carbonating",
+        "carbonating",
+        "ready",
+    ]
+    assert body["outcome"] == "carbonating"
+
+
+def test_kegs_equally_full_share_one_curve(client, db_session):
+    batch_id, _ = kegged(client, db_session, kegs=UNEVEN[:2])
+    body = estimate(client, batch_id)
+    assert len(body["curves"]) == 1
+    assert body["curves"][0]["kegs"] == [1, 2]
+    assert [k["curve"] for k in body["kegs"]] == [0, 0]
+
+
+def test_a_keg_set_too_low_is_short_in_every_keg(client, db_session):
+    batch_id, _ = kegged(client, db_session, carb_pressure_psi=6.0, kegs=UNEVEN)
+    body = estimate(client, batch_id)
+    assert body["outcome"] == "short" and body["ready_at"] is None
+    assert {k["outcome"] for k in body["kegs"]} == {"short"}
+    assert all(k["ready_at"] is None for k in body["kegs"])
+
+
 def test_only_readings_typed_in_since_kegging_move_the_estimate(client, db_session):
     batch_id, moved = kegged(client, db_session, days_ago=2.0)
     untouched = estimate(client, batch_id)["current_volumes"]

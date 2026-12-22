@@ -59,16 +59,46 @@ const PACKAGE_TYPE_TEXT: Record<string, string> = {
   both: 'Kegs and bottles',
 }
 
-/** "Kegs, 19 L", "Bottles", or null when nothing is recorded. */
+const roundLitres = (value: number) => Math.round(value * 100) / 100
+
+/**
+ * "Kegs, 19 L", "Bottles", or null when nothing is recorded. A record that
+ * lists its kegs counts them: "3 kegs, 47.5 L", "2 kegs and bottles, 40 L".
+ */
 export function packagedIntoText(
-  batch: Pick<Batch, 'package_type' | 'packaged_volume_l'> | null | undefined
+  batch: Pick<Batch, 'package_type' | 'packaged_volume_l' | 'kegs'> | null | undefined
 ): string | null {
   const type = batch?.package_type
   if (!type) return null
-  const label = PACKAGE_TYPE_TEXT[type] ?? type
+  const count = type === 'bottles' ? 0 : batch?.kegs?.length ?? 0
+  const kegs = `${count} ${count === 1 ? 'keg' : 'kegs'}`
+  const label = !count
+    ? PACKAGE_TYPE_TEXT[type] ?? type
+    : type === 'both'
+      ? `${kegs} and bottles`
+      : kegs
   const volume = Number(batch?.packaged_volume_l)
   if (batch?.packaged_volume_l == null || !Number.isFinite(volume)) return label
   return `${label}, ${Math.round(volume * 10) / 10} L`
+}
+
+/**
+ * The kegs the record lists, as one line: "2 × 19 L, 9.5 L in a 19 L keg".
+ * A keg that is not full says its size; a named keg leads with its name.
+ * Null when the record lists none.
+ */
+export function kegsText(batch: Pick<Batch, 'package_type' | 'kegs'> | null | undefined): string | null {
+  const kegs = batch?.package_type === 'bottles' ? [] : batch?.kegs ?? []
+  if (!kegs.length) return null
+  const counts = new Map<string, number>()
+  for (const keg of kegs) {
+    const volume = roundLitres(Number(keg.volume_l))
+    const size = roundLitres(Number(keg.size_l))
+    const held = volume < size ? `${volume} L in a ${size} L keg` : `${volume} L`
+    const text = keg.label ? `${keg.label}: ${held}` : held
+    counts.set(text, (counts.get(text) ?? 0) + 1)
+  }
+  return [...counts].map(([text, count]) => (count > 1 ? `${count} × ${text}` : text)).join(', ')
 }
 
 export const SUGAR_TEXT: Record<string, string> = {

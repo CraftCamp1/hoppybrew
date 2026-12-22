@@ -30,6 +30,7 @@ from .auth import (
     OwnerRef,
 )
 from .batch_packaging import (
+    BatchKegInput,
     BatchPackageRequest,
     BatchPackageResponse,
     PackageDefaultsResponse,
@@ -247,6 +248,7 @@ __all__ = [
     "RecipeScaleRequest",
     "RecipeScaleResponse",
     "Batch",
+    "BatchKegInput",
     "BatchPackageRequest",
     "BatchPackageResponse",
     "PackageDefaultsResponse",

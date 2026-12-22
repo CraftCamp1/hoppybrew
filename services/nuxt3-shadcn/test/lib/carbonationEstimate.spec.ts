@@ -8,11 +8,16 @@ import {
   carbonationBasis,
   carbonationFill,
   carbonationHeadline,
+  carbonationKegGroups,
+  kegLitresText,
+  sharedKegOutlook,
   timeAgo,
   type EstimateFormat,
 } from '@/lib/carbonationEstimate'
 import {
   BOTTLE_ESTIMATE,
+  EQUAL_KEGS_ESTIMATE,
+  KEGS_ESTIMATE,
   KEG_ESTIMATE,
   NO_RECORD_ESTIMATE,
   SHORT_ESTIMATE,
@@ -107,6 +112,83 @@ describe('carbonationBasis', () => {
 
   it('is empty without an estimate', () => {
     expect(carbonationBasis(NO_RECORD_ESTIMATE, format)).toEqual([])
+  })
+})
+
+describe('the kegs, one by one', () => {
+  it('writes what a set of kegs holds', () => {
+    expect(kegLitresText([{ volume_l: 19 }, { volume_l: 19 }])).toBe('2 × 19 L')
+    expect(kegLitresText([{ volume_l: 9.5 }])).toBe('9.5 L')
+    expect(kegLitresText([{ volume_l: 30 }, { volume_l: 19 }, { volume_l: 30 }])).toBe('2 × 30 L + 19 L')
+  })
+
+  it('groups the kegs by fill level, each with its own figures and date', () => {
+    const groups = carbonationKegGroups(KEGS_ESTIMATE, format)
+    expect(groups.map((g) => [g.litres, g.amount, g.headline.percent, g.headline.outlook])).toEqual([
+      ['2 × 19 L', '≈ 2.04 vol', '82 %', 'ready ~<2026-12-21>'],
+      ['9.5 L', '≈ 2.33 vol', '93 %', 'ready ~<2026-12-18>'],
+    ])
+    expect(groups.map((g) => g.kegs.map((k) => k.position))).toEqual([[1, 2], [3]])
+    // The glyphs fill by carbonation, not by how much beer is in the keg.
+    expect(groups[0]!.fill).toBeCloseTo(2.04 / 2.5)
+    expect(groups[1]!.fill).toBeCloseTo(2.33 / 2.5)
+    expect(sharedKegOutlook(groups)).toBeNull()
+  })
+
+  it('says a keg that got there first is carbonated while the others are not', () => {
+    const ahead = {
+      ...KEGS_ESTIMATE,
+      kegs: KEGS_ESTIMATE.kegs!.map((keg) =>
+        keg.position === 3 ? { ...keg, outcome: 'ready' as const, current_volumes: 2.42, percent: 96.8 } : keg
+      ),
+    }
+    const groups = carbonationKegGroups(ahead, format)
+    expect(groups[1]!.headline).toMatchObject({ outlook: 'carbonated since ~<2026-12-18>', tone: 'ready' })
+    expect(groups[0]!.headline.tone).toBe('progress')
+  })
+
+  it('puts equal kegs in one group', () => {
+    const groups = carbonationKegGroups(EQUAL_KEGS_ESTIMATE, format)
+    expect(groups).toHaveLength(1)
+    expect(groups[0]!.litres).toBe('3 × 19 L')
+  })
+
+  it('says once what every keg has in common: where the regulator leaves them', () => {
+    const short = {
+      ...KEGS_ESTIMATE,
+      ...{ settles_at_volumes: 2.0, outcome: 'short' as const, ready_at: null },
+      conditions: SHORT_ESTIMATE.conditions,
+      kegs: KEGS_ESTIMATE.kegs!.map((keg) => ({ ...keg, outcome: 'short' as const, ready_at: null })),
+    }
+    const groups = carbonationKegGroups(short, format)
+    expect(sharedKegOutlook(groups)).toBe('at 7.25 psi and 3 °C it settles at 2.0 vol, short of the target')
+  })
+
+  it('has no groups for a record that does not list its kegs, or for bottles', () => {
+    expect(carbonationKegGroups(KEG_ESTIMATE, format)).toEqual([])
+    expect(carbonationKegGroups({ ...KEG_ESTIMATE, kegs: [], curves: [] }, format)).toEqual([])
+    expect(carbonationKegGroups(BOTTLE_ESTIMATE, format)).toEqual([])
+    expect(carbonationKegGroups(NO_RECORD_ESTIMATE, format)).toEqual([])
+    expect(sharedKegOutlook([])).toBeNull()
+  })
+
+  it('explains that a keg with less in it is quicker', () => {
+    const lines = carbonationBasis(KEGS_ESTIMATE, format)
+    expect(lines[1]).toContain(
+      'closing about two thirds of the gap every 3 days with 19 L in the keg and every 1.5 days with 9.5 L ' +
+        '(left on gas, not shaken).'
+    )
+    expect(lines[2]).toBe(
+      'The less beer in a keg, the sooner the gas is through it, so each keg has its own date. ' +
+        'That scaling is a rule of thumb.'
+    )
+    expect(carbonationBasis(KEGS_ESTIMATE, format, 'cider')[2]).toContain('The less cider in a keg')
+    // Equal kegs: one pace, and nothing to compare.
+    const equal = carbonationBasis(EQUAL_KEGS_ESTIMATE, format)
+    expect(equal[1]).toContain('every 3 days with 19 L in the keg (left on gas, not shaken).')
+    expect(equal).toHaveLength(3)
+    // No kegs listed: the sentence it always was.
+    expect(carbonationBasis(KEG_ESTIMATE, format)[1]).toContain('(a full keg left on gas, not shaken).')
   })
 })
 

@@ -71,6 +71,12 @@ gravities, carbonation, ready-to-drink date) in one transaction:
 
 Any other status is a 400. Devices still assigned to the batch are unassigned.
 
+A kegged batch may list its kegs one by one (`kegs`: each with `size_l` and
+`volume_l`, and an optional `label`). The packaged volume is then their sum;
+for kegs and bottles together it stays the typed total, which must be at
+least what the kegs hold. Leaving `kegs` out keeps the kegs already listed,
+an empty list removes them, and bottles have none.
+
 ## State Machine
 
 The phases are Planning, Brewing, Fermenting, Conditioning and Complete.
@@ -107,7 +113,9 @@ The batch page shows one page per phase:
   packaging record, for kegs the carbonation guide, for bottles the priming
   record and when to test a bottle, and the dates and notes. With no
   packaging record yet, Setup asks "How did you package it? Kegs / Bottles".
-  The carbonation figures are an estimate, and are marked as one.
+  The carbonation figures are an estimate, and are marked as one. When the
+  packaging record lists its kegs, the header draws one keg per keg and the
+  Trend one curve per fill level: a keg with less in it carbonates sooner.
 - **Complete**: the results, the packaging record and the tasting notes.
 
 ## Composable Usage

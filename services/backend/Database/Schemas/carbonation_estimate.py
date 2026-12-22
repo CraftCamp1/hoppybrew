@@ -67,6 +67,36 @@ class CarbonationPoint(BaseModel):
     volumes: float
 
 
+_OUTCOME = Literal["carbonating", "ready", "short", "over", "too_cold"]
+
+
+class CarbonationCurve(BaseModel):
+    """One estimated curve: kegs equally full share it."""
+
+    time_constant_days: float
+    kegs: List[int] = Field(
+        default_factory=list, description="The positions of the kegs on this curve"
+    )
+    points: List[CarbonationPoint] = Field(default_factory=list)
+
+
+class CarbonationKeg(BaseModel):
+    """One keg of the packaging record, and where its beer is by now."""
+
+    position: int
+    label: Optional[str] = None
+    size_l: float
+    volume_l: float
+    time_constant_days: float = Field(
+        ..., description="Shorter for a keg with less in it"
+    )
+    current_volumes: float
+    percent: Optional[float] = None
+    outcome: _OUTCOME
+    ready_at: Optional[datetime] = None
+    curve: int = Field(..., description="Index into curves")
+
+
 class CarbonationEstimate(BaseModel):
     batch_id: int
     available: bool = Field(
@@ -91,11 +121,14 @@ class CarbonationEstimate(BaseModel):
         None, description="Where the conditions in force take the beer"
     )
     conditions: Optional[CarbonationConditions] = None
-    outcome: Optional[
-        Literal["carbonating", "ready", "short", "over", "too_cold"]
-    ] = None
+    outcome: Optional[_OUTCOME] = None
     ready_at: Optional[datetime] = Field(
         None, description="When it comes within 0.1 volumes of the target"
     )
     time_constant_days: Optional[float] = None
     curve: List[CarbonationPoint] = Field(default_factory=list)
+    # When the packaging record lists its kegs (``0101``). The fields above
+    # are then the slowest keg's, so "ready" means every keg is; each keg has
+    # its own figures here and points at its curve. Both empty otherwise.
+    kegs: List[CarbonationKeg] = Field(default_factory=list)
+    curves: List[CarbonationCurve] = Field(default_factory=list)

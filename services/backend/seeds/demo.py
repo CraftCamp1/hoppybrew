@@ -482,6 +482,14 @@ def _seed_batches(db, recipes, equipment, waters, ferm_profile, owner_id, now):
                 batch.carb_pressure_psi = 9.0
                 batch.carb_temp_c = 4.0
                 batch.ready_to_drink_date = packaged + timedelta(days=7)
+                # Two kegs, not equally full: the 18.5 L is their sum, and
+                # the conditioning page follows each at its own rate.
+                batch.kegs = [
+                    models.BatchKeg(position=1, size_l=19.0, volume_l=12.5),
+                    models.BatchKeg(
+                        position=2, label="Small keg", size_l=9.5, volume_l=6.0
+                    ),
+                ]
             else:
                 batch.conditioning_temp_c = 20.0
                 batch.carbonation_method = "priming"

@@ -25,12 +25,37 @@ import { alignedExtent, dashType, niceExtent, type ChartLine } from '~/lib/chart
 import { escapeHtml } from './tooltip'
 import { PHONE_AXIS_FONT_SIZE } from './chartOptions'
 import { AXIS_IDS, METRIC_COLORS, METRIC_COLORS_DARK } from './palette'
+import { kegLitresText } from '~/lib/carbonationEstimate'
 
 // ---------------------------------------------------------------------------
 // The estimate (GET /batches/{id}/conditioning/carbonation)
 // ---------------------------------------------------------------------------
 
 export type CarbonationOutcome = 'carbonating' | 'ready' | 'short' | 'over' | 'too_cold'
+
+/** One keg of the packaging record, and where its beer is by now. */
+export interface CarbonationKeg {
+  position: number
+  label?: string | null
+  size_l: number
+  volume_l: number
+  /** Shorter for a keg with less in it. */
+  time_constant_days: number
+  current_volumes: number
+  percent?: number | null
+  outcome: CarbonationOutcome
+  ready_at?: string | null
+  /** Index into the estimate's `curves`. */
+  curve: number
+}
+
+/** One estimated curve: kegs equally full share it. */
+export interface CarbonationCurve {
+  time_constant_days: number
+  /** The positions of the kegs on this curve. */
+  kegs: number[]
+  points: { time: string; volumes: number }[]
+}
 
 export interface CarbonationEstimate {
   batch_id: number
@@ -74,6 +99,14 @@ export interface CarbonationEstimate {
   ready_at?: string | null
   time_constant_days?: number | null
   curve: { time: string; volumes: number }[]
+  /**
+   * When the packaging record lists its kegs: each keg's own figures. The
+   * fields above are then the slowest keg's, so "ready" means every keg is.
+   * Empty (or absent, from an older server) otherwise.
+   */
+  kegs?: CarbonationKeg[]
+  /** One curve per fill level, slowest first; `curve` above is the first. */
+  curves?: CarbonationCurve[]
 }
 
 const time = (iso: string | null | undefined): number | null => {
@@ -230,19 +263,61 @@ export function carbonationLines(
       label: { text: 'now', color: '#ef4444', fontSize: 10 },
     })
   }
-  const ready = estimate?.available ? time(estimate.ready_at) : null
-  if (ready != null && (!options.current || ready > options.now)) {
-    const colour = options.dark ? READY_COLOUR.dark : READY_COLOUR.light
+  const colour = options.dark ? READY_COLOUR.dark : READY_COLOUR.light
+  const readyLine = (id: string, at: number | null, text: string) => {
+    if (at == null || (options.current && at <= options.now)) return
     lines.push({
-      id: 'carbonation-ready',
-      value: ready,
+      id,
+      value: at,
       color: colour,
       width: 1,
       dash: 'dash',
-      label: { text: 'ready (estimate)', color: colour, fontSize: 10 },
+      label: { text, color: colour, fontSize: 10 },
     })
   }
+  const curves = kegCurves(estimate)
+  if (curves.length > 1) {
+    // Kegs that are not equally full: one date per fill level, each named.
+    for (const curve of curves) {
+      readyLine(
+        curve.index === 0 ? 'carbonation-ready' : `carbonation-ready-${curve.index}`,
+        time(curve.kegs[0]?.ready_at),
+        `${curve.litres} ready (estimate)`
+      )
+    }
+  } else {
+    readyLine('carbonation-ready', estimate?.available ? time(estimate.ready_at) : null, 'ready (estimate)')
+  }
   return lines
+}
+
+/** A curve of the estimate with the kegs that are on it. */
+interface KegCurve {
+  /** Index into the estimate's `curves`: 0 is the slowest. */
+  index: number
+  kegs: CarbonationKeg[]
+  /** "2 × 19 L" */
+  litres: string
+  points: [number, number][]
+}
+
+const curvePoints = (points: { time: string; volumes: number }[] | undefined) =>
+  (points ?? [])
+    .map((p) => [time(p.time), p.volumes] as [number | null, number])
+    .filter((p): p is [number, number] => p[0] != null && Number.isFinite(p[1]))
+
+/**
+ * The estimate's curves when the packaging record lists its kegs, each with
+ * its kegs; empty when it lists none (one curve, `estimate.curve`).
+ */
+function kegCurves(estimate: CarbonationEstimate | null): KegCurve[] {
+  if (!estimate?.available || !estimate.kegs?.length || !estimate.curves?.length) return []
+  return estimate.curves
+    .map((curve, index) => {
+      const kegs = estimate.kegs!.filter((keg) => keg.curve === index)
+      return { index, kegs, litres: kegLitresText(kegs), points: curvePoints(curve.points) }
+    })
+    .filter((curve) => curve.kegs.length > 0 && curve.points.length > 1)
 }
 
 // ---------------------------------------------------------------------------
@@ -262,9 +337,45 @@ export const CO2_SERIES_ID = 'carbonation'
 export const CO2_AHEAD_SERIES_ID = 'carbonation-ahead'
 export const CO2_SERIES_NAME = 'Carbonation (estimate)'
 
-/** The curve's colour: the chart palette's aqua, unused on this page otherwise. */
-export const carbonationColour = (dark = false) =>
-  dark ? METRIC_COLORS_DARK.ph : METRIC_COLORS.ph
+/**
+ * Shades of the curve's colour for kegs that are not equally full: one hue,
+ * because it is one measure, and far enough apart in lightness to tell two
+ * lines apart. The first is the palette's own.
+ */
+const KEG_SHADES = {
+  light: [METRIC_COLORS.ph, '#075e4f', '#5fcfb9'],
+  dark: [METRIC_COLORS_DARK.ph, '#8fe8d5', '#0d7f6a'],
+}
+
+/**
+ * The curve's colour: the chart palette's aqua, unused on this page
+ * otherwise. `index` picks the shade of a second and third fill level.
+ */
+export const carbonationColour = (dark = false, index = 0) => {
+  const shades = dark ? KEG_SHADES.dark : KEG_SHADES.light
+  return shades[Math.min(Math.max(index, 0), shades.length - 1)]!
+}
+
+/**
+ * Which curve is which, for a key in the page: the litres and the shade of
+ * each. Empty unless the kegs are at several fill levels. A phone's chart
+ * has no legend, so the note under it carries this.
+ */
+export function carbonationCurveKey(
+  estimate: CarbonationEstimate | null,
+  dark = false
+): { litres: string; colour: string }[] {
+  const curves = kegCurves(estimate)
+  if (curves.length < 2) return []
+  return curves.map((curve) => ({
+    litres: curve.litres,
+    colour: carbonationColour(dark, curve.index),
+  }))
+}
+
+/** A curve's name in the legend: "Carbonation, 9.5 L (estimate)". */
+export const carbonationSeriesName = (litres: string | null) =>
+  litres ? `Carbonation, ${litres} (estimate)` : CO2_SERIES_NAME
 
 /** The estimate at `x` (ms), a straight line between its points; null outside it. */
 export function carbonationAt(points: [number, number][], x: number): number | null {
@@ -339,28 +450,26 @@ export function withCarbonation(
   view: CarbonationView = {}
 ): ChartRecord {
   const target = estimate?.target?.volumes
-  const points = (estimate?.available ? estimate.curve : [])
-    .map((p) => [time(p.time), p.volumes] as [number | null, number])
-    .filter((p): p is [number, number] => p[0] != null && Number.isFinite(p[1]))
-  if (view.hidden || !estimate?.available || points.length < 2 || target == null) return options
+  if (view.hidden || !estimate?.available || target == null) return options
 
   const dark = !!view.dark
   const compact = !!view.compact
+  // One curve per fill level when the record lists kegs that differ; the one
+  // curve it always was otherwise (equal kegs share theirs).
+  const perKeg = kegCurves(estimate)
+  const drawn: { points: [number, number][]; litres: string | null; index: number }[] =
+    perKeg.length > 1
+      ? perKeg
+      : [{ points: curvePoints(estimate.curve), litres: null, index: 0 }]
+  const points = drawn[0]!.points
+  if (points.length < 2) return options
   const colour = carbonationColour(dark)
   const asOf = time(estimate.as_of) ?? points[points.length - 1][0]
-  const reached = carbonationAt(points, asOf)
-  const past = points.filter(([x]) => x < asOf)
-  const ahead = points.filter(([x]) => x > asOf)
-  // Both halves meet at the "as of" moment, so the line has no gap there.
-  if (reached != null) {
-    past.push([asOf, reached])
-    ahead.unshift([asOf, reached])
-  }
 
   const yAxis: ChartRecord[] = Array.isArray(options.yAxis)
     ? [...(options.yAxis as ChartRecord[])]
     : []
-  const values = [...points.map(([, y]) => y), target]
+  const values = [...drawn.flatMap((curve) => curve.points.map(([, y]) => y)), target]
   const low = Math.min(...values)
   const high = Math.max(...values)
   // On the grid lines the first axis draws, when it has round ends to share.
@@ -389,15 +498,21 @@ export function withCarbonation(
     ...(ends ? { min: ends.min, max: ends.max, interval: ends.interval } : { scale: true }),
   })
 
-  const line = (id: string, data: [number, number][], projected: boolean): ChartRecord => ({
+  const line = (
+    id: string,
+    name: string,
+    shade: string,
+    data: [number, number][],
+    projected: boolean
+  ): ChartRecord => ({
     type: 'line',
     id,
-    name: CO2_SERIES_NAME,
+    name,
     data,
     yAxisId: CO2_AXIS_ID,
-    itemStyle: { color: colour },
+    itemStyle: { color: shade },
     lineStyle: {
-      color: colour,
+      color: shade,
       width: 2.5,
       type: projected ? dashType('dash', 2.5) : 'solid',
       ...(projected ? { opacity: 0.75 } : {}),
@@ -406,8 +521,26 @@ export function withCarbonation(
     z: 4,
   })
   const curve: ChartRecord[] = []
-  if (past.length > 1) curve.push(line(CO2_SERIES_ID, past, false))
-  if (ahead.length > 1) curve.push(line(CO2_AHEAD_SERIES_ID, ahead, true))
+  const names: string[] = []
+  for (const one of drawn) {
+    const reached = carbonationAt(one.points, asOf)
+    const past = one.points.filter(([x]) => x < asOf)
+    const ahead = one.points.filter(([x]) => x > asOf)
+    // Both halves meet at the "as of" moment, so the line has no gap there.
+    if (reached != null) {
+      past.push([asOf, reached])
+      ahead.unshift([asOf, reached])
+    }
+    const suffix = one.index === 0 ? '' : `-${one.index}`
+    const name = carbonationSeriesName(one.litres)
+    const shade = carbonationColour(dark, one.index)
+    const before = curve.length
+    if (past.length > 1) curve.push(line(`${CO2_SERIES_ID}${suffix}`, name, shade, past, false))
+    if (ahead.length > 1) {
+      curve.push(line(`${CO2_AHEAD_SERIES_ID}${suffix}`, name, shade, ahead, true))
+    }
+    if (curve.length > before) names.push(name)
+  }
   if (!curve.length) return options
   // The target rides on the first half drawn: one horizontal line.
   curve[0] = {
@@ -448,12 +581,21 @@ export function withCarbonation(
     formatter(params: unknown) {
       const html = baseFormatter ? baseFormatter(params) : ''
       const first = (Array.isArray(params) ? params[0] : params) as { axisValue?: unknown } | undefined
-      const at = carbonationAt(points, Number(first?.axisValue))
-      if (!html || at == null) return html
-      return (
-        `${html}<br/><span style="color:${escapeHtml(colour)}">●</span> ` +
-        `Carbonation: <b>≈ ${at.toFixed(2)} vol</b> of ${target} (estimate)`
-      )
+      if (!html) return html
+      // One row per curve: "Carbonation, 9.5 L: ≈ 2.21 vol of 2.5 (estimate)".
+      const rows = drawn
+        .map((one) => {
+          const at = carbonationAt(one.points, Number(first?.axisValue))
+          if (at == null) return null
+          const shade = carbonationColour(dark, one.index)
+          const name = one.litres ? `Carbonation, ${escapeHtml(one.litres)}` : 'Carbonation'
+          return (
+            `<span style="color:${escapeHtml(shade)}">●</span> ` +
+            `${name}: <b>≈ ${at.toFixed(2)} vol</b> of ${target} (estimate)`
+          )
+        })
+        .filter((row): row is string => row != null)
+      return rows.length ? `${html}<br/>${rows.join('<br/>')}` : html
     },
   }
 
@@ -465,7 +607,7 @@ export function withCarbonation(
     tooltip,
     legend: {
       ...legend,
-      data: [...(Array.isArray(legend.data) ? legend.data : []), CO2_SERIES_NAME],
+      data: [...(Array.isArray(legend.data) ? legend.data : []), ...names],
     },
   }
 }

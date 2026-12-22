@@ -16,7 +16,7 @@ is a record that cannot be read back.
 from datetime import date
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from Database.enums import MAX_TEMP_C, MIN_TEMP_C
 
@@ -47,6 +47,33 @@ PACKAGE_REQUEST_EXAMPLE = {
 }
 
 
+# More kegs than any homebrew batch fills; a bound so a list cannot be endless.
+MAX_KEGS = 24
+
+
+class BatchKegInput(WriteModel):
+    """One keg of the packaging record: what it holds and what went in."""
+
+    label: Optional[str] = Field(
+        None, max_length=64, description="What the brewer calls the keg, if anything"
+    )
+    size_l: float = Field(
+        ..., gt=0, le=2000, description="What the keg holds, in litres"
+    )
+    volume_l: float = Field(
+        ..., gt=0, le=2000, description="What went into it, in litres"
+    )
+
+    @model_validator(mode="after")
+    def _fits(self):
+        if self.volume_l > self.size_l + 1e-9:
+            raise ValueError(
+                "volume_l ({volume:g} L) is more than the keg holds "
+                "(size_l, {size:g} L)".format(volume=self.volume_l, size=self.size_l)
+            )
+        return self
+
+
 class BatchPackageRequest(WriteModel):
     """What the brewer did, at packaging.
 
@@ -71,6 +98,20 @@ class BatchPackageRequest(WriteModel):
     # ceiling on a homebrew vessel, not a product limit.
     packaged_volume_l: Optional[float] = Field(
         None, gt=0, le=2000, description="Volume actually packaged, in litres"
+    )
+
+    # The kegs, one by one (``0101``). Left out, the rows the batch has are
+    # left alone; an empty list removes them. How the list and the total
+    # above must agree is ``batch_service.resolve_kegs``'s to say, because it
+    # depends on the rows the batch already has.
+    kegs: Optional[List[BatchKegInput]] = Field(
+        None,
+        max_length=MAX_KEGS,
+        description=(
+            "The kegs filled, each with its size and what went in. Omit to "
+            "leave the batch's kegs as they are; send [] to remove them. For "
+            "package_type 'keg' the packaged volume is their sum."
+        ),
     )
 
     # Gravities. The bounds cover everything from a session beer's FG to an

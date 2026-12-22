@@ -12,7 +12,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import ConditioningSetupView from '@/components/batch/conditioning/ConditioningSetupView.vue'
 import type { EstimateFormat } from '@/lib/carbonationEstimate'
 import { specGlobals } from '../utils/specGlobals'
-import { BOTTLE_ESTIMATE, KEG_ESTIMATE, NO_RECORD_ESTIMATE } from '../utils/carbonationEstimates'
+import { BOTTLE_ESTIMATE, KEGS_ESTIMATE, KEG_ESTIMATE, NO_RECORD_ESTIMATE } from '../utils/carbonationEstimates'
 
 const format: EstimateFormat = {
   date: (iso) => iso.slice(0, 10),
@@ -85,6 +85,28 @@ describe('ConditioningSetupView', () => {
         'Packaged on: 14 Dec 2026',
         'Carbonation: not recorded',
       ])
+    })
+
+    it('lists the kegs of a record that has them, and says whose date it shows', () => {
+      const wrapper = mountSetup({
+        batch: {
+          ...KEGGED,
+          packaged_volume_l: 47.5,
+          kegs: [
+            { id: 1, position: 1, size_l: 19, volume_l: 19 },
+            { id: 2, position: 2, size_l: 19, volume_l: 19 },
+            { id: 3, position: 3, size_l: 19, volume_l: 9.5 },
+          ],
+        },
+        estimate: KEGS_ESTIMATE,
+      })
+      expect(rows(wrapper, 'packaging-record').slice(0, 2)).toEqual([
+        'Packaged into: 3 kegs, 47.5 L',
+        'Kegs: 2 × 19 L, 9.5 L in a 19 L keg',
+      ])
+      expect(rows(wrapper, 'conditioning-record').some((row: string) => row.startsWith('All kegs carbonated (estimate): ~'))).toBe(true)
+      // A record that is one total has no such row.
+      expect(rows(mountSetup(), 'packaging-record').some((row: string) => row.startsWith('Kegs:'))).toBe(false)
     })
 
     it('asks how it was packaged when there is no record, and shows the guide', () => {

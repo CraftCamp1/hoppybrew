@@ -41,6 +41,7 @@ _HTTP_STATUS = {
     batch_service.InvalidBatchStatus: 400,
     batch_service.InvalidStatusTransition: 400,
     batch_service.PackagingNotAllowed: 400,
+    batch_service.PackagingKegsRefused: 422,
     inventory_service.RecipeNotFound: 404,
     inventory_service.InventoryItemNotFound: 404,
     inventory_service.InventoryItemNotInBatch: 400,
