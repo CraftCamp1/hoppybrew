@@ -13,7 +13,9 @@ the functions here take plain arguments (and a ``Session`` where they need
 one) and import nothing from FastAPI, so other backend code can call them.
 
 **When the network is used.** Only inside :func:`load_index` and
-:func:`get_recipe`, which run when somebody opens the page or a recipe on it.
+:func:`get_recipe`, which run when somebody opens the page or a recipe on it,
+or a view of the Styles page that marks shared recipes (the chart, "Find by
+taste").
 Nothing is fetched at startup, on a schedule or for a health check, and with
 the address set to nothing (``HOPPYBREW_SHARED_RECIPES_URL=``) nothing is
 fetched at all.

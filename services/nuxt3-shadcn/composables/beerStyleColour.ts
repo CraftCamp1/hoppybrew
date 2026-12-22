@@ -133,3 +133,19 @@ export const styleColourRangePosition = (style: StyleColourFields): { start: num
   const end = ((Math.max(1, Math.min(40, maxSrm)) - 1) / 39) * 100
   return { start, end }
 }
+
+/** SRM steps a range may span and still be one colour to a reader. */
+const ONE_COLOUR_SPAN = 30
+
+/**
+ * The colour that stands for a style in a chart: the middle of its range, or
+ * null when it has none. A range that runs over nearly the whole scale ("any
+ * colour": a honey beer, an experimental IPA) has no middle worth showing,
+ * where `averageSrmColour` would make it brown.
+ */
+export function styleChartColour(style: StyleColourFields): string | null {
+  const { minSrm, maxSrm } = styleSrmBounds(style)
+  if (minSrm === null && maxSrm === null) return null
+  const span = Math.min(maxSrm ?? 40, 40) - Math.max(minSrm ?? 1, 1)
+  return span > ONE_COLOUR_SPAN ? null : averageSrmColour(style)
+}

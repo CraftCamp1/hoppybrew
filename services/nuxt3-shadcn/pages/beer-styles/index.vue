@@ -13,6 +13,9 @@
  * - Toggle between EBC (European) and SRM (American) color units
  * - CSV import/export functionality
  * - Search and filter by source, category, parameters
+ * - Three views of the list: cards, a table and a chart of the ranges by
+ *   family with your own and the shared recipes on it (`StyleChart`)
+ * - "Find by taste" (`?view=taste`): from a taste to the styles that have it
  *
  * Split into components (components/beer-styles/) and composables (#66):
  * `useBeerStyleBrowser` (styles, sources, filters), `useBeerStyleSelection`
@@ -32,22 +35,30 @@ import BeerStylesBulkBar from '@/components/beer-styles/BeerStylesBulkBar.vue'
 import BeerStylesFilters from '@/components/beer-styles/BeerStylesFilters.vue'
 import BeerStylesHeader from '@/components/beer-styles/BeerStylesHeader.vue'
 import BeerStylesLoadPanel from '@/components/beer-styles/BeerStylesLoadPanel.vue'
+import StylesTabs from '@/components/beer-styles/StylesTabs.vue'
+import StyleChart from '@/components/beer-styles/chart/StyleChart.vue'
+import StyleTasteFinder from '@/components/beer-styles/taste/StyleTasteFinder.vue'
 import ListPage from '@/components/list/ListPage.vue'
 import { useBeerStyleBrowser } from '@/composables/useBeerStyleBrowser'
 import { useBeerStyleImport } from '@/composables/useBeerStyleImport'
 import { useBeerStyleRefresh } from '@/composables/useBeerStyleRefresh'
 import { useBeerStyleSelection } from '@/composables/useBeerStyleSelection'
+import { useStyleRecipes } from '@/composables/useStyleRecipes'
+import { TASTE_VIEW } from '@/composables/useStyleTaste'
 
 definePageMeta({
   layout: 'default',
 })
 
 const router = useRouter()
+const route = useRoute()
 // Colour unit (EBC/SRM) is a global app-wide preference set on the Settings
 // page — read it here so this page follows the user's choice.
 const { preferences: userPrefs } = useUserPreferences()
 const colorUnit = computed(() => userPrefs.value.colorUnit)
-const viewMode = useViewMode<'grid' | 'table'>('beer-styles', 'grid', ['grid', 'table'])
+const viewMode = useViewMode<'grid' | 'table' | 'chart'>('beer-styles', 'grid', ['grid', 'table', 'chart'])
+// In the address and not remembered, because it is a way through the page.
+const tasteView = computed(() => route.query.view === TASTE_VIEW)
 
 const {
   loading,
@@ -91,6 +102,17 @@ const { loaded: userLoaded, readOnly, load: loadCurrentUser } = useCurrentUser()
 const canLoadStyles = computed(() => userLoaded.value && !readOnly.value)
 const noStyles = computed(() => beerStyles.value.length === 0)
 
+// The chart and "Find by taste" show recipes with the styles. Only they ask
+// for them: the shared ones make the server contact the collection.
+const { recipes: styleRecipes, ownState, sharedState, load: loadStyleRecipes } = useStyleRecipes()
+watch(
+  () => !noStyles.value && (tasteView.value || viewMode.value === 'chart'),
+  (needed) => {
+    if (needed) loadStyleRecipes()
+  },
+  { immediate: true }
+)
+
 onMounted(async () => {
   await Promise.all([fetchBeerStyles(), fetchGuidelineSources(), loadCurrentUser()])
   // The refresh status is a writer's (the API answers a viewer 403, which
@@ -113,7 +135,7 @@ const goToStyle = (styleId: number) => {
     loading-label="Loading styles…"
     :error="error"
     :empty="noStyles"
-    :no-matches="filteredStyles.length === 0"
+    :no-matches="!tasteView && filteredStyles.length === 0"
     empty-icon="lucide:beer"
     empty-title="No styles yet"
     empty-description="HoppyBrew starts with an empty style list. It loads the styles when you ask for them."
@@ -149,11 +171,15 @@ const goToStyle = (styleId: number) => {
 
     <!-- Stats overview - compact info bar (wraps on mobile, like the calendar legend) -->
     <template #stats>
-      <BeerStyleSourceStats v-if="!noStyles" :styles="beerStyles" :sources="guidelineSources" />
+      <template v-if="!noStyles">
+        <StylesTabs :taste="tasteView" />
+        <BeerStyleSourceStats v-if="!tasteView" :styles="beerStyles" :sources="guidelineSources" />
+      </template>
     </template>
 
     <template #toolbar>
       <BeerStylesFilters
+        v-if="!tasteView"
         v-model:search="searchQuery"
         v-model:beverage="selectedBeverage"
         v-model:source="selectedSource"
@@ -178,11 +204,13 @@ const goToStyle = (styleId: number) => {
     </template>
 
     <!-- Bulk Actions Bar -->
-    <BeerStylesBulkBar v-if="selectedStyles.size > 0" :count="selectedStyles.size" @export="exportSelectedToCsv" @clear="clearSelection" />
+    <BeerStylesBulkBar v-if="!tasteView && selectedStyles.size > 0" :count="selectedStyles.size" @export="exportSelectedToCsv" @clear="clearSelection" />
+
+    <StyleTasteFinder v-if="tasteView" :styles="beerStyles" :recipes="styleRecipes" :own-state="ownState" :shared-state="sharedState" />
 
     <!-- Grid View -->
     <BeerStyleGrid
-      v-if="viewMode === 'grid'"
+      v-else-if="viewMode === 'grid'"
       :styles="filteredStyles"
       :sources="guidelineSources"
       :color-unit="colorUnit"
@@ -190,6 +218,20 @@ const goToStyle = (styleId: number) => {
       :show-beverage="showBeverage"
       @open="goToStyle"
       @filter-source="filterBySource"
+    />
+
+    <!-- Chart View -->
+    <StyleChart
+      v-else-if="viewMode === 'chart'"
+      :styles="filteredStyles"
+      :all-styles="beerStyles"
+      :sources="guidelineSources"
+      :source-chosen="selectedSource !== 'all'"
+      :recipes="styleRecipes"
+      :own-state="ownState"
+      :shared-state="sharedState"
+      :color-unit="colorUnit"
+      @open="goToStyle"
     />
 
     <!-- Table View -->

@@ -8,6 +8,10 @@
  * The server fetches the list when this page is opened and at no other time.
  * It says which of four states it is in: the list, the last copy (the
  * collection did not answer), nothing to show, or switched off.
+ *
+ * `?style=` opens it on one style (the links of the Styles page). It leaves
+ * the address as soon as the filters say something else, so Back does not
+ * bring back a filter that was cleared.
  */
 import SharedRecipeCard from '@/components/recipe/shared/SharedRecipeCard.vue'
 import ListPage from '@/components/list/ListPage.vue'
@@ -37,6 +41,7 @@ const {
   error,
   load,
   clearFilters,
+  showStyle,
 } = useSharedRecipes()
 
 const off = computed(() => status.value === 'off')
@@ -50,6 +55,17 @@ const count = computed(() => {
 })
 const failure = computed(
   () => error.value ?? (status.value === 'unavailable' ? message.value : null)
+)
+
+const route = useRoute()
+const router = useRouter()
+const linkedStyle = computed(() => (typeof route.query.style === 'string' ? route.query.style : ''))
+if (linkedStyle.value) showStyle(linkedStyle.value)
+watch(
+  () => filters.value.style,
+  (style) => {
+    if (linkedStyle.value && style !== linkedStyle.value) router.replace({ path: route.path, query: {} })
+  }
 )
 
 useHead({ title: 'Shared Recipes' })

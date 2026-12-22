@@ -39,7 +39,9 @@ copy's figures are the ones the page showed.
 ## Reading the collection
 
 `modules/shared_recipes.py` is the only place that contacts the address, and only
-when somebody opens the list or a recipe.
+when somebody opens the list or a recipe. The chart and "Find by taste" on the
+Styles page show shared recipes too, so opening one of those asks for the list;
+the cards and the table there do not.
 
 - `HOPPYBREW_SHARED_RECIPES_URL` is the address. Unset means HoppyBrew's own
   collection, empty means off. It must be `https`.
@@ -71,6 +73,9 @@ clone and into the snapshot a batch is brewed from. It has nothing to do with
 `origin_recipe_id`, which means "the recipe this snapshot was brewed from".
 
 A viewer can look at shared recipes but not copy or share, as everywhere else.
+
+`/library/recipes?style=<name>` opens the list on one style. The Styles page
+links to it.
 
 ## Sharing a recipe
 

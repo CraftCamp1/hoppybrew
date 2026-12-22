@@ -297,8 +297,9 @@ class Settings:
 
         # Where the Shared Recipes page reads its recipes: a public address
         # that serves ``index.json`` and ``recipes/<slug>.json``. https only.
-        # Read when somebody opens the page and at no other time. Set but
-        # empty, the feature is off and nothing is ever fetched.
+        # Read when somebody opens the page (or the chart or "Find by taste"
+        # on the Styles page) and at no other time. Set but empty, the feature
+        # is off and nothing is ever fetched.
         # See modules/shared_recipes.py.
         self.SHARED_RECIPES_URL: str = os.getenv(
             "HOPPYBREW_SHARED_RECIPES_URL", DEFAULT_SHARED_RECIPES_URL

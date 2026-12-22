@@ -42,7 +42,8 @@ export interface SharedRecipeFilters {
   sort: SharedRecipeSort
 }
 
-const noFilters = (): SharedRecipeFilters => ({
+/** Every recipe, newest first. */
+export const noFilters = (): SharedRecipeFilters => ({
   search: '',
   beverageType: ALL,
   style: ALL,
@@ -137,6 +138,12 @@ export function useSharedRecipes() {
   )
 
   // The selects answer at once, the search box once the typing pauses.
+  /** Only this style, with every other filter cleared (a link from the Styles page). */
+  function showStyle(style: string) {
+    clearFilters()
+    filters.value.style = style
+  }
+
   let timer: ReturnType<typeof setTimeout> | undefined
   watch(
     () => ({ ...filters.value }),
@@ -163,5 +170,6 @@ export function useSharedRecipes() {
     error,
     load,
     clearFilters,
+    showStyle,
   }
 }

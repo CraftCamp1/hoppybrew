@@ -325,6 +325,27 @@ the card, in the table (N/A), on the style's page, in the style match of a
 recipe or in the batch's style picker. Sorting by a figure puts the styles
 without it last, in both directions.
 
+The page has two more ways in:
+
+- **The chart** (the third view, beside cards and table) draws each style's ABV
+  and IBU range as a bar, grouped by family, and marks your own recipes (a dot)
+  and the shared ones (a diamond) on it. The bars are the guideline's ranges;
+  HoppyBrew has no measurements of real beers, so it shows no average or
+  spread. A range that ends below its start is treated as missing. While no
+  source is chosen it shows one guideline per drink, the one with the most
+  numbers. A cider has no IBU column.
+- **Find by taste** (`/beer-styles?view=taste&taste=...&kind=...`) goes from a
+  taste to a finer one to the styles that have it, each shown once. A choice
+  that leads to no installed style is not offered.
+
+The families, the tastes and the list of names that mean one style in different
+guidelines are HoppyBrew's own and live in
+`services/nuxt3-shadcn/lib/styleFamilies.ts`. A recipe is marked on the style it
+is linked to, else on the style of the same name in the guideline shown, else
+on the wider style it belongs to; without a sure match it is not marked. A new
+style name goes to "Other" until a rule covers it, and
+`test/fixtures/styleNamesByFamily.json` lists every known name with its family.
+
 **CSV.** The export of the Styles page has the columns Category, Beverage and
 Source URL after the old ones, and the import reads them, so a cider style
 exported from one install is a cider style with its category and link in

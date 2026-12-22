@@ -139,7 +139,8 @@ is published. Shared recipes are under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): anyone may use them
 if they credit you, so only share what you wrote yourself.
 
-**What your server sends:** when somebody opens Shared Recipes, your HoppyBrew
+**What your server sends:** when somebody opens Shared Recipes, or the chart or
+Find by taste on the Styles page (which mark the shared recipes), your HoppyBrew
 server, not the browser, fetches the list and the recipe from
 `https://hoppybrew.github.io/recipes/`, which GitHub hosts. GitHub sees your
 server's internet address and the name HoppyBrew, and nothing about you, your

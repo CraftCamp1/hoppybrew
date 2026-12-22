@@ -14,12 +14,24 @@ and do not link to issues here.
 
 ### Added
 
+- **Chart view on the Styles page**: every style as a row, grouped by family,
+  with the guideline's alcohol and bitterness ranges as bars in the beer's own
+  colour. Your recipes and the shared recipes are marked on the bars. It shows
+  one guideline at a time; pick another under Source.
+- **Find by taste** on the Styles page: choose a taste (hoppy, roasty, tart,
+  apple and pear, ...), then a finer one, and see which styles have it and
+  which of your own and the shared recipes are in that style.
+- Shared Recipes can be opened on one style with `?style=` in the address.
 - A message when a new version of HoppyBrew is ready, with a Reload button. An
   open or installed app used to stay on the old version, without a word, until
   every HoppyBrew window was closed. (#58)
 
 ### Changed
 
+- Your server now also asks for the list of shared recipes when somebody opens
+  the chart or Find by taste, not only on the Shared Recipes page. It still
+  sends nothing about your install, and an empty
+  `HOPPYBREW_SHARED_RECIPES_URL` still switches it off.
 - Updated dependencies: starlette 1.11, redis client 8, passlib 1.9 (existing
   passwords keep working), the PWA module 2, jsdom 31 and the Node base image.
   Removed two frontend packages that nothing used (`uuid`,

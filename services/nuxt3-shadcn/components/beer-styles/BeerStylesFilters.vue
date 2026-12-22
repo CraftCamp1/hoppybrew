@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /**
  * The style list's filter card: search, beverage (while the list holds more
- * than one), source, category, sort, the grid/table switch and Clear. Extracted from pages/beer-styles/index.vue
+ * than one), source, category, sort, the grid/table/chart switch and Clear. Extracted from pages/beer-styles/index.vue
  * (#66); each control is a `v-model` on the page's state. Built on the shared
  * list-page toolbar (#122).
  */
 import { Button } from '@/components/ui/button'
 import ListToolbar from '@/components/list/ListToolbar.vue'
 import ListViewToggle from '@/components/list/ListViewToggle.vue'
-import { GRID_AND_TABLE } from '@/components/list/listViewOptions'
+import { STYLE_VIEWS } from '@/components/list/listViewOptions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { BeerStyleSortKey } from '@/composables/beerStyleList'
 import type { BeverageTypeChoice, BeverageTypeOption } from '@/composables/useBeverageTypeFilter'
@@ -29,7 +29,7 @@ const beverage = defineModel<BeverageTypeChoice>('beverage', { default: 'all' })
 const source = defineModel<number | string | 'all'>('source', { required: true })
 const category = defineModel<string | 'all'>('category', { required: true })
 const sortBy = defineModel<BeerStyleSortKey>('sortBy', { required: true })
-const viewMode = defineModel<'grid' | 'table'>('viewMode', { required: true })
+const viewMode = defineModel<'grid' | 'table' | 'chart'>('viewMode', { required: true })
 const emit = defineEmits<{ clear: [] }>()
 </script>
 
@@ -39,7 +39,7 @@ const emit = defineEmits<{ clear: [] }>()
     <!-- Beverage filter: only while the list holds more than one beverage,
          the same control as on the recipe and batch lists -->
     <Select v-if="showBeverage" v-model="beverage">
-      <SelectTrigger class="w-full sm:w-[150px]" aria-label="Beverage" data-testid="beverage-type-filter">
+      <SelectTrigger class="w-full sm:w-[140px]" aria-label="Beverage" data-testid="beverage-type-filter">
         <SelectValue placeholder="Beverage" />
       </SelectTrigger>
       <SelectContent>
@@ -65,7 +65,7 @@ const emit = defineEmits<{ clear: [] }>()
 
     <!-- Category filter -->
     <Select v-model="category">
-      <SelectTrigger class="w-full sm:w-[180px]" aria-label="Category">
+      <SelectTrigger class="w-full sm:w-[160px]" aria-label="Category">
         <SelectValue placeholder="Category" />
       </SelectTrigger>
       <SelectContent>
@@ -90,7 +90,7 @@ const emit = defineEmits<{ clear: [] }>()
     </Select>
 
     <template #end>
-      <ListViewToggle v-model="viewMode" :options="GRID_AND_TABLE" />
+      <ListViewToggle v-model="viewMode" :options="STYLE_VIEWS" />
 
       <!-- Clear filters -->
       <Button v-if="search || source !== 'all' || category !== 'all' || beverage !== 'all'" variant="ghost" size="sm" @click="emit('clear')">

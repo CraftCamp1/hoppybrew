@@ -13,8 +13,9 @@ export const TABLE_AND_CARDS: ListViewOption<'table' | 'cards'>[] = [
   { value: 'cards', icon: 'lucide:grid-3x3', label: 'Card view' },
 ]
 
-/** The style browser's pair, grid first. */
-export const GRID_AND_TABLE: ListViewOption<'grid' | 'table'>[] = [
+/** The style browser's views, grid first. */
+export const STYLE_VIEWS: ListViewOption<'grid' | 'table' | 'chart'>[] = [
   { value: 'grid', icon: 'lucide:grid-3x3', label: 'Grid view' },
   { value: 'table', icon: 'lucide:list', label: 'Table view' },
+  { value: 'chart', icon: 'lucide:chart-gantt', label: 'Chart view' },
 ]
