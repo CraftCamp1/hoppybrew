@@ -12,6 +12,44 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-22
+
+Cider styles: a cider recipe can now be compared with 16 cider and perry
+styles on OG, FG and ABV. There is no database migration: pull the new image
+and restart, then press **Refresh** once on the Styles page to load them.
+
+### Added
+
+- The 16 cider and perry styles of the BJCP 2025 cider guidelines, as OG, FG
+  and ABV ranges with a link to each style's description on bjcp.org. They
+  come with Load styles or Refresh on the Styles page and need no internet
+  access. (#51)
+- An All / Beer / Cider filter on the Styles page, shown once the list holds
+  both. (#51)
+- The styles CSV export has Category, Beverage and Source URL columns, and the
+  import reads them. (#51)
+- "Try again" on a style refresh that failed. (#51)
+
+### Changed
+
+- "Beer Styles" is now "Styles" in the sidebar and on the page. (#51)
+- Cider styles show no IBU or colour. When sorting by a figure, styles without
+  it come last. (#51)
+- Style gravities are written with three decimals: 1.050-1.060, not 1.05-1.06.
+  (#51)
+- A style refresh no longer fails as a whole when one guideline site cannot be
+  reached. (#51)
+
+### Fixed
+
+- One shopping-list row with an unknown priority, category or status, or with
+  no priority, made the shopping list and the Orders page show "Internal
+  server error". Such a row now reads as the default. (#50)
+- A list's view or type filter was not remembered when it was changed on a
+  second visit to the page. (#51)
+- A cider style exported to CSV and imported elsewhere became a beer style
+  without its category. (#51)
+
 ## [2.7.0] - 2026-12-22
 
 Cider is now complete from juice to glass: stabilise it, back-sweeten it, and
