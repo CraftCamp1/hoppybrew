@@ -28,7 +28,6 @@
     "playwright:install": "playwright install"
   },
   "dependencies": {
-    "@tanstack/vue-table": "^8.21.3",
     "@vueuse/core": "^14.1.0",
     "axios": "^1.13.2",
     "buffer": "^6.0.3",
@@ -42,7 +41,6 @@
     "shadcn-nuxt": "^2.4.2",
     "tailwind-merge": "^3.4.0",
     "tailwindcss-animate": "^1.0.7",
-    "uuid": "^13.0.0",
     "vue": "^3.5.46",
     "vue-router": "^5.5.3",
     "xml2js": "^0.6.2"
@@ -57,7 +55,7 @@
     "@types/node": "^22",
     "@typescript-eslint/eslint-plugin": "^7.16.1",
     "@typescript-eslint/parser": "^7.16.1",
-    "@vite-pwa/nuxt": "^1.1.1",
+    "@vite-pwa/nuxt": "^2.0.5",
     "@vitejs/plugin-vue": "^6.0.2",
     "@vitest/coverage-v8": "^4.1.12",
     "@vue/test-utils": "^2.4.5",
@@ -65,7 +63,7 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-nuxt": "^4.0.0",
     "eslint-plugin-vue": "^9.26.0",
-    "jsdom": "^27.2.0",
+    "jsdom": "^31.3.0",
     "prettier": "^3.7.4",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12",

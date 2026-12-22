@@ -12,6 +12,14 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Changed
+
+- Updated dependencies: starlette 1.11, redis client 8, passlib 1.9 (existing
+  passwords keep working), the PWA module 2, jsdom 31 and the Node base image.
+  Removed two frontend packages that nothing used (`uuid`,
+  `@tanstack/vue-table`) and turned off a developer-only Tailwind viewer that
+  relied on a package with an open advisory. (#57)
+
 ## [2.9.1] - 2026-12-22
 
 A fix for the dashboard's warnings. No database migration: pull the new image

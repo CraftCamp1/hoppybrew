@@ -8,6 +8,11 @@ updates:
       day: "monday"
       time: "06:00"
     open-pull-requests-limit: 5
+    # Newer releases switch the global rate limit off: see requirements.txt.
+    # Security updates are not affected by this.
+    ignore:
+      - dependency-name: "fastapi"
+        update-types: ["version-update:semver-minor"]
     labels:
       - "dependencies"
       - "python"

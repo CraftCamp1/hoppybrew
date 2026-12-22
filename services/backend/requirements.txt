@@ -1,13 +1,15 @@
 # Core Framework
-# fastapi 0.133.0 is the first release that allows starlette 1.x; starlette is
-# pinned so pip-audit and the image agree on the version that answers requests
-# (0.50.0 had ten advisories, the last fixed in 1.3.1).
+# starlette is pinned so pip-audit and the image agree on the version that
+# answers requests. fastapi is held at 0.133.0 on purpose: later releases nest
+# included routers instead of listing their routes, slowapi 0.1.10 then finds no
+# handler for a request, and the global rate limit silently stops working
+# (tests/test_global_rate_limit.py). Move it together with slowapi.
 fastapi==0.133.0
-starlette==1.3.1
+starlette==1.11.2
 python-multipart==0.0.34
 uvicorn==0.38.0
 slowapi==0.1.10  # API rate limiting (brute-force protection on /auth/*)
-redis==5.2.1  # optional shared cache + durable rate-limit storage (#140; opt-in via REDIS_ENABLED)
+redis==8.2.1  # optional shared cache + durable rate-limit storage (#140; opt-in via REDIS_ENABLED)
 
 # ORM & Database
 SQLAlchemy==2.0.30
@@ -24,7 +26,7 @@ email-validator==2.3.0
 # Authentication
 # NOTE: Using PyJWT instead of python-jose to avoid ecdsa CVE-2024-23342
 PyJWT[crypto]==2.15.1
-passlib[bcrypt]==1.7.4
+passlib==1.9.6
 
 # Configuration & Environment
 config==0.5.1
