@@ -12,6 +12,63 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-22
+
+HoppyBrew can now make cider. A recipe and a batch each say what they make;
+everything for beer works as before. This release has two small database
+migrations (0099 and 0100), which run by themselves at startup: pull the new
+image and restart.
+
+Still to come for cider: stabilising and back-sweetening after fermentation,
+with the final ABV that follows from them.
+
+### Added
+
+- **Cider recipes**: the new-recipe form asks what you are making. A cider has
+  juice in litres with its gravity (SG or Brix), sugars and sweeteners by
+  weight, and additives (nutrient, enzyme, stabiliser, acid, tannin) instead
+  of hops and miscs. It has no mash, boil, hops, water, IBU or colour. (#40)
+- **Estimated OG, FG and ABV for a cider** from the juice blend and the added
+  sugars. The FG assumes the must ferments dry, and a sweetener marked "yeast
+  does not ferment it" stays in; a typed target FG takes precedence. (#40)
+- **Preservative warning** when a juice is marked as containing preservatives
+  (sorbate or benzoate): fermentation may not start. (#40)
+- **Cider styles** are tagged as such, and the style picker and style matching
+  only offer styles of the recipe's type. (#40)
+- **Cider batches**: start a batch from a cider recipe and follow it to the
+  keg or bottle. Planning shows juice and sugars, additives, yeast and the
+  fermentation profile. (#42)
+- **A "Must" phase** in place of the brew day for a cider: prepare the must
+  (measured volume and OG), treat it with Campden or pectic enzyme (optional,
+  with a 24 hour wait shown as a countdown and as a task on the Brew Schedule
+  and calendar), pitch the yeast, clean up. Pitching while the wait is still
+  running gives a warning. (#42)
+- **Fermentation, packaging and conditioning** work for a cider with cider
+  figures, and the batch header shows the type. The new-batch form can narrow
+  the recipes by type. (#42)
+- **Starter library entries** for juices, apple juice concentrate, honey,
+  sweeteners that do not ferment, and the cider additives (Campden, potassium
+  sorbate, pectic enzyme, yeast nutrient, acid blend, tannin). New installs
+  get them at first start. On an existing install, add them with
+  `docker compose exec app python -m seeds starter_library`; it only adds what
+  is missing. (#40)
+- API: `GET/POST/DELETE /batches/{id}/steps` for recorded process steps;
+  `amount_is_weight`, `pasteurised` and `has_preservatives` on recipe
+  fermentables; `beverage_type` on styles, with a `beverage_type` filter on
+  the style list, suggest and match endpoints. (#40, #42)
+
+### Changed
+
+- BeerXML export is for beer only: exporting a cider recipe answers 409, and
+  the bulk export leaves ciders out. (#40)
+
+### Fixed
+
+- The style picker on the new-recipe form and on the recipe page offered only
+  the first 100 styles. It now offers all of them. (#41)
+- The stock check on the new-batch form no longer lists juice, which is not
+  kept in stock, as missing. (#42)
+
 ## [2.4.0] - 2026-12-21
 
 The Conditioning page is rebuilt to work like the Fermentation page, and it
