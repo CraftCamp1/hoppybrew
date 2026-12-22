@@ -32,6 +32,13 @@ updates:
       interval: "monthly"
       time: "06:00"
     open-pull-requests-limit: 5
+    # @types/node follows the Node of the build image (22). TypeScript 7 does not
+    # work with the build, typecheck and lint tools used here yet.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       small-updates:
         update-types: ["minor", "patch"]

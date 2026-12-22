@@ -6,21 +6,21 @@
 # (tests/test_global_rate_limit.py). Move it together with slowapi.
 fastapi==0.133.1
 starlette==1.11.2
-python-multipart==0.0.34
-uvicorn==0.38.0
+python-multipart==0.0.37
+uvicorn==0.58.0
 slowapi==0.1.10  # API rate limiting (brute-force protection on /auth/*)
 redis==8.2.1  # optional shared cache + durable rate-limit storage (#140; opt-in via REDIS_ENABLED)
 
 # ORM & Database
-SQLAlchemy==2.0.30
+SQLAlchemy==2.1.10
 sqlalchemy-utils==0.43.0
-psycopg==3.3.2
+psycopg==3.3.10
 alembic==1.20.1
 
 # Data Validation
 pydantic==2.14.4
-pydantic-settings==2.11.0
-pydantic-extra-types==2.10.6
+pydantic-settings==2.16.4
+pydantic-extra-types==2.11.1
 email-validator==2.4.0
 
 # Authentication

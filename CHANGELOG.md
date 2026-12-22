@@ -12,6 +12,12 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Changed
+
+- Updated dependencies: SQLAlchemy 2.1, uvicorn 0.58, psycopg 3.3.10,
+  python-multipart 0.0.37, pydantic-settings 2.16, pydantic-extra-types 2.11,
+  VueUse 15, the icon set and Playwright.
+
 ## [2.10.0] - 2026-12-22
 
 An optional AI chat, a Flavour Wheel for learning to name what you taste, and
