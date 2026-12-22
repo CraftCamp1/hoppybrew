@@ -12,6 +12,26 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-22
+
+A batch in several kegs can now say so, and each keg gets its own carbonation
+estimate. This release has a small database migration (0101), which runs by
+itself at startup: pull the new image and restart.
+
+### Added
+
+- **Kegs on the packaging record**: list the kegs one by one, each with its
+  size and how much went in (typed, or full, three quarters or half), and a
+  name if you like. The packaged volume is their sum. Listing kegs is
+  optional; without them a single volume works as before. (#44)
+- **One estimate per keg on the Conditioning page**: the header draws one keg
+  per keg, and the trend one carbonation curve per fill level. A keg with less
+  in it carbonates sooner and gets its own ready date. It is still an
+  estimate, worked out from the depth of the beer. (#44)
+- API: `POST /batches/{id}/package` accepts `kegs`, and batches return them;
+  `GET /batches/{id}/conditioning/carbonation` adds `kegs` and `curves`, with
+  the existing fields describing the slowest keg. (#44)
+
 ## [2.5.0] - 2026-12-22
 
 HoppyBrew can now make cider. A recipe and a batch each say what they make;

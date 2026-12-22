@@ -16,7 +16,7 @@ Database migrations run by themselves when the app container starts.
 
    ```bash
    curl -s localhost:3010/health
-   # {"status": "ok", "detail": "...", "version": "2.5.0", "revision": "655502a4c1d2"}
+   # {"status": "ok", "detail": "...", "version": "2.6.0", "revision": "655502a4c1d2"}
    ```
 
    `version` is the release, `revision` the first 12 characters of the commit
@@ -38,7 +38,7 @@ Database migrations run by themselves when the app container starts.
 1. Set the new version in `.env`:
 
    ```bash
-   HOPPYBREW_TAG=2.5.0
+   HOPPYBREW_TAG=2.6.0
    ```
 
 2. Pull and restart:
