@@ -34,6 +34,7 @@ from Database.Models.Suppliers.supplier import ScrapingSupplier, SupplierProduct
 from Database.Schemas.stock_ledger import (
     WANTED_ITEM_EMPTY_MESSAGE,
     WANTED_ITEM_NAMING_FIELDS,
+    WantedItemBase,
     WantedItemResponse,
     wanted_item_names_something,
 )
@@ -1100,7 +1101,12 @@ def add_product_to_shopping_list(
     # Check the row against the response before committing it (#591): a row
     # the response cannot carry used to be stored and still answered with a
     # 500, so the client's retry stored it a second time.
+    # The response reads an unknown word as its default, so the words are held
+    # to the write schema.
     try:
+        WantedItemBase.model_validate(
+            {field: getattr(db_item, field) for field in ("category", "priority")}
+        )
         WantedItemResponse.model_validate(db_item)
     except ValidationError as exc:
         db.rollback()
@@ -1180,9 +1186,10 @@ def update_wanted_item(db: Session, item_id: int, item_update) -> WantedItem:
         raise WantedItemNotFound()
 
     update_data = item_update.model_dump(exclude_unset=True)
-    # An explicit null status is no change, not a row with no status.
-    if update_data.get("status", "") is None:
-        del update_data["status"]
+    # An explicit null status or priority is no change, not a row without one.
+    for field in ("status", "priority"):
+        if update_data.get(field, "") is None:
+            del update_data[field]
 
     # The status first (#624.1): a refused one leaves every field as it was.
     _ensure_status_correction(item, update_data.get("status"))

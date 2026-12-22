@@ -6,7 +6,7 @@ Pydantic schemas for Inventory Ledger models.
 from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
 from pydantic_core import PydanticCustomError
 import re
-from typing import Annotated, ClassVar, FrozenSet, List, Literal, Optional
+from typing import Annotated, ClassVar, FrozenSet, List, Literal, Optional, get_args
 from datetime import datetime, date
 from decimal import Decimal
 from Database.Schemas.strict_input import (
@@ -560,6 +560,27 @@ class WantedItemResponse(WantedItemBase):
 
     id: int
     status: WantedItemStatus
+
+    # The three columns are plain VARCHARs, so a row written outside the API
+    # (SQL, a restored backup, an older version) can hold a word that is not
+    # in the list, or none. One such row used to make ``GET
+    # /inventory/wanted`` a 500, and with it the whole shopping list and the
+    # Orders page. It reads as the default here; the stored value is left as
+    # it is, and the write schemas stay strict.
+    @field_validator("priority", mode="before")
+    @classmethod
+    def _readable_priority(cls, value):
+        return value if value in get_args(Priority) else "normal"
+
+    @field_validator("category", mode="before")
+    @classmethod
+    def _readable_category(cls, value):
+        return value if value is None or value in get_args(WantedItemCategory) else "other"
+
+    @field_validator("status", mode="before")
+    @classmethod
+    def _readable_status(cls, value):
+        return value if value in get_args(WantedItemStatus) else "wanted"
 
     # Order tracking
     ordered_at: Optional[datetime] = None
