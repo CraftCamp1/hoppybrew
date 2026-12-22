@@ -139,6 +139,7 @@
             :batch="currentBatch"
             @packaged="handlePackaged"
             @conditioning-saved="handleConditioningSaved"
+            @taste-saved="handleTasteSaved"
             @complete-batch="completeBatch"
             @update-batch="handleBatchUpdate"
             @refetch="fetchBatch"

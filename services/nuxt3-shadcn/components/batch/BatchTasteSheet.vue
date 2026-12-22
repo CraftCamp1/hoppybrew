@@ -8,18 +8,49 @@
   <AlertDialog :open="open" @update:open="onOpenChange">
     <AlertDialogContent
       class="w-full max-w-full h-[100dvh] overflow-y-auto rounded-none pb-0
-             sm:h-auto sm:max-h-[90dvh] sm:max-w-xl sm:rounded-lg sm:pb-6"
+             grid-rows-[auto_1fr_auto] sm:h-auto sm:max-h-[90dvh] sm:max-w-xl sm:rounded-lg sm:pb-6"
     >
       <AlertDialogHeader>
-        <AlertDialogTitle>How was it?</AlertDialogTitle>
-        <AlertDialogDescription>
+        <AlertDialogTitle>{{ picking ? 'Pick flavours' : 'How was it?' }}</AlertDialogTitle>
+        <AlertDialogDescription v-if="picking">
+          Tick what you smell and taste. Search for a word, open a part of the
+          list, or let a few questions help you.
+        </AlertDialogDescription>
+        <AlertDialogDescription v-else>
           What this {{ noun }} actually tasted like, and what you would give it out
-          of 100. Leave either empty if you would rather not say; an empty
+          of 100. Leave anything empty if you would rather not say; an empty
           field reads "not recorded".
         </AlertDialogDescription>
       </AlertDialogHeader>
 
-      <div class="space-y-5 py-4">
+      <!--
+        Picking flavours takes over the sheet instead of opening a second one
+        on top of it: on a phone the sheet is the whole screen already. What
+        is typed below stays as it is.
+      -->
+      <FlavourPicker v-if="picking" v-model="form.taste_flavours" class="py-4" />
+
+      <div v-show="!picking" class="space-y-5 py-4">
+        <div class="space-y-2" data-testid="taste-flavours">
+          <p class="text-sm font-medium leading-none">Flavours</p>
+          <FlavourChips
+            v-if="form.taste_flavours.length"
+            :flavours="form.taste_flavours"
+            removable
+            @remove="removeFlavour"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            class="h-11 w-full sm:w-auto"
+            data-testid="pick-flavours"
+            @click="setPicking(true)"
+          >
+            <Icon name="lucide:chart-pie" class="mr-2 h-4 w-4" aria-hidden="true" />
+            {{ form.taste_flavours.length ? 'Change flavours' : 'Pick flavours' }}
+          </Button>
+        </div>
+
         <div class="space-y-2">
           <Label for="taste-notes">Tasting notes</Label>
           <Textarea
@@ -64,8 +95,9 @@
         bar on a full-screen sheet.
       -->
       <div
+        ref="actions"
         class="sticky bottom-0 z-10 -mx-6 border-t border-border
-               bg-background px-6 py-4 sm:-mb-6"
+               bg-background px-6 py-4 sm:-bottom-6 sm:-mb-6"
         data-testid="taste-actions"
       >
         <!--
@@ -80,7 +112,17 @@
         >
           {{ saveError }}
         </p>
-        <AlertDialogFooter class="gap-2">
+        <AlertDialogFooter v-if="picking">
+          <Button
+            type="button"
+            class="h-11 w-full sm:w-auto"
+            data-testid="flavours-done"
+            @click="setPicking(false)"
+          >
+            Done{{ form.taste_flavours.length ? ` (${form.taste_flavours.length})` : '' }}
+          </Button>
+        </AlertDialogFooter>
+        <AlertDialogFooter v-else class="gap-2">
           <Button
             type="button"
             variant="outline"
@@ -109,10 +151,11 @@
 /**
  * The tasting edit sheet (T7d, design note sections 2.4 and 5).
  *
- * Two inputs, so the complete phase is an inline card with this behind its
- * edit action -- the split the design note asks for for the small phases, and
- * the reason this is not a second always-editable form competing with
- * `BatchCompletedPhase.vue`.
+ * The flavours, the notes and the rating, so the complete phase is an inline
+ * card with this behind its edit action -- the split the design note asks for
+ * for the small phases, and the reason this is not a second always-editable
+ * form competing with `BatchCompletedPhase.vue`. The conditioning page's Setup
+ * view opens the same sheet, for the beer that is tasted while it carbonates.
  *
  * The one thing here that is deliberate and easy to undo by accident: **a
  * rating box that is not a valid rating is sent as typed.** Converting it to
@@ -122,7 +165,8 @@
  * and `ck_batches_taste_rating` -- rather than a third copy in here that can
  * disagree with both.
  */
-import { reactive, ref, watch } from 'vue'
+import { nextTick, reactive, ref, watch } from 'vue'
+import { Icon } from '#components'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -135,6 +179,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import FlavourChips from '@/components/flavour/FlavourChips.vue'
+import FlavourPicker from '@/components/flavour/FlavourPicker.vue'
+import { storedFlavourKeys } from '@/lib/flavours'
 // Imported rather than left to Nuxt's auto-import, matching its sibling
 // sheets: it keeps the component mountable in vitest, where there is no
 // auto-import transform.
@@ -169,11 +216,28 @@ const toast = useToast()
  */
 const form = reactive({
   taste_notes: '',
+  taste_flavours: [] as string[],
 })
 
 const raw = reactive({
   taste_rating: '',
 })
+
+/** The flavour picker is shown instead of the form. */
+const picking = ref(false)
+const actions = ref<HTMLElement | null>(null)
+
+/** Switch, and start at the top: the picker is much longer than the form. */
+async function setPicking(on: boolean) {
+  picking.value = on
+  await nextTick()
+  const sheet = actions.value?.parentElement
+  if (sheet) sheet.scrollTop = 0
+}
+
+function removeFlavour(key: string) {
+  form.taste_flavours = form.taste_flavours.filter((other) => other !== key)
+}
 
 const saving = ref(false)
 const saveError = ref<string | null>(null)
@@ -186,7 +250,9 @@ function toInput(value: unknown): string {
 function prefill() {
   const b: Partial<Batch> = props.batch ?? {}
   form.taste_notes = b.taste_notes ?? ''
+  form.taste_flavours = storedFlavourKeys(b.taste_flavours)
   raw.taste_rating = toInput(b.taste_rating)
+  picking.value = false
   saveError.value = null
 }
 
@@ -232,6 +298,7 @@ async function save() {
   const { data, error } = await updateTaste(String(props.batch?.id), {
     taste_notes: form.taste_notes.trim() || null,
     taste_rating: ratingPayload(),
+    taste_flavours: form.taste_flavours,
   })
 
   saving.value = false

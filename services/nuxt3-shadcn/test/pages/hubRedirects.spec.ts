@@ -102,6 +102,7 @@ describe('the library', () => {
     // recipes are back as the shared recipes (docs/shared-recipes.md).
     const pages = Object.keys(import.meta.glob('/pages/library/**/*.vue')).sort()
     expect(pages).toEqual([
+      '/pages/library/flavours.vue',
       '/pages/library/index.vue',
       '/pages/library/recipes/[slug].vue',
       '/pages/library/recipes/index.vue',

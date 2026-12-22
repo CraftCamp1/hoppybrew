@@ -197,6 +197,8 @@ export interface Batch {
   // is never 0: null is the one representation of unrated.
   taste_notes?: string
   taste_rating?: number
+  /** Keys of the flavour wheel (lib/flavours), in the order they were picked. */
+  taste_flavours?: string[]
   // Sent by the API all along (its `Batch` schema) and read by the batch
   // components, but not declared here, so those components typed their
   // `batch` prop as `any` (#239). Declared optional: a type, not a promise
@@ -364,6 +366,7 @@ export interface BatchPackagedCo2Payload {
 export interface BatchTastePayload {
   taste_notes: string | null
   taste_rating: number | string | null
+  taste_flavours: string[]
 }
 
 /**

@@ -51,6 +51,7 @@ _HTTP_STATUS = {
     batch_service.RecipeIsBrewedSnapshot: 409,
     batch_service.BatchIngredientNotFound: 404,
     batch_service.BatchHasNoSize: 400,
+    batch_service.UnknownFlavour: 422,
 }
 
 

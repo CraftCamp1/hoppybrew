@@ -47,6 +47,12 @@
           </p>
         </div>
 
+        <!-- Only when there are some: the button below is how to add them. -->
+        <div v-if="flavours.length" class="space-y-1.5">
+          <p class="text-sm text-muted-foreground">Flavours</p>
+          <FlavourChips :flavours="flavours" />
+        </div>
+
         <div class="space-y-1">
           <p class="text-sm text-muted-foreground">Notes</p>
           <p
@@ -63,6 +69,7 @@
         </div>
 
         <Button
+          v-if="!readOnly"
           variant="outline"
           class="h-11 w-full sm:w-auto"
           data-testid="open-taste-sheet"
@@ -243,6 +250,9 @@ import { Icon } from '#components'
 import BatchAsBrewed from '@/components/batch/BatchAsBrewed.vue'
 import BatchMeasuredResults from '@/components/batch/BatchMeasuredResults.vue'
 import BatchTasteSheet from '@/components/batch/BatchTasteSheet.vue'
+import FlavourChips from '@/components/flavour/FlavourChips.vue'
+import { useCurrentUser } from '@/composables/useCurrentUser'
+import { storedFlavourKeys } from '@/lib/flavours'
 import { batchIdentity } from '@/composables/useBatchLabel'
 import { phaseStartDate } from '@/composables/useBatchPhase'
 import type { Batch, WorkflowHistoryEntry } from '@/composables/useBatches'
@@ -279,8 +289,15 @@ const canArchive = computed(() => props.batch?.status === 'complete')
 /** How this batch is named in the confirmation. See `useBatchLabel`. */
 const identity = computed(() => batchIdentity(props.batch))
 
+const flavours = computed(() => storedFlavourKeys(props.batch?.taste_flavours))
+/** A viewer reads the tasting; the API refuses their write anyway. */
+const { readOnly } = useCurrentUser()
+
 const hasTastingRecord = computed(
-  () => !!props.batch?.taste_notes || props.batch?.taste_rating != null
+  () =>
+    !!props.batch?.taste_notes ||
+    props.batch?.taste_rating != null ||
+    flavours.value.length > 0
 )
 
 /**

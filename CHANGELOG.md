@@ -12,8 +12,21 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+This has a small database migration (0103), which runs by itself at startup.
+
 ### Added
 
+- **Flavour Wheel** in the Library menu, for learning to name what you taste
+  in beer and cider. 86 flavours in everyday words, from fresh bread to soap
+  and wet cardboard, as a wheel to zoom into, as a list, through a search that
+  knows words like "butter" or "nail polish", or through a few questions when
+  you cannot name it. Each flavour says where it comes from and where it
+  belongs. For one that should not be there, it says why it happens, whether
+  it is safe, whether it goes away, and what to do now and next time.
+- **Pick flavours** for a batch, next to the tasting notes and the rating.
+  They show on the batch, and tapping one opens its card.
+- A tasting can be written while the beer is still conditioning, from
+  **Setup** on the conditioning page.
 - **Chart view on the Styles page**: every style as a row, grouped by family,
   with the guideline's alcohol and bitterness ranges as bars in the beer's own
   colour. Your recipes and the shared recipes are marked on the bars. It shows
@@ -28,6 +41,7 @@ and do not link to issues here.
 
 ### Changed
 
+- **Edit tasting** is no longer shown to viewers, who could not save it.
 - Your server now also asks for the list of shared recipes when somebody opens
   the chart or Find by taste, not only on the Shared Recipes page. It still
   sends nothing about your install, and an empty

@@ -18,7 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Callable, List, Optional, Tuple
+from typing import Any, Callable, List, Optional, Tuple
 
 from sqlalchemy import func
 from sqlalchemy.orm import Query, Session, joinedload, selectinload
@@ -26,6 +26,7 @@ from sqlalchemy.orm.attributes import flag_modified
 
 import Database.Models as models
 from Database.enums import BATCH_STATUS_TRANSITIONS, READY_TO_DRINK_DAYS, BatchStatus
+from Database.flavours import KNOWN_FLAVOURS, readable_flavours
 from Database.Models.fermentation_readings import utcnow
 from Database.timestamps import utc_now
 from modules import batch_annotations, batch_steps, must
@@ -40,6 +41,13 @@ class BatchError(Exception):
     def __init__(self, detail: str):
         super().__init__(detail)
         self.detail = detail
+
+
+class UnknownFlavour(BatchError):
+    """A tasting names a flavour that ``Database.flavours`` does not have."""
+
+    def __init__(self, keys: List[str]):
+        super().__init__("Unknown flavour: %s" % ", ".join(keys))
 
 
 class BatchNotFound(BatchError):
@@ -1316,6 +1324,25 @@ def sync_keg_temperature(db_batch: "models.Batches", payload: dict) -> None:
         db_batch.conditioning_temp_c = db_batch.carb_temp_c
 
 
+def _checked_flavours(sent: Optional[List[str]], stored: Any) -> Optional[List[str]]:
+    """The flavour keys to store: known ones, each once; None for an empty list.
+
+    A key nobody knows is refused, except one the batch already has: it was
+    written by a newer HoppyBrew, and refusing it would make the tasting of
+    that batch impossible to edit without losing it.
+    """
+    if not sent:
+        return None
+    unknown = [
+        key
+        for key in sent
+        if key not in KNOWN_FLAVOURS and key not in readable_flavours(stored)
+    ]
+    if unknown:
+        raise UnknownFlavour(unknown)
+    return list(dict.fromkeys(sent))
+
+
 def update_batch(
     db: Session, db_batch: "models.Batches", payload: dict
 ) -> "models.Batches":
@@ -1324,6 +1351,10 @@ def update_batch(
     style_id_provided = "style_id" in payload
     style_id = payload.pop("style_id", None)
     planned_packaging_provided = "planned_packaging_date" in payload
+    if "taste_flavours" in payload:
+        payload["taste_flavours"] = _checked_flavours(
+            payload["taste_flavours"], db_batch.taste_flavours
+        )
 
     for key, value in payload.items():
         setattr(db_batch, key, value)

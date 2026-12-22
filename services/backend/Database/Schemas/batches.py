@@ -1,6 +1,6 @@
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from datetime import date, datetime, timezone
-from typing import Any, ClassVar, Dict, FrozenSet, List, Literal, Optional
+from typing import Annotated, Any, ClassVar, Dict, FrozenSet, List, Literal, Optional
 from .batch_logs import BatchLog
 from .hops import InventoryHop
 from .fermentables import InventoryFermentable
@@ -15,6 +15,7 @@ from Database.enums import (
     TASTE_RATING_MAX,
     TASTE_RATING_MIN,
 )
+from Database.flavours import TASTE_FLAVOURS_MAX, readable_flavours
 from Database.Schemas.strict_input import (
     NonNegative,
     RequiredNonNegative,
@@ -49,6 +50,12 @@ from Database.Schemas.strict_input import (
 # cannot express, "a number is not a flag" and "null is not an update" -- moved
 # into ``Database.Schemas.strict_input.WriteModel``, and this file reads it
 # from there rather than keeping a second copy.
+
+
+# A flavour's key as a client may send it: a short slug, nothing else.
+FlavourKey = Annotated[
+    str, StringConstraints(strict=True, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=48)
+]
 
 
 # Lightweight recipe reference for batch (avoid circular imports)
@@ -581,6 +588,20 @@ class BatchUpdate(WriteModel):
                 "Leave it out or send null for an unrated batch."
             )
         return value
+
+    # The flavours picked for the tasting: keys of ``Database.flavours``. The
+    # shape is checked here; whether a key exists is checked in
+    # ``batch_service.update_batch``, which can see what the batch already has.
+    # Null or an empty list clears them.
+    taste_flavours: Optional[List[FlavourKey]] = Field(
+        None,
+        max_length=TASTE_FLAVOURS_MAX,
+        description=(
+            "Keys of the flavours tasted, in the order they were picked. "
+            "Null or an empty list clears them."
+        ),
+    )
+
     # Brew-day volumes (#457), in litres, edited from the batch page's "Where
     # the wort went" card. A plain field PUT like conditioning's: nothing here
     # is coupled to the status, and a brewer who skips one still gets every
@@ -870,6 +891,14 @@ class Batch(BatchBase):
     # never 0 -- see ``ck_batches_taste_rating``.
     taste_notes: Optional[str] = None
     taste_rating: Optional[int] = None
+    # Always a list; empty when none were picked. Tolerant on purpose, see
+    # ``readable_flavours``: whatever the column holds, the batch is readable.
+    taste_flavours: List[str] = Field(default_factory=list)
+
+    @field_validator("taste_flavours", mode="before")
+    @classmethod
+    def _taste_flavours_are_readable(cls, value):
+        return readable_flavours(value)
 
     model_config = ConfigDict(
         extra="ignore",

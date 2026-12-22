@@ -585,6 +585,7 @@ def _seed_batches(db, recipes, equipment, waters, ferm_profile, owner_id, now):
                 "Bright orange-peel hop aroma, clean biscuit malt, crisp finish. "
                 "Would dry-hop a little more next time."
             )
+            batch.taste_flavours = ["orange", "biscuit", "crisp"]
         made[key] = batch
     db.flush()
     return made

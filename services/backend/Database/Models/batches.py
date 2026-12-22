@@ -278,6 +278,11 @@ class Batches(Base):
     # would overlap ``conditioning_notes`` for no gain -- it is #403.
     taste_notes = Column(Text, nullable=True)
     taste_rating = Column(SmallInteger, nullable=True)
+    # The flavours picked for the tasting (``0103``): a JSON list of keys from
+    # ``Database.flavours``, in the order they were picked. NULL when none
+    # were; ``none_as_null`` keeps Python's None from becoming a JSON ``null``.
+    # Only the keys: the words are the frontend's and may change.
+    taste_flavours = Column(JSON(none_as_null=True), nullable=True)
 
     @property
     def co2_volumes(self):

@@ -18,6 +18,7 @@ The HoppyBrew schema is intentionally normalized so recipes, batches, profiles, 
 - **`beverage_type`** – On `recipes`, `batches` and `beer_styles`: `beer` or `cider`, default `beer`. A batch takes its recipe's. See [beverage types](../docs/beverage-types.md).
 - **`batch_steps`** – A process step a batch has recorded as done, for a drink whose steps are data (a cider's must prepared, treated, pitched, stabilised, back-sweetened): when, an optional wait, and the gravities and volume measured around it.
 - **`recipes.shared_source`** – JSON, only on a copy of a shared recipe (and on that copy's clones and brewed snapshots): the author, licence and address of the original, and the parts of it a recipe has no columns for, such as its mash and water. No request can write it. See [shared recipes](../docs/shared-recipes.md).
+- **`batches.taste_flavours`** – JSON list of flavour keys (`["soapy", "biscuit"]`), beside `taste_notes` and `taste_rating`; `NULL` when none were picked. The keys are in `Database/flavours.py`; what they mean is in the frontend. An unknown key is refused on write, and shown as it is on read. See [the flavour wheel](../docs/flavour-wheel.md).
 - **`batch_kegs`** – The kegs of a batch's packaging record, one row each (size and how much went in). Optional: a batch without rows has one packaged volume.
 - **`batch_logs`** – Timestamped entries captured via the API (brew day notes, fermentation events).
 

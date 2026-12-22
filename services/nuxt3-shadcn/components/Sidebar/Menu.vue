@@ -49,10 +49,12 @@
           <SidebarNavItem title="Orders" path="/inventory/orders" icon="lucide:clipboard-list" />
         </SidebarNavGroup>
 
-        <!-- Library Section: what other people made. Shared Recipes is the
-             public collection, not your own recipes (Brewing, Recipes). -->
+        <!-- Library Section: what other people made, and what there is to
+             learn. Shared Recipes is the public collection, not your own
+             recipes (Brewing, Recipes). -->
         <SidebarNavGroup title="Library" icon="lucide:library" :default-open="false">
           <SidebarNavItem title="Shared Recipes" path="/library/recipes" icon="lucide:users" />
+          <SidebarNavItem title="Flavour Wheel" path="/library/flavours" icon="lucide:chart-pie" />
           <SidebarNavItem title="Videos" path="/library/videos" icon="lucide:play-circle" />
         </SidebarNavGroup>
 

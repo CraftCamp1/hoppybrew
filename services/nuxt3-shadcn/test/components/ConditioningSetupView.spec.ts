@@ -77,6 +77,24 @@ describe('ConditioningSetupView', () => {
     vi.restoreAllMocks()
   })
 
+  describe('tasting', () => {
+    it('is only a button until there is something to show', async () => {
+      const wrapper = mountSetup()
+      expect(wrapper.find('[data-testid="conditioning-tasting"]').exists()).toBe(false)
+      const button = wrapper.get('[data-testid="open-tasting-sheet"]')
+      expect(button.text()).toContain('Add a tasting')
+      await button.trigger('click')
+      expect(wrapper.emitted('open-tasting')).toHaveLength(1)
+    })
+
+    it('shows the tasting so far, also to somebody who cannot change it', () => {
+      const wrapper = mountSetup({ batch: { ...KEGGED, taste_flavours: ['soapy'], taste_rating: 60, taste_notes: 'From this glass.' }, canAct: false })
+      const tasting = wrapper.get('[data-testid="conditioning-tasting"]').text()
+      for (const part of ['Soap', '60 / 100', 'From this glass.']) expect(tasting).toContain(part)
+      expect(wrapper.find('[data-testid="open-tasting-sheet"]').exists()).toBe(false)
+    })
+  })
+
   describe('packaging', () => {
     it('reads an empty record as "not recorded", never as 0', () => {
       const wrapper = mountSetup({ batch: { ...KEGGED, package_type: undefined, carbonation_method: undefined, packaged_volume_l: undefined } })

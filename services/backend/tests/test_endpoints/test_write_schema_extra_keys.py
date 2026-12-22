@@ -441,7 +441,9 @@ AS_THE_APP_SENDS_IT = [
         "conditioning_start_date": "2026-12-09", "conditioning_temp_c": 2.0,
         "planned_packaging_date": "2026-12-16", "conditioning_notes": "Cold",
     }),
-    ("BatchUpdate", {"taste_notes": "Crisp", "taste_rating": 80}),
+    ("BatchUpdate", {
+        "taste_notes": "Crisp", "taste_rating": 80, "taste_flavours": ["soapy"],
+    }),
     # components/batch/FermentationTracker.vue
     ("FermentationReadingCreate", {
         "timestamp": "2026-12-09T10:00:00.000Z", "gravity": 1.050,

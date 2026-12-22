@@ -23,6 +23,7 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import BatchCompletedPhase from '@/components/batch/BatchCompletedPhase.vue'
+import { useCurrentUser } from '@/composables/useCurrentUser'
 import type { WorkflowHistoryEntry } from '@/composables/useBatches'
 
 const stubs = {
@@ -94,6 +95,26 @@ describe('BatchCompletedPhase (T7d)', () => {
     // The final numbers, through the one component that owns them.
     expect(wrapper.find('[data-testid="packaging-record"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('5.6%')
+  })
+
+  it('shows the flavours as chips, and nothing when there are none', () => {
+    const wrapper = mountCard({ ...COMPLETE_WITHOUT_TASTING, taste_flavours: ['soapy', 'biscuit'] })
+    const chips = wrapper.find('[data-testid="flavour-chips"]').findAll('li')
+    expect(chips.map((chip) => chip.find('button').attributes('title'))).toEqual(['About Soap', 'About Biscuit'])
+    // The fault says so in words, not only with an icon.
+    expect(chips[0].text()).toContain('A fault')
+    expect(wrapper.find('[data-testid="open-taste-sheet"]').text()).toContain('Edit tasting')
+    expect(mountCard(COMPLETE_WITH_TASTING).find('[data-testid="flavour-chips"]').exists()).toBe(false)
+  })
+
+  it('lets a viewer read the tasting but not edit it', async () => {
+    const { user } = useCurrentUser()
+    const before = user.value
+    user.value = { id: 9, username: 'guest', role: 'viewer' } as any
+    const wrapper = mountCard({ ...COMPLETE_WITH_TASTING, taste_flavours: ['orange'] })
+    expect(wrapper.find('[data-testid="flavour-chip-orange"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="open-taste-sheet"]').exists()).toBe(false)
+    user.value = before
   })
 
   it('shows the tasting notes and the rating out of 100', () => {

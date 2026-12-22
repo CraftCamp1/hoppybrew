@@ -48,6 +48,9 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
   new batch size, and see how well it matches a beer style.
 - **Shared recipes**: browse a public collection of beer and cider recipes,
   copy one to your own, and share yours. See [Shared recipes](#shared-recipes).
+- **Flavour wheel**: learn to name what you taste, find out where it comes
+  from, and what to do if it should not be there. See
+  [Flavour wheel](#flavour-wheel).
 - **Batches**: follow each batch from planning through brew day and
   fermentation. Keg or bottle it to move it into conditioning, where the page
   follows the kegs or the bottles, then finish it with tasting notes.
@@ -119,6 +122,23 @@ docker compose -f docker-compose.example.yml exec app python -m seeds starter_li
 
 The design, the API and the calculations are described in
 [docs/beverage-types.md](docs/beverage-types.md).
+
+## Flavour wheel
+
+**Library > Flavour Wheel** has 86 flavours of beer and cider in everyday
+words. Zoom into the wheel, read the list, search for a word such as "butter"
+or "soap", or answer a few questions if you cannot name what you taste. Each
+flavour has a card: what it is like, where it comes from, the styles it belongs
+in and, if it is a fault, why it happens, whether it is safe, and what to do now
+and next time.
+
+When you write down how a batch tasted, **Pick flavours** adds them to your
+notes. You can do that on a finished batch, and while it conditions under
+**Setup**.
+
+The advice is general. If a drink may have cleaner in it, has mould on it, or
+makes you doubt, do not drink it. How the content is made, and its sources, is
+in [docs/flavour-wheel.md](docs/flavour-wheel.md).
 
 ## Shared recipes
 

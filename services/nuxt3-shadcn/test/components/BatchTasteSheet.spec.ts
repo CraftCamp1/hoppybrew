@@ -207,7 +207,7 @@ describe('BatchTasteSheet (T7d)', () => {
 
   // ── saving ───────────────────────────────────────────────────────────────
 
-  it('sends both fields and closes on success', async () => {
+  it('sends the record and closes on success', async () => {
     const recorded = installFetch(defaultHandler)
     const wrapper = await mountSheet(held)
 
@@ -221,9 +221,36 @@ describe('BatchTasteSheet (T7d)', () => {
     expect(calls[0].body).toEqual({
       taste_notes: 'Grapefruit, dry finish.',
       taste_rating: 88,
+      taste_flavours: [],
     })
     expect(wrapper.emitted('saved')).toHaveLength(1)
     expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false])
+  })
+
+  it('picks flavours in the same sheet and keeps what was typed', async () => {
+    const recorded = installFetch(defaultHandler)
+    // `from-the-future` is a key of a newer version: it is kept, not dropped.
+    const wrapper = await mountSheet(held, { ...BLANK_BATCH, taste_flavours: ['orange', 'from-the-future'] })
+    expect(wrapper.find('[data-testid="flavour-chip-orange"]').text()).toContain('Orange')
+    expect(wrapper.find('[data-testid="flavour-chip-from-the-future"]').text()).toContain('From the future')
+
+    await wrapper.find('#taste-notes').setValue('Something soapy.')
+    await wrapper.find('[data-testid="pick-flavours"]').trigger('click')
+    expect(wrapper.find('[data-testid="taste-save"]').exists()).toBe(false)
+    await wrapper.find('[data-testid="flavour-search"]').setValue('washing-up liquid')
+    await wrapper.find('[data-testid="flavour-row-soapy"]').trigger('click')
+    expect(wrapper.find('[data-testid="flavour-row-soapy"]').attributes('aria-checked')).toBe('true')
+    await wrapper.find('[data-testid="flavours-done"]').trigger('click')
+
+    await wrapper.find('[data-testid="flavour-chip-orange"] [aria-label="Remove Orange"]').trigger('click')
+    await wrapper.find('[data-testid="taste-save"]').trigger('click')
+    await flushPromises()
+
+    expect(putCalls(recorded)[0].body).toEqual({
+      taste_notes: 'Something soapy.',
+      taste_rating: null,
+      taste_flavours: ['from-the-future', 'soapy'],
+    })
   })
 
   it('sends null, not 0 and not an empty string, for a cleared box', async () => {
@@ -238,6 +265,7 @@ describe('BatchTasteSheet (T7d)', () => {
     expect(putCalls(recorded)[0].body).toEqual({
       taste_notes: null,
       taste_rating: null,
+      taste_flavours: [],
     })
   })
 
