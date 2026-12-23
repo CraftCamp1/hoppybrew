@@ -33,6 +33,7 @@ The current version is stored in the `VERSION` file at the repository root.
 | 2.9.0   | 2026-12-22 | Minor | Shared Recipes: browse and copy recipes from a public collection, and share your own |
 | 2.9.1   | 2026-12-22 | Patch | The dashboard no longer calls running or finished tasks overdue |
 | 2.10.0  | 2026-12-22 | Minor | AI chat with your own provider, Flavour Wheel, style chart and Find by taste |
+| 2.11.0  | 2026-12-23 | Minor | Tasting Journal with photos, expected flavours and how they change over time |
 
 > `2.0.0` collects everything merged since `v1.1.1` (guided Brew Day, water/pH
 > chemistry, several users, the single app image, rebuilt migrations, and more);

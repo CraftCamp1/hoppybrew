@@ -12,8 +12,12 @@ and do not link to issues here.
 
 ## [Unreleased]
 
-This release has three small database migrations (0105 to 0107), which run by
-themselves at startup.
+## [2.11.0] - 2026-12-23
+
+A Tasting Journal for what you drink elsewhere, with photos and also offline,
+and the flavours to expect from your own batches, now and in a few months. It
+has three small database migrations (0105 to 0107), which run by themselves at
+startup.
 
 ### Added
 
@@ -41,7 +45,6 @@ themselves at startup.
   temperature it assumed when it does not know it. Your tastings are dots on the
   slider: each one is compared with what was expected on its own day, and next to
   how strong a flavour should be is how strong you said it was. (#84)
-
 - **Tasting Journal** in the Library menu, for the beers and ciders you try
   somewhere else. Take a photo of the bottle, the label or the tap list, and
   add a name, a comment, a rating, flavours and if you would drink it again,
