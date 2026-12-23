@@ -34,6 +34,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from sqlalchemy import String, cast
 from sqlalchemy.orm import Session
 
+from modules import tasting_service
 from modules.batch_service import copy_ingredients_to_batch
 from modules.brewfather_packaging import packaging_values
 from modules.recipe_service import DuplicateRecipeName, ensure_name_free
@@ -1729,6 +1730,8 @@ def import_batches(
         )
         session.add(batch)
         session.flush()
+        # Brewfather has no date for its tasting, so neither has ours.
+        tasting_service.adopt_columns(session, batch)
         stats.batches += 1
         # The same batch twice in one file is one batch, too.
         imported.add(

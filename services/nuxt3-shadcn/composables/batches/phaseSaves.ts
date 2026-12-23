@@ -1,6 +1,6 @@
 /**
- * The saves of the batch phases (an amount, a scale, the conditioning, volume,
- * tasting and packaging records) and the workflow reads.
+ * The saves of the batch phases (an amount, a scale, the conditioning, volume
+ * and packaging records) and the workflow reads.
  *
  * Internal to `composables/useBatches`, which is the public face of these
  * modules and re-exports what callers use. This folder is not auto-imported
@@ -18,7 +18,6 @@ import type {
   BatchPackagedCo2Payload,
   BatchPackageResult,
   BatchSaveResult,
-  BatchTastePayload,
   PackageDefaults,
   ValidTransitions,
   WorkflowHistoryEntry,
@@ -169,29 +168,6 @@ export function batchPhaseSaves({ api, batches, currentBatch, adoptSaved }: Batc
   }
 
   /**
-   * Save the tasting record.
-   *
-   * `toastOnError: false` like its conditioning sibling: the sheet shows the
-   * server's sentence in its own action bar, where the person who pressed Save
-   * is looking, rather than in a toast that can be missed above a full-screen
-   * form.
-   */
-  async function updateTaste(id: string, payload: BatchTastePayload) {
-    const response = await api.put<Batch>(`/batches/${id}`, payload, {
-      toastOnError: false,
-    })
-
-    if (response.data.value) {
-      const saved = response.data.value
-      const index = batches.value.findIndex((b) => b.id === id)
-      if (index !== -1) batches.value[index] = saved
-      currentBatch.value = saved
-    }
-
-    return { data: response.data, error: response.error }
-  }
-
-  /**
    * Record a packaging run: the only way a batch reaches `packaging`.
    *
    * One request rather than a field save plus a status call, because the two
@@ -261,7 +237,6 @@ export function batchPhaseSaves({ api, batches, currentBatch, adoptSaved }: Batc
   return {
     updateConditioning,
     updateCarbonationPlan,
-    updateTaste,
     updateBrewVolumes,
     saveIngredientAmount,
     scale,

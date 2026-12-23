@@ -3,8 +3,8 @@
  * Choosing the flavours of a tasting: search, the list or the questions, with
  * a tick box on each flavour. Used inside the tasting sheet.
  *
- * `v-model` is the list of keys, in the order they were picked. A key this
- * version does not know stays in it untouched.
+ * `v-model` is the list of flavours, in the order they were picked, each with
+ * how strong it was. A key this version does not know stays in it untouched.
  */
 import { ref } from 'vue'
 import { Icon } from '#components'
@@ -14,15 +14,21 @@ import FlavourCardDialog from '@/components/flavour/FlavourCardDialog.vue'
 import FlavourFinder from '@/components/flavour/FlavourFinder.vue'
 import FlavourList from '@/components/flavour/FlavourList.vue'
 import FlavourResults from '@/components/flavour/FlavourResults.vue'
+import type { FlavourStrength, TastedFlavour } from '@/lib/flavours/tasted'
 
-const picked = defineModel<string[]>({ required: true })
+const picked = defineModel<TastedFlavour[]>({ required: true })
 
 const search = ref('')
 const finding = ref(false)
 const opened = ref<string | null>(null)
 
 const toggle = (key: string) => {
-  picked.value = picked.value.includes(key) ? picked.value.filter((other) => other !== key) : [...picked.value, key]
+  picked.value = picked.value.some((one) => one.key === key)
+    ? picked.value.filter((one) => one.key !== key)
+    : [...picked.value, { key, strength: null }]
+}
+const setStrength = (key: string, strength: FlavourStrength | null) => {
+  picked.value = picked.value.map((one) => (one.key === key ? { key, strength } : one))
 }
 </script>
 
@@ -46,9 +52,9 @@ const toggle = (key: string) => {
       </Button>
     </div>
 
-    <FlavourResults v-if="search.trim()" :query="search" pick :picked="picked" @open="opened = $event" @toggle="toggle" />
-    <FlavourFinder v-else-if="finding" pick :picked="picked" @open="opened = $event" @toggle="toggle" @close="finding = false" />
-    <FlavourList v-else pick :picked="picked" @open="opened = $event" @toggle="toggle" />
+    <FlavourResults v-if="search.trim()" :query="search" pick :picked="picked" @open="opened = $event" @toggle="toggle" @strength="setStrength" />
+    <FlavourFinder v-else-if="finding" pick :picked="picked" @open="opened = $event" @toggle="toggle" @strength="setStrength" @close="finding = false" />
+    <FlavourList v-else pick :picked="picked" @open="opened = $event" @toggle="toggle" @strength="setStrength" />
 
     <FlavourCardDialog v-model:flavour="opened" />
   </div>

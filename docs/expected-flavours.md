@@ -103,10 +103,12 @@ out of these rules, whatever a list says, and a test checks the lists.
 
 ## What was tasted
 
-`tastedFlavours(batch)` in `tasted.ts` is the only place that knows how a tasting
-is stored. It returns `TastedFlavour[]`, a `key` and an optional `strength`, and
-everything else takes that. When tastings are stored another way, change that
-function.
+A batch has any number of [dated tastings](flavour-wheel.md#the-tastings-of-a-batch).
+The view compares with the latest one. `tastedFlavours(batch, latest)` in
+`tasted.ts` is the only place here that knows how a tasting is stored: it returns
+`TastedFlavour[]`, a `key` and a `strength` (null when it was not said), and
+everything else takes that. Until the tastings are read, and offline, it uses the
+batch's own copy of the latest, which has no strengths.
 
 ## A forecast over time
 

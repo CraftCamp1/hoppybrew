@@ -209,6 +209,10 @@ def test_an_imported_batch_has_its_notes_and_tasting_record(db_session):
     assert batch.notes == "Forgot the Irish moss."
     assert batch.taste_notes == "Crisp, a little sulphur."
     assert batch.taste_rating == 81
+    # Also as a tasting; Brewfather has no date for it.
+    (tasting,) = batch.tastings
+    assert (tasting.notes, tasting.rating) == ("Crisp, a little sulphur.", 81)
+    assert tasting.tasted_at is None and tasting.flavours is None
 
 
 @pytest.mark.parametrize("rating", [0, None, True, "90", 101, -3])
@@ -229,6 +233,7 @@ def test_an_empty_note_is_left_unset(db_session, empty):
     )
     assert batch.notes is None
     assert batch.taste_notes is None
+    assert batch.tastings == []
 
 
 def test_a_fermenting_batch_keeps_its_notes(db_session):

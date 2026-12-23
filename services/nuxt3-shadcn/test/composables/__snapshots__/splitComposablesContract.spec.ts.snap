@@ -1044,47 +1044,6 @@ exports[`useBatches > sends the same request from every function and leaves the 
       "loading": false,
     },
   },
-  "updateTaste": {
-    "result": {
-      "data": {
-        "id": 7,
-        "path": "/batches/7",
-        "pending_review_count": 1,
-        "total": 12,
-        "unmatched_count": 3,
-      },
-      "error": null,
-    },
-    "sent": [
-      {
-        "body": {
-          "taste_rating": 4,
-        },
-        "method": "PUT",
-        "url": "/batches/7",
-      },
-    ],
-    "state": {
-      "batches": [
-        {
-          "id": 7,
-          "path": "/batches/7",
-          "pending_review_count": 1,
-          "total": 12,
-          "unmatched_count": 3,
-        },
-      ],
-      "currentBatch": {
-        "id": 7,
-        "path": "/batches/7",
-        "pending_review_count": 1,
-        "total": 12,
-        "unmatched_count": 3,
-      },
-      "error": null,
-      "loading": false,
-    },
-  },
 }
 `;
 

@@ -13,7 +13,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { FLAVOURS, FLAVOUR_SOURCES, flavourByKey, flavourName, searchFlavours, storedFlavourKeys } from '@/lib/flavours'
+import { FLAVOURS, FLAVOUR_SOURCES, flavourByKey, flavourName, searchFlavours } from '@/lib/flavours'
+import { readTastedFlavours, tastedText } from '@/lib/flavours/tasted'
 import { FLAVOUR_FINDER, isQuestion, type FinderAnswer, type FinderQuestion } from '@/lib/flavours/finder'
 import { INK, SOURCE_HUES, contrast, fadedFill, inkOn, inkOverLit, litFill, segmentFill } from '@/lib/flavours/palette'
 import { HALF, WHEEL_NODES, anglesFor, arcPath, fontPixels, labelFor, litOuter, mixAngles, ringsFor, splitName, textWidth } from '@/lib/flavours/wheel'
@@ -205,10 +206,17 @@ describe('"I can\'t name it"', () => {
   })
 })
 
-describe('the keys stored on a batch', () => {
+describe('the flavours of a stored tasting', () => {
   it('reads what it can', () => {
-    expect(storedFlavourKeys(['soapy', 'soapy', 3, null, '', 'from-the-future'])).toEqual(['soapy', 'from-the-future'])
-    for (const value of [null, undefined, 'soapy', {}, 7]) expect(storedFlavourKeys(value)).toEqual([])
+    expect(
+      readTastedFlavours([{ key: 'soapy', strength: 2 }, { key: 'soapy', strength: 1 }, 3, null, 'biscuit', { key: '' }, { strength: 1 }, { key: 'from-the-future', strength: 9 }])
+    ).toEqual([{ key: 'soapy', strength: 2 }, { key: 'biscuit', strength: null }, { key: 'from-the-future', strength: null }])
+    for (const value of [null, undefined, 'soapy', {}, 7]) expect(readTastedFlavours(value)).toEqual([])
+  })
+
+  it('says how strong one was, when that is known', () => {
+    expect(tastedText({ key: 'soapy', strength: 3 })).toBe('Soap (strong)')
+    expect(tastedText({ key: 'soapy', strength: null })).toBe('Soap')
   })
 
   it('names a key it does not know by its words', () => {

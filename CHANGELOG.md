@@ -12,8 +12,16 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+This release has a small database migration (0105), which runs by itself at
+startup.
+
 ### Added
 
+- **Several tastings for a batch**, each with its own date, so you can follow
+  how a beer or cider develops. Add, change and delete them on the finished
+  batch, and under **Setup** while it conditions. The latest is on top. When
+  you pick a flavour you can also say how strong it was: a hint, clear or
+  strong. (#83)
 - **Expected flavours** for a batch and a recipe: the flavour wheel with the
   flavours the ingredients should give, each a hint, clear or strong, and the
   reason, such as which hop and when it went in. Tap one for its card. After a
@@ -27,6 +35,10 @@ and do not link to issues here.
 
 ### Changed
 
+- The tasting a batch already had is now the first one in its list. Its date
+  was never stored, so it says "Date unknown" until you fill it in. (#83)
+- The AI chat is told all dated tastings of a batch, up to the latest eight,
+  instead of only one. (#83)
 - Updated dependencies: SQLAlchemy 2.1, uvicorn 0.58, psycopg 3.3.10,
   python-multipart 0.0.37, pydantic-settings 2.16, pydantic-extra-types 2.11,
   VueUse 15, the icon set and Playwright.

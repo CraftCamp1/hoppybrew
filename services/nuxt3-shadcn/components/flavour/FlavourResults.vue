@@ -3,14 +3,15 @@
 import { computed } from 'vue'
 import FlavourRow from '@/components/flavour/FlavourRow.vue'
 import { searchFlavours } from '@/lib/flavours'
+import type { FlavourStrength, TastedFlavour } from '@/lib/flavours/tasted'
 
 const props = defineProps<{
   query: string
   pick?: boolean
-  picked?: readonly string[]
+  picked?: readonly TastedFlavour[]
   active?: string | null
 }>()
-defineEmits<{ open: [key: string]; toggle: [key: string] }>()
+defineEmits<{ open: [key: string]; toggle: [key: string]; strength: [key: string, strength: FlavourStrength | null] }>()
 
 const hits = computed(() => searchFlavours(props.query))
 </script>
@@ -29,10 +30,11 @@ const hits = computed(() => searchFlavours(props.query))
       :flavour="flavour"
       :via="via"
       :pick="pick"
-      :picked="picked?.includes(flavour.key)"
+      :picked="picked?.find((one) => one.key === flavour.key)"
       :active="active === flavour.key"
       @open="$emit('open', $event)"
       @toggle="$emit('toggle', $event)"
+      @strength="(key, strength) => $emit('strength', key, strength)"
     />
   </div>
 </template>

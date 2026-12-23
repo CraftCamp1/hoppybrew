@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import BatchFlavourView from '@/components/batch/BatchFlavourView.vue'
+import BatchTasteSheet from '@/components/batch/BatchTasteSheet.vue'
 import FermentationTracker from '@/components/batch/FermentationTracker.vue'
 import ExpectedFlavours from '@/components/flavour/ExpectedFlavours.vue'
 import ExpectedFlavoursFold from '@/components/flavour/ExpectedFlavoursFold.vue'
@@ -125,14 +126,19 @@ const WHEAT_BEER = {
   inventory_yeasts: [{ name: 'Hefeweizen' }],
   inventory_miscs: [],
 }
-const answer = (plan: () => unknown) => {
+const answer = (plan: () => unknown, tastings: () => unknown = () => []) => {
   const fetchMock = vi.fn((url: string) => {
-    const body = url.includes('/fermentation/plan') ? plan() : []
+    const body = url.includes('/fermentation/plan') ? plan() : url.includes('/tastings') ? tastings() : []
     return Promise.resolve({ ok: true, status: 200, statusText: 'OK', json: () => Promise.resolve(body) })
   })
   specGlobals.fetch = fetchMock
   return fetchMock
 }
+const plansAsked = (fetchMock: ReturnType<typeof answer>) => fetchMock.mock.calls.filter(([url]) => url.includes('/fermentation/plan')).length
+const TASTINGS = [
+  { id: 8, tasted_at: '2026-12-16T00:00:00Z', rating: 80, notes: null, flavours: [{ key: 'clove', strength: 1 }, { key: 'butter', strength: 3 }] },
+  { id: 7, tasted_at: '2026-12-02T00:00:00Z', rating: 60, notes: 'Young.', flavours: [{ key: 'green-apple', strength: 2 }] },
+]
 const strength = (wrapper: VueWrapper<any>, key: string) => wrapper.get(`[data-testid="expected-${key}"] [data-testid="flavour-strength"]`).text()
 
 describe('of a batch', () => {
@@ -143,7 +149,7 @@ describe('of a batch', () => {
     await flushPromises()
     expect(strength(wrapper, 'banana')).toBe('Strong')
     expect(strength(wrapper, 'clove')).toBe('A hint')
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(plansAsked(fetchMock)).toBe(1)
   })
 
   it('do without it when there is no plan, or no connection', async () => {
@@ -154,22 +160,51 @@ describe('of a batch', () => {
     offline.mockClear()
     show(BatchFlavourView, { batch: { ...WHEAT_BEER, fermentation_profile_id: null } })
     await flushPromises()
-    expect(offline).not.toHaveBeenCalled()
+    expect(plansAsked(offline)).toBe(0)
   })
 
-  it('offer the tasting only where the page can open it', async () => {
+  it('stand next to the latest tasting, with how strong each flavour was', async () => {
+    answer(() => null, () => TASTINGS)
+    const wrapper = show(BatchFlavourView, { batch: { ...WHEAT_BEER, id: 51, taste_flavours: ['clove', 'butter'] } })
+    // Before the tastings are read: the batch's own copy, which has no strengths.
+    const surprises = () => wrapper.get('[data-testid="expected-group-surprises"]')
+    expect(surprises().text()).toContain('Butter')
+    expect(surprises().find('[data-testid="flavour-strength"]').exists()).toBe(false)
+    await flushPromises()
+    expect(strength(wrapper, 'butter')).toBe('Strong')
+    expect(wrapper.get('[data-testid="expected-group-found"]').find('[data-testid="expected-clove"]').exists()).toBe(true)
+    // The older one does not count.
+    expect(wrapper.find('[data-testid="expected-green-apple"]').exists()).toBe(false)
+  })
+
+  it('open the sheet on a new tasting, or on the latest one', async () => {
+    answer(() => null, () => TASTINGS)
+    expect(show(BatchFlavourView, { batch: { ...WHEAT_BEER, id: 52 } }).find('[data-testid="flavour-taste"]').exists()).toBe(false)
+    const wrapper = show(BatchFlavourView, { batch: { ...WHEAT_BEER, id: 52 }, canTaste: true })
+    await flushPromises()
+    const sheet = () => wrapper.getComponent(BatchTasteSheet)
+    await wrapper.get('[data-testid="flavour-taste"]').trigger('click')
+    expect(sheet().props()).toMatchObject({ open: true, batchId: 52, tasting: null })
+    sheet().vm.$emit('update:open', false)
+    const edit = wrapper.get('[data-testid="flavour-taste-edit"]')
+    expect(edit.text()).toBe('Edit the latest (16 Dec 2026)')
+    await edit.trigger('click')
+    expect(sheet().props()).toMatchObject({ open: true, tasting: { id: 8 } })
+    sheet().vm.$emit('saved')
+    expect(wrapper.emitted('taste-saved')).toHaveLength(1)
+  })
+
+  it('have nothing to edit before the first tasting', async () => {
     answer(() => null)
-    expect(show(BatchFlavourView, { batch: WHEAT_BEER }).find('[data-testid="flavour-taste"]').exists()).toBe(false)
-    const wrapper = show(BatchFlavourView, { batch: { ...WHEAT_BEER, taste_flavours: ['clove'] }, canTaste: true })
-    const button = wrapper.get('[data-testid="flavour-taste"]')
-    expect(button.text()).toBe('Edit what you tasted')
-    await button.trigger('click')
-    expect(wrapper.emitted('taste')).toHaveLength(1)
+    const wrapper = show(BatchFlavourView, { batch: { ...WHEAT_BEER, id: 53 }, canTaste: true })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="flavour-taste"]').text()).toBe('Add a tasting')
+    expect(wrapper.find('[data-testid="flavour-taste-edit"]').exists()).toBe(false)
   })
 })
 
 describe('the Flavour view of the conditioning page', () => {
-  it('is a tab, remembered, and opens the page’s tasting sheet', async () => {
+  it('is a tab, remembered, and passes on that a tasting was saved', async () => {
     specGlobals.useState('current-user', () => null).value = { id: 1, role: 'brewer', username: 'brewer' }
     specGlobals.useState('current-user-loaded', () => false).value = true
     answer(() => null)
@@ -178,8 +213,8 @@ describe('the Flavour view of the conditioning page', () => {
     expect(wrapper.find('[data-testid="flavour-view"]').exists()).toBe(false)
     await wrapper.get('[data-testid="view-flavour"]').trigger('click')
     await vi.waitFor(() => expect(wrapper.find('[data-testid="flavour-view"] [data-testid="flavour-taste"]').exists()).toBe(true))
-    await wrapper.get('[data-testid="flavour-taste"]').trigger('click')
-    expect(wrapper.emitted('open-tasting')).toHaveLength(1)
+    wrapper.getComponent(BatchTasteSheet).vm.$emit('saved')
+    expect(wrapper.emitted('taste-saved')).toHaveLength(1)
     expect(JSON.stringify(localStorage)).toContain('flavour')
   })
 })

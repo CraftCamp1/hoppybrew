@@ -118,7 +118,7 @@
          the batch itself, so it waits for no readings. -->
     <Card v-if="kegPhase && view === 'flavour' && batch" data-testid="flavour-view">
       <CardContent class="p-3 sm:p-4">
-        <BatchFlavourView :batch="batch" :can-taste="page.canAct.value" @taste="emit('open-tasting')" />
+        <BatchFlavourView :batch="batch" :can-taste="page.canAct.value" @taste-saved="emit('taste-saved')" />
       </CardContent>
     </Card>
 
@@ -318,7 +318,7 @@
           :can-act="page.canAct.value"
           @open-packaging="emit('open-packaging', $event)"
           @open-conditioning="emit('open-conditioning')"
-          @open-tasting="emit('open-tasting')"
+          @taste-saved="emit('taste-saved')"
         />
         <!-- What else is set up in the keg: a cider's After fermentation card. -->
         <slot name="setup-extra" />
@@ -481,8 +481,8 @@ const emit = defineEmits<{
   'open-packaging': [preset: PackagingPreset | null]
   /** Conditioning, Setup: open the conditioning sheet. */
   'open-conditioning': []
-  /** Open the tasting sheet (conditioning page). */
-  'open-tasting': []
+  /** Conditioning, Setup and Flavour: a tasting was added, changed or deleted. */
+  'taste-saved': []
 }>()
 
 const colorMode = useColorMode()

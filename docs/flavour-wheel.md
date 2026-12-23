@@ -1,8 +1,8 @@
 # The flavour wheel
 
-**Library > Flavour Wheel** teaches a new brewer to name a flavour, and a batch
-can record the flavours that were found in it. This page is for whoever changes
-the content or the drawing.
+**Library > Flavour Wheel** teaches a new brewer to name a flavour, and the
+tastings of a batch record the flavours that were found in it. This page is for
+whoever changes the content, the drawing or the tastings.
 
 ## Where things are
 
@@ -10,7 +10,8 @@ the content or the drawing.
 |---|---|
 | The content: every source, group and flavour | `services/nuxt3-shadcn/lib/flavours/data.ts` |
 | Its shape; a fault without causes and advice does not compile | `lib/flavours/types.ts` |
-| Search, lookups, reading stored keys | `lib/flavours/index.ts` |
+| Search and lookups | `lib/flavours/index.ts` |
+| A flavour as it was tasted: key and strength | `lib/flavours/tasted.ts` |
 | The questions of "I can't name it" | `lib/flavours/finder.ts` |
 | Geometry and colours of the wheel | `lib/flavours/wheel.ts`, `lib/flavours/palette.ts` |
 | The page and its components | `pages/library/flavours.vue`, `components/flavour/` |
@@ -29,10 +30,35 @@ ones, and how strong, is in [expected flavours](expected-flavours.md).
    `services/backend/tests/fixtures/flavour_keys_contract.json`. Tests on both
    sides fail until the three agree.
 
-**A key is stored on batches (`batches.taste_flavours`), so never rename or
+**A key is stored with tastings (`tastings.flavours`), so never rename or
 remove one.** The name people see can change freely. A key the app does not know,
 for example after going back to an older version, is still shown by its words,
-and saving the batch keeps it.
+and saving the tasting keeps it.
+
+## The tastings of a batch
+
+A batch has any number of dated tastings (the table `tastings`, since migration
+0105): when, a rating from 1 to 100, notes, and flavours as
+`[{"key": "soapy", "strength": 2}]`. The strength is 1 a hint, 2 clear, 3
+strong, or null when it was not said.
+
+| Part | Where |
+|---|---|
+| The only code that writes them | `services/backend/modules/tasting_service.py` |
+| `GET`, `POST`, `PUT`, `DELETE /batches/{id}/tastings` | `api/endpoints/batch_tastings.py` |
+| Reading them in a page: `useBatchTastings(() => batchId)` | `composables/useBatchTastings.ts` |
+| The list and the sheet | `components/batch/BatchTastings.vue`, `BatchTasteSheet.vue` |
+
+- **The latest** is the one with the latest date. One without a date counts as
+  the oldest.
+- **`batches.taste_notes`, `taste_rating` and `taste_flavours` are a copy of the
+  latest tasting**, for older clients and for whatever reads only the batch. Do
+  not write them yourself. A `PUT /batches/{id}` that sends them changes the
+  latest tasting, or adds the first one.
+- **A date can be unknown.** The tasting a batch had before migration 0105, and
+  one imported from Brewfather, has no date, because none was stored. A day
+  without a time is stored as midnight UTC.
+- They are shared like the batch: everyone who may see the batch sees them.
 
 ## Writing the content
 

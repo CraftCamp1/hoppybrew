@@ -1,5 +1,6 @@
 /**
- * Reading the flavour wheel: lookups, search and the stored keys.
+ * Reading the flavour wheel: lookups and search. What a tasting stores of it
+ * is in `tasted.ts`.
  *
  * The content is in `data.ts`; nothing here knows a flavour by name.
  * No Vue, no network.
@@ -33,15 +34,6 @@ export const VERDICTS: Readonly<Record<FlavourVerdict, { label: string; icon: st
   welcome: { label: 'Welcome', icon: 'lucide:circle-check', mark: '' },
   depends: { label: 'Depends on the style', icon: 'lucide:circle-help', mark: '?' },
   fault: { label: 'A fault', icon: 'lucide:triangle-alert', mark: '!' },
-}
-
-/**
- * The keys a batch stores, as far as they can be read: strings, each once, in
- * their order. Anything else in the column is left out, never an error.
- */
-export function storedFlavourKeys(value: unknown): string[] {
-  if (!Array.isArray(value)) return []
-  return [...new Set(value.filter((key): key is string => typeof key === 'string' && key !== ''))]
 }
 
 /** What to call a stored key; one this version does not know is spelled out. */

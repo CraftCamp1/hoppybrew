@@ -446,9 +446,9 @@ def test_every_tool_answers_and_none_of_them_leaks(client, db_session, on, fake,
 
 
 def test_the_ai_knows_what_the_brewer_tasted(client, db_session, on, fake):
-    """Through the look-up and with the open page, however odd the stored value."""
+    """Through the look-up and with the open page, however odd a stored value."""
     batch = create_batch(client, db_session, name="Tasted")
-    row = db_session.get(models.Batches, batch["id"])
+    url = f"/batches/{batch['id']}/tastings"
     context = ai_tools.Context(user_id=None, chat_id=1)
 
     def seen():
@@ -457,15 +457,37 @@ def test_the_ai_knows_what_the_brewer_tasted(client, db_session, on, fake):
         assert not failed
         return json.loads(text)
 
-    assert "taste_flavours" not in seen()
-    row.taste_rating, row.taste_notes, row.taste_flavours = 3, "A bit like soap", ["soapy", "biscuit"]
+    assert "tastings_latest_first" not in seen()
+    for body in (
+        {"tasted_at": None, "rating": 3, "notes": "A bit like soap"},
+        {"tasted_at": "2026-12-12T18:30:00Z", "flavours": [
+            {"key": "soapy", "strength": 1}, {"key": "biscuit"}]},
+        {"tasted_at": "2026-12-01", "rating": 40},
+    ):
+        assert client.post(url, json=body).status_code == 201
     tasted = seen()
-    assert (tasted["taste_rating"], tasted["taste_notes"]) == (3, "A bit like soap")
-    assert tasted["taste_flavours"] == ["soapy", "biscuit"]
+    assert tasted["tastings_latest_first"] == [
+        {"at": "2026-12-12T18:30+00:00", "flavours": ["soapy (hint)", "biscuit"]},
+        {"at": "2026-12-01", "rating_out_of_100": 40},
+        {"at": "date unknown", "rating_out_of_100": 3, "notes": "A bit like soap"},
+    ]
+    assert "taste_rating" not in tasted and "earlier_tastings_not_shown" not in tasted
     events_of(ask(on, "What went wrong?", context={"kind": "batch", "id": batch["id"]}))
-    assert '"soapy"' in fake.posts[-1]["messages"][-1]["content"]
-    row.taste_flavours = {"not": "a list"}
-    assert "taste_flavours" not in seen()
+    assert "soapy (hint)" in fake.posts[-1]["messages"][-1]["content"]
+    db_session.query(models.Tasting).update({"flavours": {"not": "a list"}})
+    assert "flavours" not in seen()["tastings_latest_first"][1]
+
+
+def test_the_ai_gets_the_latest_tastings_of_a_long_list(client, db_session, on):
+    batch = create_batch(client, db_session, name="Often tasted")
+    for day in range(1, 13):
+        client.post(f"/batches/{batch['id']}/tastings", json={
+            "tasted_at": f"2026-11-{day:02d}", "notes": "x" * 2000})
+    text, failed = ai_tools.run(
+        db_session, ai_tools.Context(user_id=None, chat_id=1), "get_batch", {"batch_id": batch["id"]})
+    seen = json.loads(text)
+    assert not failed and seen["earlier_tastings_not_shown"] == 4
+    assert [t["at"] for t in seen["tastings_latest_first"]] == [f"2026-11-{d:02d}" for d in range(12, 4, -1)]
 
 
 def test_a_tool_that_fails_tells_the_model_and_nobody_else(on, fake, monkeypatch, caplog):

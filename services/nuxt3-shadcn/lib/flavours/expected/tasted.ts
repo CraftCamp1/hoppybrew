@@ -1,12 +1,12 @@
 /**
  * The flavours somebody tasted, and how they compare with the expected ones.
  *
- * `tastedFlavours` is the only place that knows how a tasting is stored.
- * When a batch gets several dated tastings with a strength for each flavour,
- * this function changes and nothing else: every component takes
- * `TastedFlavour[]`.
+ * `tastedFlavours` is the only place here that knows how a tasting is stored;
+ * every component takes `TastedFlavour[]`.
  */
-import { storedFlavourKeys } from '../index'
+import type { Tasting } from '@/lib/tastings'
+import { readTastedFlavours } from '../tasted'
+import { STRENGTHS } from './strength'
 import type { ExpectedFlavour, FlavourStrength } from './types'
 
 export interface TastedFlavour {
@@ -16,9 +16,22 @@ export interface TastedFlavour {
   strength?: FlavourStrength | null
 }
 
-/** What was tasted in this batch; none is an empty list. */
-export const tastedFlavours = (batch: { taste_flavours?: unknown } | null | undefined): TastedFlavour[] =>
-  storedFlavourKeys(batch?.taste_flavours).map((key) => ({ key }))
+/**
+ * What was tasted in this batch the last time, with the strengths; none is an
+ * empty list.
+ *
+ * `latest` is `useBatchTastings(...).latest`. Leave it out while the tastings
+ * are not known, or offline: the batch has a copy of the latest one's flavours,
+ * without the strengths.
+ */
+export const tastedFlavours = (
+  batch: { taste_flavours?: unknown } | null | undefined,
+  latest?: Pick<Tasting, 'flavours'> | null
+): TastedFlavour[] =>
+  readTastedFlavours(latest === undefined ? batch?.taste_flavours : latest?.flavours).map(({ key, strength }) => ({
+    key,
+    strength: strength === null ? null : STRENGTHS[strength - 1],
+  }))
 
 export interface TasteComparison {
   /** Expected, and tasted. */

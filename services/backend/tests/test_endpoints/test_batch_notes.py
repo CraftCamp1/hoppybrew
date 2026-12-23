@@ -282,7 +282,7 @@ def test_status_is_still_refused_with_its_own_sentence(client, db_session):
 #                                         conditioning_temp_c,
 #                                         planned_packaging_date,
 #                                         conditioning_notes
-#   useBatches.updateTaste                taste_notes, taste_rating
+#   (clients before 0105)                 taste_notes, taste_rating
 #   useBatches.updateBrewVolumes          water_in_volume_l,
 #     (BatchBrewVolumesSheet, #457)       pre_boil_volume_l,
 #                                         post_boil_volume_l,

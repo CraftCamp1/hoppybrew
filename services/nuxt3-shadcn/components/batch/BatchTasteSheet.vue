@@ -11,15 +11,14 @@
              grid-rows-[auto_1fr_auto] sm:h-auto sm:max-h-[90dvh] sm:max-w-xl sm:rounded-lg sm:pb-6"
     >
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ picking ? 'Pick flavours' : 'How was it?' }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ picking ? 'Pick flavours' : tasting ? 'Edit tasting' : 'How was it?' }}</AlertDialogTitle>
         <AlertDialogDescription v-if="picking">
           Tick what you smell and taste. Search for a word, open a part of the
           list, or let a few questions help you.
         </AlertDialogDescription>
         <AlertDialogDescription v-else>
-          What this {{ noun }} actually tasted like, and what you would give it out
-          of 100. Leave anything empty if you would rather not say; an empty
-          field reads "not recorded".
+          What the {{ noun }} was like on this day. Fill in what you want and
+          leave the rest empty.
         </AlertDialogDescription>
       </AlertDialogHeader>
 
@@ -28,17 +27,30 @@
         on top of it: on a phone the sheet is the whole screen already. What
         is typed below stays as it is.
       -->
-      <FlavourPicker v-if="picking" v-model="form.taste_flavours" class="py-4" />
+      <FlavourPicker v-if="picking" v-model="form.flavours" class="py-4" />
 
       <div v-show="!picking" class="space-y-5 py-4">
         <div class="space-y-2" data-testid="taste-flavours">
           <p class="text-sm font-medium leading-none">Flavours</p>
-          <FlavourChips
-            v-if="form.taste_flavours.length"
-            :flavours="form.taste_flavours"
-            removable
-            @remove="removeFlavour"
-          />
+          <ul v-if="form.flavours.length" class="divide-y divide-border" aria-label="Flavours">
+            <li
+              v-for="tasted in form.flavours"
+              :key="tasted.key"
+              class="flex flex-wrap items-center gap-x-1 gap-y-1 py-1.5"
+              :data-testid="`tasted-${tasted.key}`"
+            >
+              <span class="min-w-0 flex-1 basis-24 text-sm">{{ flavourName(tasted.key) }}</span>
+              <FlavourStrength :tasted="tasted" @change="setStrength(tasted.key, $event)" />
+              <button
+                type="button"
+                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:w-11"
+                :aria-label="`Remove ${flavourName(tasted.key)}`"
+                @click="removeFlavour(tasted.key)"
+              >
+                <Icon name="lucide:x" class="h-4 w-4" aria-hidden="true" />
+              </button>
+            </li>
+          </ul>
           <Button
             type="button"
             variant="outline"
@@ -47,16 +59,16 @@
             @click="setPicking(true)"
           >
             <Icon name="lucide:chart-pie" class="mr-2 h-4 w-4" aria-hidden="true" />
-            {{ form.taste_flavours.length ? 'Change flavours' : 'Pick flavours' }}
+            {{ form.flavours.length ? 'Change flavours' : 'Pick flavours' }}
           </Button>
         </div>
 
         <div class="space-y-2">
-          <Label for="taste-notes">Tasting notes</Label>
+          <Label for="taste-notes">Notes</Label>
           <Textarea
             id="taste-notes"
-            v-model="form.taste_notes"
-            rows="6"
+            v-model="form.notes"
+            rows="5"
             placeholder="Aroma, flavour, carbonation, what you would change"
             data-testid="taste-notes"
           />
@@ -66,26 +78,52 @@
           <Label for="taste-rating">Rating out of 100</Label>
           <Input
             id="taste-rating"
-            v-model="raw.taste_rating"
+            v-model="form.rating"
             type="number"
             inputmode="numeric"
             step="1"
             min="1"
             max="100"
-            class="h-11"
+            class="h-11 sm:w-48"
             placeholder="e.g. 81"
             data-testid="taste-rating"
           />
           <!--
-            Said out loud, because 0 looks like a legal answer on a 0-100
-            scale and it is the one value this refuses. Better here than as a
-            422 the brewer has to interpret.
+            Said out loud, because 0 looks like a legal answer and it is the
+            one value this refuses.
           -->
           <p class="text-xs text-muted-foreground">
-            A whole number from 1 to 100. Leave it empty rather than giving it
-            a 0, which HoppyBrew reads as a rating nobody gave.
+            A whole number from 1 to 100. Leave it empty if you do not want to
+            rate it.
           </p>
         </div>
+
+        <div class="space-y-2">
+          <Label for="taste-date">Date</Label>
+          <Input
+            id="taste-date"
+            v-model="form.day"
+            type="date"
+            :max="today"
+            class="h-11 sm:w-48"
+            data-testid="taste-date"
+          />
+          <p v-if="!form.day" class="text-xs text-muted-foreground" data-testid="taste-date-unknown">
+            Date unknown. Pick the day if you remember it.
+          </p>
+        </div>
+
+        <Button
+          v-if="tasting && !confirming"
+          type="button"
+          variant="ghost"
+          class="h-11 w-full text-destructive hover:text-destructive sm:w-auto"
+          data-testid="taste-delete"
+          @click="confirming = true"
+        >
+          <Icon name="lucide:trash-2" class="mr-2 h-4 w-4" aria-hidden="true" />
+          Delete this tasting
+        </Button>
       </div>
 
       <!--
@@ -108,6 +146,7 @@
         <p
           v-if="saveError"
           class="mb-3 text-sm text-destructive"
+          role="alert"
           data-testid="taste-error"
         >
           {{ saveError }}
@@ -119,9 +158,34 @@
             data-testid="flavours-done"
             @click="setPicking(false)"
           >
-            Done{{ form.taste_flavours.length ? ` (${form.taste_flavours.length})` : '' }}
+            Done{{ form.flavours.length ? ` (${form.flavours.length})` : '' }}
           </Button>
         </AlertDialogFooter>
+        <!-- Asked in the bar: a dialog on top of this one is too much on a phone. -->
+        <template v-else-if="confirming">
+          <p class="mb-3 text-sm" role="alert">Delete this tasting? You cannot get it back.</p>
+          <AlertDialogFooter class="gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              class="h-11 w-full sm:w-auto"
+              data-testid="taste-keep"
+              @click="confirming = false"
+            >
+              Keep it
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              class="h-11 w-full sm:w-auto"
+              :disabled="saving"
+              data-testid="taste-delete-confirm"
+              @click="finish('Tasting deleted.', () => remove(tasting!.id))"
+            >
+              Delete
+            </Button>
+          </AlertDialogFooter>
+        </template>
         <AlertDialogFooter v-else class="gap-2">
           <Button
             type="button"
@@ -137,7 +201,7 @@
             class="h-11 w-full sm:w-auto"
             :disabled="saving"
             data-testid="taste-save"
-            @click="save"
+            @click="finish('Tasting saved.', () => save(payload(), tasting?.id ?? null))"
           >
             {{ saving ? 'Saving...' : 'Save tasting' }}
           </Button>
@@ -149,21 +213,16 @@
 
 <script setup lang="ts">
 /**
- * The tasting edit sheet (T7d, design note sections 2.4 and 5).
+ * One tasting of a batch: a new one, or one to edit or delete.
  *
- * The flavours, the notes and the rating, so the complete phase is an inline
- * card with this behind its edit action -- the split the design note asks for
- * for the small phases, and the reason this is not a second always-editable
- * form competing with `BatchCompletedPhase.vue`. The conditioning page's Setup
- * view opens the same sheet, for the beer that is tasted while it carbonates.
+ * Opened from the list of tastings (`BatchTastings.vue`), on the conditioning
+ * page's Setup view and on the finished batch.
  *
  * The one thing here that is deliberate and easy to undo by accident: **a
  * rating box that is not a valid rating is sent as typed.** Converting it to
  * null, or clamping it to 1..100, would look like a save that quietly changed
  * what the brewer wrote. The server refuses it and its sentence is shown
- * above, which keeps one definition of a valid rating -- the schema's bound
- * and `ck_batches_taste_rating` -- rather than a third copy in here that can
- * disagree with both.
+ * above, which keeps one definition of a valid rating.
  */
 import { nextTick, reactive, ref, watch } from 'vue'
 import { Icon } from '#components'
@@ -179,52 +238,53 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import FlavourChips from '@/components/flavour/FlavourChips.vue'
 import FlavourPicker from '@/components/flavour/FlavourPicker.vue'
-import { storedFlavourKeys } from '@/lib/flavours'
+import FlavourStrength from '@/components/flavour/FlavourStrength.vue'
+import { calendarDay } from '@/composables/calendarDay'
 // Imported rather than left to Nuxt's auto-import, matching its sibling
 // sheets: it keeps the component mountable in vitest, where there is no
 // auto-import transform.
-import { useBatches } from '@/composables/useBatches'
-import type { Batch } from '@/composables/useBatches'
-import { useToast } from '@/composables/useToast'
+import { useBatchTastings } from '@/composables/useBatchTastings'
 import { useBeverageNoun } from '@/composables/useBeverageNoun'
+import { useToast } from '@/composables/useToast'
+import { flavourName } from '@/lib/flavours'
+import type { FlavourStrength as Strength, TastedFlavour } from '@/lib/flavours/tasted'
+import { tastedAt, type Tasting, type TastingPayload } from '@/lib/tastings'
 
-// What the batch on screen makes, for the sentences below: "beer", "cider".
+// What the batch on screen makes, for the sentences above: "beer", "cider".
 const { noun } = useBeverageNoun()
 
 const props = defineProps<{
   open: boolean
-  batch: Batch
+  batchId: number | string
+  /** The tasting to edit; null adds one. */
+  tasting: Tasting | null
 }>()
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  /** Saved; the parent refetches the batch. */
+  /** Saved or deleted. */
   saved: []
 }>()
 
-const { updateTaste } = useBatches()
+const { save, remove } = useBatchTastings(() => props.batchId)
 const toast = useToast()
 
-/**
- * Two halves of the same form, as in the sibling sheets.
- *
- * `form` holds what is already the right type; `raw` holds the number box as
- * the string the input gives, because `v-model.number` on an emptied box
- * yields NaN and NaN cannot be told apart from "he cleared it".
- */
+/** The boxes as they are: text, also for the number and the day. */
 const form = reactive({
-  taste_notes: '',
-  taste_flavours: [] as string[],
+  day: '',
+  flavours: [] as TastedFlavour[],
+  notes: '',
+  rating: '' as string | number,
 })
 
-const raw = reactive({
-  taste_rating: '',
-})
-
+const today = ref('')
 /** The flavour picker is shown instead of the form. */
 const picking = ref(false)
+/** Delete was pressed; the bar asks if that was meant. */
+const confirming = ref(false)
+const saving = ref(false)
+const saveError = ref<string | null>(null)
 const actions = ref<HTMLElement | null>(null)
 
 /** Switch, and start at the top: the picker is much longer than the form. */
@@ -236,25 +296,28 @@ async function setPicking(on: boolean) {
 }
 
 function removeFlavour(key: string) {
-  form.taste_flavours = form.taste_flavours.filter((other) => other !== key)
+  form.flavours = form.flavours.filter((tasted) => tasted.key !== key)
 }
 
-const saving = ref(false)
-const saveError = ref<string | null>(null)
-
-/** A stored number as a number box's value: "" for a column that is null. */
-function toInput(value: unknown): string {
-  return value === null || value === undefined ? '' : String(value)
+function setStrength(key: string, strength: Strength | null) {
+  form.flavours = form.flavours.map((tasted) => (tasted.key === key ? { key, strength } : tasted))
 }
 
 function prefill() {
-  const b: Partial<Batch> = props.batch ?? {}
-  form.taste_notes = b.taste_notes ?? ''
-  form.taste_flavours = storedFlavourKeys(b.taste_flavours)
-  raw.taste_rating = toInput(b.taste_rating)
+  const { tasting } = props
+  today.value = calendarDay(new Date()) ?? ''
+  // A new tasting is today's; an old one without a date stays without.
+  form.day = tasting ? calendarDay(tasting.tasted_at) ?? '' : today.value
+  form.flavours = [...(tasting?.flavours ?? [])]
+  form.notes = tasting?.notes ?? ''
+  form.rating = tasting?.rating ?? ''
   picking.value = false
+  confirming.value = false
   saveError.value = null
 }
+
+// What was wrong is being put right.
+watch(form, () => (saveError.value = null))
 
 watch(
   () => props.open,
@@ -274,45 +337,28 @@ function cancel() {
 }
 
 /**
- * The rating as it should go to the server.
- *
- * An empty box is null -- he cleared it, and null is how "unrated" is stored.
- * Anything else goes as a number when it parses to a finite one and **as the
- * string he typed** when it does not, so the refusal names the field rather
- * than the value vanishing. A 0 therefore reaches the server as 0 and comes
- * back as a 422: it is a value the brewer entered, and silently treating it as
- * "unrated" here would be a guess about what he meant.
+ * What is sent. An empty box is null. A rating that is no number goes as it
+ * was typed, and a 0 as a 0, so the server refuses it and says why.
  */
-function ratingPayload(): number | string | null {
-  const typed = String(raw.taste_rating ?? '').trim()
-  if (typed === '') return null
-  const n = Number(typed)
-  return Number.isFinite(n) ? n : typed
+function payload(): TastingPayload {
+  const typed = String(form.rating ?? '').trim()
+  const rating = Number(typed)
+  return {
+    tasted_at: tastedAt(form.day, props.tasting?.tasted_at),
+    rating: typed === '' ? null : Number.isFinite(rating) ? rating : typed,
+    notes: form.notes.trim() || null,
+    flavours: form.flavours,
+  }
 }
 
-async function save() {
+/** Save or delete; on a refusal the sheet stays open with everything in it. */
+async function finish(done: string, write: () => Promise<string | null>) {
   if (saving.value) return
   saving.value = true
-  saveError.value = null
-
-  const { data, error } = await updateTaste(String(props.batch?.id), {
-    taste_notes: form.taste_notes.trim() || null,
-    taste_rating: ratingPayload(),
-    taste_flavours: form.taste_flavours,
-  })
-
+  saveError.value = await write()
   saving.value = false
-
-  if (error.value) {
-    // The sheet stays open with everything still typed in, and the server's
-    // own sentence is shown -- already unwrapped from FastAPI's `detail` array
-    // and prefixed with the field it is about by `errorMessageFrom`.
-    saveError.value = error.value
-    return
-  }
-  if (!data.value) return
-
-  toast.success('Tasting saved.')
+  if (saveError.value) return
+  toast.success(done)
   emit('update:open', false)
   emit('saved')
 }

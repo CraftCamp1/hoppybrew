@@ -9,8 +9,8 @@
  *
  * What these tests hold down:
  *
- *  1. The tasting record is **shown**, and a missing one reads "not recorded"
- *     rather than 0 out of 100.
+ *  1. The tastings are here (`BatchTastings`, which has its own spec), and a
+ *     batch without one says so.
  *  2. Archive is **behind a confirmation** that names the batch, and
  *     cancelling emits nothing.
  *  3. Archive is **absent**, not disabled, on a batch that is already
@@ -42,8 +42,11 @@ const stubs = {
   AlertDialogTitle: { template: '<h2><slot /></h2>' },
   AlertDialogDescription: { template: '<p><slot /></p>' },
   AlertDialogFooter: { template: '<div><slot /></div>' },
-  // The sheet has its own spec; it is not what these tests are about.
-  BatchTasteSheet: true,
+  // The list has its own spec; what matters here is what it is given.
+  BatchTastings: {
+    props: ['batchId', 'canEdit'],
+    template: '<div data-testid="tastings-stub"><slot name="empty" /></div>',
+  },
   // The results now include the wort card, whose volumes sheet is a dialog
   // too; it has its own spec.
   BatchBrewVolumesSheet: true,
@@ -97,77 +100,30 @@ describe('BatchCompletedPhase (T7d)', () => {
     expect(wrapper.text()).toContain('5.6%')
   })
 
-  it('shows the flavours as chips, and nothing when there are none', () => {
-    const wrapper = mountCard({ ...COMPLETE_WITHOUT_TASTING, taste_flavours: ['soapy', 'biscuit'] })
-    const chips = wrapper.find('[data-testid="flavour-chips"]').findAll('li')
-    expect(chips.map((chip) => chip.find('button').attributes('title'))).toEqual(['About Soap', 'About Biscuit'])
-    // The fault says so in words, not only with an icon.
-    expect(chips[0].text()).toContain('A fault')
-    expect(wrapper.find('[data-testid="open-taste-sheet"]').text()).toContain('Edit tasting')
-    expect(mountCard(COMPLETE_WITH_TASTING).find('[data-testid="flavour-chips"]').exists()).toBe(false)
+  it('has the tastings of this batch, and invites the first one', () => {
+    const wrapper = mountCard(COMPLETE_WITHOUT_TASTING)
+    const list = wrapper.findComponent('[data-testid="tastings-stub"]') as any
+    expect(list.props()).toEqual({ batchId: 34, canEdit: true })
+    expect(wrapper.find('[data-testid="no-tastings"]').text()).toContain('No tasting yet')
   })
 
-  it('lets a viewer read the tasting but not edit it', async () => {
+  it('lets a viewer read the tastings but not edit them', () => {
     const { user } = useCurrentUser()
     const before = user.value
     user.value = { id: 9, username: 'guest', role: 'viewer' } as any
-    const wrapper = mountCard({ ...COMPLETE_WITH_TASTING, taste_flavours: ['orange'] })
-    expect(wrapper.find('[data-testid="flavour-chip-orange"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="open-taste-sheet"]').exists()).toBe(false)
+    const list = mountCard(COMPLETE_WITH_TASTING).findComponent('[data-testid="tastings-stub"]') as any
+    expect(list.props('canEdit')).toBe(false)
     user.value = before
   })
 
-  it('shows the tasting notes and the rating out of 100', () => {
-    const wrapper = mountCard(COMPLETE_WITH_TASTING)
-
-    expect(wrapper.find('[data-testid="taste-notes-text"]').text()).toContain(
-      'a bit bitter'
-    )
-    const rating = wrapper.find('[data-testid="taste-rating-panel"]')
-    expect(rating.exists()).toBe(true)
-    expect(rating.text()).toContain('100')
-    expect(rating.text()).toContain('/ 100')
-  })
-
-  it('reads "not recorded" rather than 0 when nothing was written', () => {
-    const wrapper = mountCard(COMPLETE_WITHOUT_TASTING)
-
-    // No rating panel at all: a beer nobody has rated has not been rated 0.
-    expect(wrapper.find('[data-testid="taste-rating-panel"]').exists()).toBe(
-      false
-    )
-    expect(wrapper.find('[data-testid="taste-notes-text"]').exists()).toBe(false)
-    expect(wrapper.text()).toContain('not recorded')
-    expect(wrapper.text()).not.toContain('0 / 100')
-    // And the edit action invites the first one rather than offering to edit
-    // nothing.
-    expect(wrapper.find('[data-testid="open-taste-sheet"]').text()).toContain(
-      'Add a tasting'
-    )
-  })
-
-  it('shows a note with no rating without inventing one', () => {
-    // 2 of live's 10 notes have no rating: ids 13 and 22.
-    const wrapper = mountCard(ARCHIVED_NOTE_ONLY)
-
-    expect(wrapper.find('[data-testid="taste-notes-text"]').text()).toContain(
-      'cloudy'
-    )
-    expect(wrapper.find('[data-testid="taste-rating-panel"]').exists()).toBe(
-      false
-    )
-  })
-
-  it('offers to edit an existing tasting record on an archived batch', () => {
+  it('lets a tasting be written on an archived batch, and passes on that one was', async () => {
     // `archived` is terminal for the status machine. That is not the same as
-    // the record being frozen: 28 of live's 34 batches are archived and 8 of
-    // the 10 tasting notes are on them.
+    // the record being frozen: the last bottle is opened years later.
     const wrapper = mountCard(ARCHIVED_NOTE_ONLY)
-
-    const button = wrapper.find('[data-testid="open-taste-sheet"]')
-    expect(button.exists()).toBe(true)
-    expect(button.text()).toContain('Edit tasting')
-    expect(button.attributes('disabled')).toBeUndefined()
+    const list = wrapper.findComponent('[data-testid="tastings-stub"]') as any
+    expect(list.props('canEdit')).toBe(true)
+    list.vm.$emit('changed')
+    expect(wrapper.emitted('taste-saved')).toHaveLength(1)
   })
 
   // ── the confirmation ──────────────────────────────────────────────────────
@@ -284,18 +240,5 @@ describe('BatchCompletedPhase (T7d)', () => {
 
     expect(note).toContain('This batch is archived')
     expect(note).not.toContain('since')
-  })
-
-  it('describes the phase in the past tense', () => {
-    // The packaged card's "is carbonating" on a 2021 batch was the same
-    // mistake in the other direction.
-    expect(
-      mountCard(COMPLETE_WITH_TASTING).find('[data-testid="taste-headline"]').text()
-    ).toBe('What this beer tasted like, and what you gave it.')
-    expect(
-      mountCard(COMPLETE_WITHOUT_TASTING)
-        .find('[data-testid="taste-headline"]')
-        .text()
-    ).toContain('No tasting recorded yet')
   })
 })

@@ -56,7 +56,8 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
   [Flavour wheel](#flavour-wheel).
 - **Batches**: follow each batch from planning through brew day and
   fermentation. Keg or bottle it to move it into conditioning, where the page
-  follows the kegs or the bottles, then finish it with tasting notes.
+  follows the kegs or the bottles. Taste it as often as you like and see how it
+  develops.
 - **Cider**: recipes made from juice in place of a grain bill, and batches
   that go through a Must day in place of a brew day, with optional steps to
   stabilise and back-sweeten. See [Cider](#cider).
@@ -135,9 +136,10 @@ flavour has a card: what it is like, where it comes from, the styles it belongs
 in and, if it is a fault, why it happens, whether it is safe, and what to do now
 and next time.
 
-When you write down how a batch tasted, **Pick flavours** adds them to your
-notes. You can do that on a finished batch, and while it conditions under
-**Setup**.
+When you write down how a batch tasted, **Pick flavours** adds them, and you can
+say how strong each one was. A batch can have many tastings, each with its own
+date, so you can see how it develops: add them on a finished batch, and while it
+conditions under **Setup**.
 
 The advice is general. If a drink may have cleaner in it, has mould on it, or
 makes you doubt, do not drink it. How the content is made, and its sources, is

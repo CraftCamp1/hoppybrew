@@ -12,13 +12,14 @@ import { Button } from '@/components/ui/button'
 import FlavourRow from '@/components/flavour/FlavourRow.vue'
 import { flavourByKey, type Flavour } from '@/lib/flavours'
 import { FLAVOUR_FINDER, isQuestion, type FinderAnswer } from '@/lib/flavours/finder'
+import type { FlavourStrength, TastedFlavour } from '@/lib/flavours/tasted'
 
 defineProps<{
   pick?: boolean
-  picked?: readonly string[]
+  picked?: readonly TastedFlavour[]
   active?: string | null
 }>()
-defineEmits<{ open: [key: string]; toggle: [key: string]; close: [] }>()
+defineEmits<{ open: [key: string]; toggle: [key: string]; strength: [key: string, strength: FlavourStrength | null]; close: [] }>()
 
 const trail = ref<FinderAnswer[]>([])
 const here = computed(() => trail.value[trail.value.length - 1]?.next ?? FLAVOUR_FINDER)
@@ -87,10 +88,11 @@ async function go(next: FinderAnswer[]) {
           :key="flavour.key"
           :flavour="flavour"
           :pick="pick"
-          :picked="picked?.includes(flavour.key)"
+          :picked="picked?.find((one) => one.key === flavour.key)"
           :active="active === flavour.key"
           @open="$emit('open', $event)"
           @toggle="$emit('toggle', $event)"
+          @strength="(key, strength) => $emit('strength', key, strength)"
         />
       </div>
       <Button type="button" variant="outline" size="sm" class="pointer-coarse:min-h-11" data-testid="finder-again" @click="go([])">Start again</Button>

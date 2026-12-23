@@ -539,6 +539,18 @@ PUT    /batches/{id}/annotations/{annotation_id}  Change a note
 DELETE /batches/{id}/annotations/{annotation_id}  Delete a note; one of HoppyBrew's own is hidden instead (204, no body)
 ```
 
+### Tastings
+
+The dated tastings of a batch. The batch's own `taste_notes`, `taste_rating` and
+`taste_flavours` are a copy of the latest one.
+
+```
+GET    /batches/{id}/tastings               Every tasting, the latest first; one without a date is last
+POST   /batches/{id}/tastings               Add a tasting (201); dated now when tasted_at is left out
+PUT    /batches/{id}/tastings/{tasting_id}  Change the keys that are sent
+DELETE /batches/{id}/tastings/{tasting_id}  Delete a tasting (204, no body)
+```
+
 ### Logs
 
 ```

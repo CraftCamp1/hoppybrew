@@ -18,79 +18,37 @@
     <BatchMeasuredResults :batch="batch" />
     <BatchMeasuredResults :batch="batch" section="packaging" />
 
-    <!-- The tasting record ----------------------------------------------- -->
+    <!-- The tastings ----------------------------------------------------- -->
     <Card>
       <CardHeader>
-        <CardTitle>Tasting</CardTitle>
-        <CardDescription data-testid="taste-headline">
-          {{ headline }}
-        </CardDescription>
+        <CardTitle>Tastings</CardTitle>
       </CardHeader>
-      <CardContent class="space-y-4">
-        <!--
-          The rating, large, because it is the one number this phase is about.
-          Absent rather than 0 when there is none: a beer nobody has rated has
-          not been rated 0 out of 100, and 8 of live's 10 tasting notes have a
-          rating while 2 do not.
-        -->
-        <div
-          v-if="batch?.taste_rating != null"
-          class="rounded-lg border border-border bg-muted/30 p-4"
-          data-testid="taste-rating-panel"
-        >
-          <p class="text-xs text-muted-foreground">Rating</p>
-          <p class="text-3xl font-bold">
-            {{ batch.taste_rating }}
-            <span class="text-base font-normal text-muted-foreground">
-              / 100
-            </span>
-          </p>
-        </div>
-
-        <!-- Only when there are some: the button below is how to add them. -->
-        <div v-if="flavours.length" class="space-y-1.5">
-          <p class="text-sm text-muted-foreground">Flavours</p>
-          <FlavourChips :flavours="flavours" />
-        </div>
-
-        <div class="space-y-1">
-          <p class="text-sm text-muted-foreground">Notes</p>
-          <p
-            v-if="batch?.taste_notes"
-            class="whitespace-pre-line text-sm"
-            data-testid="taste-notes-text"
-          >
-            {{ batch.taste_notes }}
-          </p>
-          <!-- Never a bare dash that reads like a value. -->
-          <p v-else class="text-sm italic text-muted-foreground">
-            not recorded
-          </p>
-        </div>
-
-        <Button
-          v-if="!readOnly"
-          variant="outline"
-          class="h-11 w-full sm:w-auto"
-          data-testid="open-taste-sheet"
-          @click="showTasteSheet = true"
-        >
-          <Icon name="mdi:pencil" class="mr-2 h-4 w-4" />
-          {{ hasTastingRecord ? 'Edit tasting' : 'Add a tasting' }}
-        </Button>
+      <CardContent>
         <!--
           Editable on an archived batch too, on purpose. `archived` is terminal
           for the status machine -- nothing moves a batch out of it -- but that
-          is not the same as the record being frozen. 28 of live's 34 batches
-          are archived and 8 of the 10 with a tasting note are among them, so
-          "I opened the last bottle of the 2021 IPA tonight" has to be
-          writable years after the batch was put away.
+          is not the same as the record being frozen: "I opened the last bottle
+          of the 2021 IPA tonight" has to be writable years after the batch was
+          put away.
         -->
+        <BatchTastings
+          v-if="batch"
+          :batch-id="batch.id"
+          :can-edit="!readOnly"
+          @changed="$emit('taste-saved')"
+        >
+          <template #empty>
+            <p class="text-sm text-muted-foreground" data-testid="no-tastings">
+              No tasting yet. Write down what this {{ noun }} tastes like while
+              you remember, and again a few weeks later.
+            </p>
+          </template>
+        </BatchTastings>
       </CardContent>
     </Card>
 
     <!-- What it should have tasted of, folded: the results come first. -->
-    <ExpectedFlavoursFold hint="From the recipe, next to what you tasted.">
+    <ExpectedFlavoursFold hint="From the recipe, next to your latest tasting.">
       <BatchFlavourView :batch="batch" />
     </ExpectedFlavoursFold>
 
@@ -109,7 +67,7 @@
       <CardContent class="space-y-3">
         <p class="text-sm text-muted-foreground">
           Archiving files the batch away. It stays readable, with its recipe,
-          readings and this tasting record, but it leaves your active batches
+          readings and these tastings, but it leaves your active batches
           and cannot be moved back.
         </p>
         <Button
@@ -202,12 +160,6 @@
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-
-    <BatchTasteSheet
-      v-model:open="showTasteSheet"
-      :batch="batch"
-      @saved="$emit('taste-saved')"
-    />
   </div>
 </template>
 
@@ -227,8 +179,8 @@
  *    which T7b2 made the one owner of "what was recorded", and from
  *    `BatchAsBrewed`, which shows what the backend derived (`as_brewed`);
  *    this phase adds no second opinion about ABV or carbonation.
- *  - **Show a missing value as 0.** No rating means no rating panel, not a 0
- *    out of 100. No notes reads "not recorded".
+ *  - **Show a missing value as 0.** A tasting without a rating shows none, not
+ *    a 0 out of 100.
  *  - **Invite work on a finished beer.** Archive appears only on a batch that
  *    is actually `complete`; an archived batch gets a sentence saying so.
  *  - **Archive on one tap.** It is terminal, and it had never been used.
@@ -246,7 +198,6 @@ import {
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -254,11 +205,9 @@ import { Button } from '@/components/ui/button'
 import { Icon } from '#components'
 import BatchAsBrewed from '@/components/batch/BatchAsBrewed.vue'
 import BatchMeasuredResults from '@/components/batch/BatchMeasuredResults.vue'
-import BatchTasteSheet from '@/components/batch/BatchTasteSheet.vue'
+import BatchTastings from '@/components/batch/BatchTastings.vue'
 import ExpectedFlavoursFold from '@/components/flavour/ExpectedFlavoursFold.vue'
-import FlavourChips from '@/components/flavour/FlavourChips.vue'
 import { useCurrentUser } from '@/composables/useCurrentUser'
-import { storedFlavourKeys } from '@/lib/flavours'
 import { batchIdentity } from '@/composables/useBatchLabel'
 import { phaseStartDate } from '@/composables/useBatchPhase'
 import type { Batch, WorkflowHistoryEntry } from '@/composables/useBatches'
@@ -284,12 +233,11 @@ const props = withDefaults(
 const emit = defineEmits<{
   /** Confirmed: the parent performs the validated transition. */
   'archive-batch': []
-  /** The tasting record was saved; the parent refetches the batch. */
+  /** A tasting was saved or deleted; the parent refetches the batch. */
   'taste-saved': []
   'update-batch': [data: Partial<Batch>]
 }>()
 
-const showTasteSheet = ref(false)
 const showArchiveConfirm = ref(false)
 
 const isArchived = computed(() => props.batch?.status === 'archived')
@@ -298,16 +246,8 @@ const canArchive = computed(() => props.batch?.status === 'complete')
 /** How this batch is named in the confirmation. See `useBatchLabel`. */
 const identity = computed(() => batchIdentity(props.batch))
 
-const flavours = computed(() => storedFlavourKeys(props.batch?.taste_flavours))
 /** A viewer reads the tasting; the API refuses their write anyway. */
 const { readOnly } = useCurrentUser()
-
-const hasTastingRecord = computed(
-  () =>
-    !!props.batch?.taste_notes ||
-    props.batch?.taste_rating != null ||
-    flavours.value.length > 0
-)
 
 /**
  * When this batch was archived, as a brewer reads it, or null.
@@ -322,26 +262,6 @@ const archivedOn = computed<string | null>(() => {
   const started = phaseStartDate(props.batch, 'archived', props.history)
   if (!started) return null
   return formatDate(String(started).slice(0, 10), { empty: '' }) || null
-})
-
-/**
- * The card's one-line description.
- *
- * Past tense, and it says what is known rather than asserting a tasting that
- * may not exist. The packaged card's "is carbonating" was the same mistake in
- * the other direction: present tense on a batch archived in 2021.
- */
-const headline = computed(() => {
-  if (!hasTastingRecord.value) {
-    return 'No tasting recorded yet. Write down what it tasted like while you remember.'
-  }
-  if (props.batch?.taste_rating != null && props.batch?.taste_notes) {
-    return `What this ${noun.value} tasted like, and what you gave it.`
-  }
-  if (props.batch?.taste_rating != null) {
-    return `What you gave this ${noun.value}.`
-  }
-  return `What this ${noun.value} tasted like.`
 })
 
 function onArchiveConfirmChange(value: boolean) {

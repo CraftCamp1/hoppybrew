@@ -26,10 +26,10 @@ from sqlalchemy.orm.attributes import flag_modified
 
 import Database.Models as models
 from Database.enums import BATCH_STATUS_TRANSITIONS, READY_TO_DRINK_DAYS, BatchStatus
-from Database.flavours import KNOWN_FLAVOURS, readable_flavours
+from Database.flavours import readable_flavours, unknown_flavours
 from Database.Models.fermentation_readings import utcnow
 from Database.timestamps import utc_now
-from modules import batch_annotations, batch_steps, must
+from modules import batch_annotations, batch_steps, must, tasting_service
 from modules.brewing_calculations import calculate_abv
 from modules.colour import COLOUR_SOURCE_COMPUTED
 from modules.recipe_ownership import detach_library_rows
@@ -1325,28 +1325,26 @@ def sync_keg_temperature(db_batch: "models.Batches", payload: dict) -> None:
 
 
 def _checked_flavours(sent: Optional[List[str]], stored: Any) -> Optional[List[str]]:
-    """The flavour keys to store: known ones, each once; None for an empty list.
-
-    A key nobody knows is refused, except one the batch already has: it was
-    written by a newer HoppyBrew, and refusing it would make the tasting of
-    that batch impossible to edit without losing it.
-    """
+    """The flavour keys to store: known ones, each once; None for an empty list."""
     if not sent:
         return None
-    unknown = [
-        key
-        for key in sent
-        if key not in KNOWN_FLAVOURS and key not in readable_flavours(stored)
-    ]
+    unknown = unknown_flavours(sent, readable_flavours(stored))
     if unknown:
         raise UnknownFlavour(unknown)
     return list(dict.fromkeys(sent))
 
 
 def update_batch(
-    db: Session, db_batch: "models.Batches", payload: dict
+    db: Session,
+    db_batch: "models.Batches",
+    payload: dict,
+    user_id: Optional[int] = None,
 ) -> "models.Batches":
-    """Apply the fields a ``PUT /batches/{id}`` sent (``exclude_unset``); commit."""
+    """Apply the fields a ``PUT /batches/{id}`` sent (``exclude_unset``); commit.
+
+    ``taste_*`` is the batch's latest tasting: writing it here edits that
+    tasting, or adds the first one, by ``user_id``.
+    """
     payload = dict(payload)
     style_id_provided = "style_id" in payload
     style_id = payload.pop("style_id", None)
@@ -1355,6 +1353,13 @@ def update_batch(
         payload["taste_flavours"] = _checked_flavours(
             payload["taste_flavours"], db_batch.taste_flavours
         )
+    taste = {
+        column: payload.pop(column)
+        for column in tasting_service.BATCH_COLUMNS
+        if column in payload
+    }
+    if taste:
+        tasting_service.save_latest(db, db_batch, taste, user_id)
 
     for key, value in payload.items():
         setattr(db_batch, key, value)

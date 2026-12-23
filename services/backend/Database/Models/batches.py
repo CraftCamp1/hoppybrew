@@ -276,6 +276,10 @@ class Batches(Base):
     # ``batchNotes`` (6 live rows) deliberately has no home here. ``batches``
     # has no general notes column, and inventing one in the complete phase
     # would overlap ``conditioning_notes`` for no gain -- it is #403.
+    #
+    # Since ``0105`` a batch has any number of dated tastings (``Tasting``) and
+    # these three are a copy of the latest, for whatever reads only the batch.
+    # ``modules/tasting_service.py`` is the only code that writes them.
     taste_notes = Column(Text, nullable=True)
     taste_rating = Column(SmallInteger, nullable=True)
     # The flavours picked for the tasting (``0103``): a JSON list of keys from
@@ -508,6 +512,11 @@ class Batches(Base):
         back_populates="batch",
         cascade="all, delete-orphan",
         order_by="BatchStep.done_at, BatchStep.id",
+    )
+    # The dated tastings (``0105``). Read them through ``tasting_service``,
+    # which knows which one is the latest.
+    tastings = relationship(
+        "Tasting", back_populates="batch", cascade="all, delete-orphan"
     )
     # The kegs the batch was packaged into (``0101``), in the order listed.
     # None for a batch whose record is one total; see ``BatchKeg``.

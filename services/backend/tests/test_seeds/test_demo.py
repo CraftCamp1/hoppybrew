@@ -132,6 +132,10 @@ def test_every_phase_has_a_batch_and_dates_follow_today(db_session):
         assert batch.packaging_date == batch.conditioning_start_date
     complete = next(b for b in batches if b.status == "complete")
     assert complete.taste_rating and complete.taste_notes
+    # Tasted three times since it was packaged, never in the future.
+    dates = sorted(t.tasted_at for t in complete.tastings)
+    assert len(dates) == 3 and dates[-1] < NOW
+    assert dates[0].date() > complete.packaging_date
     brewing = next(b for b in batches if b.status == "brewing")
     brew_date = brewing.brew_date
     if brew_date.tzinfo is None:

@@ -106,7 +106,7 @@ nobody else. The browser never contacts the provider.
 | Sent | Never sent |
 |---|---|
 | Your question and the recent part of the chat | Names and email addresses of users |
-| The open recipe or batch with its readings, notes and tasting, unless you untick it | Prices, suppliers, orders and spending |
+| The open recipe or batch with its readings, notes and dated tastings, unless you untick it | Prices, suppliers, orders and spending |
 | What the AI looks up: recipes, batches, stock amounts, ingredients, styles, shared recipes with their author's credit | Device tokens, passwords, keys and settings |
 | | Other people's chats |
 

@@ -214,12 +214,18 @@ def set_batch_owner(
 
 @router.put("/batches/{batch_id}", response_model=schemas.Batch)
 def update_batch(
-    batch_id: int, batch: schemas.BatchUpdate, db: Session = Depends(get_db)
+    batch_id: int,
+    batch: schemas.BatchUpdate,
+    db: Session = Depends(get_db),
+    current_user: Optional[models.Users] = Depends(require_writer),
 ):
     db_batch = _get_batch_or_404(db, batch_id)
     try:
         return batch_service.update_batch(
-            db, db_batch, batch.model_dump(exclude_unset=True)
+            db,
+            db_batch,
+            batch.model_dump(exclude_unset=True),
+            user_id=owner_id_of(current_user),
         )
     except BatchError as exc:
         raise _http_error(exc)

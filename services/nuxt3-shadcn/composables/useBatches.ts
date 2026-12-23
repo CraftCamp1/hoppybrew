@@ -28,7 +28,6 @@ export type {
   BatchSaveResult,
   BatchConditioningPayload,
   BatchCarbonationPlanPayload,
-  BatchTastePayload,
   BatchBrewVolumesPayload,
   BatchKeg,
   BatchKegPayload,
@@ -249,7 +248,6 @@ export const useBatches = () => {
   const {
     updateConditioning,
     updateCarbonationPlan,
-    updateTaste,
     updateBrewVolumes,
     saveIngredientAmount,
     scale,
@@ -289,7 +287,6 @@ export const useBatches = () => {
     updateStatus,
     updateConditioning,
     updateCarbonationPlan,
-    updateTaste,
     updateBrewVolumes,
     saveIngredientAmount,
     scale,

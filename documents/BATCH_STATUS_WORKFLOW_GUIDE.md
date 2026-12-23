@@ -123,7 +123,7 @@ The batch page shows one page per phase:
   The carbonation figures are an estimate, and are marked as one. When the
   packaging record lists its kegs, the header draws one keg per keg and the
   Trend one curve per fill level: a keg with less in it carbonates sooner.
-- **Complete**: the results, the packaging record and the tasting notes.
+- **Complete**: the results, the packaging record and the tastings.
 
 ## Composable Usage
 

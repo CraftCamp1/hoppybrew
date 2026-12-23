@@ -8,16 +8,17 @@ import { ref } from 'vue'
 import { Icon } from '#components'
 import FlavourRow from '@/components/flavour/FlavourRow.vue'
 import { FLAVOURS, FLAVOUR_SOURCES, type Flavour } from '@/lib/flavours'
+import type { FlavourStrength, TastedFlavour } from '@/lib/flavours/tasted'
 import { SOURCE_HUES } from '@/lib/flavours/palette'
 import { useDarkMode } from '@/composables/useDarkMode'
 
 defineProps<{
   /** Tick flavours instead of opening them. */
   pick?: boolean
-  picked?: readonly string[]
+  picked?: readonly TastedFlavour[]
   active?: string | null
 }>()
-defineEmits<{ open: [key: string]; toggle: [key: string] }>()
+defineEmits<{ open: [key: string]; toggle: [key: string]; strength: [key: string, strength: FlavourStrength | null] }>()
 
 const { isDark } = useDarkMode()
 
@@ -72,10 +73,11 @@ function toggle(key: string) {
               :key="flavour.key"
               :flavour="flavour"
               :pick="pick"
-              :picked="picked?.includes(flavour.key)"
+              :picked="picked?.find((one) => one.key === flavour.key)"
               :active="active === flavour.key"
               @open="$emit('open', $event)"
               @toggle="$emit('toggle', $event)"
+              @strength="(key, strength) => $emit('strength', key, strength)"
             />
           </div>
         </div>

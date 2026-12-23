@@ -1,11 +1,11 @@
 /**
- * The tasting edit sheet (T7d).
+ * The sheet for one tasting: a new one, or one to edit or delete.
  *
  * Like its conditioning and packaging siblings' specs, these go through the
  * real request path rather than mocking the component's own layer: the real
  * `createAuthFetch` from `lib/authFetch.ts` sits in front of a stubbed network
- * boundary, and the real `useApi`/`useBatches` run on top of it. So what is
- * asserted is the body that actually goes to `PUT /batches/{id}` and the
+ * boundary, and the real `useBatchTastings` runs on top of it. So what is
+ * asserted is the body that actually goes to `/batches/{id}/tastings` and the
  * sentence that actually reaches the brewer.
  *
  * Four things here are worth a test because each one is a bug that has already
@@ -26,6 +26,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createAuthFetch } from '@/lib/authFetch'
 import BatchTasteSheet from '@/components/batch/BatchTasteSheet.vue'
+import type { Tasting } from '@/lib/tastings'
 import { specGlobals } from '../utils/specGlobals'
 
 
@@ -35,15 +36,13 @@ interface Recorded {
   body: Record<string, any> | null
 }
 
-/** A batch that finished with nothing written down about how it tasted. */
-const BLANK_BATCH = { id: 11, status: 'complete' }
-
-/** Live batch 17: archived, a note and a rating of 81. */
-const FILLED_BATCH = {
-  id: 17,
-  status: 'archived',
-  taste_notes: 'There is a lack of CO2 which makes the beer feel flat.',
-  taste_rating: 81,
+/** From before tastings had a date: a note and a rating of 81. */
+const UNDATED: Tasting = {
+  id: 5,
+  tasted_at: null,
+  rating: 81,
+  notes: 'There is a lack of CO2 which makes the beer feel flat.',
+  flavours: [],
 }
 
 function installFetch(
@@ -81,10 +80,7 @@ function installFetch(
 
 /** The default handler: the save succeeds. */
 const defaultHandler = (r: Recorded) => {
-  if (r.method === 'PUT' && r.url.includes('/batches/')) {
-    return { status: 200, body: { ...BLANK_BATCH, ...(r.body ?? {}) } }
-  }
-  return { status: 200, body: {} }
+  return { status: r.method === 'DELETE' ? 204 : 200, body: r.method === 'GET' ? [] : {} }
 }
 
 /** What the server actually says about a rating of 0. */
@@ -93,7 +89,7 @@ const RATING_REFUSED = {
   body: {
     detail: [
       {
-        loc: ['body', 'taste_rating'],
+        loc: ['body', 'rating'],
         msg: 'Input should be greater than or equal to 1',
         type: 'greater_than_equal',
       },
@@ -101,8 +97,8 @@ const RATING_REFUSED = {
   },
 }
 
-const mountOptions = (batch: any) => ({
-  props: { open: true, batch },
+const mountOptions = (tasting: Tasting | null) => ({
+  props: { open: true, batchId: 11, tasting },
   global: {
     stubs: {
       // Radix portals its content to document.body, where `wrapper.find`
@@ -122,16 +118,15 @@ const mountOptions = (batch: any) => ({
 
 async function mountSheet(
   held: { current?: VueWrapper<any> },
-  batch: any = BLANK_BATCH
+  tasting: Tasting | null = null
 ) {
-  const wrapper = mount(BatchTasteSheet, mountOptions(batch))
+  const wrapper = mount(BatchTasteSheet, mountOptions(tasting))
   held.current = wrapper
   await flushPromises()
   return wrapper
 }
 
-const putCalls = (recorded: Recorded[]) =>
-  recorded.filter((r) => r.method === 'PUT' && r.url.includes('/batches/'))
+const writes = (recorded: Recorded[]) => recorded.filter((r) => r.method !== 'GET')
 
 describe('BatchTasteSheet (T7d)', () => {
   const held: { current?: VueWrapper<any> } = {}
@@ -185,7 +180,7 @@ describe('BatchTasteSheet (T7d)', () => {
 
   it('pre-fills from what is already recorded', async () => {
     installFetch(defaultHandler)
-    const wrapper = await mountSheet(held, FILLED_BATCH)
+    const wrapper = await mountSheet(held, UNDATED)
 
     expect(
       (wrapper.find('#taste-notes').element as HTMLTextAreaElement).value
@@ -202,7 +197,7 @@ describe('BatchTasteSheet (T7d)', () => {
     const wrapper = await mountSheet(held)
 
     expect(wrapper.text()).toContain('1 to 100')
-    expect(wrapper.text()).toContain('a rating nobody gave')
+    expect(wrapper.text()).toContain('Leave it empty')
   })
 
   // ── saving ───────────────────────────────────────────────────────────────
@@ -216,13 +211,17 @@ describe('BatchTasteSheet (T7d)', () => {
     await wrapper.find('[data-testid="taste-save"]').trigger('click')
     await flushPromises()
 
-    const calls = putCalls(recorded)
+    const calls = writes(recorded)
     expect(calls).toHaveLength(1)
+    expect(calls[0]).toMatchObject({ method: 'POST', url: '/api/batches/11/tastings' })
     expect(calls[0].body).toEqual({
-      taste_notes: 'Grapefruit, dry finish.',
-      taste_rating: 88,
-      taste_flavours: [],
+      tasted_at: expect.any(String),
+      notes: 'Grapefruit, dry finish.',
+      rating: 88,
+      flavours: [],
     })
+    // Dated today, without anybody having to say so.
+    expect(Math.abs(Date.now() - Date.parse(calls[0].body?.tasted_at))).toBeLessThan(60_000)
     expect(wrapper.emitted('saved')).toHaveLength(1)
     expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false])
   })
@@ -230,9 +229,12 @@ describe('BatchTasteSheet (T7d)', () => {
   it('picks flavours in the same sheet and keeps what was typed', async () => {
     const recorded = installFetch(defaultHandler)
     // `from-the-future` is a key of a newer version: it is kept, not dropped.
-    const wrapper = await mountSheet(held, { ...BLANK_BATCH, taste_flavours: ['orange', 'from-the-future'] })
-    expect(wrapper.find('[data-testid="flavour-chip-orange"]').text()).toContain('Orange')
-    expect(wrapper.find('[data-testid="flavour-chip-from-the-future"]').text()).toContain('From the future')
+    const wrapper = await mountSheet(held, {
+      ...UNDATED,
+      flavours: [{ key: 'orange', strength: 2 }, { key: 'from-the-future', strength: 1 }],
+    })
+    expect(wrapper.find('[data-testid="tasted-orange"]').text()).toContain('Orange')
+    expect(wrapper.find('[data-testid="tasted-from-the-future"]').text()).toContain('From the future')
 
     await wrapper.find('#taste-notes').setValue('Something soapy.')
     await wrapper.find('[data-testid="pick-flavours"]').trigger('click')
@@ -240,32 +242,88 @@ describe('BatchTasteSheet (T7d)', () => {
     await wrapper.find('[data-testid="flavour-search"]').setValue('washing-up liquid')
     await wrapper.find('[data-testid="flavour-row-soapy"]').trigger('click')
     expect(wrapper.find('[data-testid="flavour-row-soapy"]').attributes('aria-checked')).toBe('true')
+    // One tap says how strong it was, right where it was picked.
+    const strong = wrapper.findAll('[data-testid="flavour-picker"] [data-testid="flavour-strength-soapy"] button')[2]
+    expect(strong.text()).toBe('Strong')
+    await strong.trigger('click')
+    expect(strong.attributes('aria-pressed')).toBe('true')
     await wrapper.find('[data-testid="flavours-done"]').trigger('click')
 
-    await wrapper.find('[data-testid="flavour-chip-orange"] [aria-label="Remove Orange"]').trigger('click')
+    await wrapper.find('[aria-label="Remove Orange"]').trigger('click')
     await wrapper.find('[data-testid="taste-save"]').trigger('click')
     await flushPromises()
 
-    expect(putCalls(recorded)[0].body).toEqual({
-      taste_notes: 'Something soapy.',
-      taste_rating: null,
-      taste_flavours: ['from-the-future', 'soapy'],
+    expect(writes(recorded)[0].body).toEqual({
+      tasted_at: null,
+      notes: 'Something soapy.',
+      rating: 81,
+      flavours: [{ key: 'from-the-future', strength: 1 }, { key: 'soapy', strength: 3 }],
     })
+  })
+
+  it('takes a strength back with a second tap', async () => {
+    const recorded = installFetch(defaultHandler)
+    const wrapper = await mountSheet(held, { ...UNDATED, flavours: [{ key: 'orange', strength: 2 }] })
+    const [hint, clear] = wrapper.findAll('[data-testid="flavour-strength-orange"] button')
+    await hint.trigger('click')
+    expect(hint.attributes('aria-pressed')).toBe('true')
+    expect(clear.attributes('aria-pressed')).toBe('false')
+    await hint.trigger('click')
+    await wrapper.find('[data-testid="taste-save"]').trigger('click')
+    await flushPromises()
+    expect(writes(recorded)[0].body?.flavours).toEqual([{ key: 'orange', strength: null }])
+  })
+
+  // ── the date ─────────────────────────────────────────────────────────────
+
+  it('says when a date is not known, and takes one later', async () => {
+    const recorded = installFetch(defaultHandler)
+    const wrapper = await mountSheet(held, UNDATED)
+    expect(wrapper.find('[data-testid="taste-date-unknown"]').exists()).toBe(true)
+    await wrapper.find('#taste-date').setValue('2026-03-04')
+    expect(wrapper.find('[data-testid="taste-date-unknown"]').exists()).toBe(false)
+    await wrapper.find('[data-testid="taste-save"]').trigger('click')
+    await flushPromises()
+    expect(writes(recorded)[0].body?.tasted_at).toBe('2026-03-04T00:00:00Z')
+  })
+
+  // ── deleting ─────────────────────────────────────────────────────────────
+
+  it('asks before it deletes', async () => {
+    const recorded = installFetch(defaultHandler)
+    const wrapper = await mountSheet(held, UNDATED)
+    await wrapper.find('[data-testid="taste-delete"]').trigger('click')
+    expect(writes(recorded)).toHaveLength(0)
+    await wrapper.find('[data-testid="taste-keep"]').trigger('click')
+    expect(wrapper.find('[data-testid="taste-save"]').exists()).toBe(true)
+
+    await wrapper.find('[data-testid="taste-delete"]').trigger('click')
+    await wrapper.find('[data-testid="taste-delete-confirm"]').trigger('click')
+    await flushPromises()
+    expect(writes(recorded)).toMatchObject([{ method: 'DELETE', url: '/api/batches/11/tastings/5' }])
+    expect(wrapper.emitted('saved')).toHaveLength(1)
+    expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false])
+  })
+
+  it('has nothing to delete on a new one', async () => {
+    installFetch(defaultHandler)
+    const wrapper = await mountSheet(held)
+    expect(wrapper.find('[data-testid="taste-delete"]').exists()).toBe(false)
   })
 
   it('sends null, not 0 and not an empty string, for a cleared box', async () => {
     const recorded = installFetch(defaultHandler)
-    const wrapper = await mountSheet(held, FILLED_BATCH)
+    const wrapper = await mountSheet(held, UNDATED)
 
     await wrapper.find('#taste-notes').setValue('')
     await wrapper.find('#taste-rating').setValue('')
     await wrapper.find('[data-testid="taste-save"]').trigger('click')
     await flushPromises()
 
-    expect(putCalls(recorded)[0].body).toEqual({
-      taste_notes: null,
-      taste_rating: null,
-      taste_flavours: [],
+    expect(writes(recorded)[0]).toMatchObject({
+      method: 'PUT',
+      url: '/api/batches/11/tastings/5',
+      body: { tasted_at: null, notes: null, rating: null, flavours: [] },
     })
   })
 
@@ -279,7 +337,7 @@ describe('BatchTasteSheet (T7d)', () => {
     await wrapper.find('[data-testid="taste-save"]').trigger('click')
     await flushPromises()
 
-    expect(putCalls(recorded)[0].body?.taste_notes).toBeNull()
+    expect(writes(recorded)[0].body?.notes).toBeNull()
   })
 
   it('sends a 0 as a 0 so the server refuses it', async () => {
@@ -287,7 +345,7 @@ describe('BatchTasteSheet (T7d)', () => {
     // about what the brewer meant, and the one definition of a valid rating
     // lives in the schema and the CHECK, not in a third copy here.
     const recorded = installFetch((r) =>
-      r.method === 'PUT' ? RATING_REFUSED : { status: 200, body: {} }
+      r.method === 'POST' ? RATING_REFUSED : { status: 200, body: {} }
     )
     const wrapper = await mountSheet(held)
 
@@ -295,7 +353,7 @@ describe('BatchTasteSheet (T7d)', () => {
     await wrapper.find('[data-testid="taste-save"]').trigger('click')
     await flushPromises()
 
-    expect(putCalls(recorded)[0].body?.taste_rating).toBe(0)
+    expect(writes(recorded)[0].body?.rating).toBe(0)
   })
 
   it('sends scientific notation as the number it is, for the server to refuse', async () => {
@@ -305,7 +363,7 @@ describe('BatchTasteSheet (T7d)', () => {
     // The point is that the sheet does not clamp it to 100: a rating of 100
     // that nobody gave is worse than a 422.
     const recorded = installFetch((r) =>
-      r.method === 'PUT' ? RATING_REFUSED : { status: 200, body: {} }
+      r.method === 'POST' ? RATING_REFUSED : { status: 200, body: {} }
     )
     const wrapper = await mountSheet(held)
 
@@ -313,14 +371,14 @@ describe('BatchTasteSheet (T7d)', () => {
     await wrapper.find('[data-testid="taste-save"]').trigger('click')
     await flushPromises()
 
-    expect(putCalls(recorded)[0].body?.taste_rating).toBe(100000)
+    expect(writes(recorded)[0].body?.rating).toBe(100000)
   })
 
   it('sends a non-numeric rating as typed', async () => {
     // Converting it to null here would look like a save that quietly cleared
     // the field. One definition of a valid rating, and it is the schema's.
     const recorded = installFetch((r) =>
-      r.method === 'PUT' ? RATING_REFUSED : { status: 200, body: {} }
+      r.method === 'POST' ? RATING_REFUSED : { status: 200, body: {} }
     )
     const wrapper = await mountSheet(held)
 
@@ -330,19 +388,19 @@ describe('BatchTasteSheet (T7d)', () => {
     // must not be the thing that decides.
     // `<script setup>` bindings are reachable through `vm` at runtime but are
     // not in the component's public type.
-    ;(wrapper.vm as any).raw.taste_rating = 'excellent'
+    ;(wrapper.vm as any).form.rating = 'excellent'
     await wrapper.vm.$nextTick()
     await wrapper.find('[data-testid="taste-save"]').trigger('click')
     await flushPromises()
 
-    expect(putCalls(recorded)[0].body?.taste_rating).toBe('excellent')
+    expect(writes(recorded)[0].body?.rating).toBe('excellent')
   })
 
   // ── a refusal ────────────────────────────────────────────────────────────
 
   it('keeps the sheet open with the input kept and shows the server sentence', async () => {
     installFetch((r) =>
-      r.method === 'PUT' ? RATING_REFUSED : { status: 200, body: {} }
+      r.method === 'POST' ? RATING_REFUSED : { status: 200, body: {} }
     )
     const wrapper = await mountSheet(held)
 
@@ -372,7 +430,7 @@ describe('BatchTasteSheet (T7d)', () => {
 
   it('clears a previous error when the sheet is reopened', async () => {
     installFetch((r) =>
-      r.method === 'PUT' ? RATING_REFUSED : { status: 200, body: {} }
+      r.method === 'POST' ? RATING_REFUSED : { status: 200, body: {} }
     )
     const wrapper = await mountSheet(held)
 
@@ -392,13 +450,13 @@ describe('BatchTasteSheet (T7d)', () => {
 
   it('writes nothing when cancelled', async () => {
     const recorded = installFetch(defaultHandler)
-    const wrapper = await mountSheet(held, FILLED_BATCH)
+    const wrapper = await mountSheet(held, UNDATED)
 
     await wrapper.find('#taste-rating').setValue('12')
     await wrapper.find('[data-testid="taste-cancel"]').trigger('click')
     await flushPromises()
 
-    expect(putCalls(recorded)).toHaveLength(0)
+    expect(writes(recorded)).toHaveLength(0)
     expect(wrapper.emitted('saved')).toBeUndefined()
     expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false])
   })

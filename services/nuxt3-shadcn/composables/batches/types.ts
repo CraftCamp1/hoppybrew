@@ -192,9 +192,8 @@ export interface Batch {
    */
   planned_og_basis?: PlannedOgBasis | null
 
-  // Complete (#368 T7d). Backfilled from brewfather_data by 0068
-  // onto 10 batches (notes) and 8 (rating). The rating is **out of 100** and
-  // is never 0: null is the one representation of unrated.
+  // A copy of the latest tasting, for a list or an export. The tastings
+  // themselves, with their dates and strengths: `useBatchTastings`.
   taste_notes?: string
   taste_rating?: number
   /** Keys of the flavour wheel (lib/flavours), in the order they were picked. */
@@ -348,25 +347,6 @@ export interface BatchCarbonationPlanPayload {
  */
 export interface BatchPackagedCo2Payload {
   packaged_co2_volumes: number | null
-}
-
-/**
- * What the complete card's tasting sheet saves.
- *
- * The rating is `number | string` for the same reason the conditioning
- * temperature is: a box holding something that is not a valid rating is sent
- * **as typed** rather than quietly turned into null, so the server's sentence
- * is what the brewer sees instead of a save that appeared to clear the field.
- * The one definition of a valid rating -- an integer 1..100 -- lives in the
- * schema and in `ck_batches_taste_rating`, not in a third copy here.
- *
- * `status` is deliberately absent. Archiving is a transition through
- * `PUT /batches/{id}/status`, not a field edit (#399).
- */
-export interface BatchTastePayload {
-  taste_notes: string | null
-  taste_rating: number | string | null
-  taste_flavours: string[]
 }
 
 /**

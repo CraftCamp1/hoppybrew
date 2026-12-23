@@ -18,8 +18,8 @@ What it makes (every name is made up; the shop is on example.com):
 * the ten textbook recipes, three equipment and four water profiles of
   ``seed_data.py``, on the migrated schema;
 * six beer batches, one in every phase (planning, brew day, fermenting with a
-  plan, conditioning in kegs, conditioning in bottles, complete with tasting
-  notes), dated relative to today so the demo always looks current;
+  plan, conditioning in kegs, conditioning in bottles, complete with three
+  tastings), dated relative to today so the demo always looks current;
 * one cider recipe and one cider batch (docs/beverage-types.md), so the
   lists and the dashboard show two kinds of drink: juice, sugar and yeast
   nutrient, a must treated with Campden, readings by hand, stabilised with
@@ -580,15 +580,31 @@ def _seed_batches(db, recipes, equipment, waters, ferm_profile, owner_id, now):
                 batch.priming_temp_c = 18.0
                 batch.ready_to_drink_date = packaged + timedelta(days=14)
         if key == "complete":
-            batch.taste_rating = 86
-            batch.taste_notes = (
-                "Bright orange-peel hop aroma, clean biscuit malt, crisp finish. "
-                "Would dry-hop a little more next time."
-            )
-            batch.taste_flavours = ["orange", "biscuit", "crisp"]
+            _seed_tastings(db, batch, owner_id, at)
         made[key] = batch
     db.flush()
     return made
+
+
+def _seed_tastings(db: Session, batch, user_id: int, at) -> None:
+    """The same beer three times: too young, better, and as it should be."""
+    from modules import tasting_service
+
+    for days_ago, rating, notes, flavours in (
+        (42, 61, "Too young. Apple in the smell, and not much fizz yet.",
+         (("green-apple", 2), ("yeasty", 2), ("orange", 1))),
+        (28, 78, "The apple is nearly gone and the hops come through.",
+         (("orange", 3), ("green-apple", 1), ("biscuit", 1))),
+        (7, 86, "Bright orange-peel hop aroma, clean biscuit malt, crisp finish. "
+                "Would dry-hop a little more next time.",
+         (("orange", 2), ("biscuit", 2), ("crisp", None))),
+    ):
+        tasting_service.add(db, batch, {
+            "tasted_at": at(days_ago),
+            "rating": rating,
+            "notes": notes,
+            "flavours": [{"key": key, "strength": strength} for key, strength in flavours],
+        }, user_id)
 
 
 def _seed_cider(db: Session, styles, owner_id: int, now: datetime):

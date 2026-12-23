@@ -306,8 +306,24 @@ describe('reading a record', () => {
 })
 
 describe('what was tasted', () => {
-  it('is read in one place', () => {
-    expect(tastedFlavours({ taste_flavours: ['pine', 'pine', 3, 'from-the-future'] })).toEqual([{ key: 'pine' }, { key: 'from-the-future' }])
+  it('is the latest tasting, with how strong each flavour was', () => {
+    const batch = { taste_flavours: ['butter'] }
+    const flavours = [{ key: 'pine', strength: 1 as const }, { key: 'orange', strength: 3 as const }, { key: 'clove', strength: null }]
+    expect(tastedFlavours(batch, { flavours })).toEqual([
+      { key: 'pine', strength: 'hint' },
+      { key: 'orange', strength: 'strong' },
+      { key: 'clove', strength: null },
+    ])
+    // No tasting, or one without flavours: nothing, whatever an old copy says.
+    expect(tastedFlavours(batch, null)).toEqual([])
+    expect(tastedFlavours(batch, { flavours: [] })).toEqual([])
+  })
+
+  it('is the batch’s own copy while the tastings are not known', () => {
+    expect(tastedFlavours({ taste_flavours: ['pine', 'pine', 3, 'from-the-future'] })).toEqual([
+      { key: 'pine', strength: null },
+      { key: 'from-the-future', strength: null },
+    ])
     expect(tastedFlavours(null)).toEqual([])
   })
 

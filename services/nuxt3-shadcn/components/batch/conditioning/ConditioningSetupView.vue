@@ -13,9 +13,8 @@
  *   Shown with the estimate's own figure; the brewer can enter theirs
  *   (`batches.packaged_co2_volumes`) and hand it back to the estimate.
  * - **Dates and notes**: started, ready to drink, the notes; "Edit" opens
- *   the conditioning sheet. What the beer tastes of so far is here too, once
- *   there is something: "Add a tasting" opens the complete phase's sheet, and
- *   what is written in it is the same record.
+ *   the conditioning sheet. The tastings so far are here too
+ *   (`BatchTastings`), the same ones as on the finished batch.
  *
  * Nothing here invents a value: an empty field reads "not recorded". A
  * viewer, and anyone looking back at a finished batch, sees the record
@@ -28,13 +27,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Icon } from '#components'
 import BatchCarbonationGuide from '@/components/batch/BatchCarbonationGuide.vue'
-import FlavourChips from '@/components/flavour/FlavourChips.vue'
+import BatchTastings from '@/components/batch/BatchTastings.vue'
 import { useBatches, type Batch } from '@/composables/useBatches'
 import type { CarbonationEstimate } from '@/composables/fermentationSeries/conditioning'
 import type { PackagingPreset } from '@/composables/packagingSheet'
 import type { EstimateFormat } from '@/lib/carbonationEstimate'
 import { formatDate } from '@/lib/dates'
-import { storedFlavourKeys } from '@/lib/flavours'
 import {
   SUGAR_TEXT,
   bottleTestDate,
@@ -63,8 +61,8 @@ const emit = defineEmits<{
   'open-packaging': [preset: PackagingPreset | null]
   /** Open the conditioning sheet (start date, temperature, notes). */
   'open-conditioning': []
-  /** Open the tasting sheet (flavours, notes, rating). */
-  'open-tasting': []
+  /** A tasting was added, changed or deleted. */
+  'taste-saved': []
 }>()
 
 const { updateCarbonationPlan } = useBatches()
@@ -72,11 +70,6 @@ const { updateCarbonationPlan } = useBatches()
 const hasRecord = computed(() => hasPackagingRecord(props.batch))
 const guide = computed(() => conditioningGuide(props.batch))
 const bottles = computed(() => hasRecord.value && isBottleConditioned(props.batch))
-
-const flavours = computed(() => storedFlavourKeys(props.batch.taste_flavours))
-const hasTasting = computed(
-  () => flavours.value.length > 0 || !!props.batch.taste_notes || props.batch.taste_rating != null
-)
 
 /** A date column as a brewer reads it, or null when the column is empty. */
 const day = (value: unknown): string | null =>
@@ -299,36 +292,24 @@ async function saveStart(value: number | null) {
             </p>
             <p v-else class="text-sm italic text-muted-foreground">not recorded</p>
           </div>
-          <!-- The tasting so far; nothing at all until there is one. -->
-          <div v-if="hasTasting" class="space-y-1.5" data-testid="conditioning-tasting">
-            <p class="text-sm text-muted-foreground">
-              Tasting so far<template v-if="batch.taste_rating != null">: <span class="font-medium text-foreground">{{ batch.taste_rating }} / 100</span></template>
-            </p>
-            <FlavourChips v-if="flavours.length" :flavours="flavours" />
-            <p v-if="batch.taste_notes" class="whitespace-pre-line text-sm">{{ batch.taste_notes }}</p>
-          </div>
-          <div v-if="canAct" class="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              class="pointer-coarse:min-h-11"
-              data-testid="open-conditioning-sheet"
-              @click="emit('open-conditioning')"
-            >
-              <Icon name="mdi:pencil" class="mr-2 h-4 w-4" />
-              Edit
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              class="pointer-coarse:min-h-11"
-              data-testid="open-tasting-sheet"
-              @click="emit('open-tasting')"
-            >
-              <Icon name="lucide:chart-pie" class="mr-2 h-4 w-4" />
-              {{ hasTasting ? 'Edit tasting' : 'Add a tasting' }}
-            </Button>
-          </div>
+          <Button
+            v-if="canAct"
+            variant="outline"
+            size="sm"
+            class="pointer-coarse:min-h-11"
+            data-testid="open-conditioning-sheet"
+            @click="emit('open-conditioning')"
+          >
+            <Icon name="mdi:pencil" class="mr-2 h-4 w-4" />
+            Edit
+          </Button>
+          <BatchTastings
+            :batch-id="batch.id"
+            :can-edit="canAct"
+            label="Tastings"
+            class="pt-2"
+            @changed="emit('taste-saved')"
+          />
         </section>
       </div>
 

@@ -1,17 +1,17 @@
-"""The flavours a tasting may name (``batches.taste_flavours``).
+"""The flavours a tasting may name (``tastings.flavours``), and how strong.
 
 Only the keys. What a flavour is called, what it is like and what to do about
 it is the frontend's (``services/nuxt3-shadcn/lib/flavours/data.ts``): no
 endpoint sends any of it. ``tests/fixtures/flavour_keys_contract.json`` holds
 the two lists together, so a flavour added on one side only fails a test.
 
-A key is stored on batches, so one is **never renamed or removed**; the name
+A key is stored with tastings, so one is **never renamed or removed**; the name
 the brewer sees can change freely.
 """
 
 from __future__ import annotations
 
-from typing import Any, FrozenSet, List, Tuple
+from typing import Any, Dict, FrozenSet, Iterable, List, Tuple
 
 # In the order of the wheel.
 FLAVOUR_KEYS: Tuple[str, ...] = (
@@ -121,3 +121,37 @@ def readable_flavours(value: Any) -> List[str]:
     if not isinstance(value, list):
         return []
     return list(dict.fromkeys(key for key in value if isinstance(key, str) and key))
+
+
+# How strong a tasted flavour was. None when the taster did not say.
+STRENGTHS: Dict[int, str] = {1: "hint", 2: "clear", 3: "strong"}
+
+
+def readable_tasted_flavours(value: Any) -> List[Dict[str, Any]]:
+    """``tastings.flavours`` as ``[{"key", "strength"}]``; never an error.
+
+    Tolerant like :func:`readable_flavours`, for the same reason. A bare key is
+    a flavour without a strength, and a strength nobody knows is no strength.
+    """
+    if not isinstance(value, list):
+        return []
+    found: Dict[str, Dict[str, Any]] = {}
+    for item in value:
+        key, strength = (
+            (item.get("key"), item.get("strength")) if isinstance(item, dict) else (item, None)
+        )
+        if not isinstance(key, str) or not key or key in found:
+            continue
+        known = type(strength) is int and strength in STRENGTHS
+        found[key] = {"key": key, "strength": strength if known else None}
+    return list(found.values())
+
+
+def unknown_flavours(sent: Iterable[str], stored: Iterable[str]) -> List[str]:
+    """The keys a write may not store.
+
+    A key nobody knows is refused, except one that is ``stored`` already: it
+    was written by a newer HoppyBrew, and refusing it would make that tasting
+    impossible to edit without losing it.
+    """
+    return [key for key in sent if key not in KNOWN_FLAVOURS and key not in stored]

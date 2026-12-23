@@ -34,7 +34,7 @@ export interface Confusion {
 
 interface FlavourBase {
   /**
-   * Stored on batches (`batches.taste_flavours`): never rename or remove one.
+   * Stored with tastings (`tastings.flavours`): never rename or remove one.
    * The name shown can change freely.
    */
   key: string

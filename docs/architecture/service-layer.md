@@ -128,6 +128,10 @@ Database/Models, Database/Schemas, other modules
   The pre-check is a `name_check=` argument the router fills from its own
   `_assert_name_available`, so a test can switch it off there and reach the
   database's net.
+- `modules/tasting_service.py` — the dated tastings of a batch, and the copy of
+  the latest in the batch's own `taste_*` columns. Every write of either goes
+  through it, also a `PUT /batches/{id}` that sends `taste_*` and a Brewfather
+  import.
 - `modules/shared_recipes.py` — the public recipe collection
   (`docs/shared-recipes.md`): the one place that contacts it, its cache, the
   list with search and filters, one recipe, the copy to a user's own recipes

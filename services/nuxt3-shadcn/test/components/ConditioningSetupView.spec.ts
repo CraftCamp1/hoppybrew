@@ -35,7 +35,7 @@ let puts: { url: string; body: any }[] = []
 const respond = (body: unknown, status = 200) =>
   Promise.resolve({ ok: status < 400, status, statusText: status < 400 ? 'OK' : 'Error', json: () => Promise.resolve(body) })
 
-const mountSetup = (props: Record<string, unknown> = {}, { refuse = false } = {}) => {
+const mountSetup = (props: Record<string, unknown> = {}, { refuse = false, tastings = [] as unknown[] } = {}) => {
   puts = []
   specGlobals.fetch = vi.fn((url: string, init: RequestInit = {}) => {
     if (init.method === 'PUT') {
@@ -43,6 +43,7 @@ const mountSetup = (props: Record<string, unknown> = {}, { refuse = false } = {}
       puts.push({ url: String(url), body })
       return refuse ? respond({ detail: 'Input should be less than or equal to 6' }, 422) : respond({ ...KEGGED, ...body })
     }
+    if (String(url).endsWith('/tastings')) return respond(tastings)
     return respond({ psi: 10.94, bar: 0.754 })
   })
   return mount(ConditioningSetupView, {
@@ -77,21 +78,22 @@ describe('ConditioningSetupView', () => {
     vi.restoreAllMocks()
   })
 
-  describe('tasting', () => {
+  describe('tastings', () => {
     it('is only a button until there is something to show', async () => {
       const wrapper = mountSetup()
-      expect(wrapper.find('[data-testid="conditioning-tasting"]').exists()).toBe(false)
-      const button = wrapper.get('[data-testid="open-tasting-sheet"]')
-      expect(button.text()).toContain('Add a tasting')
-      await button.trigger('click')
-      expect(wrapper.emitted('open-tasting')).toHaveLength(1)
+      await flushPromises()
+      expect(wrapper.get('[data-testid="add-tasting"]').text()).toContain('Add a tasting')
+      expect(wrapper.find('[aria-label="Tastings"]').exists()).toBe(false)
+      expect(wrapper.get('[data-testid="batch-tastings"]').text()).toBe('Add a tasting')
     })
 
-    it('shows the tasting so far, also to somebody who cannot change it', () => {
-      const wrapper = mountSetup({ batch: { ...KEGGED, taste_flavours: ['soapy'], taste_rating: 60, taste_notes: 'From this glass.' }, canAct: false })
-      const tasting = wrapper.get('[data-testid="conditioning-tasting"]').text()
-      for (const part of ['Soap', '60 / 100', 'From this glass.']) expect(tasting).toContain(part)
-      expect(wrapper.find('[data-testid="open-tasting-sheet"]').exists()).toBe(false)
+    it('lists them, also for somebody who cannot change them', async () => {
+      const wrapper = mountSetup({ canAct: false }, { tastings: [{ id: 5, tasted_at: '2026-12-20T00:00:00Z', rating: 60, notes: 'From this glass.', flavours: [{ key: 'soapy', strength: 1 }] }] })
+      await flushPromises()
+      const text = wrapper.get('[data-testid="batch-tastings"]').text()
+      for (const part of ['20 Dec 2026', 'Soap', 'hint', '60 / 100', 'From this glass.']) expect(text).toContain(part)
+      expect(wrapper.find('[data-testid="add-tasting"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="edit-tasting"]').exists()).toBe(false)
     })
   })
 
