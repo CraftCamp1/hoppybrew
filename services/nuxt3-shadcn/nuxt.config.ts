@@ -116,6 +116,15 @@ export default defineNuxtConfig({
       orientation: 'portrait',
       start_url: '/',
       scope: '/',
+      // Hold the app's icon on a phone: straight to the camera button.
+      shortcuts: [
+        {
+          name: 'Tasting Journal',
+          short_name: 'Journal',
+          url: '/library/journal',
+          icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+        },
+      ],
       icons: [
         { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
         { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },

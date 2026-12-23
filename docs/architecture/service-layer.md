@@ -132,6 +132,12 @@ Database/Models, Database/Schemas, other modules
   the latest in the batch's own `taste_*` columns. Every write of either goes
   through it, also a `PUT /batches/{id}` that sends `taste_*` and a Brewfather
   import.
+- `modules/journal_service.py` — the Tasting Journal (`docs/tasting-journal.md`):
+  entries, which are `tastings` without a batch, their photos, the limits and
+  the export. Every query starts from `_own()`, which is by user. Its refusals
+  carry their sentence and the router maps them to 404/409/422.
+- `modules/journal_photos.py` — those photos as files: checked, turned upright,
+  shrunk, and without metadata; served only through the API.
 - `modules/shared_recipes.py` — the public recipe collection
   (`docs/shared-recipes.md`): the one place that contacts it, its cache, the
   list with search and filters, one recipe, the copy to a user's own recipes

@@ -16,10 +16,12 @@ JSON, redirects, 404s -- whatever sits in front of it:
     YouTube embed (the video library, #560/#571) refuses to play without one.
 ``Permissions-Policy``
     Powerful features the app never uses are switched off for the page and any
-    frame in it. The app uses no camera (there is no barcode scanning), no
-    microphone, no location. Left alone, because the YouTube player asks for
-    them: autoplay, fullscreen, picture-in-picture, encrypted-media,
-    accelerometer, gyroscope, clipboard-write, web-share.
+    frame in it. The app opens no camera itself: "Take a photo" in the Tasting
+    Journal is a file input, which hands over to the phone's camera app and is
+    not covered by this policy. No microphone, no location. Left alone,
+    because the YouTube player asks for them: autoplay, fullscreen,
+    picture-in-picture, encrypted-media, accelerometer, gyroscope,
+    clipboard-write, web-share.
 ``Strict-Transport-Security``
     Only on a request that arrived over HTTPS (``utils.client_ip.forwarded_https``:
     the proxy headers count only from a trusted proxy), ``max-age`` from
@@ -91,7 +93,9 @@ PERMISSIONS_POLICY = ", ".join(
 # * img-src https: recipe photos are any image URL a brewer pastes, supplier
 #   product images come from whatever shop was scraped, and the video
 #   thumbnails are on i.ytimg.com. data: is a recipe photo uploaded from the
-#   device (stored as a data URL) and the small SVGs in the stylesheet.
+#   device (stored as a data URL) and the small SVGs in the stylesheet. blob:
+#   is a Tasting Journal photo that is still only on this phone; a blob: URL is
+#   made by the page itself, so it lets nothing in from outside.
 # * api.exchangerate-api.com: composables/useCurrency.ts fetches exchange
 #   rates from the browser.
 #
@@ -137,7 +141,7 @@ def build_csp(script_hashes: Sequence[str] = ()) -> str:
         ("default-src", ["'self'"]),
         ("script-src", script_src),
         ("style-src", ["'self'", "'unsafe-inline'"]),
-        ("img-src", ["'self'", "data:", "https:"]),
+        ("img-src", ["'self'", "data:", "blob:", "https:"]),
         ("font-src", ["'self'"]),
         ("connect-src", ["'self'", EXCHANGE_RATES]),
         ("frame-src", [YOUTUBE_FRAME]),

@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { authGuardTarget } from '@/composables/returnPath'
+import { inTime, SESSION_WAIT_MS } from '@/middleware/auth.global'
 
 const route = (fullPath: string) => ({
   path: fullPath.split(/[?#]/, 1)[0],
@@ -51,5 +52,24 @@ describe('auth route guard', () => {
       path: '/',
       replace: true,
     })
+  })
+})
+
+describe('the wait for the session', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('ends after a few seconds on a connection that never answers', async () => {
+    vi.useFakeTimers()
+    const said = vi.fn()
+    inTime(new Promise(() => {})).then(said)
+    await vi.advanceTimersByTimeAsync(SESSION_WAIT_MS - 1)
+    expect(said).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    // As without a connection: the page opens, nobody is sent to sign in.
+    expect(said).toHaveBeenCalledWith('unknown')
+  })
+
+  it('is over as soon as there is an answer', async () => {
+    expect(await inTime(Promise.resolve('signed-in'))).toBe('signed-in')
   })
 })

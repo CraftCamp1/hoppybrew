@@ -1100,7 +1100,7 @@ def remove_demo(db: Session) -> Dict[str, int]:
         SupplierProduct,
         SupplierProductTag,
     )
-    from modules import batch_service
+    from modules import batch_service, journal_photos, journal_service
 
     removed: Dict[str, int] = {}
 
@@ -1220,11 +1220,14 @@ def remove_demo(db: Session) -> Dict[str, int]:
 
     usernames = [username for username, _, _ in DEMO_USERS]
     users = db.query(models.Users).filter(models.Users.username.in_(usernames)).all()
+    photos: List[str] = []
     for user in users:
+        photos += journal_service.forget_user(db, user.id)
         db.delete(user)
     removed["users"] = len(users)
 
     db.commit()
+    journal_photos.remove(photos)
     return removed
 
 

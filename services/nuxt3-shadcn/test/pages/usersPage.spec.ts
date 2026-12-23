@@ -547,7 +547,7 @@ describe('deleting an account', () => {
     // with #444: it used to promise that recipes and batches survive the
     // delete, which is no longer the whole truth -- owning any of them now
     // makes the delete fail outright, so the dialog says that instead.
-    expect(dialog).toContain('Nothing is deleted with it')
+    expect(dialog).toContain('Its Tasting Journal is deleted with it, photos included.')
     expect(dialog).toContain('the delete is refused')
     // Deactivate is offered as the reversible alternative, in the same breath.
     expect(dialog).toContain('use Deactivate')

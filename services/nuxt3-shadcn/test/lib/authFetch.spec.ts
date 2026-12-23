@@ -127,3 +127,23 @@ describe('requestMethod', () => {
     )
   })
 })
+
+describe('the Tasting Journal', () => {
+  it('answers a 401 itself: somebody may be writing there', async () => {
+    const { onUnauthorized } = await run('/api/journal/entries?for_user=1', { method: 'GET' }, 401)
+    expect(onUnauthorized).not.toHaveBeenCalled()
+  })
+
+  it('gets its own error back for a request it gave up on, and nobody asks why', async () => {
+    const stop = new AbortController()
+    stop.abort()
+    const aborted = new DOMException('Aborted', 'AbortError')
+    const classifyFailure = vi.fn()
+    const authFetch = createAuthFetch({
+      baseFetch: (async () => { throw aborted }) as unknown as typeof fetch,
+      apiBase: '/api', onUnauthorized: vi.fn(), classifyFailure,
+    })
+    await expect(authFetch('/api/journal/entries', { signal: stop.signal })).rejects.toBe(aborted)
+    expect(classifyFailure).not.toHaveBeenCalled()
+  })
+})

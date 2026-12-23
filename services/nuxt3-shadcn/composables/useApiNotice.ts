@@ -104,6 +104,9 @@ export interface ProbeOptions {
   apiBase?: string
 }
 
+/** Longer than a slow answer; see `probe`. */
+const PROBE_TIMEOUT_MS = 10_000
+
 /**
  * Ask the server one question: are you there, and is Cloudflare in the way?
  *
@@ -126,6 +129,9 @@ async function probe({ baseFetch, apiBase }: ProbeOptions): Promise<ApiFailure> 
       redirect: 'manual',
       cache: 'no-store',
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      // Every failed request waits for this answer, so one that never comes
+      // would hold them all for as long as the page is open.
+      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     })
     if (isAccessChallenge(response)) return 'access-expired'
     // The server answered us. Whatever killed the original request was not

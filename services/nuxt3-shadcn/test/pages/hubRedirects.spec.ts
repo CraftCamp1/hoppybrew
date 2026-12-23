@@ -104,6 +104,7 @@ describe('the library', () => {
     expect(pages).toEqual([
       '/pages/library/flavours.vue',
       '/pages/library/index.vue',
+      '/pages/library/journal/index.vue',
       '/pages/library/recipes/[slug].vue',
       '/pages/library/recipes/index.vue',
       '/pages/library/videos/[id].vue',

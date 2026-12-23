@@ -12,6 +12,7 @@
  */
 import { CSRF_HEADER } from '~/lib/authFetch'
 import { markSignedOut, useCurrentUser } from '~/composables/useCurrentUser'
+import { forgetJournalOwner, journalOwner } from '~/lib/journal/waiting'
 
 /**
  * Where the token used to live. Read by nothing any more: it is only removed,
@@ -101,6 +102,16 @@ export const useAuth = () => {
       // Nothing to tell the user: the screen goes to /login either way.
     }
     localStorage.removeItem(LEGACY_TOKEN_KEY)
+    // The Tasting Journal keeps a copy on this phone; it goes with the session.
+    // What was not uploaded yet stays, for this account only.
+    if (journalOwner() !== null) {
+      try {
+        const { useJournal } = await import('~/composables/useJournal')
+        await useJournal().forget()
+      } catch {
+        forgetJournalOwner()
+      }
+    }
     // Drop the cached identity with the session: the next person to sign in
     // on this browser must not inherit the last one's name and role (#436).
     markSignedOut()

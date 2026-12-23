@@ -169,6 +169,8 @@ def test_the_policy_is_tight(client):
     assert d["manifest-src"] == ["'self'"]
     assert d["report-uri"] == ["/api/csp-report"]
     assert "report-to" not in d  # see utils/security_headers.py
+    # blob: for a journal photo that has not been uploaded yet, as a picture only.
+    assert [name for name, values in d.items() if "blob:" in values] == ["img-src"]
     # No wildcard host anywhere but img-src (pasted recipe photo URLs).
     for name, values in d.items():
         if name != "img-src":

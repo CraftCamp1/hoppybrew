@@ -268,6 +268,12 @@ class Settings:
         self.MAX_BULK_IMPORT_JSON_SIZE: int = int(
             os.getenv("MAX_BULK_IMPORT_JSON_SIZE", str(10 * 1024 * 1024))
         )  # 10 MB
+        # MAX_JOURNAL_STORAGE_PER_USER: the photos of one person's Tasting
+        # Journal together. They are shrunk to well under 1 MB each, so 1 GB is
+        # more than a thousand.
+        self.MAX_JOURNAL_STORAGE_PER_USER: int = int(
+            os.getenv("MAX_JOURNAL_STORAGE_PER_USER", str(1024 * 1024 * 1024))
+        )  # 1 GB
         self.UPLOAD_DIR: str = os.getenv("UPLOAD_DIR", "./uploads")
 
         # LibreTranslate (self-hosted) — optional description translation for

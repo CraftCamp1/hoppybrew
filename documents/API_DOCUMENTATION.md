@@ -551,6 +551,28 @@ PUT    /batches/{id}/tastings/{tasting_id}  Change the keys that are sent
 DELETE /batches/{id}/tastings/{tasting_id}  Delete a tasting (204, no body)
 ```
 
+### Tasting Journal
+
+Drinks that are not a batch, with photos. Any active user may use it, and has
+only their own entries; somebody else's is a 404. The ids are UUIDs that the
+client makes: saving the same thing twice is harmless. More in
+[docs/tasting-journal.md](../docs/tasting-journal.md).
+
+```
+GET    /journal/entries                               My entries with their photos, the latest first (trip, skip, limit)
+PUT    /journal/entries/{entry_id}                    Add an entry, or change the keys that are sent
+PATCH  /journal/entries/{entry_id}                    Change an entry; 404 when it is gone
+DELETE /journal/entries/{entry_id}                    Delete it with its photos (204, no body)
+PUT    /journal/entries/{entry_id}/photos/{photo_id}  Add a photo: multipart with file, kind and, to make the entry in the same step, entry (JSON)
+PATCH  /journal/photos/{photo_id}                     Say what a photo shows: bottle, label, tap_list or other
+DELETE /journal/photos/{photo_id}                     Delete a photo (204, no body)
+GET    /journal/photos/{photo_id}/picture             The photo, a JPEG; /thumb for a small one
+GET    /journal/export                                Everything, or one trip, as a zip: CSV, JSON and the photos
+```
+
+Every one of them takes `for_user`, the account the client means. If another one
+is signed in, the answer is a 412 and nothing is read or changed.
+
 ### Logs
 
 ```

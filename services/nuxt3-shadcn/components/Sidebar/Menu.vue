@@ -58,6 +58,7 @@
         <SidebarNavGroup title="Library" icon="lucide:library" :default-open="false">
           <SidebarNavItem title="Shared Recipes" path="/library/recipes" icon="lucide:users" />
           <SidebarNavItem title="Flavour Wheel" path="/library/flavours" icon="lucide:chart-pie" />
+          <SidebarNavItem title="Tasting Journal" path="/library/journal" icon="lucide:notebook-pen" />
           <SidebarNavItem title="Videos" path="/library/videos" icon="lucide:play-circle" />
         </SidebarNavGroup>
 

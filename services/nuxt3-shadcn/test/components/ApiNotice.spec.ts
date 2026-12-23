@@ -183,4 +183,19 @@ describe('ApiNotice', () => {
     expect(classes).toContain('w-full')
     expect(classes).toContain('sm:w-auto')
   })
+
+  it('leaves "no connection" to the Tasting Journal, which goes on without', async () => {
+    const before = specGlobals.useRoute
+    specGlobals.useRoute = vi.fn(() => ({ path: '/library/journal', fullPath: '/library/journal', query: {} }))
+    wrapper = mount(ApiNotice, { attachTo: document.body })
+    await nothingAnswers()
+    await nextTick()
+    expect(notice()).toBeNull()
+    // An expired Access sign-in needs the person, there as anywhere.
+    __resetApiNotice()
+    await accessExpires()
+    await nextTick()
+    expect(signInButton()).not.toBeNull()
+    specGlobals.useRoute = before
+  })
 })

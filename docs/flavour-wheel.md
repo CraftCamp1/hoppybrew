@@ -37,6 +37,9 @@ and saving the tasting keeps it.
 
 ## The tastings of a batch
 
+(What somebody drank elsewhere is in the same table, without a batch: see the
+[Tasting Journal](tasting-journal.md).)
+
 A batch has any number of dated tastings (the table `tastings`, since migration
 0105): when, a rating from 1 to 100, notes, and flavours as
 `[{"key": "soapy", "strength": 2}]`. The strength is 1 a hint, 2 clear, 3

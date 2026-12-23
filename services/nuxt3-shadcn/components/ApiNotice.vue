@@ -39,6 +39,14 @@ const { state, message, reauthUrl } = useApiNotice()
 const route = useRoute()
 
 /**
+ * The Tasting Journal is made for places without a connection, keeps what is
+ * added on the phone and says so itself. "Try again" is the wrong advice there.
+ */
+const ownWords = computed(
+  () => state.value === 'unreachable' && route.path === '/library/journal'
+)
+
+/**
  * A real navigation, not `navigateTo`.
  *
  * Client-side routing would never leave the browser, so Cloudflare Access
@@ -58,7 +66,7 @@ const signInAgain = () => {
 <template>
   <Transition name="api-notice">
     <div
-      v-if="state !== 'ok'"
+      v-if="state !== 'ok' && !ownWords"
       role="alert"
       aria-live="assertive"
       data-testid="api-notice"

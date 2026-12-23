@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -37,5 +37,13 @@ describe('service worker caching', () => {
     // never answered with the shell, and the precache holds build files only.
     expect(workbox).toMatch(/url\.pathname\.startsWith\('\/api\/'\)[\s\S]*?handler:\s*'NetworkOnly'/)
     expect(workbox).toMatch(/navigateFallbackDenylist:\s*\[[^\]]*\/\^\\\/api\\\//)
+  })
+})
+
+describe('the app icon', () => {
+  it('has a shortcut to a page that exists', () => {
+    const [, url] = config.match(/shortcuts:\s*\[[\s\S]*?url:\s*'([^']+)'/)!
+    expect(url).toBe('/library/journal')
+    expect(existsSync(resolve(__dirname, `../../pages${url}/index.vue`))).toBe(true)
   })
 })

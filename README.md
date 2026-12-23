@@ -54,6 +54,9 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
 - **Flavour wheel**: learn to name what you taste, find out where it comes
   from, and what to do if it should not be there. See
   [Flavour wheel](#flavour-wheel).
+- **Tasting Journal**: photos and notes of the beers and ciders you try
+  somewhere else, also without a connection. Only you can see yours. See
+  [Tasting Journal](#tasting-journal).
 - **Batches**: follow each batch from planning through brew day and
   fermentation. Keg or bottle it to move it into conditioning, where the page
   follows the kegs or the bottles. Taste it as often as you like and see how it
@@ -153,6 +156,23 @@ the flavours change until six months later: what fades, what grows, what may go
 wrong, and when it is at its best. Each tasting is compared with its own day.
 It is an estimate from the recipe, and
 [docs/expected-flavours.md](docs/expected-flavours.md) says how it is made.
+
+## Tasting Journal
+
+**Library > Tasting Journal** is for what you drink somewhere else, such as on a
+brewery trip. Take a photo of the bottle, the label or the tap list, and that is
+an entry. Add the name, a comment, a rating, flavours, and if you would drink it
+again, now or later. Photos you took before with the phone's own camera work
+too, and bring their date.
+
+It works without a connection: entries and photos wait on the phone and upload
+when there is one again. Before a trip, open HoppyBrew once on the phone with a
+connection. Entries can be grouped by trip, with a short summary, and you can
+download everything as a zip.
+
+Only you can see your journal. The place where a photo was taken is removed
+before it leaves the phone. [docs/tasting-journal.md](docs/tasting-journal.md)
+has the limits and the details.
 
 ## Shared recipes
 
@@ -331,6 +351,7 @@ description and its default. Most people only need these:
 | `HOPPYBREW_DEMO_DATA` | `true` adds the demo brewery to an empty database, once. |
 | `HOPPYBREW_SHARED_RECIPES_URL` | Where [Shared Recipes](#shared-recipes) come from. Set it to nothing to switch them off. |
 | `HOPPYBREW_AI_KEY`, `HOPPYBREW_AI_KEY_FOR` | The [AI chat](#ai-chat)'s key and the provider or address it is for, instead of saving it in the app. |
+| `MAX_JOURNAL_STORAGE_PER_USER` | Room for each person's [Tasting Journal](#tasting-journal) photos, in bytes. 1 GB by default. |
 | `LOG_LEVEL` | `INFO` by default; `DEBUG` when you are chasing a problem. |
 
 Uploaded pictures and attachments are kept in the `uploads` volume, and the

@@ -5,8 +5,9 @@
       <AlertDialogHeader>
         <AlertDialogTitle>Delete {{ deleting?.username }}?</AlertDialogTitle>
         <AlertDialogDescription>
-          The account is removed and cannot sign in again. Nothing is
-          deleted with it: if this user owns any recipes or batches the
+          The account is removed and cannot sign in again. Its Tasting
+          Journal is deleted with it, photos included. Nothing else is: if
+          this user owns any recipes or batches the
           delete is refused, and you are told how many - reassign them
           first, or use Deactivate, which stops someone signing in and can
           be undone.

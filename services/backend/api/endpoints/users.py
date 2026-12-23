@@ -32,6 +32,7 @@ from auth import (
     require_brewer,
     ACCESS_TOKEN_EXPIRE_MINUTES,
 )
+from modules import journal_photos, journal_service
 from modules.admin_account import another_active_admin_exists
 from modules.ownership import (
     adopt_unowned,
@@ -489,8 +490,12 @@ def delete_user(
             ),
         )
 
+    # A Tasting Journal is private, so it goes with the account: nobody else
+    # could see it, or delete it.
+    photos = journal_service.forget_user(db, user.id)
     db.delete(user)
     db.commit()
+    journal_photos.remove(photos)
 
 
 @router.post("/users/{user_id}/adopt-unowned", response_model=AdoptUnownedResponse)

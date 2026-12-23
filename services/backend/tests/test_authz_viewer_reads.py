@@ -133,6 +133,8 @@ ANY_ACTIVE_USER = {
     # The AI chat: a viewer asks and reads their own chats. Its one route that
     # changes a recipe, accepting a proposal, asks for a writer itself.
     "ai_chat",
+    # The Tasting Journal: only the caller's own entries and photos.
+    "journal",
 }
 
 # An admin for every method: the application log, which any signed-in user

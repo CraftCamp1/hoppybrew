@@ -51,9 +51,11 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
  * API paths whose 401 is an answer for the caller, not an expired session:
  * the login form's bad password, and the route guard asking "is anybody
  * signed in?" (`useCurrentUser().ensureSession`), which does its own redirect
- * and keeps the page the user was going to.
+ * and keeps the page the user was going to. And the Tasting Journal, which
+ * goes on without a session: somebody is typing next to a glass, what they
+ * type is kept on the phone, and the page says that signing in uploads it.
  */
-const OWN_401_PATHS = ['/auth/token', '/auth/me']
+const OWN_401_PATHS = ['/auth/token', '/auth/me', '/journal/']
 
 export interface AuthFetchOptions {
   /** The `fetch` this wraps. */
@@ -185,7 +187,8 @@ export function createAuthFetch(options: AuthFetchOptions): typeof fetch {
       // Only our own API, and only when a classifier was supplied. A third
       // party being unreachable says nothing about our session, and without a
       // classifier this is the behaviour that shipped before #433.
-      if (!ours || !classifyFailure) throw error
+      // A request its caller gave up on says nothing about the server either.
+      if (!ours || !classifyFailure || init.signal?.aborted) throw error
 
       const verdict = await classifyFailure(error)
       const message = failureMessages?.[verdict]

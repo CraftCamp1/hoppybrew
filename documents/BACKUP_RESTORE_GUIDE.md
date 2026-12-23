@@ -9,7 +9,9 @@ This guide covers backup and restore procedures for HoppyBrew, ensuring your bre
 ### Critical Data
 1. **PostgreSQL Database** - All brewing data (recipes, batches, inventory, references)
 2. **Environment Configuration** - `.env` file with database credentials
-3. **User Uploads** - Any uploaded files (if implemented)
+3. **User Uploads** - The `uploads` volume: product and recipe pictures, order
+   attachments and the photos of the [Tasting Journal](../docs/tasting-journal.md).
+   A database dump does not contain them
 
 ### Optional Data
 - Application logs (for troubleshooting)

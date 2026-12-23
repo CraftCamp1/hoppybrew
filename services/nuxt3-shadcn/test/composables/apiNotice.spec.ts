@@ -465,3 +465,19 @@ describe('ten calls failing at once', () => {
     expect(probes(seen)).toHaveLength(1)
   })
 })
+
+describe('a probe that never gets an answer', () => {
+  it('has a time limit, so the requests that wait for it do not hang', async () => {
+    __resetApiNotice()
+    const seen: (AbortSignal | null | undefined)[] = []
+    await classifyApiFailure({
+      apiBase: API_BASE,
+      baseFetch: (async (_url: unknown, init?: RequestInit) => {
+        seen.push(init?.signal)
+        throw new DOMException('Timed out', 'TimeoutError')
+      }) as unknown as typeof fetch,
+    })
+    expect(seen[0]).toBeInstanceOf(AbortSignal)
+    expect(useApiNotice().state.value).toBe('unreachable')
+  })
+})

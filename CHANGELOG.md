@@ -12,8 +12,8 @@ and do not link to issues here.
 
 ## [Unreleased]
 
-This release has a small database migration (0105), which runs by itself at
-startup.
+This release has two small database migrations (0105 and 0106), which run by
+themselves at startup.
 
 ### Added
 
@@ -42,8 +42,21 @@ startup.
   slider: each one is compared with what was expected on its own day, and next to
   how strong a flavour should be is how strong you said it was. (#84)
 
+- **Tasting Journal** in the Library menu, for the beers and ciders you try
+  somewhere else. Take a photo of the bottle, the label or the tap list, and
+  add a name, a comment, a rating, flavours and if you would drink it again,
+  now or later. It works without a connection: everything waits on the phone
+  and uploads when there is one again. Drinks are grouped by trip, each trip has
+  a short summary, and you can download it all as a zip. Only you can see your
+  journal, and the place where a photo was taken never leaves your phone. Open
+  HoppyBrew once with a connection before a trip. Limits and details are in
+  [docs/tasting-journal.md](docs/tasting-journal.md). (#85)
+
 ### Changed
 
+- On a connection that does not answer, a page opens after four seconds instead
+  of staying blank. (#85)
+- Deleting an account also deletes its Tasting Journal. (#85)
 - The tasting a batch already had is now the first one in its list. Its date
   was never stored, so it says "Date unknown" until you fill it in. (#83)
 - The AI chat is told all dated tastings of a batch, up to the latest eight,

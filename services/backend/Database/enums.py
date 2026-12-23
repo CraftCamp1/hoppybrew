@@ -162,6 +162,14 @@ MAX_TEMP_C = 50.0
 TASTE_RATING_MIN = 1
 TASTE_RATING_MAX = 100
 
+# The Tasting Journal (``0106``): would I drink it again, and what a photo
+# shows. Next to the CHECKs that ``tastings`` and ``tasting_photos`` make of
+# them, so the model, the migration and the request schemas read one list.
+DRINK_AGAIN = ("yes", "maybe", "no")
+DRINK_AGAIN_LENGTH = 8
+PHOTO_KINDS = ("bottle", "label", "tap_list", "other")
+PHOTO_KIND_LENGTH = 16
+
 
 def nullable_in_list(column: str, values) -> str:
     """``col IS NULL OR col IN (...)`` -- the shape every packaging CHECK takes.

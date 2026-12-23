@@ -114,8 +114,12 @@ def _set_flavours(row: "models.Tasting", sent: Optional[List[Dict[str, Any]]]) -
     row.flavours = wanted or None
 
 
-def _apply(row: "models.Tasting", sent: Dict[str, Any]) -> None:
-    """Put the sent fields on ``row``, or refuse them all."""
+def apply_fields(row: "models.Tasting", sent: Dict[str, Any]) -> None:
+    """Put the sent fields that every tasting has on ``row``, or refuse them.
+
+    Also for a journal entry (``modules/journal_service.py``), which has its
+    own rule for what an empty one is.
+    """
     if "tasted_at" in sent:
         when = as_utc(sent["tasted_at"])
         if when is not None and when > utc_now() + _CLOCK_SLACK:
@@ -127,6 +131,10 @@ def _apply(row: "models.Tasting", sent: Dict[str, Any]) -> None:
         row.notes = (sent["notes"] or "").strip() or None
     if "flavours" in sent:
         _set_flavours(row, sent["flavours"])
+
+
+def _apply(row: "models.Tasting", sent: Dict[str, Any]) -> None:
+    apply_fields(row, sent)
     if _says_nothing(row):
         raise EmptyTasting()
 

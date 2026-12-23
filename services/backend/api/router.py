@@ -62,6 +62,7 @@ from .endpoints import (
     video_library_admin,
     shared_recipes,
     ai_chat,
+    journal,
     ai_admin,
 )
 
@@ -294,4 +295,6 @@ router.include_router(
 # Accepting a proposal saves a recipe, so that route asks for a writer itself.
 # Which provider, whose key and what it may cost is an admin's.
 router.include_router(ai_chat.router, tags=["AI chat"], dependencies=_READ)
+# The Tasting Journal: every row is the caller's own, so a viewer keeps one too.
+router.include_router(journal.router, tags=["Tasting Journal"], dependencies=_READ)
 router.include_router(ai_admin.router, tags=["AI chat"], dependencies=_ADMIN)

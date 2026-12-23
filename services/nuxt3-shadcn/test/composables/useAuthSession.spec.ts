@@ -196,4 +196,14 @@ describe('logout', () => {
     expect(useCurrentUser().session.value).toBe('signed-out')
     expect(specGlobals.navigateTo).toHaveBeenCalledWith('/login')
   })
+
+  it('takes the Tasting Journal off this phone, but not what still waits', async () => {
+    installFetch([{ status: 204 }])
+    localStorage.setItem('hoppybrew-journal-owner', '1')
+    localStorage.setItem('hoppybrew-journal-waiting-1', '2')
+    await useAuth().logout()
+    expect(localStorage.getItem('hoppybrew-journal-owner')).toBeNull()
+    expect(localStorage.getItem('hoppybrew-journal-waiting-1')).toBe('2')
+    expect(specGlobals.navigateTo).toHaveBeenCalledWith('/login')
+  })
 })
