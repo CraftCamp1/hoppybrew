@@ -67,7 +67,7 @@ from .batch_schedule import BatchSchedule
 from .batch_ingredients import BatchIngredient, InventoryTransaction
 from .users import Users
 from .notifications import NotificationSettings, NotificationLog
-from .ai_chat import AIChat, AIMessage, AIProposal, AISettings, AIUsage
+from .ai_chat import AIChat, AIMessage, AIPhotoConsent, AIProposal, AISettings, AIUsage
 from .video_library import (
     VideoLibraryConfig,
     VideoChannel,
@@ -173,6 +173,7 @@ __all__ = [
     "AIMessage",
     "AIProposal",
     "AIUsage",
+    "AIPhotoConsent",
     # Inventory Ledger (Transaction-based inventory)
     "StockItem",
     "StockTransaction",

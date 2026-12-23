@@ -8,7 +8,7 @@
 import type { AiEvent } from '@/types/aiChat'
 
 /** The events of a response body, in order, as each one is complete. */
-export async function* readAiEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<AiEvent> {
+export async function* readAiEvents<Event = AiEvent>(body: ReadableStream<Uint8Array>): AsyncGenerator<Event> {
   const reader = body.getReader()
   const decoder = new TextDecoder()
   let rest = ''
@@ -22,7 +22,7 @@ export async function* readAiEvents(body: ReadableStream<Uint8Array>): AsyncGene
       for (const line of lines) {
         // Each event is one `data:` line. Comments keep the connection open.
         if (!line.startsWith('data: ')) continue
-        yield JSON.parse(line.slice(6)) as AiEvent
+        yield JSON.parse(line.slice(6)) as Event
       }
     }
   } finally {

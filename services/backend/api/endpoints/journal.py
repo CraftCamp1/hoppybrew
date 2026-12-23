@@ -18,8 +18,9 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
+from api.endpoints.ai_chat import in_use
 from auth import owner_id_of, require_active_user
-from database import get_db
+from database import get_db, get_session_local
 from Database.Schemas.journal import (
     JournalEntry,
     JournalEntryWrite,
@@ -28,6 +29,7 @@ from Database.Schemas.journal import (
 )
 from Database.timestamps import utc_now
 from modules import journal_photos, journal_service, tasting_service
+from modules.ai_chat import chats, photo_consent, photo_reading, settings as ai_settings, turn
 from modules.pagination import PaginationParams, paginate
 from rate_limit import limiter
 from utils.upload_limits import too_large
@@ -210,6 +212,70 @@ def delete_photo(
         journal_service.delete_photo(db, owner, str(photo_id))
     except _REFUSALS as exc:
         raise _http_error(exc) from None
+
+
+@router.post(
+    "/journal/photos/{photo_id}/read",
+    response_class=Response,
+    summary="Read a photo with the AI",
+    responses={
+        200: {"content": {"text/event-stream": {}}, "description": (
+            "Server-sent events, one JSON object each, with a ``type``: ``start``, then ``done`` "
+            "(reading: ``{drinks: [{fields, label_says}], more}``) or ``error`` (code, message)"
+        )},
+        404: {"description": "Not a photo of the caller, or the AI chat is off"},
+        409: {"description": "Another answer is being written for this person"},
+        428: {"description": "The caller has not agreed that photos go to this provider"},
+        429: {"description": "The daily limit of the AI chat is reached"},
+    },
+)
+def read_photo(
+    photo_id: UUID,
+    resolved: ai_settings.Resolved = Depends(in_use),
+    db: Session = Depends(get_db),
+    owner: Optional[int] = Depends(_owner),
+):
+    """What is printed on it, as suggestions for the entry's fields.
+
+    Nothing is saved. A smaller copy of the photo goes to the AI provider of the
+    chat (docs/ai-chat.md), after the caller agreed to that with
+    ``PUT /ai/photo-consent``, and counts as one question of the day.
+    """
+    try:
+        photo = journal_service.get_photo(db, owner, str(photo_id))
+        if not photo_consent.given(db, owner, resolved.connection):
+            raise HTTPException(
+                status_code=428,
+                detail=(
+                    "Say first that your photos may go to "
+                    f"{ai_settings.recipient(resolved.connection)}."
+                ),
+            )
+        jpeg = journal_photos.for_reading(photo.file)
+        if jpeg is None:
+            raise journal_service.PhotoNotFound()
+    except _REFUSALS as exc:
+        raise _http_error(exc) from None
+    kind = photo.kind
+    try:
+        token = turn.running.claim(owner)
+    except turn.Busy as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+    try:
+        chats.count_one(db, owner, resolved.daily_limit)
+        reading = photo_reading.PhotoReading(
+            user_id=owner, token=token, connection=resolved.connection, jpeg=jpeg, kind=kind,
+            session=get_session_local(),
+        )
+    except Exception as exc:
+        turn.running.release(owner, token)
+        db.rollback()
+        if isinstance(exc, chats.DailyLimitReached):
+            raise HTTPException(status_code=429, detail=str(exc)) from None
+        raise
+    # As in the chat: FastAPI would hold the session until the answer is there.
+    db.close()
+    return turn.AnswerResponse(reading)
 
 
 @router.get(

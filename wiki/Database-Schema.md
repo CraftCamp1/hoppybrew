@@ -29,7 +29,8 @@ The HoppyBrew schema is intentionally normalized so recipes, batches, profiles, 
 - **`ai_settings`** – One row: provider, address, key, model, on/off and daily limit. The key is never in an answer of the API.
 - **`ai_chats`**, **`ai_messages`** – A user's chats and what was said in them. Deleted with the user.
 - **`ai_proposals`** – Recipes the AI suggested: what it would save, the figures shown, the state of the recipe it was made from, and whether it was accepted or dismissed.
-- **`ai_usage`** – Questions per user per day, for the daily limit. See [AI chat](../docs/ai-chat.md).
+- **`ai_photo_consents`** – Who agreed that their Tasting Journal photos go to which provider and address, and when. Deleted with the user.
+- **`ai_usage`** – Questions per user per day, for the daily limit. A photo that is read counts as one. See [AI chat](../docs/ai-chat.md).
 
 ### Inventory & Ingredients
 

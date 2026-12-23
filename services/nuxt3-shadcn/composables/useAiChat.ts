@@ -86,8 +86,11 @@ export function useAiChat() {
       const answer = await requestApiJson<AiStatus | null>(buildUrl('/ai/status'))
       // Anything that is not a clear yes is a no.
       state.status = answer?.enabled === true ? answer : OFF
-    } catch {
-      state.status = OFF
+    } catch (e) {
+      // Refused is a no. Without an answer it stays as it was, and the next
+      // one who wants to know asks again.
+      if (e instanceof ApiError) state.status = OFF
+      else statusAsked = null
     }
     if (!state.status.enabled) state.open = false
   }

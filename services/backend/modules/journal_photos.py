@@ -42,6 +42,10 @@ EDGE_PX = 2000
 THUMB_PX = 400
 QUALITY = 88
 THUMB_QUALITY = 78
+#: What an AI provider is sent: small print is readable, and it is about the
+#: size the providers make of a larger one before they look at it.
+READING_PX = 1568
+READING_QUALITY = 85
 
 #: One upload. The app sends about 1 MB; this is room for a photo straight
 #: from a phone's camera, sent by something else.
@@ -166,6 +170,25 @@ def path_of(file: str) -> Optional[Path]:
     if not path.is_relative_to(journal_root()) or not path.is_file():
         return None
     return path
+
+
+def for_reading(file: str) -> Optional[bytes]:
+    """The stored picture, smaller, for the AI provider; None when it is gone.
+
+    Made from the pixels again, like the stored one, so it has no metadata.
+    """
+    from PIL import Image
+
+    path = path_of(file)
+    if path is None:
+        return None
+    with _decoding, Image.open(path) as image:
+        image.draft("RGB", (READING_PX, READING_PX))
+        picture = image.convert("RGB")
+        picture.thumbnail((READING_PX, READING_PX), Image.Resampling.LANCZOS)
+        clean = Image.new("RGB", picture.size)
+        clean.paste(picture)
+        return _jpeg(clean, READING_QUALITY)
 
 
 def remove(files: Iterable[str]) -> None:

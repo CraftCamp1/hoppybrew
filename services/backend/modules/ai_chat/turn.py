@@ -73,7 +73,7 @@ class _Running:
             self._places[user_id] = {"token": token, "since": now, "turn": None}
             return token
 
-    def attach(self, user_id: Optional[int], token: object, turn: "Turn") -> None:
+    def attach(self, user_id: Optional[int], token: object, turn: "Work") -> None:
         with self._lock:
             place = self._places.get(user_id)
             if place and place["token"] is token:
@@ -85,7 +85,7 @@ class _Running:
             if place and place["token"] is token:
                 del self._places[user_id]
 
-    def turns(self) -> List["Turn"]:
+    def turns(self) -> List["Work"]:
         with self._lock:
             return [p["turn"] for p in self._places.values() if p["turn"] is not None]
 
@@ -108,36 +108,31 @@ def stop_everything() -> None:
         turn.stop()
 
 
-class Turn:
-    """``tools`` is ``api.ai_tools``: its ``specs``, ``run``, ``label``, ``Context``
-    and ``proposal``; handed in because modules do not import the API."""
+class Work:
+    """Something a provider does for one person, streamed to their browser.
 
-    def __init__(
-        self, *, user_id: Optional[int], token: object, chat_id: int, title: str,
-        connection: Connection, system: str, past: List[providers.Past], question: str,
-        tools: Any, session: Callable[[], Any],
-    ):
+    What the answer to a question (:class:`Turn`) and the reading of a photo
+    (``photo_reading.PhotoReading``) have in common: it runs in a task of its
+    own, can be stopped from any thread, ends when the browser leaves, and says
+    something every few seconds so that no proxy takes it for dead. ``_run``
+    does the work, gives the place back and puts None in the queue at its end.
+    """
+
+    #: The chat it is an answer in; None when it is not in one.
+    chat_id: Optional[int] = None
+
+    def __init__(self, user_id: Optional[int], token: object):
         self.user_id = user_id
-        self.chat_id = chat_id
-        self.title = title
         self._token = token
-        self._connection = connection
-        self._tools = tools
-        self._session = session
-        self._context = tools.Context(user_id=user_id, chat_id=chat_id)
-        self._conversation = providers.conversation(
-            connection, system, past, question, tools.specs()
-        )
-        self._text = ""
-        self._looked_up: List[str] = []
-        self._looked_up_chars = 0
-        self._notice: Optional[str] = None
         self._queue: asyncio.Queue = asyncio.Queue(maxsize=QUEUE_SIZE)
         self._task: Optional[asyncio.Task] = None
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         self._ending = False
         self._reader_gone = False
         running.attach(user_id, token, self)
+
+    async def _run(self) -> None:
+        raise NotImplementedError
 
     # -- control ------------------------------------------------------------
 
@@ -167,7 +162,7 @@ class Turn:
     async def events(self) -> AsyncIterator[bytes]:
         self._loop = asyncio.get_running_loop()
         self._task = asyncio.create_task(self._run())
-        yield _event({"type": "start", "chat_id": self.chat_id, "title": self.title})
+        yield _event(self._first())
         while True:
             try:
                 item = await asyncio.wait_for(self._queue.get(), HEARTBEAT_SECONDS)
@@ -178,9 +173,40 @@ class Turn:
                 return
             yield _event(item)
 
+    def _first(self) -> Dict[str, Any]:
+        return {"type": "start"}
+
     async def _send(self, **event: Any) -> None:
         if not self._reader_gone:
             await self._queue.put(event)
+
+
+class Turn(Work):
+    """``tools`` is ``api.ai_tools``: its ``specs``, ``run``, ``label``, ``Context``
+    and ``proposal``; handed in because modules do not import the API."""
+
+    def __init__(
+        self, *, user_id: Optional[int], token: object, chat_id: int, title: str,
+        connection: Connection, system: str, past: List[providers.Past], question: str,
+        tools: Any, session: Callable[[], Any],
+    ):
+        self.chat_id = chat_id
+        self.title = title
+        self._connection = connection
+        self._tools = tools
+        self._session = session
+        self._context = tools.Context(user_id=user_id, chat_id=chat_id)
+        self._conversation = providers.conversation(
+            connection, system, past, question, tools.specs()
+        )
+        self._text = ""
+        self._looked_up: List[str] = []
+        self._looked_up_chars = 0
+        self._notice: Optional[str] = None
+        super().__init__(user_id, token)
+
+    def _first(self) -> Dict[str, Any]:
+        return {"type": "start", "chat_id": self.chat_id, "title": self.title}
 
     # -- the work ------------------------------------------------------------
 
@@ -307,9 +333,9 @@ def _event(data: Dict[str, Any]) -> bytes:
 
 
 class AnswerResponse(StreamingResponse):
-    """Streams a turn, and ends it when the browser goes away."""
+    """Streams an answer, and ends it when the browser goes away."""
 
-    def __init__(self, turn: Turn):
+    def __init__(self, turn: Work):
         self._turn = turn
         super().__init__(
             turn.events(),

@@ -1,8 +1,9 @@
-"""The AI chat's tables (migration ``0104_ai_chat``, docs/ai-chat.md).
+"""The AI chat's tables (migrations ``0104_ai_chat`` and ``0107_ai_photo_consents``,
+docs/ai-chat.md).
 
 ``ai_settings`` holds a secret: ``api_key`` is write-only and is in no response
 schema (``modules/ai_chat/settings.py`` is the only code that reads it). The
-rows of the other four tables belong to one account and are only ever read
+rows of the other tables belong to one account and are only ever read
 through a query on ``user_id``; ``user_id`` is NULL when the install runs with
 sign-in switched off, as in ``notification_settings``.
 """
@@ -158,3 +159,22 @@ class AIUsage(Base):
     user_id = Column(Integer, ForeignKey("user.id", ondelete="CASCADE"), nullable=True)
     day = Column(Date, nullable=False)
     messages = Column(Integer, nullable=False, default=0, server_default="0")
+
+
+class AIPhotoConsent(Base):
+    """Somebody agreed that their journal photos may go to this address.
+
+    It counts only for the provider and address they were shown, so it stops
+    counting by itself when the administrator changes either. Agreeing again
+    takes the place of what was agreed before (``modules/ai_chat/photo_consent.py``).
+    """
+
+    __tablename__ = "ai_photo_consents"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(
+        Integer, ForeignKey("user.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    provider = Column(String(20), nullable=False)
+    base_url = Column(String(300), nullable=False)
+    agreed_at = Column(UTCDateTime(), server_default=func.now(), nullable=False)

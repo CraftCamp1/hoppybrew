@@ -113,8 +113,9 @@
           <p class="font-medium">What is sent, and to whom</p>
           <p>
             Each question goes to {{ destination }}, with what is needed to answer it: the open recipe or
-            batch with its readings and notes, and whatever the AI looks up among your recipes, batches, stock and
-            ingredients. Names and email addresses of users, prices, suppliers, orders and device tokens are never sent.
+            batch with its readings and notes, and whatever the AI looks up among your recipes, batches, stock,
+            ingredients and the Tasting Journal of the person who asks. A photo of a drink goes there only when that
+            person asks to have it read, and has agreed to it. Names and email addresses of users, prices, suppliers, orders and device tokens are never sent.
           </p>
           <p v-if="form.provider === 'compatible'">
             If that is a service on the internet, it bills whoever the key belongs to.

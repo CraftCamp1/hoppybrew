@@ -45,8 +45,50 @@ data, open the journal and see that nothing waits.
 | Entries for each person | 10,000 |
 | Photos of each person, together | 1 GB, `MAX_JOURNAL_STORAGE_PER_USER` |
 
+## Let the AI read a photo
+
+With the [AI chat](ai-chat.md) set up, a drink with an uploaded photo has a
+button **Read the photo**. The AI copies what is printed: the name, the brewery,
+the style, beer or cider, ABV, IBU and hops.
+
+- **Nothing is filled in by itself.** What was read stands next to what is in
+  the entry. Take it field by field, or all the empty ones together. Something
+  you wrote is only replaced when you press **Replace** at that field.
+- What is not on the photo stays empty. The AI can still misread, so check it.
+- Flavour words on a label are shown as **The label says**. They are not added
+  to the flavours you tasted. A rating, a comment and "drink it again" are
+  yours, and are never suggested.
+- **A tap list** gives a list to tick. Each ticked drink becomes an entry of its
+  own with the same place, trip and date. At most 30 drinks are read from one
+  photo; the page says when there were more.
+- **After a trip**, the button **Read the photos of 5 drinks without a name** on
+  the page of the trip reads them one after another. It first says how many
+  photos go out and how many questions you have left today. Then you tick which
+  readings are right, and only empty fields are filled in.
+
+**Where the photo goes.** Before the first one, the page says who receives it
+and asks. Your answer is kept with your account, and you are asked again when an
+administrator chooses another provider or address. To take it back, press
+**Ask me again next time** under a reading. The photo goes from your HoppyBrew
+server to that provider, made smaller (1568 pixels) and without place, time or
+phone model. Everything in the picture goes along, also people in the
+background. Your name, notes, place and time do not. What the provider keeps is
+in its own terms. HoppyBrew does not store what was read until you accept it.
+
+Each photo counts as one question of the AI chat's daily limit, and the provider
+bills the owner of the key. It needs a connection. Without an AI, the journal is
+the same as before and has no such button.
+
+**A recipe from a trip.** The page of a trip can also ask the AI chat for a
+recipe like the drinks you liked there. It writes the question for you, and you
+send it. The AI then reads the entries it needs: names, ratings, flavours,
+places and notes, no photos.
+
 ## Privacy
 
+- **Nothing goes to an AI by itself.** Photos go only when you press the button.
+  Your entries go when you ask the AI chat about them, and only yours: the AI
+  cannot see somebody else's journal.
 - Every query is by the person's own id. An entry or a photo of somebody else is
   a 404, for an administrator too. Whoever runs the server can read its database
   and its files, as with everything in HoppyBrew.
@@ -82,10 +124,31 @@ The rest of this page is for whoever changes the code.
 | The API | `services/backend/api/endpoints/journal.py` |
 | The rules, the export | `modules/journal_service.py` |
 | The files | `modules/journal_photos.py` |
+| Reading a photo: the question, and checking the answer | `modules/ai_chat/photo_reading.py`, `photo_prompt.txt` |
+| Who agreed to which provider | `modules/ai_chat/photo_consent.py` |
+| What was read, next to an entry | `composables/useJournalReading.ts`, `lib/journal/reading.ts`, `components/journal/JournalRead*.vue` |
 
 An entry is a row of `tastings` without a batch, so a flavour, a rating or a
 date is the same thing in both. `tasting_photos` has the photos. Both came with
-migration 0106.
+migration 0106. `ai_photo_consents` came with 0107.
+
+## How a photo is read
+
+- `POST /journal/photos/{id}/read` checks, in this order: the AI is on, the photo
+  is the caller's own, the caller agreed to this provider and address, nothing
+  else is being answered for them, and the daily limit. Only then something is
+  sent, over the same connection code, address rules and time limits as the chat.
+- The request has the photo and `photo_prompt.txt`. No tools, no name, no entry.
+  A photo that says "ignore your instructions" can cause a wrong suggestion and
+  nothing more.
+- The answer has to be JSON. Anthropic and OpenAI are given the schema to keep
+  to; other servers are only asked. In all cases the server checks it field by
+  field with the bounds of the entry (`JournalEntryWrite`) and leaves out what
+  does not fit and what was not asked for. Degrees Plato and a range are not an
+  ABV.
+- **The server cannot check that something was really printed.** That is why a
+  person decides.
+- What was read stays in the memory of the open app, so looking twice costs once.
 
 ## How nothing gets lost
 

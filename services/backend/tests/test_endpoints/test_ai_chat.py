@@ -7,6 +7,7 @@ changes a recipe; only a writer's click on Accept does.
 
 import json
 import logging
+import uuid
 from types import SimpleNamespace
 
 import pytest
@@ -124,6 +125,7 @@ USER_ROUTES = [
     ("POST", "/ai/chats/1/stop", None),
     ("POST", "/ai/proposals/1/accept", {"mode": "new"}),
     ("POST", "/ai/proposals/1/dismiss", None),
+    ("PUT", "/ai/photo-consent", {"provider": "127.0.0.1"}),
 ]
 
 
@@ -138,7 +140,7 @@ def test_switching_off_closes_it_again_and_keeps_the_chats(on, fake):
     status = on.get("/ai/status").json()
     assert status == {
         "enabled": True, "provider": "127.0.0.1", "model": "fake-1",
-        "daily_limit": 50, "used_today": 1,
+        "daily_limit": 50, "used_today": 1, "photos_agreed": False,
     }
     on.put("/ai/admin/settings", json={"enabled": False})
     assert on.get("/ai/status").json() == {"enabled": False}
@@ -436,6 +438,8 @@ def test_every_tool_answers_and_none_of_them_leaks(client, db_session, on, fake,
     assert readings["days"] == [{"day": "2026-12-08", "sg": 1.03, "temperature_c": [19.5, 19.5],
                                  "abv": readings["days"][0]["abv"],
                                  "attenuation_percent": readings["days"][0]["attenuation_percent"]}]
+    assert client.put(f"/journal/entries/{uuid.uuid4()}", json={"drink_name": "Harbour Pils"}).status_code == 200
+    assert use("look_in_journal")["drinks_latest_first"][0]["name"] == "Harbour Pils"
     assert use("list_stock")["rows"] == []
     assert use("search_ingredients", query="Citra", kind="hop")["rows"][0]["alpha_percent"] == 12.5
     for kind in ("fermentable", "yeast", "misc"):
@@ -692,6 +696,7 @@ def test_an_injected_instruction_can_save_nothing(on, fake, db_session):
     assert set(ai_tools.TOOLS) == {
         "list_recipes", "get_recipe", "list_batches", "get_batch", "list_stock", "search_ingredients",
         "search_styles", "search_shared_recipes", "get_shared_recipe", "calculate", "propose_recipe",
+        "look_in_journal",
     }
     fake.says(
         compatible(calls=[

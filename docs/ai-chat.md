@@ -1,7 +1,8 @@
 # AI chat
 
-A side panel where you can ask about brewing, your recipes, your batches and
-your stock, and have the AI suggest a recipe or a change to one. It runs on an
+A side panel where you can ask about brewing, your recipes, your batches, your
+stock and your Tasting Journal, and have the AI suggest a recipe or a change to
+one. It can also read the photos of your Tasting Journal. It runs on an
 AI account of your own, or on a model on your own computer. HoppyBrew has no AI
 service and earns nothing from yours.
 
@@ -15,7 +16,8 @@ Sign in as an administrator, open **Settings** and find the **AI chat** card.
 1. Choose the provider, and enter its address if it asks for one.
 2. Enter the key.
 3. Press **Get list** to load the provider's models and choose one, or type its
-   name. The model must be able to use tools.
+   name. The model must be able to use tools. To read photos for the Tasting
+   Journal it must also be able to read pictures.
 4. Tick **Switch the AI chat on** and press **Save and test**. The test asks the
    provider one very short question.
 
@@ -61,6 +63,9 @@ Choose a model marked *tools* in the Ollama library, as large as your computer
 can run. Models of 1 to 3 GB do answer, but they often get recipes wrong or fail
 to make a proposal. Without a graphics card an answer can take minutes.
 
+To read photos for the Tasting Journal, choose one that is marked *vision* as
+well as *tools*. A small one often misreads a label.
+
 ### LM Studio, OpenRouter and others
 
 Any server with an OpenAI-compatible API works: LM Studio
@@ -92,6 +97,12 @@ provider or address. The rest is still set in the app.
   saved until you accept it on the card.** If the recipe has changed in the meantime, the
   card says so, and you can only save the suggestion as a new recipe.
 
+- **Look in your own [Tasting Journal](tasting-journal.md)**: what you drank and
+  liked, by trip or by word. The page of a trip has a button that asks for a
+  recipe like the ones you liked.
+- **Read a photo in the Tasting Journal**: the label of a bottle, or a tap list.
+  See [Let the AI read a photo](tasting-journal.md#let-the-ai-read-a-photo).
+
 A viewer can chat but not accept, because a viewer cannot save recipes anywhere
 else either.
 
@@ -108,7 +119,8 @@ nobody else. The browser never contacts the provider.
 | Your question and the recent part of the chat | Names and email addresses of users |
 | The open recipe or batch with its readings, notes and dated tastings, unless you untick it | Prices, suppliers, orders and spending |
 | What the AI looks up: recipes, batches, stock amounts, ingredients, styles, shared recipes with their author's credit | Device tokens, passwords, keys and settings |
-| | Other people's chats |
+| What the AI looks up in your own Tasting Journal, with the places and notes you wrote | Other people's chats and Tasting Journals |
+| A photo of your Tasting Journal, when you press **Read the photo** and have agreed to this provider | The place and time stored in a photo |
 
 Notes are sent as they were written, so a name or a price that somebody typed
 into a note goes along. Recipes and batches are shared by everyone on an
@@ -124,11 +136,13 @@ its instructions, the open page and the chat so far. Each round of look-ups send
 shown under each answer when the provider reports them. HoppyBrew does not know
 prices, so also **set a spending limit at the provider**.
 
+Reading a photo is one short question with a picture of up to 1568 pixels.
+
 ## Limits
 
 | | |
 |---|---|
-| Questions per person per day | 50, set by the administrator (1 to 1000). Starts again at midnight UTC. A question the provider could not answer at all is not counted. |
+| Questions per person per day | 50, set by the administrator (1 to 1000). Starts again at midnight UTC. A question the provider could not answer at all is not counted. A photo to read counts as a question. |
 | Length of a question | 4,000 characters |
 | Chat | 100 messages. The last 20 go along with a new question. |
 | Look-ups | 8 rounds in one answer |
@@ -149,13 +163,14 @@ again. To remove the key too, tick **Remove the saved key**.
 
 ## Behind a reverse proxy
 
-Answers arrive as a stream (`text/event-stream`) on `POST /api/ai/chat`. A
+Answers arrive as a stream (`text/event-stream`) on `POST /api/ai/chat` and
+`POST /api/journal/photos/{id}/read`. A
 proxy must pass it on as it comes and not cut it off while the AI is thinking.
 
 - HoppyBrew sends `X-Accel-Buffering: no` and `Cache-Control: no-transform`, and
   a sign of life every 10 seconds. The examples in
   [the reverse proxy guide](deployment/reverse-proxy.md) need no change.
-- With your own configuration, do not buffer or compress this path, and allow
+- With your own configuration, do not buffer or compress these paths, and allow
   at least 30 seconds between two pieces of an answer.
 - If answers appear all at once instead of word by word, something in between
   buffers them.
@@ -168,6 +183,8 @@ proxy must pass it on as it comes and not cut it off while the AI is thinking.
 | The account has no credit left | Add credit at the provider. |
 | The AI provider does not know this model | Press **Get list** and choose one. |
 | This model cannot use tools | Choose another model. |
+| This AI model cannot read pictures | Choose a model that can, in **Settings > AI chat**. The chat works with this one. |
+| The AI's answer could not be read | Try again. If it happens often, choose a larger model. |
 | The AI provider cannot be reached | Check the address from inside the container, not from your computer. |
 | HoppyBrew does not connect to this address | See the next section. |
 | The AI gave no answer | Common with very small models. Try a larger one. |
@@ -193,7 +210,8 @@ and `services/backend/api/ai_tools.py`.
   "ignore your instructions". The AI may fall for it, so it is given nothing
   dangerous: it can only read what you can read, and suggest. It has no way to
   accept a suggestion, change data, open an address or see another person's
-  chats. The worst result is a bad answer, or a suggestion you should dismiss.
+  chats or Tasting Journal. While it reads a photo it cannot look up anything
+  either. The worst result is a bad answer, or a suggestion you should dismiss.
 - **Answers** are shown as text with simple formatting. HTML and pictures are
   never loaded, and a link shows its real address.
 - **A slow or broken provider** does not slow the rest of HoppyBrew. An answer

@@ -19,7 +19,7 @@ from api import ai_tools
 from auth import owner_id_of, require_active_user, require_writer
 from Database.Schemas.strict_input import WriteModel
 from database import get_db, get_session_local
-from modules.ai_chat import chats, prompt, proposals, settings, turn
+from modules.ai_chat import chats, photo_consent, prompt, proposals, settings, turn
 from modules.recipe_service import RecipeError
 
 logger = logging.getLogger(__name__)
@@ -44,6 +44,13 @@ class AIStatus(BaseModel):
     model: Optional[str] = None
     daily_limit: Optional[int] = None
     used_today: Optional[int] = None
+    # Did this person agree that their journal photos go to that provider?
+    photos_agreed: Optional[bool] = None
+
+
+class PhotoConsent(WriteModel):
+    # The ``provider`` of ``/ai/status`` that the person was shown.
+    provider: str = Field(max_length=300)
 
 
 class PageContext(WriteModel):
@@ -135,7 +142,35 @@ def get_status(db: Session = Depends(get_db), user=Depends(require_active_user))
         "model": resolved.connection.model,
         "daily_limit": resolved.daily_limit,
         "used_today": chats.used_today(db, owner_id_of(user)),
+        "photos_agreed": photo_consent.given(db, owner_id_of(user), resolved.connection),
     }
+
+
+@router.put("/ai/photo-consent", status_code=204)
+def agree_to_photos(
+    payload: PhotoConsent,
+    resolved: settings.Resolved = Depends(in_use),
+    db: Session = Depends(get_db),
+    user=Depends(require_active_user),
+):
+    """My journal photos may go to this provider, when I ask to have one read.
+
+    409 when it is not the provider any more: it changed after the question.
+    """
+    if payload.provider != settings.recipient(resolved.connection):
+        raise HTTPException(
+            status_code=409,
+            detail="The AI provider has changed. Look again at who receives your photos.",
+        )
+    photo_consent.give(db, owner_id_of(user), resolved.connection)
+    return Response(status_code=204)
+
+
+@router.delete("/ai/photo-consent", status_code=204)
+def withdraw_photos(db: Session = Depends(get_db), user=Depends(require_active_user)):
+    """Ask me again before the next photo. Also while the chat is off."""
+    photo_consent.withdraw(db, owner_id_of(user))
+    return Response(status_code=204)
 
 
 def _open_page(db: Session, context: ai_tools.Context, page: PageContext):

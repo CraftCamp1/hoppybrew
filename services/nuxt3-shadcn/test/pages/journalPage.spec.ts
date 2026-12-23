@@ -16,6 +16,11 @@ vi.mock('@/composables/useJournalStyles', () => ({ useJournalStyles: () => ({ st
 const success = vi.hoisted(() => vi.fn())
 vi.mock('@/composables/useToast', () => ({ useToast: () => ({ success }) }))
 
+const ai = { enabled: ref(false), connected: ref(true), readings: ref({}) }
+vi.mock('@/composables/useJournalReading', () => ({ useJournalReading: () => ai }))
+const chat = { newChat: vi.fn(), draft: ref(''), open: ref(false) }
+vi.mock('@/composables/useAiChat', () => ({ useAiChat: () => chat }))
+
 const NOW = new Date().toISOString()
 const drink = (id: string, fields: Partial<JournalEntry> = {}): JournalEntry =>
   ({ ...noFields(), tasted_at: NOW, id, drink_name: id, photos: [], waiting: false, problem: null, ...fields })
@@ -32,7 +37,7 @@ async function open() {
     Icon: true, NuxtLink: { props: ['to'], template: '<a><slot /></a>' },
     JournalAdd: { ...child('add', 'same', 'busy', 'disabled'), methods: { take: vi.fn() } },
     JournalStatus: true, JournalSheet: child('sheet', 'open', 'entry', 'dated', 'trips', 'places'),
-    JournalTrip: child('trip', 'entries'),
+    JournalTrip: child('trip', 'entries', 'ai'), JournalReadMany: child('many', 'open', 'entries'),
     Select: SelectStub,
     SelectTrigger: { template: '<div><slot /></div>' }, SelectContent: { template: '<div><slot /></div>' }, SelectItem: true, SelectValue: true,
   } } })
@@ -49,6 +54,8 @@ beforeEach(() => {
   journal.entries.value = []
   journal.unsaved.value = []
   journal.lastEnd.value = 'done'
+  ai.enabled.value = false
+  ai.readings.value = {}
   route.query = {}
   vi.clearAllMocks()
   let next = 0
@@ -188,6 +195,43 @@ describe('the Tasting Journal page', () => {
     wrapper.unmount()
     window.dispatchEvent(new Event('online'))
     expect(journal.sync).toHaveBeenCalledOnce()
+  })
+
+  it('offers to read the photos of drinks without a name, with an AI and a connection', async () => {
+    const photos = (id: string) => [{ id, kind: 'label' as const, thumb: null, problem: null }]
+    journal.entries.value = ['a', 'b', 'c'].map((id) => drink(id, { drink_name: null, photos: photos(`${id}1`) }))
+    await open()
+    const offer = () => wrapper.find('[data-testid="journal-read-unnamed"]')
+    expect(offer().exists()).toBe(false)
+    ai.enabled.value = true
+    ai.readings.value = { a1: {} }
+    await flushPromises()
+    expect(offer().text()).toBe('Read the photos of 2 drinks without a name')
+    ai.connected.value = false
+    await flushPromises()
+    expect(offer().exists()).toBe(false)
+    ai.connected.value = true
+    await flushPromises()
+    await offer().trigger('click')
+    expect(part('many').props('open')).toBe(true)
+    part('many').vm.$emit('filled', 2)
+    expect(success).toHaveBeenCalledWith('2 drinks filled in.')
+    part('many').vm.$emit('choose', 'b')
+    await flushPromises()
+    expect(part('many').props('open')).toBe(false)
+    expect(route.query.entry).toBe('b')
+  })
+
+  it('writes the question about a trip into the chat, and sends nothing', async () => {
+    ai.enabled.value = true
+    journal.entries.value = [drink('a', { trip: 'Autumn' })]
+    route.query = { trip: 'Autumn' }
+    await open()
+    expect(part('trip').props('ai')).toBe(true)
+    part('trip').vm.$emit('recipe')
+    expect(chat.newChat).toHaveBeenCalledOnce()
+    expect(chat.draft.value).toBe('Suggest a recipe based on what I liked on my trip "Autumn". Look in my Tasting Journal.')
+    expect(chat.open.value).toBe(true)
   })
 
   it('warns before the page closes only while something is in its memory alone', async () => {

@@ -9,6 +9,8 @@ export interface AiStatus {
   model?: string
   daily_limit?: number
   used_today?: number
+  /** This person agreed that their journal photos go to `provider`. */
+  photos_agreed?: boolean
 }
 
 export interface AiPageRef {

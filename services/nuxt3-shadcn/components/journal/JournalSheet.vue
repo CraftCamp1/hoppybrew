@@ -26,8 +26,10 @@ import { Textarea } from '@/components/ui/textarea'
 import FlavourPicker from '@/components/flavour/FlavourPicker.vue'
 import FlavourStrength from '@/components/flavour/FlavourStrength.vue'
 import JournalPhotoImage from '@/components/journal/JournalPhotoImage.vue'
+import JournalRead from '@/components/journal/JournalRead.vue'
 import { calendarDay } from '@/composables/calendarDay'
 import { useJournal } from '@/composables/useJournal'
+import { useJournalReading } from '@/composables/useJournalReading'
 import { flavourName } from '@/lib/flavours'
 import type { FlavourStrength as Strength } from '@/lib/flavours/tasted'
 import {
@@ -66,6 +68,7 @@ const emit = defineEmits<{
 }>()
 
 const { save, create, setPhotoKind, removePhoto, remove, retry, waitingPicture } = useJournal()
+const { enabled: canRead, connected } = useJournalReading()
 const { buildUrl } = useApiConfig()
 
 const SAVE_DELAY = 200
@@ -236,6 +239,18 @@ async function dropPhoto() {
   await view(null)
 }
 
+/** What was accepted of a reading. From here on it is as if it was typed. */
+function useRead(values: Partial<JournalForm>) {
+  Object.assign(form.value, values)
+  if (Object.keys(values).some((name) => name !== 'drink_name')) more.value = true
+}
+const reader = ref<InstanceType<typeof JournalRead> | null>(null)
+async function readViewed() {
+  const photoId = viewing.value
+  await view(null)
+  if (photoId) reader.value?.start(photoId)
+}
+
 async function dropEntry() {
   clearTimeout(timer)
   timer = undefined
@@ -296,6 +311,10 @@ async function dropEntry() {
               </Button>
             </div>
           </div>
+          <Button v-if="canRead && connected && !viewed.thumb && photos.length > 1" type="button" variant="outline" class="h-11 w-full sm:w-auto" data-testid="journal-read-viewed" @click="readViewed">
+            <Icon name="lucide:scan-text" class="mr-2 h-4 w-4" aria-hidden="true" />
+            Read this photo
+          </Button>
           <p v-if="viewed.problem" class="text-sm text-destructive" role="alert">{{ viewed.problem }}</p>
           <p v-if="lastOne" class="text-sm text-muted-foreground">This is all there is of this drink. Give it a name first, or delete the drink.</p>
           <Button v-else type="button" variant="ghost" class="h-11 w-full text-destructive hover:text-destructive sm:w-auto" data-testid="journal-photo-delete" @click="dropPhoto">
@@ -338,6 +357,13 @@ async function dropEntry() {
                 <Icon name="lucide:images" class="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
+            <JournalRead
+              ref="reader"
+              :photos="photos"
+              :form="form"
+              :at="{ place: read.fields.place ?? null, trip: read.fields.trip ?? null, tasted_at: read.fields.tasted_at ?? null }"
+              @use="useRead"
+            />
           </div>
 
           <div class="space-y-2">

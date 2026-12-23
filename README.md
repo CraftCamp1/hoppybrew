@@ -174,6 +174,10 @@ Only you can see your journal. The place where a photo was taken is removed
 before it leaves the phone. [docs/tasting-journal.md](docs/tasting-journal.md)
 has the limits and the details.
 
+With the [AI chat](#ai-chat) set up, the AI can read the label or the tap list on
+a photo and suggest the name, brewery, style and ABV. It asks you before the
+first photo leaves your server, and you decide what is filled in.
+
 ## Shared recipes
 
 **Library > Shared Recipes** shows recipes that brewers have shared with
@@ -219,12 +223,14 @@ OpenAI-compatible API, such as Ollama or LM Studio at home. Until then there is
 no button and nothing is sent to anyone.
 
 The chat opens beside the page and knows the recipe or batch you are looking at.
-It can look things up in your recipes, batches and stock, and it can suggest a
+It can look things up in your recipes, batches, stock and your own Tasting
+Journal, and it can suggest a
 new recipe or a change to one, for beer and cider. HoppyBrew works out the
 figures, and **nothing is saved until you accept it.**
 
 **What your server sends:** your question, the open recipe or batch, and what
-the AI looks up go from your server to the provider you chose. Names, email
+the AI looks up go from your server to the provider you chose. A photo of your
+Tasting Journal goes only when you ask to have it read. Names, email
 addresses, prices, suppliers and orders do not. The provider bills the owner of
 the key. The set-up of each provider, the costs, the limits and how to switch it
 off are in [docs/ai-chat.md](docs/ai-chat.md).

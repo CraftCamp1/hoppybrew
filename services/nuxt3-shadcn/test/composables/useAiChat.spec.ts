@@ -31,6 +31,19 @@ describe('useAiChat', () => {
     expect(api.calls()).toEqual(['GET /ai/status'])
   })
 
+  it('stays as it was when there is no connection, and asks again', async () => {
+    let connected = true
+    const api = serve({ 'GET /ai/status': () => (connected ? reply(ON) : Promise.reject(new TypeError('Failed to fetch'))) })
+    const chat = useAiChat()
+    await chat.loadStatus()
+    connected = false
+    await chat.loadStatus(true)
+    expect(chat.enabled.value).toBe(true)
+    connected = true
+    await chat.loadStatus()
+    expect(api.calls()).toHaveLength(3)
+  })
+
   it('shows an answer as it is written, then as it was stored', async () => {
     const stream = openStream()
     const api = serve({ 'GET /ai/status': () => reply(ON), 'POST /ai/chat': () => stream.response })

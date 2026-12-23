@@ -9,4 +9,6 @@
 - ``proposals``: the one thing it may suggest, and saving it when a person accepts.
 - ``chats``: stored conversations and the daily count.
 - ``turn``: one question and its answer, from the browser's request to its end.
+- ``photo_reading``: a photo of the Tasting Journal, read into suggested fields.
+- ``photo_consent``: who agreed that their photos may go to this provider.
 """

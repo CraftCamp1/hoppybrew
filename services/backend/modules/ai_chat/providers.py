@@ -21,12 +21,19 @@ go through ``transport``.
 - **OpenAI-compatible** (Ollama, LM Studio, OpenRouter, ...): Chat Completions,
   the part of it those servers have in common.
 
+A question can carry one picture, in each API's own form for a JPEG in the
+request (never a link: nothing here is served to the outside), and ask for an
+answer that fits a JSON schema. The two providers with a fixed address enforce
+the schema; the servers of the third differ too much for that, so for them it is
+only in the instructions. Either way the caller checks the answer.
+
 What a provider sends is not trusted to be well formed. Anything that does not
 fit ends the answer with an ``AIError``; nothing in here raises anything else.
 """
 
 from __future__ import annotations
 
+import base64
 import json
 from dataclasses import dataclass, field
 from typing import Any, AsyncIterator, Dict, List, Optional
@@ -81,6 +88,21 @@ class Past:
 
     role: str  # user | assistant
     text: str
+
+
+@dataclass(frozen=True)
+class Picture:
+    """A JPEG to go with the question."""
+
+    jpeg: bytes = field(repr=False)
+
+    @property
+    def base64(self) -> str:
+        return base64.b64encode(self.jpeg).decode("ascii")
+
+    @property
+    def data_url(self) -> str:
+        return f"data:image/jpeg;base64,{self.base64}"
 
 
 @dataclass
@@ -193,8 +215,29 @@ def _failure(exc: HTTPFailure, api_key: Optional[str]) -> AIError:
         code = " ".join(str(v) for v in (error.get("type"), error.get("code"), details.get("error_code")) if v)
         message = _text(error.get("message"))
     else:
-        code, message = "", _text(error)
+        code, message = "", _text(error) or _text(_dict(body).get("message"))
     return error_from(code, redact(message or f"Status {exc.status}", api_key), exc.status)
+
+
+#: How servers say that a model is for text only. There is no code for it:
+#: "... only supported by certain models" (OpenAI), "No endpoints found that
+#: support image input" (OpenRouter), "missing data required for image input"
+#: (Ollama), "you may need to provide the mmproj" (llama.cpp), "is not a
+#: multimodal model" (vLLM), "unknown variant `image_url`, expected `text`".
+_PICTURE_WORDS = ("image", "vision", "multimodal", "multi-modal", "mmproj")
+_NOT_FOR_PICTURES = (
+    "support", "missing data", "mmproj", "not a multi", "unknown variant", "expected", "not capable",
+    "invalid content type", "at most 0",
+)
+
+
+def _cannot_see(error: AIError) -> bool:
+    words = error.detail.lower()
+    return (
+        error.code in ("bad_request", "model_not_found", "provider_error")
+        and any(word in words for word in _PICTURE_WORDS)
+        and any(word in words for word in _NOT_FOR_PICTURES)
+    )
 
 
 class Conversation:
@@ -202,11 +245,15 @@ class Conversation:
 
     def __init__(
         self, connection: Connection, system: str, past: List[Past], question: str,
-        tools: List[ToolSpec],
+        tools: List[ToolSpec], picture: Optional[Picture] = None,
+        schema: Optional[Dict[str, Any]] = None,
     ):
         self.connection = connection
         self.system = system
         self.tools = tools
+        self.picture = picture
+        #: The JSON schema the answer has to fit; None for text.
+        self.schema = schema
         self.calls: List[ToolCall] = []
         #: Why the last round ended: stop, tools, length or refused.
         self.ended = ""
@@ -251,9 +298,12 @@ class Conversation:
                         yield text
             finally:
                 await events.aclose()
-        except HTTPFailure as exc:
-            raise _failure(exc, self.connection.api_key) from None
-        self._finish()
+            self._finish()
+        except (HTTPFailure, AIError) as exc:
+            error = _failure(exc, self.connection.api_key) if isinstance(exc, HTTPFailure) else exc
+            if self.picture and _cannot_see(error):
+                error = AIError("no_vision", error.detail)
+            raise error from None
         if len(self.calls) > MAX_TOOL_CALLS:
             raise AIError("bad_answer", "Too many tool calls at once.")
 
@@ -275,7 +325,15 @@ class Conversation:
 class AnthropicConversation(Conversation):
     def _start(self, past, question):
         self._messages = [{"role": p.role, "content": p.text} for p in past]
-        self._messages.append({"role": "user", "content": question})
+        content: Any = question
+        if self.picture:  # the picture first, as the API's guide asks
+            content = [
+                {"type": "image", "source": {
+                    "type": "base64", "media_type": "image/jpeg", "data": self.picture.base64,
+                }},
+                {"type": "text", "text": question},
+            ]
+        self._messages.append({"role": "user", "content": content})
 
     def _reset(self):
         self._blocks: Dict[int, Dict[str, Any]] = {}
@@ -285,22 +343,25 @@ class AnthropicConversation(Conversation):
         self._usage: Dict[str, Any] = {}
 
     def _events(self, client):
+        body: Dict[str, Any] = {
+            "model": self.connection.model,
+            "max_tokens": MAX_OUTPUT_TOKENS,
+            "system": self.system,
+            "messages": self._messages,
+            "stream": True,
+        }
+        if self.tools:
+            body["tools"] = [
+                {"name": t.name, "description": t.description, "input_schema": t.parameters}
+                for t in self.tools
+            ]
+            # The instructions, the tools and the rounds before this one are
+            # the same bytes every time: read them from the cache.
+            body["cache_control"] = {"type": "ephemeral"}
+        if self.schema:
+            body["output_config"] = {"format": {"type": "json_schema", "schema": self.schema}}
         return transport.post_events(
-            client, f"{self.connection.base_url}/messages", anthropic_headers(self.connection),
-            {
-                "model": self.connection.model,
-                "max_tokens": MAX_OUTPUT_TOKENS,
-                "system": self.system,
-                "messages": self._messages,
-                "tools": [
-                    {"name": t.name, "description": t.description, "input_schema": t.parameters}
-                    for t in self.tools
-                ],
-                "stream": True,
-                # The instructions, the tools and the rounds before this one
-                # are the same bytes every time: read them from the cache.
-                "cache_control": {"type": "ephemeral"},
-            },
+            client, f"{self.connection.base_url}/messages", anthropic_headers(self.connection), body
         )
 
     def _read(self, event):
@@ -402,7 +463,13 @@ class AnthropicConversation(Conversation):
 class OpenAIConversation(Conversation):
     def _start(self, past, question):
         self._input: List[Dict[str, Any]] = [{"role": p.role, "content": p.text} for p in past]
-        self._input.append({"role": "user", "content": question})
+        content: Any = question
+        if self.picture:
+            content = [
+                {"type": "input_image", "image_url": self.picture.data_url, "detail": "high"},
+                {"type": "input_text", "text": question},
+            ]
+        self._input.append({"role": "user", "content": content})
 
     def _reset(self):
         self._items: List[Dict[str, Any]] = []
@@ -411,23 +478,28 @@ class OpenAIConversation(Conversation):
         self._refused = False
 
     def _events(self, client):
+        body: Dict[str, Any] = {
+            "model": self.connection.model,
+            "instructions": self.system,
+            "input": self._input,
+            "max_output_tokens": MAX_OUTPUT_TOKENS,
+            "stream": True,
+            "store": False,
+        }
+        if self.tools:
+            body["tools"] = [
+                {
+                    "type": "function", "name": t.name, "description": t.description,
+                    "parameters": t.parameters, "strict": False,
+                }
+                for t in self.tools
+            ]
+        if self.schema:
+            body["text"] = {"format": {
+                "type": "json_schema", "name": "answer", "strict": True, "schema": self.schema,
+            }}
         return transport.post_events(
-            client, f"{self.connection.base_url}/responses", bearer_headers(self.connection),
-            {
-                "model": self.connection.model,
-                "instructions": self.system,
-                "input": self._input,
-                "tools": [
-                    {
-                        "type": "function", "name": t.name, "description": t.description,
-                        "parameters": t.parameters, "strict": False,
-                    }
-                    for t in self.tools
-                ],
-                "max_output_tokens": MAX_OUTPUT_TOKENS,
-                "stream": True,
-                "store": False,
-            },
+            client, f"{self.connection.base_url}/responses", bearer_headers(self.connection), body
         )
 
     def _read(self, event):
@@ -487,7 +559,13 @@ class CompatibleConversation(Conversation):
     def _start(self, past, question):
         self._messages: List[Dict[str, Any]] = [{"role": "system", "content": self.system}]
         self._messages += [{"role": p.role, "content": p.text} for p in past]
-        self._messages.append({"role": "user", "content": question})
+        content: Any = question
+        if self.picture:
+            content = [
+                {"type": "image_url", "image_url": {"url": self.picture.data_url}},
+                {"type": "text", "text": question},
+            ]
+        self._messages.append({"role": "user", "content": content})
 
     def _reset(self):
         self._answer = ""
@@ -496,24 +574,26 @@ class CompatibleConversation(Conversation):
         self._usage: Dict[str, Any] = {}
 
     def _events(self, client):
+        body: Dict[str, Any] = {
+            "model": self.connection.model,
+            "messages": self._messages,
+            "max_tokens": MAX_OUTPUT_TOKENS_COMPATIBLE,
+            "stream": True,
+            "stream_options": {"include_usage": True},
+        }
+        if self.tools:
+            body["tools"] = [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": t.name, "description": t.description, "parameters": t.parameters,
+                    },
+                }
+                for t in self.tools
+            ]
         return transport.post_events(
             client, f"{self.connection.base_url}/chat/completions", bearer_headers(self.connection),
-            {
-                "model": self.connection.model,
-                "messages": self._messages,
-                "tools": [
-                    {
-                        "type": "function",
-                        "function": {
-                            "name": t.name, "description": t.description, "parameters": t.parameters,
-                        },
-                    }
-                    for t in self.tools
-                ],
-                "max_tokens": MAX_OUTPUT_TOKENS_COMPATIBLE,
-                "stream": True,
-                "stream_options": {"include_usage": True},
-            },
+            body,
         )
 
     def _read(self, event):
@@ -602,9 +682,12 @@ CONVERSATIONS = {
 
 
 def conversation(
-    connection: Connection, system: str, past: List[Past], question: str, tools: List[ToolSpec]
+    connection: Connection, system: str, past: List[Past], question: str, tools: List[ToolSpec],
+    picture: Optional[Picture] = None, schema: Optional[Dict[str, Any]] = None,
 ) -> Conversation:
-    return CONVERSATIONS[connection.provider](connection, system, past, question, tools)
+    return CONVERSATIONS[connection.provider](
+        connection, system, past, question, tools, picture, schema
+    )
 
 
 def anthropic_headers(connection: Connection) -> Dict[str, str]:

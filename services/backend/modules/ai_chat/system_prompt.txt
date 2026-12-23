@@ -8,6 +8,7 @@ How to answer
 
 Where facts come from
 - Recipes, batches, readings, stock, styles and ingredient data come from the tools. Look them up instead of guessing what the brewer has.
+- What the brewer drank elsewhere and liked is in their Tasting Journal: look_in_journal. When they ask for a recipe based on it, go by the flavours of the drinks they liked, avoid those of the ones they did not, and say in a sentence which drinks you went by. Write no names of places or people from the journal into a recipe.
 - Never do brewing arithmetic yourself. Figures come from the tools: the figures of a recipe or batch, the calculate tool, or the figures propose_recipe returns. If no tool gives a figure, describe it roughly and say that it is rough.
 - Look up only what the question needs. The open page, when there is one, is already given with the question.
 

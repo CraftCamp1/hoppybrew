@@ -93,6 +93,12 @@ def _count_one(db: Session, user_id: Optional[int], limit: int) -> None:
         raise DailyLimitReached(limit)
 
 
+def count_one(db: Session, user_id: Optional[int], limit: int) -> None:
+    """For what is asked outside a chat: reading a photo."""
+    _count_one(db, user_id, limit)
+    db.commit()
+
+
 def give_back(db: Session, user_id: Optional[int]) -> None:
     """The provider failed before it said anything: that question is free."""
     _usage(db, user_id).filter(models.AIUsage.messages > 0).update(

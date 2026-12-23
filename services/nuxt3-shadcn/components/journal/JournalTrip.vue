@@ -1,15 +1,20 @@
 <script setup lang="ts">
-/** A trip in a few lines. Counted here from what was written down; no AI. */
+/** A trip in a few lines. Counted here from what was written down, not by the AI. */
 import { computed } from 'vue'
 import { Icon } from '#components'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { formatDate, formatShortDate } from '@/lib/dates'
 import { flavourName } from '@/lib/flavours'
 import { DISLIKED_TO, LIKED_FROM, summarise, type JournalEntry } from '@/lib/journal/entries'
 import { plural } from '@/lib/plural'
 
-const props = defineProps<{ entries: readonly JournalEntry[] }>()
-defineEmits<{ open: [id: string] }>()
+const props = defineProps<{
+  entries: readonly JournalEntry[]
+  /** There is an AI chat to ask for a recipe. */
+  ai?: boolean
+}>()
+defineEmits<{ open: [id: string]; recipe: [] }>()
 
 const FAVOURITES = 5
 const FLAVOURS = 6
@@ -66,6 +71,10 @@ const flavours = computed(() => [
       <p v-if="trip.liked || trip.disliked" class="text-xs text-muted-foreground">
         Liked: you would drink it again. Without that answer, a rating of {{ LIKED_FROM }} or more. Not liked: you would not, or {{ DISLIKED_TO }} or less.
       </p>
+      <Button v-if="ai && trip.liked" type="button" variant="outline" class="h-auto min-h-11 w-full whitespace-normal sm:w-auto" data-testid="journal-trip-recipe" @click="$emit('recipe')">
+        <Icon name="lucide:message-circle" class="mr-2 h-4 w-4 shrink-0" aria-hidden="true" />
+        Ask the AI for a recipe like the ones you liked
+      </Button>
     </CardContent>
   </Card>
 </template>

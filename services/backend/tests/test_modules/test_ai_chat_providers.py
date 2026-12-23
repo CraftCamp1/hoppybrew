@@ -369,3 +369,62 @@ def test_models(fake):
     fake.models = None
     with pytest.raises(AIError):
         asyncio.run(providers.list_models(Connection(COMPATIBLE, fake.url, "", None)))
+
+
+# ---------------------------------------------------------------------------
+# With a picture
+# ---------------------------------------------------------------------------
+
+
+def about_a_picture(fake, provider=COMPATIBLE):
+    return providers.conversation(
+        Connection(provider, fake.url, "fake-1", FAKE_KEY), "Read.", [], "What is it?", [],
+        providers.Picture(b"\xff\xd8jpeg"), {"type": "object"},
+    )
+
+
+@pytest.mark.parametrize("status, error", [
+    (400, {"message": "Invalid content type. image_url is only supported by certain models."}),
+    (404, {"message": "No endpoints found that support image input", "code": 404}),
+    (500, {"message": "this model is missing data required for image input"}),
+    (500, {"message": "image input is not supported - hint: you may need to provide the mmproj"}),
+    (400, {"message": "fake-1 is not a multimodal model"}),
+    (422, {"message": "unknown variant `image_url`, expected `text`"}),
+    (400, "Model does not support images. Please use a model that does."),
+])
+def test_a_model_for_text_only_is_told_apart(fake, status, error):
+    fake.says(ai_fakes.failure(status, error))
+    assert fails(about_a_picture(fake)).code == "no_vision"
+    # Without a picture the same words mean something else.
+    assert fails(conversation(fake)).code != "no_vision"
+
+
+@pytest.mark.parametrize("status, message, code", [
+    (401, "This key does not support images", "bad_key"),
+    (429, "Too many images, slow down", "rate_limited"),
+    (400, "Something else", "bad_request"),
+    (404, "model not found", "model_not_found"),
+    (402, "insufficient credits for image input", "no_credit"),
+])
+def test_other_refusals_keep_their_meaning(fake, status, message, code):
+    fake.says(ai_fakes.failure(status, {"message": message}))
+    assert fails(about_a_picture(fake)).code == code
+
+
+def test_a_refusal_in_the_stream_and_one_without_an_error_object(fake):
+    fake.says(Reply(chunks=sse({"error": {"message": "model does not support image input"}})))
+    assert fails(about_a_picture(fake)).code == "no_vision"
+    fake.says(Reply(400, [b'{"object": "error", "message": "fake-1 is not a multimodal model"}'],
+                    "application/json"))
+    assert fails(about_a_picture(fake)).code == "no_vision"
+
+
+def test_the_picture_is_not_in_the_words_of_the_code():
+    assert "jpeg" not in repr(providers.Picture(b"jpeg"))
+
+
+@pytest.mark.parametrize("provider", list(FAKES))
+def test_no_tools_is_no_key_and_not_an_empty_list(fake, provider):
+    fake.says(FAKES[provider]("{}"))
+    run_round(about_a_picture(fake, provider))
+    assert not {"tools", "tool_choice", "cache_control"} & set(fake.posts[0])

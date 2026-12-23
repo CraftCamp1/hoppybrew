@@ -46,7 +46,7 @@
             <p v-if="loadingChat" class="text-sm text-muted-foreground">Loading…</p>
             <div v-else-if="!messages.length" class="space-y-4" data-testid="ai-empty">
               <p class="text-sm text-muted-foreground">
-                Ask about brewing, your recipes, your batches or your stock. The AI can suggest a recipe
+                Ask about brewing, your recipes, your batches, your stock or your Tasting Journal. The AI can suggest a recipe
                 or a change to one; nothing is saved unless you accept it.
               </p>
               <div class="flex flex-col items-start gap-2">

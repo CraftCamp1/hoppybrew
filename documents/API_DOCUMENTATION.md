@@ -567,6 +567,7 @@ PUT    /journal/entries/{entry_id}/photos/{photo_id}  Add a photo: multipart wit
 PATCH  /journal/photos/{photo_id}                     Say what a photo shows: bottle, label, tap_list or other
 DELETE /journal/photos/{photo_id}                     Delete a photo (204, no body)
 GET    /journal/photos/{photo_id}/picture             The photo, a JPEG; /thumb for a small one
+POST   /journal/photos/{photo_id}/read                What is printed on it, read by the AI, as suggestions; an event stream, saves nothing
 GET    /journal/export                                Everything, or one trip, as a zip: CSV, JSON and the photos
 ```
 

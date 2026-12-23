@@ -13,6 +13,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Icon } from '#components'
 import JournalAdd from '@/components/journal/JournalAdd.vue'
 import JournalCard from '@/components/journal/JournalCard.vue'
+import JournalReadMany from '@/components/journal/JournalReadMany.vue'
 import JournalSheet from '@/components/journal/JournalSheet.vue'
 import JournalStatus from '@/components/journal/JournalStatus.vue'
 import JournalTrip from '@/components/journal/JournalTrip.vue'
@@ -21,7 +22,9 @@ import ListToolbar from '@/components/list/ListToolbar.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useAiChat } from '@/composables/useAiChat'
 import { useJournal } from '@/composables/useJournal'
+import { useJournalReading } from '@/composables/useJournalReading'
 import { useJournalStyles } from '@/composables/useJournalStyles'
 import { useToast } from '@/composables/useToast'
 import { calendarDay } from '@/composables/calendarDay'
@@ -29,6 +32,7 @@ import { formatDate } from '@/lib/dates'
 import { flavourName } from '@/lib/flavours'
 import { DRINK_AGAIN, filterEntries, groupEntries, lastUsed, latestFirst } from '@/lib/journal/entries'
 import { PhotoRefused } from '@/lib/journal/photo'
+import { toRead } from '@/lib/journal/reading'
 import { plural } from '@/lib/plural'
 
 definePageMeta({ layout: 'default' })
@@ -162,6 +166,23 @@ function next(at: { place: string | null; trip: string | null }) {
 const trips = computed(() => lastUsed(entries.value, 'trip'))
 const places = computed(() => lastUsed(entries.value, 'place'))
 
+// -- the AI, where there is one ------------------------------------------------------
+
+const { enabled: hasAi, connected, readings } = useJournalReading()
+const ai = useAiChat()
+const readingMany = ref(false)
+/** Drinks with a photo to read. One alone is read in its own sheet. */
+const unnamed = computed(() =>
+  hasAi.value && connected.value ? toRead(inTrip.value).filter(({ photo }) => !readings.value[photo.id]).length : 0
+)
+
+/** Into the question box, not sent: it can be changed first, and nothing leaves by itself. */
+function askForRecipe() {
+  ai.newChat()
+  ai.draft.value = `Suggest a recipe based on what I liked on my trip "${trip.value}". Look in my Tasting Journal.`
+  ai.open.value = true
+}
+
 // A photo that is only in this page's memory is lost when it closes.
 const atRisk = computed(() => unsaved.value.length > 0 || !!busy.value || (!kept.value && waiting.value > 0))
 const warn = (event: BeforeUnloadEvent) => event.preventDefault()
@@ -207,7 +228,11 @@ const exportUrl = computed(
             <p v-for="why in refused" :key="why" class="break-words">{{ why }}</p>
           </AlertDescription>
         </Alert>
-        <JournalTrip v-if="trip !== null && inTrip.length" :entries="inTrip" @open="go({ entry: $event })" />
+        <Button v-if="unnamed > 1" type="button" variant="outline" class="h-11 w-full sm:w-auto" data-testid="journal-read-unnamed" @click="readingMany = true">
+          <Icon name="lucide:scan-text" class="mr-2 h-4 w-4" aria-hidden="true" />
+          Read the photos of {{ unnamed }} drinks without a name
+        </Button>
+        <JournalTrip v-if="trip !== null && inTrip.length" :entries="inTrip" :ai="hasAi" @open="go({ entry: $event })" @recipe="askForRecipe" />
       </div>
     </template>
 
@@ -280,6 +305,13 @@ const exportUrl = computed(
         @created="go({ entry: $event }, 'replace')"
         @photos="addFiles($event, { to: entry?.id })"
         @next="next"
+      />
+      <JournalReadMany
+        :open="readingMany"
+        :entries="inTrip"
+        @close="readingMany = false"
+        @choose="readingMany = false; go({ entry: $event })"
+        @filled="toast.success(`${plural($event, 'drink')} filled in.`)"
       />
     </template>
   </ListPage>

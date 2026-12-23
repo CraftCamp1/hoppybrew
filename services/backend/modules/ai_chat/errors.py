@@ -16,6 +16,7 @@ MESSAGES = {
     "forbidden": "The AI provider does not allow this account to use the model.",
     "model_not_found": "The AI provider does not know this model. An administrator can pick another in Settings.",
     "no_tools": "This model cannot use tools, which the chat needs. An administrator can pick another in Settings.",
+    "no_vision": "This AI model cannot read pictures. An administrator can choose one that can in Settings, AI chat.",
     "too_long": "The conversation is too long for this model. Start a new chat.",
     "rate_limited": "The AI provider is receiving too many requests. Wait a minute and try again.",
     "overloaded": "The AI provider is overloaded right now. Try again in a few minutes.",

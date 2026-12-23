@@ -18,6 +18,7 @@ const journal = {
   remove: vi.fn(), retry: vi.fn(), waitingPicture: vi.fn(),
 }
 vi.mock('@/composables/useJournal', () => ({ useJournal: () => journal }))
+vi.mock('@/composables/useAiChat', () => ({ useAiChat: () => ({ enabled: ref(false), status: ref({ enabled: false }), loadStatus: vi.fn() }) }))
 const markSignedOut = vi.hoisted(() => vi.fn())
 vi.mock('@/composables/useCurrentUser', async (original) => ({ ...(await original<object>()), markSignedOut }))
 
@@ -230,6 +231,16 @@ describe('JournalTrip', () => {
     for (const part of ['Your favourite', 'In the ones you liked', 'Orange', 'In the ones you did not like']) expect(text).toContain(part)
     await wrapper.get('button').trigger('click')
     expect(wrapper.emitted('open')).toEqual([['a']])
+  })
+
+  it('offers a recipe only with an AI and a drink that was liked', async () => {
+    wrapper = mount(JournalTrip, { global, props: { entries: [drink({ rating: 90, tasted_at: '2026-10-12T12:00:00Z' })] } })
+    expect(wrapper.find(id('trip-recipe')).exists()).toBe(false)
+    await wrapper.setProps({ ai: true })
+    await wrapper.get(id('trip-recipe')).trigger('click')
+    expect(wrapper.emitted('recipe')).toHaveLength(1)
+    await wrapper.setProps({ entries: [drink({ rating: 30, tasted_at: '2026-10-12T12:00:00Z' })] })
+    expect(wrapper.find(id('trip-recipe')).exists()).toBe(false)
   })
 
   it('says how to get favourites when there are none', () => {

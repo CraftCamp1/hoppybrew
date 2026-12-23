@@ -12,7 +12,7 @@ and do not link to issues here.
 
 ## [Unreleased]
 
-This release has two small database migrations (0105 and 0106), which run by
+This release has three small database migrations (0105 to 0107), which run by
 themselves at startup.
 
 ### Added
@@ -51,6 +51,15 @@ themselves at startup.
   journal, and the place where a photo was taken never leaves your phone. Open
   HoppyBrew once with a connection before a trip. Limits and details are in
   [docs/tasting-journal.md](docs/tasting-journal.md). (#85)
+- **The AI can read the photos in your Tasting Journal**, when the AI chat is set
+  up. It suggests the name, brewery, style, ABV, IBU and hops that are printed on
+  a label, next to what you wrote, and you choose what to take. From a tap list
+  you tick the drinks you had. After a trip it can read all drinks without a name
+  in one go. It says who receives the photo and asks before the first one; each
+  photo counts as one question of the daily limit. It needs a model that can
+  read pictures. (#86)
+- The AI chat can look in your own Tasting Journal, and a trip has a button that
+  asks it for a recipe like the drinks you liked. (#86)
 
 ### Changed
 

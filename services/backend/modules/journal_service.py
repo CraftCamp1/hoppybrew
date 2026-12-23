@@ -113,6 +113,37 @@ def entries_query(db: Session, user_id: Optional[int], trip: Optional[str] = Non
     )
 
 
+#: As the app counts a trip (``lib/journal/entries.ts``): from here a rated
+#: drink is liked, and up to here not. What they said about drinking it again
+#: goes before the rating.
+LIKED_FROM = 70
+DISLIKED_TO = 40
+
+
+def opinion(entry: "models.Tasting") -> Optional[str]:
+    """``liked``, ``not_liked`` or None."""
+    if entry.drink_again:
+        return {"yes": "liked", "no": "not_liked"}.get(entry.drink_again)
+    if entry.rating is None:
+        return None
+    if entry.rating >= LIKED_FROM:
+        return "liked"
+    return "not_liked" if entry.rating <= DISLIKED_TO else None
+
+
+def words_of(entry: "models.Tasting") -> str:
+    """Everything a search looks in, in lower case."""
+    return " ".join(
+        str(part)
+        for part in (
+            entry.drink_name, entry.brewery, entry.style, entry.hops, entry.place, entry.trip,
+            entry.beverage_type, entry.notes,
+            *(flavour["key"].replace("-", " ") for flavour in readable_tasted_flavours(entry.flavours)),
+        )
+        if part
+    ).casefold()
+
+
 def _find(db: Session, user_id: Optional[int], entry_id: str, *, lock: bool = False):
     query = _own(db, user_id).filter(models.Tasting.client_id == entry_id)
     if lock:

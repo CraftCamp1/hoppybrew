@@ -161,6 +161,10 @@ Database/Models, Database/Schemas, other modules
   - `proposals.py` checks a suggested recipe against the recipe schemas, works
     out its figures and changes, and saves it through `recipe_service` when a
     person accepts it. `chats.py` stores the chats and counts the daily limit.
+  - `photo_reading.py` reads a photo of the Tasting Journal: one question without
+    tools, whose answer is checked field by field and returned as suggestions. It
+    is a `turn.Work`, as an answer of the chat is. `photo_consent.py` knows who
+    agreed to which provider.
 - `api/ai_tools.py` — what the AI may look up. It sits in `api/` because it
   calls the endpoint handlers and services as the asking user, and builds every
   result key by key, so a new column is not sent by default.

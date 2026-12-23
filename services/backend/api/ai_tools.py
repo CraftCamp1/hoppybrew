@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from decimal import Decimal
@@ -39,6 +40,7 @@ from modules import (
     batch_steps,
     beer_style_service,
     ingredient_library_service as library,
+    journal_service,
     recipe_service,
     shared_recipes,
     stock_ledger_service,
@@ -266,27 +268,28 @@ def _notes_of(db: Session, batch_id: int) -> List[Dict[str, Any]]:
 _TASTINGS = 8
 
 
+def _tasting(row: Any, note_limit: int) -> Dict[str, Any]:
+    """What was tasted and when, of a batch or of a drink in the journal."""
+    when = row.tasted_at
+    # Midnight UTC is a day without a time (``Database/Models/tastings.py``).
+    if when is not None and when.time() == time.min:
+        when = when.date()
+    return _some({
+        "at": when or "date unknown",
+        "rating_out_of_100": row.rating,
+        "flavours": [
+            f["key"] + (f" ({STRENGTHS[f['strength']]})" if f["strength"] else "")
+            for f in readable_tasted_flavours(row.flavours)
+        ],
+        "notes": _cut(row.notes, note_limit),
+    })
+
+
 def _tastings_of(db: Session, batch_id: int) -> Dict[str, Any]:
     rows = tasting_service.list_for_batch(db, batch_id)
-
-    def one(row: Any, note_limit: int) -> Dict[str, Any]:
-        when = row.tasted_at
-        # Midnight UTC is a day without a time (``Database/Models/tastings.py``).
-        if when is not None and when.time() == time.min:
-            when = when.date()
-        return _some({
-            "at": when or "date unknown",
-            "rating_out_of_100": row.rating,
-            "flavours": [
-                f["key"] + (f" ({STRENGTHS[f['strength']]})" if f["strength"] else "")
-                for f in readable_tasted_flavours(row.flavours)
-            ],
-            "notes": _cut(row.notes, note_limit),
-        })
-
     return {
         "tastings_latest_first": [
-            one(row, 300 if index else 1000) for index, row in enumerate(rows[:_TASTINGS])
+            _tasting(row, 300 if index else 1000) for index, row in enumerate(rows[:_TASTINGS])
         ],
         "earlier_tastings_not_shown": max(0, len(rows) - _TASTINGS) or None,
     }
@@ -384,6 +387,66 @@ def list_batches(db: Session, context: Context, data: ListBatches) -> Any:
         query = query.filter(models.Batches.status == data.status)
     rows = query.order_by(models.Batches.brew_date.desc(), models.Batches.id.desc()).limit(200).all()
     return _page([batch_brief(row, context.user_id) for row in rows], 30)
+
+
+# --------------------------------------------------------------------------
+# The asking user's own Tasting Journal
+# --------------------------------------------------------------------------
+
+#: Drinks in one answer. The counts are of all that were found.
+_DRINKS = 25
+
+
+class LookInJournal(_Input):
+    trip: Optional[str] = Field(None, max_length=120, description="The name of a trip")
+    search: Optional[str] = Field(
+        None, max_length=100, description="Words in the name, brewery, style, hops, flavours, place or notes"
+    )
+    opinion: Optional[Literal["liked", "not_liked"]] = None
+    skip: int = Field(0, ge=0, le=journal_service.MAX_ENTRIES, description="Drinks already seen")
+
+
+def _drink(row: Any) -> Dict[str, Any]:
+    return _some({
+        "name": row.drink_name, "brewery": row.brewery, "beverage_type": row.beverage_type,
+        "style": row.style, "abv": row.abv, "ibu": row.ibu, "hops": row.hops,
+        "place": row.place, "trip": row.trip, "drink_again": row.drink_again,
+        **_tasting(row, 300),
+    })
+
+
+def look_in_journal(db: Session, context: Context, data: LookInJournal) -> Any:
+    """Text only, and only through the journal's own query by user."""
+    everything = journal_service.entries_query(db, context.user_id).all()
+    trips = Counter(row.trip for row in everything if row.trip)
+    rows = everything
+    if data.trip:
+        wanted = " ".join(data.trip.split()).casefold()
+        rows = [row for row in rows if (row.trip or "").casefold() == wanted]
+    if data.search:
+        words = data.search.casefold().split()
+        rows = [row for row in rows if all(word in journal_service.words_of(row) for word in words)]
+    opinions = {row.id: journal_service.opinion(row) for row in rows}
+    if data.opinion:
+        rows = [row for row in rows if opinions[row.id] == data.opinion]
+
+    def flavours(opinion: str) -> Dict[str, int]:
+        return dict(Counter(
+            flavour["key"] for row in rows if opinions[row.id] == opinion
+            for flavour in readable_tasted_flavours(row.flavours)
+        ).most_common(20))
+
+    return _some({
+        "drinks_found": len(rows),
+        "liked": sum(opinions[row.id] == "liked" for row in rows),
+        "not_liked": sum(opinions[row.id] == "not_liked" for row in rows),
+        "flavours_in_liked": flavours("liked"),
+        "flavours_in_not_liked": flavours("not_liked"),
+        # So that a trip that was spelled differently can be found.
+        "trips": None if data.trip and rows else dict(trips.most_common(30)),
+        "drinks_latest_first": [_drink(row) for row in rows[data.skip:data.skip + _DRINKS]],
+        "more_after_these": max(0, len(rows) - data.skip - _DRINKS) or None,
+    })
 
 
 # --------------------------------------------------------------------------
@@ -672,6 +735,11 @@ _TOOLS = (
          "One batch in full: measurements, fermentation readings per day, steps, plan, packaging, notes, "
          "and what the brewer tasted, by date.",
          GetBatch, get_batch),
+    Tool("look_in_journal", "Looking in your Tasting Journal",
+         "The user's own notes on beers and ciders they drank elsewhere, by trip or word, with ratings and "
+         "flavours counted. Liked: would drink it again, or rated "
+         f"{journal_service.LIKED_FROM} or more. Not liked: would not, or {journal_service.DISLIKED_TO} or less.",
+         LookInJournal, look_in_journal),
     Tool("list_stock", "Checking the stock",
          "What is in stock now, with amounts. Use it for what can be brewed.", ListStock, list_stock),
     Tool("search_ingredients", "Searching the ingredient library",
