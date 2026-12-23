@@ -147,8 +147,11 @@ in [docs/flavour-wheel.md](docs/flavour-wheel.md).
 
 A batch and a recipe also show **Expected flavours**: the wheel with what the
 ingredients should give, how strong, and why. While a batch conditions, that is
-the **Flavour** view. After a tasting it shows what you found, what you did not,
-and what you did not expect. It is an estimate from the recipe, and
+the **Flavour** view. After a tasting it shows what you found, what you did
+not, and what you did not expect. Once a batch is packaged, a slider shows how
+the flavours change until six months later: what fades, what grows, what may go
+wrong, and when it is at its best. Each tasting is compared with its own day.
+It is an estimate from the recipe, and
 [docs/expected-flavours.md](docs/expected-flavours.md) says how it is made.
 
 ## Shared recipes

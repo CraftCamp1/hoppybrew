@@ -32,6 +32,15 @@ startup.
   and cider ingredients, says which of yours it does not know, and works
   offline and without AI. How it is worked out is in
   [docs/expected-flavours.md](docs/expected-flavours.md). (#82)
+- **How the flavours change over time**: a packaged batch has a slider over its
+  expected flavours, from the day it was packaged to six months, starting at
+  today. The wheel and the list follow it, and it says what has faded, what has
+  grown and what may appear, such as wet cardboard, each with a short reason. It
+  also says when a beer of this kind is at its best. It counts with the storage
+  temperature, kegs or bottles, the hops and the strength, and says which
+  temperature it assumed when it does not know it. Your tastings are dots on the
+  slider: each one is compared with what was expected on its own day, and next to
+  how strong a flavour should be is how strong you said it was. (#84)
 
 ### Changed
 
@@ -42,6 +51,8 @@ startup.
 - Updated dependencies: SQLAlchemy 2.1, uvicorn 0.58, psycopg 3.3.10,
   python-multipart 0.0.37, pydantic-settings 2.16, pydantic-extra-types 2.11,
   VueUse 15, the icon set and Playwright.
+- Expected flavours: an ingredient saved in the wrong list, such as lactose
+  among the hops, is now recognised, and so is "coffe" for coffee. (#84)
 
 ## [2.10.0] - 2026-12-22
 

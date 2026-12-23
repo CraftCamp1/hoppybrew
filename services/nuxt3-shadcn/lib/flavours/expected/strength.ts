@@ -14,8 +14,8 @@ export const STRENGTH_FROM: Readonly<Record<FlavourStrength, number>> = { hint: 
 /** Weakest first. */
 export const STRENGTHS: readonly FlavourStrength[] = ['hint', 'clear', 'strong']
 
-/** 1, 2 or 3: how many bars, how far out. */
-export const strengthLevel = (strength: FlavourStrength): number => STRENGTHS.indexOf(strength) + 1
+/** 1, 2 or 3: how many bars, how far out. 0 when it is not there. */
+export const strengthLevel = (strength: FlavourStrength | null): number => (strength ? STRENGTHS.indexOf(strength) + 1 : 0)
 
 export const STRENGTH_LABEL: Readonly<Record<FlavourStrength, string>> = { hint: 'A hint', clear: 'Clear', strong: 'Strong' }
 

@@ -118,7 +118,7 @@
          the batch itself, so it waits for no readings. -->
     <Card v-if="kegPhase && view === 'flavour' && batch" data-testid="flavour-view">
       <CardContent class="p-3 sm:p-4">
-        <BatchFlavourView :batch="batch" :can-taste="page.canAct.value" @taste-saved="emit('taste-saved')" />
+        <BatchFlavourView :batch="batch" :can-taste="page.canAct.value" :storage-reading="page.storageReading.value" @taste-saved="emit('taste-saved')" />
       </CardContent>
     </Card>
 

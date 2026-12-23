@@ -9,10 +9,11 @@ import { contributionsOf } from './contributions'
 import { summarise } from './strength'
 import type { FlavourExpectation, FlavourInput } from './types'
 
-export { batchFlavourInput, recipeFlavourInput } from './fromRecord'
+export { LAST_DAY, ageForecast, type AgeForecast, type AgedFlavours, type BeerKind, type BestWindow, type FlavourNote } from './ageing'
+export { batchAge, batchFlavourInput, recipeFlavourInput } from './fromRecord'
 export { STRENGTHS, STRENGTH_LABEL, strengthLevel } from './strength'
-export { compareTasting, tastedFlavours, type TasteComparison, type TastedFlavour } from './tasted'
-export type { ExpectedFlavour, FlavourExpectation, FlavourInput, FlavourStrength } from './types'
+export { batchTastings, compareTasting, tastedFlavours, type ComparedTasting, type TasteComparison, type TastedFlavour } from './tasted'
+export type { BatchAge, ExpectedFlavour, FlavourExpectation, FlavourInput, FlavourStrength } from './types'
 
 /** Yeast flavours people take for normal in every beer, and which a clean yeast does not make. */
 const YEAST_SURPRISES = ['banana', 'clove'] as const

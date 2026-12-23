@@ -97,12 +97,11 @@ export function useConditioningPage(o: ConditioningPageOptions) {
     pressure: (psi) => formatPressure(psi, pressureFirst.value),
   }))
 
-  /** The newest reading on the chart. */
-  const latest = computed(() => {
+  const newestReading = (counts: (r: ConditioningReading) => boolean) => {
     let newest: ConditioningReading | null = null
     let newestAt = -Infinity
     for (const r of o.readings.value) {
-      if (r.excluded) continue
+      if (r.excluded || !counts(r)) continue
       const t = new Date(r.timestamp).getTime()
       if (Number.isFinite(t) && t > newestAt) {
         newest = r
@@ -110,7 +109,12 @@ export function useConditioningPage(o: ConditioningPageOptions) {
       }
     }
     return newest
-  })
+  }
+  /** The newest reading on the chart. */
+  const latest = computed(() => newestReading(() => true))
+
+  /** The storage temperature read last; null when nobody read one. */
+  const storageReading = computed(() => newestReading((r) => r.temperature != null)?.temperature ?? null)
 
   // --- the chart -------------------------------------------------------------
 
@@ -212,6 +216,7 @@ export function useConditioningPage(o: ConditioningPageOptions) {
     format,
     pressureFirst,
     latest,
+    storageReading,
     plan,
     nothingToChart,
     marks,

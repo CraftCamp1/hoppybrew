@@ -9,8 +9,8 @@
  * 23, and that is in the fermentation plan. Without a plan, or offline, it is
  * worked out without a temperature.
  *
- * What was tasted is the latest of the batch's dated tastings. The buttons
- * open the tasting sheet: a new tasting, or that latest one.
+ * Each of the batch's dated tastings is compared with what was expected on its
+ * own day. The buttons open the tasting sheet: a new tasting, or the latest.
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { Icon } from '#components'
@@ -21,13 +21,15 @@ import type { FermentationPlan } from '@/composables/useFermentationSeries'
 import { useFermentationReadings } from '@/composables/useFermentationReadings'
 import type { Batch } from '@/composables/useBatches'
 import { useBatchTastings } from '@/composables/useBatchTastings'
-import { batchFlavourInput, tastedFlavours } from '@/lib/flavours/expected'
+import { batchAge, batchFlavourInput, batchTastings } from '@/lib/flavours/expected'
 import { tastingDate, type Tasting } from '@/lib/tastings'
 
 const props = defineProps<{
   batch: Partial<Batch>
   /** Offer to write down what was tasted. */
   canTaste?: boolean
+  /** The storage temperature somebody read last, where the page has it. */
+  storageReading?: number | null
 }>()
 defineEmits<{
   /** A tasting was added, changed or deleted: the batch's own copy changed too. */
@@ -55,10 +57,13 @@ watch(
 
 const input = computed(() => batchFlavourInput(props.batch, temperature.value))
 
-const { latest, loaded, load } = useBatchTastings(() => props.batch.id)
+const age = computed(() => batchAge(props.batch, props.storageReading ?? null))
+
+const { tastings, latest, loaded, loadError, load } = useBatchTastings(() => props.batch.id)
 onMounted(load)
 watch(() => props.batch.id, load)
-const tasted = computed(() => tastedFlavours(props.batch, loaded.value ? latest.value : undefined))
+/** Offline: the batch's own copy of the latest. While they are read, nothing: the copy has no date. */
+const tasted = computed(() => (loaded.value ? batchTastings(props.batch, tastings.value) : loadError.value ? batchTastings(props.batch) : []))
 
 const sheetOpen = ref(false)
 /** The tasting in the sheet; null is a new one. */
@@ -71,13 +76,12 @@ function openSheet(tasting: Tasting | null) {
 
 <template>
   <div class="space-y-4">
-    <ExpectedFlavours :input="input" :tasted="tasted" />
+    <ExpectedFlavours :input="input" :tastings="tasted" :age="age" />
     <div v-if="canTaste && batch.id != null" class="flex flex-wrap gap-2">
       <Button type="button" variant="outline" size="sm" class="pointer-coarse:min-h-11" data-testid="flavour-taste" @click="openSheet(null)">
         <Icon name="lucide:chart-pie" class="mr-2 h-4 w-4" aria-hidden="true" />
         Add a tasting
       </Button>
-      <!-- Its day says which tasting the wheel shows. -->
       <Button v-if="latest" type="button" variant="ghost" size="sm" class="pointer-coarse:min-h-11" data-testid="flavour-taste-edit" @click="openSheet(latest)">
         <Icon name="mdi:pencil" class="mr-2 h-4 w-4" aria-hidden="true" />
         Edit the latest ({{ tastingDate(latest) }})

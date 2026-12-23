@@ -5,6 +5,7 @@
  * every component takes `TastedFlavour[]`.
  */
 import type { Tasting } from '@/lib/tastings'
+import { daysPackaged } from './fromRecord'
 import { readTastedFlavours } from '../tasted'
 import { STRENGTHS } from './strength'
 import type { ExpectedFlavour, FlavourStrength } from './types'
@@ -33,6 +34,27 @@ export const tastedFlavours = (
     strength: strength === null ? null : STRENGTHS[strength - 1],
   }))
 
+/** One tasting, and how long after packaging it was. */
+export interface ComparedTasting {
+  /** Null for the batch's own copy. */
+  id: number | null
+  tasted_at: string | null
+  /** Days since packaging, below 0 before it. Null when either day is not known. */
+  day: number | null
+  flavours: TastedFlavour[]
+}
+
+/**
+ * The tastings of a batch that name a flavour, the latest first. Without
+ * `tastings`, the batch's own copy of the latest, which has no date.
+ */
+export function batchTastings(batch: { taste_flavours?: unknown }, tastings?: readonly Tasting[]): ComparedTasting[] {
+  const list = tastings
+    ? tastings.map((tasting) => ({ id: tasting.id, tasted_at: tasting.tasted_at, day: tasting.tasted_at ? daysPackaged(batch, tasting.tasted_at) : null, flavours: tastedFlavours(batch, tasting) }))
+    : [{ id: null, tasted_at: null, day: null, flavours: tastedFlavours(batch) }]
+  return list.filter(({ flavours }) => flavours.length)
+}
+
 export interface TasteComparison {
   /** Expected, and tasted. */
   found: ExpectedFlavour[]
@@ -42,6 +64,7 @@ export interface TasteComparison {
   surprises: TastedFlavour[]
 }
 
+/** `expected` is of the day it was tasted. */
 export function compareTasting(expected: readonly ExpectedFlavour[], tasted: readonly TastedFlavour[]): TasteComparison {
   const keys = new Set(tasted.map(({ key }) => key))
   const wanted = new Set(expected.map(({ key }) => key))

@@ -48,7 +48,7 @@ export const FERMENTABLES: readonly FermentableKind[] = [
   { aliases: ['chocolate', 'chocolade', 'chocolat', 'schokolade', 'choc'], gives: { chocolate: 0.9, coffee: 0.3 } },
   { aliases: ['roasted barley', 'roast barley', 'barley roasted', 'roasted unmalted barley', 'stout roasted barley', 'black barley', 'rostgerste'], gives: STOUT_GRAIN },
   { aliases: ['black patent', 'black malt', 'patent malt'], gives: { coffee: 0.5, 'burnt-toast': 0.45 } },
-  { aliases: ['coffee malt', 'kiln coffee', 'coffee'], gives: { coffee: 0.9, nuts: 0.1 } },
+  { aliases: ['coffee malt', 'coffe malt', 'kiln coffee', 'coffee', 'coffe'], gives: { coffee: 0.9, nuts: 0.1 } },
   { aliases: ['special b', 'extra special', 'special w', 'special x', 'double roasted crystal', 'drc', 'caraaroma', 'cara aroma', 'simpsons drc'], gives: { raisin: 0.5, caramel: 0.25, treacle: 0.08 } },
 
   // --- Dark sugars ---------------------------------------------------------------

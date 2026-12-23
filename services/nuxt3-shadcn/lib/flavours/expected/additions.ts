@@ -64,7 +64,7 @@ export const ADDITIONS: readonly AdditionKind[] = [
   { aliases: ['mint', 'thyme', 'basil', 'sage', 'rosemary', 'yarrow', 'woodruff', 'sweet gale', 'bog myrtle', 'tea', 'green tea', 'earl grey'], gives: { herbs: 1.6 } },
 
   // --- Dark and sweet ---------------------------------------------------------------------
-  { aliases: ['coffee', 'espresso', 'cold brew'], gives: { coffee: 0.7 } },
+  { aliases: ['coffee', 'coffe', 'espresso', 'cold brew'], gives: { coffee: 0.7 } },
   { aliases: ['cocoa', 'cacao', 'cocoa nibs', 'cacao nibs', 'chocolate'], gives: { chocolate: 0.4 } },
   { aliases: ['coconut'], gives: { coconut: 0.13 } },
   { aliases: ['almond', 'almonds', 'hazelnut', 'hazelnuts', 'pecan', 'pecans', 'walnut', 'walnuts', 'peanut', 'peanuts', 'peanut butter'], gives: { nuts: 0.1 } },

@@ -8,8 +8,8 @@
  * 2. contributions to the same flavour are added up and turned into one of
  *    three words (`strength.ts`).
  *
- * A forecast over time can sit between the two: it changes the amounts by
- * their `origin` (hop aroma fades first) and leaves both steps alone.
+ * The forecast over time sits between the two (`ageing.ts`): it changes the
+ * amounts by their `origin` (hop aroma fades first) and leaves both alone.
  */
 
 /** How strong a flavour should be. Words, never a figure. */
@@ -82,6 +82,18 @@ export interface AdditionInput {
   use?: string | null
   /** Null when the record does not say, or not in a weight. */
   grams?: number | null
+  /** Minutes in the boil, as on a hop. Only read when it is one. */
+  minutes?: number | null
+}
+
+/** Where and how long a packaged batch has been kept. */
+export interface BatchAge {
+  /** Whole days since it was packaged. */
+  today: number
+  celsius: number
+  /** Where the temperature is from; nothing recorded is assumed. */
+  source: 'reading' | 'batch' | 'assumed'
+  bottles: boolean
 }
 
 /** A batch or a recipe, with only what a flavour can be worked out from. */

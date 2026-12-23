@@ -11,9 +11,9 @@ import { flavourByKey } from '../index'
 import { ADDITIONS, TASTELESS_TYPES } from './additions'
 import { FERMENTABLES, caramelByColour, colourInName, kindByColour, type Gives } from './fermentables'
 import { HOPS } from './hops'
-import { firstMatch, longestMatch } from './match'
+import { firstMatch, longestMatch, wholeMatch } from './match'
 import { YEAST_FAMILIES } from './yeasts'
-import type { AdditionInput, Contribution, FermentableInput, FlavourInput, FlavourOrigin, HopInput } from './types'
+import type { AdditionInput, Contribution, FermentableInput, FlavourInput, FlavourOrigin, HopInput, YeastInput } from './types'
 
 export interface Contributions {
   list: Contribution[]
@@ -25,13 +25,15 @@ export interface Contributions {
 
 const number = (value: number | null | undefined): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null
+const LACTOSE = /lactose|milk sugar/
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 const lower = (text: string | null | undefined) => (text ?? '').trim().toLowerCase()
 const entries = (gives: Gives) => Object.entries(gives) as [string, number][]
 
 export const isCider = (input: Pick<FlavourInput, 'beverageType'>): boolean => lower(input.beverageType) === 'cider'
 
-export function contributionsOf(input: FlavourInput): Contributions {
+export function contributionsOf(entered: FlavourInput): Contributions {
+  const input = rehome(entered)
   const list: Contribution[] = []
   const unknown = new Set<string>()
   const add = (key: string, amount: number, origin: FlavourOrigin, reason: string) => {
@@ -54,6 +56,37 @@ export function contributionsOf(input: FlavourInput): Contributions {
   const abv = number(input.abv)
   if (abv !== null) add('warming', step(abv, [7, 8.5, 11]), 'body', 'The alcohol is high enough to feel')
   return { list, unknown: [...unknown], cleanYeast }
+}
+
+// --- In the wrong list ---------------------------------------------------------------
+
+/** Is an addition known at all? */
+const knowsAddition = (row: AdditionInput): boolean =>
+  TASTELESS_TYPES.has(lower(row.type)) || CULTURE.test(lower(row.name)) || LACTOSE.test(lower(row.name)) || sweetenerFactor(lower(row.name)) !== null || firstMatch(ADDITIONS, row.name) !== null
+
+/**
+ * Move an ingredient that its own list does not know to the list that does:
+ * lactose entered as a hop, a hop entered as an addition. Only when the whole
+ * name fits, so an unknown hop does not become a fruit for sharing its name.
+ */
+export function rehome(input: FlavourInput): FlavourInput {
+  const out: FlavourInput = { ...input, fermentables: [], hops: [], yeasts: [], additions: [] }
+  const move = (name: string, grams: number | null, more: { use?: string | null; minutes?: number | null } = {}): boolean => {
+    if (wholeMatch(HOPS, name)) out.hops.push({ name, grams: grams ?? 0, ...more })
+    else if (wholeMatch(FERMENTABLES, name)) out.fermentables.push({ name, amount: (grams ?? 0) / 1000 })
+    else if (wholeMatch(ADDITIONS, name)) out.additions.push({ name, grams, ...more })
+    else if (wholeMatch(YEAST_FAMILIES, name)) out.yeasts.push({ name })
+    else return false
+    return true
+  }
+  for (const row of input.hops) if (longestMatch(HOPS, row.name) || !move(row.name, row.grams, { use: row.use, minutes: row.minutes })) out.hops.push(row)
+  for (const row of input.additions) if (knowsAddition(row) || !move(row.name, number(row.grams), { use: row.use, minutes: row.minutes })) out.additions.push(row)
+  for (const row of input.yeasts) if (firstMatch(YEAST_FAMILIES, yeastText(row)) || !move(row.name, null)) out.yeasts.push(row)
+  for (const row of input.fermentables) {
+    const known = row.litres || kindOf(row) !== null || firstMatch(ADDITIONS, row.name) !== null || sweetenerFactor(lower(row.name)) !== null
+    if (known || !move(row.name, row.amount * 1000)) out.fermentables.push(row)
+  }
+  return out
 }
 
 interface Context {
@@ -207,7 +240,7 @@ function grain(context: Context) {
     const counted = Math.min(share, kind.cap ?? 100)
     const reason = `${row.name.trim()}, ${shareWord(share)}${kind.byColour ? ', judged by its colour' : ''}`
     for (const [key, weight] of entries(kind.gives)) add(key, counted * weight * strength, 'malt', reason)
-    if (/lactose|milk sugar/.test(lower(row.name)) && volume) lactose(add, (row.amount * 1000) / volume, row.name)
+    if (LACTOSE.test(lower(row.name)) && volume) lactose(add, (row.amount * 1000) / volume, row.name)
   }
   for (const row of input.fermentables) {
     if (row.amount > 0 && !grist.includes(row)) fruit(context, row)
@@ -263,7 +296,7 @@ function must(context: Context) {
       if (concentrate) add('baked-apple', 1 * share, 'fruit', `${said}, which was heated to thicken it`)
     } else if (row.litres) {
       fruit(context, row)
-    } else if (/lactose|milk sugar/.test(name)) {
+    } else if (LACTOSE.test(name)) {
       lactose(add, (row.amount * 1000) / volume, row.name)
     } else if (!sweetenerFactor(name)) {
       const kind = firstMatch(FERMENTABLES, row.name)
@@ -327,6 +360,8 @@ function ciderFinish({ input, volume, add }: Context) {
 
 // --- Yeast -----------------------------------------------------------------------------------
 
+const yeastText = (row: YeastInput) => [row.name, row.productId, row.laboratory].filter(Boolean).join(' ')
+
 function yeast({ input, add, unknown }: Context): string | null {
   const temperature = number(input.fermentationTemperature)
   let clean: string | null = null
@@ -334,7 +369,7 @@ function yeast({ input, add, unknown }: Context): string | null {
   for (const row of input.yeasts) {
     const name = row.name.trim()
     // The code first: a lab's own number says more than the name somebody typed.
-    const family = firstMatch(YEAST_FAMILIES, [row.name, row.productId, row.laboratory].filter(Boolean).join(' '))
+    const family = firstMatch(YEAST_FAMILIES, yeastText(row))
     if (!family) {
       unknown(name)
       other = true
@@ -370,7 +405,7 @@ function additions({ input, volume, add, unknown }: Context) {
       continue
     }
     if (TASTELESS_TYPES.has(lower(row.type)) || sweetenerFactor(lower(name))) continue
-    if (/lactose|milk sugar/.test(lower(name))) {
+    if (LACTOSE.test(lower(name))) {
       if (volume && row.grams) lactose(add, row.grams / volume, name)
       continue
     }
@@ -405,6 +440,3 @@ function beerBody({ input, add }: Context) {
   add('full', step(fg, [1.014, 1.018, 1.024]), 'body', 'The yeast leaves some of the malt sugar')
   if (ratio < 0.6) add('sticky-sweet', step(fg, [1.024, 1.03, 1.038]), 'body', 'A lot of sugar is left, with little bitterness against it')
 }
-
-/** Is an addition known at all? For the tests and for anybody extending the lists. */
-export const knowsAddition = (row: AdditionInput): boolean => TASTELESS_TYPES.has(lower(row.type)) || CULTURE.test(lower(row.name)) || firstMatch(ADDITIONS, row.name) !== null
