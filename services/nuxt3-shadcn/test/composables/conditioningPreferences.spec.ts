@@ -26,8 +26,8 @@ const storage = () => {
 }
 
 describe('the conditioning page’s views', () => {
-  it('are Trend, Readings, Notes and Setup', () => {
-    expect(CONDITIONING_VIEWS.map((v) => v.label)).toEqual(['Trend', 'Readings', 'Notes', 'Setup'])
+  it('are Trend, Readings, Notes, Flavour and Setup', () => {
+    expect(CONDITIONING_VIEWS.map((v) => v.label)).toEqual(['Trend', 'Readings', 'Notes', 'Flavour', 'Setup'])
   })
 
   it('open on Trend until one is chosen', () => {

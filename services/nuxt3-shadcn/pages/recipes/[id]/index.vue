@@ -18,10 +18,12 @@ import RecipeDetailImage from '@/components/recipe/detail/RecipeDetailImage.vue'
 import RecipeDetailParametersCard from '@/components/recipe/detail/RecipeDetailParametersCard.vue'
 import RecipeDetailSnapshotBanner from '@/components/recipe/detail/RecipeDetailSnapshotBanner.vue'
 import RecipeDetailVitalsCard from '@/components/recipe/detail/RecipeDetailVitalsCard.vue'
+import { defineAsyncComponent } from 'vue'
 import ShareRecipeDialog from '@/components/recipe/shared/ShareRecipeDialog.vue'
 import SharedRecipeCredit from '@/components/recipe/shared/SharedRecipeCredit.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { Button } from '@/components/ui/button'
+import ExpectedFlavoursFold from '@/components/flavour/ExpectedFlavoursFold.vue'
 import RecipeIngredientDialog from '@/components/recipe/RecipeIngredientDialog.vue'
 import { recipeDetailStyleId, recipeDetailStyleName } from '@/composables/recipeDetail'
 import { useAiPage } from '@/composables/useAiChat'
@@ -31,6 +33,9 @@ import { beverageTypeDefinition } from '@/lib/beverageTypes'
 import { storedColourToEbc } from '@/lib/colour'
 import { sharedMashProfile, sharedWaterProfiles } from '@/lib/sharedRecipe'
 import { PRESERVATIVE_WARNING, juicesWithPreservatives } from '@/lib/must'
+
+// Fetched when the fold is opened.
+const RecipeFlavourView = defineAsyncComponent(() => import('@/components/recipe/RecipeFlavourView.vue'))
 
 const {
   recipe,
@@ -363,6 +368,11 @@ useHead({
         @name-change="onIngredientNameChange"
       />
       <ConfirmDialog ref="confirmDialog" />
+
+      <!-- What the ingredients should taste of, folded -->
+      <ExpectedFlavoursFold v-if="hasIngredients" hint="What these ingredients should taste of.">
+        <RecipeFlavourView :recipe="recipe" />
+      </ExpectedFlavoursFold>
 
       <!-- Additional Information Blocks -->
       <div class="space-y-6">

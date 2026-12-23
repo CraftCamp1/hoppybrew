@@ -51,6 +51,7 @@ const CHILDREN = [
   'BatchBoilScheduleCard',
   'YeastCard',
   'BatchFermentationProfileCard',
+  'ExpectedFlavoursFold',
   'IngredientPairingDialog',
   'StylePickerDialog',
   'FermentableOrderDialog',
@@ -82,7 +83,8 @@ const recorder = (name: string) =>
     setup(_, { attrs, slots }) {
       return () => {
         seen.set(name, attrs)
-        return h('div', { 'data-stub': name }, slots.default?.())
+        // Folded, it makes nothing of its slot, and the slot loads by itself.
+        return h('div', { 'data-stub': name }, name === 'ExpectedFlavoursFold' ? undefined : slots.default?.())
       }
     },
   })

@@ -114,8 +114,16 @@
       >; packaging the batch does it too.
     </p>
 
+    <!-- Flavour (conditioning): what the beer should taste of. Worked out from
+         the batch itself, so it waits for no readings. -->
+    <Card v-if="kegPhase && view === 'flavour' && batch" data-testid="flavour-view">
+      <CardContent class="p-3 sm:p-4">
+        <BatchFlavourView :batch="batch" :can-taste="page.canAct.value" @taste="emit('open-tasting')" />
+      </CardContent>
+    </Card>
+
     <!-- Loading State -->
-    <div v-if="loading" class="flex items-center justify-center h-64">
+    <div v-else-if="loading" class="flex items-center justify-center h-64">
       <div class="text-center space-y-4">
         <div
           class="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600 mx-auto"
@@ -360,7 +368,7 @@
  *
  * The conditioning page is this component too (`phase="conditioning"`,
  * with the `batch`): the same header and view switch with the page's own
- * views -- Trend, Readings, Notes, Setup -- over the readings typed in since
+ * views -- Trend, Readings, Notes, Flavour, Setup -- over the readings typed in since
  * the beer was packaged, the targets and the carbonation estimate
  * (`useConditioningPage`). Nothing of the fermentation is shown there: no
  * hydrometer series, no gravity, no fermenter colours. Those stay on the
@@ -371,7 +379,7 @@
  * (test/build/chartLibrary.spec.ts).
  */
 import type { AsBrewed } from '@/composables/asBrewed'
-import { computed, ref, onMounted, watch, nextTick } from 'vue'
+import { computed, defineAsyncComponent, ref, onMounted, watch, nextTick } from 'vue'
 import { useColorMode } from '@vueuse/core'
 import { drawChart } from '@/lib/echarts'
 import {
@@ -421,6 +429,9 @@ import { useBeverageNoun } from '@/composables/useBeverageNoun'
 
 // What the batch on screen makes, for the sentences below: "beer", "cider".
 const { noun } = useBeverageNoun()
+
+// The ingredient lists come with it, so only when the Flavour view is opened.
+const BatchFlavourView = defineAsyncComponent(() => import('@/components/batch/BatchFlavourView.vue'))
 
 const props = defineProps<{
   batchId: number | string
@@ -518,7 +529,7 @@ const page = useConditioningPage({
 })
 
 // Trend | Plan | Readings | Stats, remembered per batch; Trend by default.
-// The conditioning page remembers its own (Trend | Readings | Notes | Setup).
+// The conditioning page remembers its own (Trend | Readings | Notes | Flavour | Setup).
 const loadView = (id: number | string): FermentationView | ConditioningView =>
   kegPhase.value ? loadConditioningView(id) : loadFermentationView(id)
 const view = ref<FermentationView | ConditioningView>(loadView(props.batchId))

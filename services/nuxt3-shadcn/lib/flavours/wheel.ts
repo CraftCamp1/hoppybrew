@@ -248,3 +248,9 @@ export function labelFor(name: string, angles: Angles, inner: number, outer: num
 
 /** From one line of a label to the next, as a share of the font size. */
 export const LINE_HEIGHT = 1.12
+
+/**
+ * How far out a lit flavour reaches in its ring: a hint a third, clear two
+ * thirds, strong all the way. The length says it, so it does not take colour.
+ */
+export const litOuter = (inner: number, outer: number, level: number): number => inner + ((outer - inner) * Math.min(3, Math.max(0, level))) / 3

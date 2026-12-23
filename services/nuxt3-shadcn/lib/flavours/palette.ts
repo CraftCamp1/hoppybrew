@@ -66,3 +66,20 @@ export function segmentFill(sourceKey: string, ring: keyof typeof SHARE, groupIn
   const step = ring !== 'source' && groupIndex % 2 === 1 ? 0.12 : 0
   return mix(hue, SURFACE[theme], SHARE[ring] + step)
 }
+
+/**
+ * The wheel with expected flavours lit (`FlavourWheel`, `expected`): the part
+ * of a segment that is lit, and a segment that is not. One kind of ink reads
+ * on both in each theme, because a name can lie over the edge between them.
+ */
+const LIT_SHARE = 0.5
+const FADED_SHARE = 0.1
+export function litFill(sourceKey: string, isDark: boolean): string {
+  const theme = isDark ? 'dark' : 'light'
+  return mix(SOURCE_HUES[sourceKey]?.[theme] ?? '#888888', SURFACE[theme], LIT_SHARE)
+}
+export function fadedFill(sourceKey: string, isDark: boolean): string {
+  const theme = isDark ? 'dark' : 'light'
+  return mix(SOURCE_HUES[sourceKey]?.[theme] ?? '#888888', SURFACE[theme], FADED_SHARE)
+}
+export const inkOverLit = (isDark: boolean): string => (isDark ? INK.light : INK.dark)

@@ -143,6 +143,12 @@ The advice is general. If a drink may have cleaner in it, has mould on it, or
 makes you doubt, do not drink it. How the content is made, and its sources, is
 in [docs/flavour-wheel.md](docs/flavour-wheel.md).
 
+A batch and a recipe also show **Expected flavours**: the wheel with what the
+ingredients should give, how strong, and why. While a batch conditions, that is
+the **Flavour** view. After a tasting it shows what you found, what you did not,
+and what you did not expect. It is an estimate from the recipe, and
+[docs/expected-flavours.md](docs/expected-flavours.md) says how it is made.
+
 ## Shared recipes
 
 **Library > Shared Recipes** shows recipes that brewers have shared with

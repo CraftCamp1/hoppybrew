@@ -260,6 +260,12 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "selected-id": "3",
         },
       },
+      "ExpectedFlavoursFold": {
+        "events": [],
+        "props": {
+          "hint": "What these ingredients should taste of.",
+        },
+      },
       "FermentableOrderDialog": {
         "events": [
           "onConfirm",
@@ -890,7 +896,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -1093,7 +1100,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -1258,7 +1266,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -1888,7 +1897,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -2518,7 +2528,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -3148,7 +3159,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -3379,7 +3391,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -3631,7 +3644,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -3805,7 +3819,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -3979,7 +3994,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -4197,7 +4213,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -4383,7 +4400,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -4569,7 +4587,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -4862,7 +4881,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -5111,7 +5131,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -5369,7 +5390,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -5632,7 +5654,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -5898,7 +5921,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -6154,7 +6178,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -6363,7 +6388,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -6671,7 +6697,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -7001,7 +7028,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -7157,7 +7185,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -7298,7 +7327,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -7624,7 +7654,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -7863,7 +7894,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -8127,7 +8159,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -8432,7 +8465,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -8762,7 +8796,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -9019,7 +9054,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -9160,7 +9196,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -9404,7 +9441,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -9654,7 +9692,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -9849,7 +9888,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -9997,7 +10037,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -10215,7 +10256,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -10363,7 +10405,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -10517,7 +10560,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -10658,7 +10702,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -10799,7 +10844,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -11670,7 +11716,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -12022,7 +12069,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -12183,7 +12231,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -12515,7 +12564,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -12813,6 +12863,12 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
             },
           ],
           "selected-id": "3",
+        },
+      },
+      "ExpectedFlavoursFold": {
+        "events": [],
+        "props": {
+          "hint": "What these ingredients should taste of.",
         },
       },
       "FermentableOrderDialog": {
@@ -13443,7 +13499,8 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -13582,7 +13639,8 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -13647,7 +13705,8 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
@@ -13879,6 +13938,12 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
             },
           ],
           "selected-id": null,
+        },
+      },
+      "ExpectedFlavoursFold": {
+        "events": [],
+        "props": {
+          "hint": "What these ingredients should taste of.",
         },
       },
       "FermentableOrderDialog": {
@@ -14198,7 +14263,8 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
   <!-- Yeast Card (#26, #27) and its calculator dialog — extracted, with the
          calculator, to planning/YeastCard.vue (#66) -->
   <div data-stub="YeastCard"></div><!-- Fermentation Profile — extracted to FermentationProfileCard.vue (#66) -->
-  <div data-stub="BatchFermentationProfileCard"></div><!-- Batch Notes -->
+  <div data-stub="BatchFermentationProfileCard"></div><!-- What these ingredients should taste of, folded -->
+  <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
       <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>

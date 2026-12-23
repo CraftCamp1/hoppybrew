@@ -18,6 +18,9 @@ the content or the drawing.
 
 Nothing is fetched: the content is part of the app and works offline.
 
+A batch and a recipe show the same wheel with the flavours to expect lit. Which
+ones, and how strong, is in [expected flavours](expected-flavours.md).
+
 ## Adding a flavour
 
 1. Add it to `data.ts` with everything its type asks for. If its name does not

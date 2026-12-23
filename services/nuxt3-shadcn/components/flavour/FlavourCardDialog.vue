@@ -2,7 +2,8 @@
 /**
  * A flavour's card over the page: a sheet on a phone, a box on a desktop.
  * `v-model:flavour` is the key shown, null when closed; a link inside the card
- * moves it to the next flavour.
+ * moves it to the next flavour. The slot, above the card, gets the flavour
+ * shown: what the page knows about it here ("Why expected here").
  */
 import { computed, nextTick, ref, watch } from 'vue'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -42,6 +43,7 @@ watch(
         <DialogTitle>{{ flavour.name }}</DialogTitle>
         <DialogDescription class="sr-only">What this flavour is, where it comes from and what to do about it.</DialogDescription>
       </DialogHeader>
+      <slot :flavour="flavour" />
       <FlavourCard :flavour="flavour" @open="key = $event" />
     </DialogContent>
   </Dialog>

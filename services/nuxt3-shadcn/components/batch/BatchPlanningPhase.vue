@@ -196,7 +196,12 @@
 		      @refresh="refreshFermentationProfiles"
 		    />
 		
-		    <!-- Batch Notes -->
+    <!-- What these ingredients should taste of, folded -->
+    <ExpectedFlavoursFold hint="What these ingredients should taste of.">
+      <BatchFlavourView :batch="batch" />
+    </ExpectedFlavoursFold>
+
+    <!-- Batch Notes -->
     <PlanningNotesCard v-model="batchNotes" :read-only="readOnly" @blur="updateNotes" />
 
     <!-- Ingredient Pairing Dialog -->
@@ -236,7 +241,7 @@
 	</template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import IngredientPairingDialog from '~/components/batch/IngredientPairingDialog.vue'
 import BatchInfoCard from '~/components/batch/planning/BatchInfoCard.vue'
 import EquipmentSelectDialog from '~/components/batch/planning/EquipmentSelectDialog.vue'
@@ -248,6 +253,7 @@ import FermentablesCard from '~/components/batch/planning/FermentablesCard.vue'
 import HopsCard from '~/components/batch/planning/HopsCard.vue'
 import MiscCard from '~/components/batch/planning/MiscCard.vue'
 import PlanningPhaseHeader from '~/components/batch/planning/PlanningPhaseHeader.vue'
+import ExpectedFlavoursFold from '~/components/flavour/ExpectedFlavoursFold.vue'
 import PlanningNotesCard from '~/components/batch/planning/PlanningNotesCard.vue'
 import PlanningOrderDialogs from '~/components/batch/planning/PlanningOrderDialogs.vue'
 import { usePlanningPhaseBasics } from '@/composables/batchPlanningPhase/basics'
@@ -256,6 +262,8 @@ import type { PlanningBatch } from '@/composables/batchPlanningPhase/basics'
 import type { BatchStatus, BatchUpdate } from '@/composables/useBatches'
 import { beverageHasFigure, beverageTypeDefinition, type PlanningCard } from '@/lib/beverageTypes'
 import { batchMustRows, isLitres } from '@/lib/must'
+
+const BatchFlavourView = defineAsyncComponent(() => import('~/components/batch/BatchFlavourView.vue'))
 
 const props = defineProps<{
   batch: PlanningBatch

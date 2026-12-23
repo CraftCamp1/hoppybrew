@@ -13,16 +13,26 @@
  *   down change ring, Enter opens, Escape zooms out.
  *
  * The list view shows the same flavours; nothing is only in the wheel.
+ *
+ * With `expected` it is the wheel of one beer: the flavours to expect are lit,
+ * further out for a stronger one, the rest is faded, and a dot marks what was
+ * tasted. Without it, nothing of that is drawn.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { FLAVOUR_SOURCES, VERDICTS, flavourByKey } from '@/lib/flavours'
-import { inkOn, segmentFill } from '@/lib/flavours/palette'
-import { HALF, LINE_HEIGHT, OUTER, WHEEL_NODES, anglesFor, arcPath, fontPixels, labelFor, mixAngles, pointAt, ringsFor, type Angles, type WheelNode, type WheelRing } from '@/lib/flavours/wheel'
+import { STRENGTHS, STRENGTH_LABEL, strengthLevel } from '@/lib/flavours/expected/strength'
+import type { FlavourStrength } from '@/lib/flavours/expected/types'
+import { fadedFill, inkOn, inkOverLit, litFill, segmentFill } from '@/lib/flavours/palette'
+import { HALF, LINE_HEIGHT, OUTER, WHEEL_NODES, anglesFor, arcPath, fontPixels, labelFor, litOuter, mixAngles, pointAt, ringsFor, type Angles, type WheelNode, type WheelRing } from '@/lib/flavours/wheel'
 import { useDarkMode } from '@/composables/useDarkMode'
 
 const props = defineProps<{
   /** The flavour whose card is open. */
   selected?: string | null
+  /** Light these flavours, each by its strength, and fade the rest. */
+  expected?: Readonly<Record<string, FlavourStrength>> | null
+  /** Flavours to mark as tasted. Read only with `expected`. */
+  tasted?: readonly string[] | null
 }>()
 const emit = defineEmits<{ select: [key: string] }>()
 /** The source that fills the circle, or null for the whole wheel. */
@@ -100,18 +110,35 @@ interface Segment {
   fontSize: number
   selected: boolean
   mark: { x: number; y: number; angle: number } | null
+  /** The lit part of an expected flavour. */
+  lit: { path: string; fill: string } | null
+  faded: boolean
+  tasted: { x: number; y: number } | null
 }
+
+/** The flavours under a segment of the inner rings, itself for a flavour. */
+const under = (node: WheelNode) =>
+  WHEEL_NODES.filter((other) => other.ring === 'flavour' && other.start >= node.start - 1e-9 && other.end <= node.end + 1e-9)
+const isTasted = (key: string) => !!props.expected && !!props.tasted?.includes(key)
 
 /** What a screen reader says, and the tooltip's lines. */
 function describe(node: WheelNode): { name: string; line: string; verdict: string } {
   if (node.ring === 'flavour') {
     const flavour = flavourByKey(node.key)
+    if (props.expected) {
+      const strength = props.expected[node.key]
+      const said = strength ? `Expected: ${STRENGTH_LABEL[strength].toLowerCase()}` : 'Not expected'
+      return { name: node.name, line: flavour?.like ?? '', verdict: isTasted(node.key) ? `${said}. You tasted it` : said }
+    }
     return { name: node.name, line: flavour?.like ?? '', verdict: node.verdict ? VERDICTS[node.verdict].label : '' }
   }
   const source = FLAVOUR_SOURCES.find((entry) => entry.key === node.sourceKey)
-  const count = WHEEL_NODES.filter(
-    (other) => other.ring === 'flavour' && other.start >= node.start - 1e-9 && other.end <= node.end + 1e-9
-  ).length
+  const flavours = under(node)
+  const count = flavours.length
+  if (props.expected) {
+    const lit = flavours.filter((flavour) => props.expected?.[flavour.key]).length
+    return { name: node.name, line: node.ring === 'source' ? source?.about ?? '' : '', verdict: `${lit || 'None'} of ${count} expected` }
+  }
   return { name: node.name, line: node.ring === 'source' ? source?.about ?? '' : '', verdict: `${count} flavour${count === 1 ? '' : 's'}` }
 }
 
@@ -122,7 +149,11 @@ const segments = computed<Segment[]>(() =>
     // On the way back the source ring is there from the start: it takes the focus.
     if ((zoom.value && outer - inner < 2) || at.end - at.start < 0.0005) return []
     const selected = node.ring === 'flavour' && node.key === props.selected
-    const fill = segmentFill(node.sourceKey, selected ? 'source' : node.ring, node.groupIndex, isDark.value)
+    const strength = node.ring === 'flavour' ? props.expected?.[node.key] : undefined
+    const faded = !!props.expected && (node.ring === 'flavour' ? !strength : !under(node).some((flavour) => props.expected?.[flavour.key]))
+    // A lit flavour is lit from the inside out over a faded segment.
+    const base = !!props.expected && (faded || node.ring === 'flavour')
+    const fill = base ? fadedFill(node.sourceKey, isDark.value) : segmentFill(node.sourceKey, selected ? 'source' : node.ring, node.groupIndex, isDark.value)
     const pixels = fontPixels(node.ring, zoom.value !== null, compact.value)
     const fontSize = units(pixels ?? 0)
     const spot = pointAt((at.start + at.end) / 2, OUTER + 11)
@@ -131,13 +162,16 @@ const segments = computed<Segment[]>(() =>
         node,
         path: arcPath(at, inner, outer),
         fill,
-        ink: inkOn(fill),
+        ink: base ? inkOverLit(isDark.value) : inkOn(fill),
+        lit: strength ? { path: arcPath(at, inner, litOuter(inner, outer, strengthLevel(strength))), fill: litFill(node.sourceKey, isDark.value) } : null,
+        faded,
+        tasted: node.ring === 'flavour' && isTasted(node.key) ? spot : null,
         // Names while the wheel turns would jump about; they come back after.
         label: pixels && (depth.value === 0 || depth.value === 1) ? labelFor(node.name, at, inner, outer, fontSize, node.short) : null,
         fontSize,
         selected,
         mark:
-          node.verdict && node.verdict !== 'welcome'
+          !props.expected && node.verdict && node.verdict !== 'welcome'
             ? { ...spot, angle: ((at.start + at.end) / 2) * 360 }
             : null,
       },
@@ -265,7 +299,7 @@ function onFocus(event: FocusEvent, node: WheelNode) {
         :viewBox="`${-HALF} ${-HALF} ${HALF * 2} ${HALF * 2}`"
         class="block h-full w-full select-none"
         role="group"
-        aria-label="Flavour wheel. Use the arrow keys to move, Enter to open and Escape to zoom out. The list view has the same flavours."
+        :aria-label="`Flavour wheel${expected ? ' with the expected flavours lit' : ''}. Use the arrow keys to move, Enter to open and Escape to zoom out. The list ${expected ? 'has the expected ones' : 'view has the same flavours'}.`"
         @pointerleave="tip = null"
       >
         <g
@@ -285,12 +319,14 @@ function onFocus(event: FocusEvent, node: WheelNode) {
           @pointermove="showTip(segment.node, $event)"
         >
           <path :d="segment.path" :fill="segment.fill" class="stroke-card" stroke-width="2" stroke-linejoin="round" />
+          <path v-if="segment.lit" :d="segment.lit.path" :fill="segment.lit.fill" class="stroke-card" stroke-width="2" stroke-linejoin="round" data-testid="flavour-lit" />
           <text
             v-if="segment.label"
             :transform="segment.label.transform"
             :fill="segment.ink"
             :font-size="segment.fontSize"
-            :font-weight="segment.node.ring === 'flavour' && !segment.selected ? 500 : 600"
+            :font-weight="segment.node.ring === 'flavour' && !segment.selected && !segment.lit ? 500 : 600"
+            :fill-opacity="segment.faded ? 0.7 : undefined"
             text-anchor="middle"
             class="pointer-events-none"
             aria-hidden="true"
@@ -311,6 +347,7 @@ function onFocus(event: FocusEvent, node: WheelNode) {
             :class="segment.node.verdict === 'fault' ? 'fill-foreground stroke-none' : 'fill-none stroke-foreground'"
             stroke-width="1.8"
           />
+          <circle v-if="segment.tasted" :cx="segment.tasted.x" :cy="segment.tasted.y" r="8" class="fill-foreground" data-testid="flavour-tasted" />
         </g>
 
         <path v-if="outline" :d="outline" class="pointer-events-none fill-none stroke-foreground" stroke-width="4" stroke-linejoin="round" data-testid="flavour-wheel-focus" />
@@ -353,7 +390,7 @@ function onFocus(event: FocusEvent, node: WheelNode) {
     </div>
 
     <!-- The colours by name, for a segment too narrow to write in; each zooms. -->
-    <ul class="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Where a flavour comes from" data-testid="flavour-wheel-sources">
+    <ul v-if="!expected" class="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Where a flavour comes from" data-testid="flavour-wheel-sources">
       <li v-for="source in FLAVOUR_SOURCES" :key="source.key">
         <button
           type="button"
@@ -368,7 +405,21 @@ function onFocus(event: FocusEvent, node: WheelNode) {
       </li>
     </ul>
 
-    <p class="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground" data-testid="flavour-wheel-key">
+    <!-- What the wheel of one beer shows: a longer bar is a stronger flavour. -->
+    <p v-if="expected" class="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground" data-testid="flavour-wheel-strengths">
+      <span v-for="strength in STRENGTHS" :key="strength" class="inline-flex items-center gap-1.5">
+        <svg viewBox="0 0 24 10" class="h-2.5 w-6" aria-hidden="true">
+          <rect width="24" height="10" rx="1.5" class="fill-muted" />
+          <rect :width="8 * strengthLevel(strength)" height="10" rx="1.5" class="fill-muted-foreground" />
+        </svg>
+        {{ STRENGTH_LABEL[strength].toLowerCase() }}
+      </span>
+      <span v-if="tasted?.length" class="inline-flex items-center gap-1.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-foreground" aria-hidden="true" />
+        you tasted it
+      </span>
+    </p>
+    <p v-else class="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground" data-testid="flavour-wheel-key">
       <span class="inline-flex items-center gap-1.5">
         <svg viewBox="-8 -8 16 16" class="h-3 w-3 fill-foreground" aria-hidden="true"><path d="M0 -7L6.5 5L-6.5 5Z" /></svg>
         a fault

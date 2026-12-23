@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <!-- The page: one compact header, a view switch and the chosen view
-         (Trend, Readings, Notes, Setup). The tracker draws all of it. -->
+         (Trend, Readings, Notes, Flavour, Setup). The tracker draws all of it. -->
     <FermentationTracker
       :batch-id="batch.id"
       phase="conditioning"
@@ -75,6 +75,8 @@
  *  - **Trend**: temperature, pressure and the estimated carbonation curve
  *    from the day it was packaged.
  *  - **Readings** and **Notes**: those since conditioning started.
+ *  - **Flavour**: what the beer should taste of, on the flavour wheel, next
+ *    to what was tasted.
  *  - **Setup**: the packaging record (or the prompt for one), the
  *    carbonation guide, where the estimate starts, the dates and the notes.
  *

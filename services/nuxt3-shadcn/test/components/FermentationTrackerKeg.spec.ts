@@ -7,7 +7,7 @@
  * - The header: the day of conditioning and how the beer was packaged; the
  *   target; the latest reading typed in; the carbonation estimate as a keg
  *   that fills up; Add reading and Finish.
- * - Trend, Readings, Notes and Setup, remembered apart from the
+ * - Trend, Readings, Notes, Flavour and Setup, remembered apart from the
  *   fermentation page's choice.
  * - Nothing from the fermenter: only hand readings since conditioning
  *   started are asked for, and no chart-data.
@@ -309,10 +309,10 @@ describe('the conditioning page', () => {
   })
 
   describe('the views', () => {
-    it('offers Trend, Readings, Notes and Setup, and opens on Trend', async () => {
+    it('offers Trend, Readings, Notes, Flavour and Setup, and opens on Trend', async () => {
       const wrapper = await mountPage()
       const tabs = wrapper.findAll('[data-testid="view-switch"] [role="tab"]').map((t) => t.text().replace(/\s+/g, ' '))
-      expect(tabs).toEqual(['Trend', 'Readings (2)', 'Notes', 'Setup'])
+      expect(tabs).toEqual(['Trend', 'Readings (2)', 'Notes', 'Flavour', 'Setup'])
       expect(wrapper.find('[data-testid="trend-view"]').exists()).toBe(true)
       wrapper.unmount()
     })

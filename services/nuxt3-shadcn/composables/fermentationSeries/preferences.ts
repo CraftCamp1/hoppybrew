@@ -177,14 +177,16 @@ export const CONDITIONING_RANGE_PRESETS = RANGE_PRESETS.filter((p) => p.key !== 
 /**
  * The conditioning page's views. Trend is the chart; Readings the readings
  * typed in since the beer was packaged; Notes the timeline notes since then;
+ * Flavour what the beer should taste of, next to what was tasted;
  * Setup what is set once (how it was packaged, the target, the dates).
  */
-export type ConditioningView = 'trend' | 'readings' | 'notes' | 'setup'
+export type ConditioningView = 'trend' | 'readings' | 'notes' | 'flavour' | 'setup'
 
 export const CONDITIONING_VIEWS: { key: ConditioningView; label: string; icon: string }[] = [
   { key: 'trend', label: 'Trend', icon: 'mdi:chart-line' },
   { key: 'readings', label: 'Readings', icon: 'mdi:table' },
   { key: 'notes', label: 'Notes', icon: 'mdi:note-text-outline' },
+  { key: 'flavour', label: 'Flavour', icon: 'lucide:chart-pie' },
   { key: 'setup', label: 'Setup', icon: 'mdi:tune' },
 ]
 
