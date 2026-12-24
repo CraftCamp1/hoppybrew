@@ -59,3 +59,46 @@ export function sharedWaterProfiles(water: SharedWater | null | undefined): Wate
     },
   ]
 }
+
+/** The longest note the collection takes (`NOTE_MAX` in its `ratings.py`). */
+export const RATING_NOTE_MAX = 500
+
+/**
+ * What the collection refuses in a note, said before the form is opened, or
+ * null when the note is fine.
+ */
+export function ratingNoteProblem(note: string): string | null {
+  const text = note.trim()
+  if (text.length > RATING_NOTE_MAX) return `Make it shorter: at most ${RATING_NOTE_MAX} characters.`
+  if (/[<>]/.test(text)) return 'Leave out < and >.'
+  if (/:\/\/|www\.|\]\(/i.test(text)) return 'Leave the links out.'
+  if (/^### /m.test(text)) return 'Do not start a line with ###.'
+  return null
+}
+
+/**
+ * The collection's rating form on GitHub, filled in; null for a collection
+ * whose address does not say which repository it comes from. `url` is the
+ * recipe's own page, `https://<owner>.github.io/<repository>/#<slug>`, which
+ * a copy keeps in `shared_source`.
+ */
+export function ratingFormUrl(
+  url: string | null | undefined,
+  answers: { name?: string | null; score: number; note?: string }
+): string | null {
+  const page = /^https:\/\/([a-z0-9][a-z0-9-]{0,38})\.github\.io\/([A-Za-z0-9._-]{1,100})\/#([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(
+    url ?? ''
+  )
+  if (!page) return null
+  const [, owner, repository, slug] = page
+  const fields: Record<string, string> = {
+    template: 'rate-recipe.yml',
+    title: `Rating: ${answers.name || slug}`,
+    recipe: slug!,
+    score: String(answers.score),
+  }
+  const note = answers.note?.trim()
+  if (note) fields.note = note
+  const query = Object.entries(fields).map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+  return `https://github.com/${owner}/${repository}/issues/new?${query.join('&')}`
+}

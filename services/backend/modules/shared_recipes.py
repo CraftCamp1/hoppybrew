@@ -5,6 +5,7 @@ GitHub Pages site of the project's recipes repository)::
 
     <address>index.json              a summary of every recipe
     <address>recipes/<slug>.json     one recipe (modules/shared_recipe_format.py)
+    <address>ratings/<slug>.json     its ratings, once somebody has rated it
 
 This module fetches those, keeps them for a while, lists and searches them,
 copies one into this install and turns one of this install's recipes into a
@@ -57,7 +58,9 @@ from typing import Annotated, Any, Callable, Dict, List, Literal, Optional
 from urllib.parse import quote, urlencode, urlparse
 
 import requests
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+from pydantic import (
+    BaseModel, ConfigDict, Field, StringConstraints, ValidationError, field_validator,
+)
 from sqlalchemy.orm import Session, joinedload
 
 import Database.Models as models
@@ -104,6 +107,7 @@ FRESH_SECONDS = 60 * 60
 RETRY_SECONDS = 60
 MAX_INDEX_BYTES = 4 * 1024 * 1024
 MAX_INDEX_ENTRIES = 5000
+MAX_RATINGS_BYTES = 256 * 1024
 MAX_CACHED_RECIPES = 200
 #: Names neither the version nor the install.
 USER_AGENT = "HoppyBrew (+https://github.com/hoppybrew/hoppybrew)"
@@ -380,6 +384,55 @@ def _read(url: str, limit: int, parse: Callable[[bytes], Any]) -> _Read:
 # --------------------------------------------------------------------------
 
 
+_Average = _number(1, 5)
+_Count = Annotated[int, Field(ge=1, le=10_000_000)]
+
+
+class RatingSummary(BaseModel):
+    """What the people who brewed a recipe gave it, 1 to 5."""
+
+    model_config = ConfigDict(extra="ignore", strict=True)
+
+    average: _Average
+    count: _Count
+
+
+class RatingNote(BaseModel):
+    """One brewer's note. The collection publishes it once a person read it."""
+
+    model_config = ConfigDict(extra="ignore", strict=True)
+
+    by: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
+    score: Annotated[int, Field(ge=1, le=5)]
+    date: PublishedDate
+    note: _long_text(500)
+
+
+class Ratings(BaseModel):
+    """``ratings/<slug>.json``."""
+
+    model_config = ConfigDict(extra="ignore", strict=True)
+
+    slug: Slug
+    # How many gave 1, 2, 3, 4 and 5.
+    scores: Annotated[List[Annotated[int, Field(ge=0)]], Field(min_length=5, max_length=5)]
+    notes: List[RatingNote] = Field(default_factory=list)
+
+    @field_validator("notes", mode="before")
+    @classmethod
+    def _readable_notes(cls, value: Any) -> Any:
+        """A note that breaks a rule is left out; the others stay."""
+        if not isinstance(value, list):
+            return []
+        kept = []
+        for row in value[:50]:
+            try:
+                kept.append(RatingNote.model_validate(row))
+            except ValidationError:
+                logger.warning("Shared recipes: a rating's note is left out")
+        return kept
+
+
 class IndexEntry(BaseModel):
     """One recipe in ``index.json``: what a card, the search and the filters need."""
 
@@ -403,6 +456,19 @@ class IndexEntry(BaseModel):
     abv_percent: _number(0, 25)
     ibu: Optional[_number(0, 250)] = None
     colour_ebc: Optional[_number(0, 300)] = None
+    rating: Optional[RatingSummary] = None
+
+    @field_validator("rating", mode="before")
+    @classmethod
+    def _readable_rating(cls, value: Any) -> Any:
+        """A rating that cannot be read must not take the recipe with it."""
+        if value is None:
+            return None
+        try:
+            return RatingSummary.model_validate(value)
+        except ValidationError:
+            logger.warning("Shared recipes: a rating in the index is left out")
+            return None
 
     @classmethod
     def read(cls, data: Any) -> "IndexEntry":
@@ -498,9 +564,22 @@ def _haystack(entry: IndexEntry) -> str:
     ))
 
 
+def _best_rated(entry: IndexEntry) -> float:
+    """Highest first; a recipe nobody rated goes last.
+
+    A single 5 must not beat ten that are nearly all 5: each recipe starts
+    with three imaginary ratings of 3.5, which real ones soon outweigh.
+    """
+    if entry.rating is None:
+        return 1.0
+    total = entry.rating.average * entry.rating.count + 3 * 3.5
+    return -total / (entry.rating.count + 3)
+
+
 SORTS: Dict[str, Callable[[IndexEntry], Any]] = {
     # Newest first; the date is ISO, so its digits sort as they read.
     "newest": lambda e: -int(e.date_added.replace("-", "")),
+    "best_rated": _best_rated,
     "name": lambda e: 0,
     "abv_high": lambda e: -e.abv_percent,
     "abv_low": lambda e: e.abv_percent,
@@ -508,7 +587,9 @@ SORTS: Dict[str, Callable[[IndexEntry], Any]] = {
     "ibu_high": lambda e: -e.ibu if e.ibu is not None else 1,
     "colour_low": lambda e: e.colour_ebc if e.colour_ebc is not None else 1e6,
 }
-SortName = Literal["newest", "name", "abv_high", "abv_low", "ibu_high", "colour_low"]
+SortName = Literal[
+    "newest", "best_rated", "name", "abv_high", "abv_low", "ibu_high", "colour_low"
+]
 
 
 def list_recipes(
@@ -556,6 +637,8 @@ class SharedRecipeRead:
     url: str
     status: str  # fresh | cached
     fetched_at: datetime
+    # From the index; None when nobody has rated it.
+    rating: Optional[RatingSummary] = None
 
 
 def _parse_recipe(body: bytes) -> SharedRecipe:
@@ -582,7 +665,8 @@ def get_recipe(slug: str) -> SharedRecipeRead:
         raise SharedRecipesOff()
     if index.status == "unavailable":
         raise SharedRecipesUnavailable(index.message or "")
-    if all(entry.slug != slug for entry in index.entries):
+    entry = next((entry for entry in index.entries if entry.slug == slug), None)
+    if entry is None:
         raise SharedRecipeNotFound()
     url = f"{base_url()}recipes/{slug}.json"
     unreadable = SharedRecipeUnreadable(
@@ -597,8 +681,32 @@ def get_recipe(slug: str) -> SharedRecipeRead:
         raise unreadable
     fresh = read.fresh and index.status == "fresh"
     return SharedRecipeRead(
-        read.value, page_url(slug), "fresh" if fresh else "cached", read.fetched_at
+        read.value, page_url(slug), "fresh" if fresh else "cached", read.fetched_at,
+        entry.rating,
     )
+
+
+def _parse_ratings(body: bytes) -> Ratings:
+    try:
+        return Ratings.model_validate(_parse_json(body))
+    except ValidationError as exc:
+        raise _FetchFailed("not a ratings file") from exc
+
+
+def get_ratings(shared: SharedRecipeRead) -> Optional[Ratings]:
+    """The scores and notes of a recipe that has been rated.
+
+    None when it has not, and also when the file cannot be read: the average
+    comes from the index, and a page must not fail over its notes.
+    """
+    if shared.rating is None:
+        return None
+    slug = shared.recipe.slug
+    try:
+        read = _read(f"{base_url()}ratings/{slug}.json", MAX_RATINGS_BYTES, _parse_ratings)
+    except _FetchFailed:
+        return None
+    return read.value if read.value.slug == slug else None
 
 
 # --------------------------------------------------------------------------

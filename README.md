@@ -182,7 +182,8 @@ everyone, in a [public collection on GitHub](https://github.com/hoppybrew/recipe
 Search it, filter it by beer, cider or style, look at a recipe in full, and
 copy it to your own recipes. The copy is an ordinary recipe that you can change
 and brew. It keeps its author's name, its licence and a link to the original.
-A recipe marked **Not brewed yet** has not been tried by its author.
+A recipe marked **Not brewed yet** has not been tried by its author, and nobody
+has rated it.
 
 **To share a recipe of your own**, open it, choose **Share** in its menu and
 fill in the name to credit and a description. The window shows exactly the text
@@ -194,9 +195,13 @@ is published. Shared recipes are under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): anyone may use them
 if they credit you, so only share what you wrote yourself.
 
+**To rate a recipe you brewed**, choose **Rate it** on the shared recipe or on
+your copy of it. Pick 1 to 5 stars, add a note if you like, and send the form
+that opens on GitHub. Your rating is public, under your GitHub name.
+
 **What your server sends:** when somebody opens Shared Recipes, or the chart or
 Find by taste on the Styles page (which mark the shared recipes), your HoppyBrew
-server, not the browser, fetches the list and the recipe from
+server, not the browser, fetches the list, the recipe and its ratings from
 `https://hoppybrew.github.io/recipes/`, which GitHub hosts. GitHub sees your
 server's internet address and the name HoppyBrew, and nothing about you, your
 recipes or your install. The list is kept for an hour. Nothing is fetched at

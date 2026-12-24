@@ -24,6 +24,7 @@ import type {
 /** The sorts the server offers (`SORTS` in `modules/shared_recipes.py`). */
 export const SHARED_RECIPE_SORTS = [
   { value: 'newest', label: 'Newest' },
+  { value: 'best_rated', label: 'Best rated' },
   { value: 'name', label: 'Name' },
   { value: 'abv_high', label: 'ABV, high first' },
   { value: 'abv_low', label: 'ABV, low first' },

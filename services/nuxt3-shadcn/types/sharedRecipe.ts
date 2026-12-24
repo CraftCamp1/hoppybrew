@@ -10,6 +10,27 @@ export interface SharedStyle {
   guide?: string | null
 }
 
+/** What the brewers of a recipe gave it, 1 to 5. */
+export interface SharedRating {
+  average: number
+  count: number
+}
+
+/** One brewer's note, published after somebody read it. */
+export interface SharedRatingNote {
+  /** Their GitHub name. */
+  by: string
+  score: number
+  date: string
+  note: string
+}
+
+export interface SharedRatingDetail extends SharedRating {
+  /** How many gave 1, 2, 3, 4 and 5; null when only the average is known. */
+  scores?: number[] | null
+  notes: SharedRatingNote[]
+}
+
 /** One line of the list. */
 export interface SharedRecipeSummary {
   slug: string
@@ -29,6 +50,8 @@ export interface SharedRecipeSummary {
   abv_percent: number
   ibu?: number | null
   colour_ebc?: number | null
+  /** Null until somebody has rated it. */
+  rating?: SharedRating | null
 }
 
 /**
@@ -100,6 +123,7 @@ export interface SharedRecipeDetail {
   recipe: SharedRecipeSource & { name: string; slug: string; date_added?: string }
   /** The same recipe in the app's own fields, as a copy of it will be. */
   preview: Recipe
+  rating?: SharedRatingDetail | null
 }
 
 /** The choices of the Share dialog; a key left out gets its starting value. */

@@ -511,3 +511,70 @@ def test_the_share_text_is_what_the_repository_takes(client, site):
         rule = schema["properties"][key]
         if "pattern" in rule:
             assert re.fullmatch(rule["pattern"], value), key
+
+
+# --- ratings -----------------------------------------------------------------
+
+
+def rate(site, slug, average, count, **file):
+    entry = next(r for r in site.files["index.json"]["recipes"] if r["slug"] == slug)
+    entry["rating"] = {"average": average, "count": count, "newest": "2026-12-23"}
+    if file:
+        site.files[f"ratings/{slug}.json"] = {"slug": slug, "average": average, "count": count, **file}
+
+
+def test_ratings_in_the_list_and_on_the_recipe(client, site):
+    note = {"by": "ann-b", "score": 5, "date": "2026-12-23", "note": "Bright.\nBrew it."}
+    rate(site, "backyard-pale-ale", 4.5, 2, scores=[0, 0, 0, 1, 1], newest="2026-12-23", notes=[note])
+    items = {i["slug"]: i for i in client.get("/shared-recipes").json()["items"]}
+    assert items["backyard-pale-ale"]["rating"] == {"average": 4.5, "count": 2}
+    assert items["candle-light-tripel"]["rating"] is None
+    assert client.get("/shared-recipes/backyard-pale-ale").json()["rating"] == {
+        "average": 4.5, "count": 2, "scores": [0, 0, 0, 1, 1], "notes": [note],
+    }
+
+
+def test_no_request_for_the_ratings_of_a_recipe_without_any(client, site):
+    assert client.get("/shared-recipes/backyard-pale-ale").json()["rating"] is None
+    assert not [url for url, _ in site.requests if "/ratings/" in url]
+
+
+@pytest.mark.parametrize("content", [
+    None, b"broken", {"slug": "candle-light-tripel", "scores": [0, 0, 0, 0, 1], "notes": []},
+    {"slug": "backyard-pale-ale", "scores": [1], "notes": []},
+])
+def test_the_page_does_not_fail_over_its_ratings(client, site, content):
+    rate(site, "backyard-pale-ale", 5, 1)
+    if content is not None:
+        site.files["ratings/backyard-pale-ale.json"] = content
+    body = client.get("/shared-recipes/backyard-pale-ale")
+    assert body.status_code == 200
+    assert body.json()["rating"] == {"average": 5, "count": 1, "scores": None, "notes": []}
+
+
+@pytest.mark.parametrize("rating", [
+    "five", {"average": 9, "count": 1}, {"average": 4, "count": 0}, {"average": True, "count": 1}, {"count": 1},
+])
+def test_an_unreadable_rating_leaves_the_recipe_in_the_list(client, site, rating):
+    site.files["index.json"]["recipes"][0]["rating"] = rating
+    body = client.get("/shared-recipes").json()
+    assert body["total"] == 5
+    assert all(item["rating"] is None for item in body["items"])
+
+
+def test_a_bad_note_is_left_out_and_the_others_stay(client, site):
+    good = {"by": "ann", "score": 4, "date": "2026-12-23", "note": "Good"}
+    rate(site, "backyard-pale-ale", 4, 4, scores=[0, 0, 0, 4, 0], notes=[
+        good, {**good, "note": "<script>"}, {**good, "by": "a b"}, {**good, "note": "x" * 501}, "junk",
+    ])
+    assert client.get("/shared-recipes/backyard-pale-ale").json()["rating"]["notes"] == [good]
+
+
+def test_best_rated_weighs_how_many_rated(client, site):
+    rate(site, "backyard-pale-ale", 5, 1)
+    rate(site, "candle-light-tripel", 4.7, 12)
+    rate(site, "meadow-blonde-ale", 1, 5)
+    items = client.get("/shared-recipes", params={"sort": "best_rated"}).json()["items"]
+    assert [i["slug"] for i in items][:3] == [
+        "candle-light-tripel", "backyard-pale-ale", "meadow-blonde-ale"]
+    assert [i["rating"] for i in items][3:] == [None, None]

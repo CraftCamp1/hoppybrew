@@ -580,6 +580,8 @@ def search_shared_recipes(db: Session, context: Context, data: SearchSharedRecip
             "slug": e.slug, "name": e.name, "beverage_type": e.beverage_type,
             "style": e.style.name if e.style else None, "author": e.author,
             "summary": _cut(e.summary, 200), "og": e.og, "abv": e.abv_percent, "ibu": e.ibu,
+            "rating_of_5": e.rating.average if e.rating else None,
+            "rated_by": e.rating.count if e.rating else None,
         })
         for e in found["items"]
     ], 20)

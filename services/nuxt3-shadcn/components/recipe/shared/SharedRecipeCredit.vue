@@ -5,11 +5,13 @@
  * one: the licence asks for the credit, so it stays on the copy however much
  * of it is edited.
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import RateRecipeDialog from '@/components/recipe/shared/RateRecipeDialog.vue'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatDate } from '@/lib/dates'
-import { sharedLicence, webAddress } from '@/lib/sharedRecipe'
+import { ratingFormUrl, sharedLicence, webAddress } from '@/lib/sharedRecipe'
 import type { SharedRecipeSource } from '@/types/sharedRecipe'
 
 const props = defineProps<{
@@ -24,17 +26,24 @@ const licence = computed(() => sharedLicence(props.source.licence))
 const link = computed(() => webAddress(props.source.url))
 const origin = computed(() => props.source.based_on ?? null)
 const originLink = computed(() => webAddress(origin.value?.url))
+// Your own copy is what you brew, so that is where you look for "Rate it". On
+// the shared recipe's page the ratings have a card of their own.
+const rating = ref(false)
+const canRate = computed(() => !!props.copy && !!ratingFormUrl(props.source.url, { score: 5 }))
 const linkClass =
   'underline underline-offset-2 hover:text-primary pointer-coarse:inline-flex pointer-coarse:min-h-10 pointer-coarse:items-center'
 </script>
 
 <template>
   <Card data-testid="shared-recipe-credit">
-    <CardHeader>
+    <CardHeader class="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
       <CardTitle class="flex items-center gap-2">
         <Icon name="lucide:users" class="h-5 w-5" aria-hidden="true" />
         {{ copy ? 'From the shared recipes' : 'About this recipe' }}
       </CardTitle>
+      <Button v-if="canRate" variant="outline" size="sm" class="px-4 pointer-coarse:h-10" data-testid="rate-it" @click="rating = true">
+        Rate it
+      </Button>
     </CardHeader>
     <CardContent class="space-y-4">
       <p v-if="source.description" class="max-w-prose whitespace-pre-line break-words text-sm">
@@ -89,5 +98,6 @@ const linkClass =
         <Badge v-for="tag in source.tags" :key="tag" variant="secondary" class="text-xs">{{ tag }}</Badge>
       </div>
     </CardContent>
+    <RateRecipeDialog v-if="canRate" v-model:open="rating" :url="link!" :name="source.name || 'this recipe'" />
   </Card>
 </template>

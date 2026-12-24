@@ -1,10 +1,12 @@
 <script setup lang="ts">
 /**
  * One shared recipe in the list: the recipe list's card, with the author, a
- * line of description and "Not brewed yet". The whole card is the link.
+ * line of description and its rating, or "Not brewed yet". The whole card is
+ * the link.
  */
 import { computed } from 'vue'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
+import RatingStars from '@/components/recipe/shared/RatingStars.vue'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { numberOrDash } from '@/composables/numberOrDash'
@@ -23,6 +25,9 @@ const props = defineProps<{
 const colourUnit = useColourUnit()
 // The collection speaks EBC; the app's colour helpers take the stored SRM.
 const srm = computed(() => ebcToSrmOrNull(props.recipe.colour_ebc))
+
+// Whoever rated it has brewed it.
+const notBrewed = computed(() => props.recipe.brewed !== 'yes' && !props.recipe.rating)
 
 const definition = computed(() => beverageTypeDefinition(props.recipe.beverage_type))
 const hasColour = computed(() => beverageHasFigure(props.recipe.beverage_type, 'colour'))
@@ -68,9 +73,10 @@ const figures = computed(() => {
             <p class="break-words text-xs text-muted-foreground">by {{ recipe.author }}</p>
           </div>
         </div>
-        <div v-if="showType || recipe.brewed !== 'yes'" class="flex flex-wrap gap-1.5 pt-1">
+        <div v-if="showType || notBrewed || recipe.rating" class="flex flex-wrap items-center gap-1.5 pt-1">
           <BeverageTypeBadge v-if="showType" :type="recipe.beverage_type" />
-          <Badge v-if="recipe.brewed !== 'yes'" variant="outline" class="text-xs" data-testid="not-brewed-yet">
+          <RatingStars v-if="recipe.rating" :rating="recipe.rating" />
+          <Badge v-if="notBrewed" variant="outline" class="text-xs" data-testid="not-brewed-yet">
             Not brewed yet
           </Badge>
         </div>

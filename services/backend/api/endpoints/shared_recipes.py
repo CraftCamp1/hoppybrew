@@ -45,6 +45,25 @@ class SharedStyleRef(BaseModel):
     guide: Optional[str] = None
 
 
+class SharedRating(BaseModel):
+    # 1 to 5, over everybody who rated it.
+    average: float
+    count: int
+
+
+class SharedRatingNote(BaseModel):
+    by: str
+    score: int
+    date: str
+    note: str
+
+
+class SharedRatingDetail(SharedRating):
+    # How many gave 1, 2, 3, 4 and 5; null when only the average is known.
+    scores: Optional[List[int]] = None
+    notes: List[SharedRatingNote] = Field(default_factory=list)
+
+
 class SharedRecipeSummary(BaseModel):
     slug: str
     name: str
@@ -62,6 +81,8 @@ class SharedRecipeSummary(BaseModel):
     abv_percent: float
     ibu: Optional[float] = None
     colour_ebc: Optional[float] = None
+    # Null until somebody has rated it.
+    rating: Optional[SharedRating] = None
 
 
 class SharedRecipeList(BaseModel):
@@ -91,6 +112,7 @@ class SharedRecipeDetail(BaseModel):
     recipe: Dict[str, Any]
     # The same recipe in this app's own fields, as a copy of it will be.
     preview: Dict[str, Any]
+    rating: Optional[SharedRatingDetail] = None
 
 
 class ShareRequest(WriteModel):
@@ -145,6 +167,7 @@ def get_shared_recipe(slug: str):
         shared = shared_recipes.get_recipe(slug)
     except SharedRecipesError as exc:
         raise _http_error(exc)
+    ratings = shared_recipes.get_ratings(shared)
     return SharedRecipeDetail(
         status=shared.status,
         fetched_at=shared.fetched_at,
@@ -152,6 +175,10 @@ def get_shared_recipe(slug: str):
         **shared_recipes.shown_gravities(shared.recipe),
         recipe=as_document(shared.recipe),
         preview=recipe_preview(shared.recipe),
+        rating=shared.rating and {
+            **shared.rating.model_dump(),
+            **(ratings.model_dump(include={"scores", "notes"}) if ratings else {}),
+        },
     )
 
 

@@ -16,6 +16,7 @@ import NotesBlock from '@/components/recipe/NotesBlock.vue'
 import RecipeDetailParametersCard from '@/components/recipe/detail/RecipeDetailParametersCard.vue'
 import RecipeDetailVitalsCard from '@/components/recipe/detail/RecipeDetailVitalsCard.vue'
 import SharedRecipeCredit from '@/components/recipe/shared/SharedRecipeCredit.vue'
+import SharedRecipeRatings from '@/components/recipe/shared/SharedRecipeRatings.vue'
 import WaterBlock from '@/components/recipe/WaterBlock.vue'
 import YeastBlock from '@/components/recipe/YeastBlock.vue'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
@@ -46,6 +47,8 @@ const copying = ref(false)
 
 const recipe = computed(() => shared.value?.preview ?? null)
 const file = computed(() => shared.value?.recipe ?? null)
+// Whoever rated it has brewed it.
+const notBrewed = computed(() => file.value?.brewed !== 'yes' && !shared.value?.rating)
 const beverage = computed(() => beverageTypeDefinition(recipe.value?.beverage_type))
 const isMust = computed(() => beverage.value.ingredients.must)
 const mash = computed(() => sharedMashProfile(file.value?.mash))
@@ -129,11 +132,12 @@ onMounted(() => Promise.all([load(), loadCurrentUser()]))
           <h1 class="break-words text-3xl font-bold tracking-tight text-foreground">{{ file.name }}</h1>
           <BeverageTypeBadge :type="recipe.beverage_type" />
           <Badge v-if="recipe.type && beverage.hasMethod" variant="secondary">{{ recipe.type }}</Badge>
-          <Badge v-if="file.brewed !== 'yes'" variant="outline" data-testid="not-brewed-yet">Not brewed yet</Badge>
+          <Badge v-if="notBrewed" variant="outline" data-testid="not-brewed-yet">Not brewed yet</Badge>
         </div>
         <p v-if="file.style" class="text-lg text-muted-foreground">{{ file.style.name }}</p>
         <p v-if="file.brewed !== 'yes'" class="text-sm text-muted-foreground">
-          Its author has not brewed this one yet. The figures are worked out, not measured.
+          Its author has not brewed this one yet{{ shared.rating ? ', but others have' : '' }}. The figures are worked
+          out, not measured.
         </p>
       </div>
 
@@ -157,6 +161,7 @@ onMounted(() => Promise.all([load(), loadCurrentUser()]))
         <FermentationBlock :recipe="recipe" />
         <NotesBlock :recipe="recipe" />
       </div>
+      <SharedRecipeRatings :rating="shared.rating" :url="shared.url" :name="file.name" />
     </template>
   </div>
 </template>

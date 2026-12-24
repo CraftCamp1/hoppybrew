@@ -99,18 +99,40 @@ the text on screen.
 - A tertiary fermentation stage and the equipment profile have no place in the
   format and are left out.
 
+## Ratings
+
+A rating is a score from 1 to 5 and an optional note, from somebody who brewed
+the recipe. There is no server for it: a rating is an issue on the collection's
+repository, made with its form `rate-recipe.yml`, and the collection's build
+reads all of them. How they are counted and which notes are shown is described
+there, in `docs/maintaining.md`.
+
+- **Reading.** `index.json` has a `rating` (`average`, `count`) for each recipe
+  that somebody rated, and `ratings/<slug>.json` has how many gave each score
+  and the notes. The second is asked for only when a rated recipe is opened. A
+  rating or a note that cannot be read is left out; it never takes the recipe
+  with it.
+- **Best rated** does not sort by the bare average, or a single 5 would beat
+  ten that are nearly all 5. Each recipe starts with three imaginary ratings of
+  3.5, and recipes without a rating come last.
+- **Rating** happens on GitHub. The app fills in the form (`ratingFormUrl` in
+  `lib/sharedRecipe.ts`) from the recipe's own address, so a copy among your
+  recipes can be rated too. It sends nothing itself, and does not know who has
+  rated what.
+
 ## A collection of your own
 
 Any https address that serves an `index.json` and the recipe files in the same
 format will do; the scripts in the collection's repository make both. For an
 address of the form `https://<owner>.github.io/<repository>/` the Share dialog
-opens that repository's form. For any other it offers the text and the file only.
+opens that repository's form. For any other it offers the text and the file only,
+and ratings are shown but cannot be given.
 
 ## API at a glance
 
 | Request | Who | What |
 |---|---|---|
 | `GET /shared-recipes` | everyone signed in | The list: `search`, `beverage_type`, `style`, `sort` |
-| `GET /shared-recipes/{slug}` | everyone signed in | One recipe: the file, and the recipe a copy of it would be |
+| `GET /shared-recipes/{slug}` | everyone signed in | One recipe: the file, the recipe a copy of it would be, and its ratings |
 | `POST /shared-recipes/{slug}/copy` | brewer, admin | A copy among the caller's recipes |
 | `POST /recipes/{id}/share` | brewer, admin | What sharing the recipe would publish |

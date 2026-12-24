@@ -12,6 +12,15 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Added
+
+- **Ratings for shared recipes.** Brewed one? Choose **Rate it** on the recipe,
+  or on your copy of it, give it 1 to 5 stars and say how it went. HoppyBrew
+  fills in a form on GitHub, which you send under your own name. The list shows
+  each recipe's rating and can be sorted by **Best rated**, and a recipe that
+  others have brewed no longer says "Not brewed yet". Notes are shown after
+  somebody has read them.
+
 ### Changed
 
 - **A new logo**: a beer mug with a hop cone on it, on dark green, with the
