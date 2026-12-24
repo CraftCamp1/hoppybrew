@@ -50,8 +50,8 @@ watch(open, (isOpen) => {
       <!-- Both bar controls are 40px tall: the bar is the phone's way around
            the app, so it must be easy to hit with a thumb (#180). -->
       <NuxtLink to="/dashboard" class="flex items-center gap-2 h-10" aria-label="HoppyBrew home">
-        <img src="/hop-mark.svg" alt="" class="w-7 h-7 rounded-md" data-testid="app-bar-mark">
-        <span class="font-semibold">HoppyBrew</span>
+        <img src="/logo-mark.svg" alt="" class="w-7 h-7 rounded-md" data-testid="app-bar-mark">
+        <LogoName class="h-5" />
       </NuxtLink>
       <AiChatButton bar class="ml-auto mr-1" />
       <button

@@ -75,9 +75,9 @@ export default defineNuxtConfig({
     },
   },
   // Branded head: apple-touch-icon + favicons + theme-color so the installed app,
-  // Safari home-screen icon, and Android browser chrome all show the hop mark
-  // (the icon set is rendered from documents/images/brand/hop-mark*.svg, the same
-  // hop icon the nav shows; the splash background matches the icon's amber).
+  // Safari home-screen icon, and Android browser chrome all show the hop mug
+  // (the icon set is rendered from documents/images/brand/icon*.svg, the same
+  // mug the nav shows; the splash background matches the icon's dark green).
   app: {
     head: {
       title: 'HoppyBrew',
@@ -111,7 +111,7 @@ export default defineNuxtConfig({
       description: 'Homebrewing recipes, batches, inventory, profiles and tools.',
       lang: 'en',
       theme_color: '#0ea2e7',
-      background_color: '#d97706',
+      background_color: '#1f3d2b',
       display: 'standalone',
       orientation: 'portrait',
       start_url: '/',

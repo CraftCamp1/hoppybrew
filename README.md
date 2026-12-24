@@ -1,8 +1,5 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="documents/images/logo-dark.png">
-    <img src="documents/images/logo.png" alt="HoppyBrew logo" width="260">
-  </picture>
+  <img src="documents/images/logo.png" alt="HoppyBrew logo" width="260">
 
   <h1>HoppyBrew</h1>
 

@@ -36,7 +36,7 @@ async function submit() {
       <div class="flex flex-col items-center text-center space-y-2">
         <Logo :show-name="false" class="justify-center" />
         <div class="space-y-1">
-          <h1 class="text-2xl font-bold">HoppyBrew</h1>
+          <h1><LogoName class="h-8 mx-auto" /></h1>
           <p class="text-sm text-muted-foreground">Sign in to continue</p>
         </div>
       </div>

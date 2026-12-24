@@ -169,7 +169,7 @@ describe('useBrewAlarm', () => {
 
   // ----------------------------------------------------------- notifications
 
-  it('raises a notification carrying the hop icon', () => {
+  it('raises a notification carrying the app icon', () => {
     installAudio()
     const { calls } = installNotification('granted')
     const alarm = useBrewAlarm()

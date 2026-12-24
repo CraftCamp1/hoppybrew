@@ -12,6 +12,13 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Changed
+
+- **A new logo**: a beer mug with a hop cone on it, on dark green, with the
+  name in its own lettering. It is on the home-screen icon, in the browser tab,
+  in the menu and on the sign-in page. A phone that has HoppyBrew installed may
+  take a day or more to change its icon.
+
 ## [2.11.0] - 2026-12-23
 
 A Tasting Journal for what you drink elsewhere, with photos and also offline,
