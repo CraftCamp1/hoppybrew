@@ -79,6 +79,7 @@ async function mountPage() {
         DeviceFormDialog: true,
         DeviceTokenDialog: true,
         DeviceDeleteDialog: true,
+        AiChatCard: { template: '<div data-testid="ai-chat-card" />' },
       },
     },
   })
@@ -154,5 +155,23 @@ describe('Settings with auth off (nobody signed in)', () => {
     expect(calls).toEqual(expect.arrayContaining(['GET /devices', 'GET /notifications/settings']))
     expect(page.text()).toContain('External Devices')
     expect(page.find('[data-testid="settings-writer-only"]').exists()).toBe(false)
+  })
+})
+
+describe('the AI chat in Settings', () => {
+  it.each(['viewer', 'brewer'])('tells a %s who sets it up', async (role) => {
+    installFetch(user(role))
+    const page = await mountPage()
+
+    expect(page.find('[data-testid="ai-chat-card"]').exists()).toBe(false)
+    expect(page.get('[data-testid="settings-ai-admin-only"]').text()).toContain('set up by an administrator')
+  })
+
+  it.each([['an administrator', user('admin')], ['auth off', null]])('is a card with %s', async (_name, me) => {
+    installFetch(me)
+    const page = await mountPage()
+
+    expect(page.find('[data-testid="ai-chat-card"]').exists()).toBe(true)
+    expect(page.find('[data-testid="settings-ai-admin-only"]').exists()).toBe(false)
   })
 })

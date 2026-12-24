@@ -20,6 +20,9 @@ and do not link to issues here.
   each recipe's rating and can be sorted by **Best rated**, and a recipe that
   others have brewed no longer says "Not brewed yet". Notes are shown after
   somebody has read them.
+- **Trending** in Shared Recipes: the recipes that were rated most in the last
+  month first. The choice appears once at least three recipes were rated in the
+  last three months (#90).
 
 ### Changed
 
@@ -27,6 +30,21 @@ and do not link to issues here.
   name in its own lettering. It is on the home-screen icon, in the browser tab,
   in the menu and on the sign-in page. A phone that has HoppyBrew installed may
   take a day or more to change its icon.
+- Issues on GitHub are short forms now, instead of long lists of headings
+  (#97).
+
+### Fixed
+
+- **A cider sweetened too early is no longer called safe.** Sorbate does not
+  stop a yeast that is already working. When the sweetener went in before the
+  cider was stabilised, or before the wait was over, the batch and the packaging
+  sheet now say so, because bottles could burst (#92).
+- Settings tells a brewer or a viewer that an administrator sets up the AI chat.
+  Until now the card was simply missing (#91).
+- The number tiles above the batch list count the chosen beverage, like the list
+  below them (#95).
+- The style bars of a recipe were drawn wrong for a style or a recipe outside
+  their usual scale. The bar now makes room for them (#96).
 
 ## [2.11.0] - 2026-12-23
 

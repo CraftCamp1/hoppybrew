@@ -169,9 +169,10 @@ never a refusal.
 **Can it ferment again.** A fermentable sweetener in a cider can ferment
 again: a keg carbonates further and the cider dries out, and bottles must
 stay cold or they can burst. The risk stays (`finishing.refermentation_risk`)
-unless a stabilise step is recorded **and** the batch does not show that
-sorbate was left out. Sulphite (Campden) alone does not stop the yeast; the
-sorbate does.
+unless a stabilise step is recorded, the batch does not show that sorbate was
+left out, **and** the sweetener went in after the stabiliser's wait. Sulphite
+(Campden) alone does not stop the yeast; the sorbate does, but not a yeast that
+is already working.
 
 | The batch | `finishing.sorbate` | With a fermentable sweetener in |
 |---|---|---|
@@ -179,6 +180,13 @@ sorbate does.
 | Step recorded; additives with the use "Stabilise" listed, one of them a sorbate | `true` | no warning |
 | Step recorded; such additives listed, none a sorbate | `false` | warning: "stabilised without sorbate: Campden alone does not stop the yeast" |
 | Step recorded; no such additives listed | `null` | no warning: the record is trusted. The Stabilise card keeps its "no sorbate on this batch" hint |
+
+**The order of the steps.** With both steps recorded, their times are
+compared (`must.sweetened_early`). A cider sweetened before it was stabilised,
+or before the wait was over, gets a warning in the two cases above that have
+none: "went in before the stabiliser had done its work". A step is dated when
+its button is pressed, so somebody who records both afterwards gets it too;
+undo both, and record Stabilise without a wait first. While the wait runs, the Back-sweeten card says so and still lets the step be recorded.
 
 The additive rows are a plan until the step is recorded, so sorbate on the
 list without the step does not count. A sweetener the yeast leaves alone
@@ -214,11 +222,6 @@ carbonation choice while "priming" is chosen, and the save repeats it in its
 
 **Preservatives.** A juice flagged `has_preservatives` is warned about in the
 recipe editor, at the top of the recipe and on the Prepare must step.
-
-**Not checked: the order of the steps.** The Back-sweeten card says so while
-the stabiliser's wait is still running, and lets the step be recorded. Once
-both steps are recorded, nothing compares their times: a cider sweetened
-before it was stabilised counts as stabilised.
 
 **Readings after a back-sweetening.** The sweetener raises the gravity. A
 reading taken at or after the step's time counts the alcohol there was plus

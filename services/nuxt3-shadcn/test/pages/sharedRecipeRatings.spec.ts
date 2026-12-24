@@ -10,6 +10,7 @@ import SharedRecipeCredit from '@/components/recipe/shared/SharedRecipeCredit.vu
 import { ratingFormUrl, ratingNoteProblem } from '@/lib/sharedRecipe'
 import SharedList from '@/pages/library/recipes/index.vue'
 import SharedPage from '@/pages/library/recipes/[slug].vue'
+import { useSharedRecipes } from '@/composables/useSharedRecipes'
 import { DETAIL, LIST, answerWith } from '../utils/sharedRecipes'
 import { specGlobals } from '../utils/specGlobals'
 
@@ -149,5 +150,38 @@ describe('rating it', () => {
     wrapper.unmount()
     wrapper = mount(SharedRecipeCredit, { props: { source }, global: { stubs: STUBS } })
     expect(byId('rate-it').exists()).toBe(false)
+  })
+})
+
+describe('Trending', () => {
+  function useList() {
+    let list!: ReturnType<typeof useSharedRecipes>
+    wrapper = mount({ setup: () => { list = useSharedRecipes(); return () => null } })
+    return list
+  }
+  const labels = (list: ReturnType<typeof useSharedRecipes>) => list.sorts.value.map((sort) => sort.label)
+
+  it('is a choice only once enough recipes were rated lately', async () => {
+    let answer = LIST()
+    answerWith(() => answer)
+    const list = useList()
+    await list.load()
+    expect(labels(list)).not.toContain('Trending')
+    expect(labels(list)).toContain('Best rated')
+    answer = LIST({ trending: true })
+    await list.load()
+    expect(labels(list)).toContain('Trending')
+  })
+
+  it('goes back to the newest when there is no trend any more', async () => {
+    let answer = LIST({ trending: true })
+    answerWith(() => answer)
+    const list = useList()
+    list.filters.value.sort = 'trending'
+    await list.load()
+    expect(list.filters.value.sort).toBe('trending')
+    answer = LIST({ trending: false })
+    await list.load()
+    expect(list.filters.value.sort).toBe('newest')
   })
 })

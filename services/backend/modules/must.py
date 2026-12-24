@@ -67,8 +67,9 @@ the starting must (:func:`starting_rows`), and it changes two things.
   has fallen since from the gravity just after it -- a fermentation that
   started again (:meth:`BackSweetening.abv`).
 
-A fermentable sweetener can ferment again unless the cider was stabilised,
-and stabilised with sorbate: sulphite (Campden) alone does not stop the yeast
+A fermentable sweetener can ferment again unless the cider was stabilised
+before it went in, and stabilised with sorbate: sulphite (Campden) alone does
+not stop the yeast, and sorbate does not stop a yeast that is already working
 (:func:`refermentation_risk`, :func:`refermentation_warning`). The other way
 round, a cider that was stabilised will not carbonate from priming sugar
 (:func:`priming_warning`).
@@ -120,6 +121,15 @@ REFERMENTATION_WITHOUT_SORBATE_WARNING = (
     "sorbate: Campden alone does not stop the yeast, so it can start again. "
     "A keg carbonates further and the cider dries out; bottles must stay "
     "cold, or they can burst."
+)
+#: The same, for a cider that was stabilised, but sweetened first or before the
+#: stabiliser's wait was over.
+REFERMENTATION_SWEETENED_EARLY_WARNING = (
+    "By the times recorded, a fermentable sweetener went in before the "
+    "stabiliser had done its work: sorbate does not stop a yeast that is "
+    "already working, so it can go on. "
+    "Check that the gravity holds still before you bottle. A keg carbonates "
+    "further and the cider dries out; bottles must stay cold, or they can burst."
 )
 #: Priming a cider that was stabilised: said in the packaging sheet and in the
 #: packaging warnings when priming is the carbonation chosen.
@@ -588,20 +598,55 @@ def _stabilised(batch: Any) -> bool:
     return _latest_step(getattr(batch, "steps", None), STABILISE_STEP) is not None
 
 
+def _wait_until(stabilise: Any) -> Optional[datetime]:
+    """When the wait of a ``stabilise`` record is over; None without a wait."""
+    done_at = _utc(getattr(stabilise, "done_at", None))
+    hours = _number(getattr(stabilise, "wait_hours", None))
+    if done_at is None or hours is None or hours <= 0:
+        return None
+    return done_at + timedelta(hours=hours)
+
+
+def sweetened_early(batch: Any) -> bool:
+    """Whether the sweetener went in before the stabiliser had worked.
+
+    By the times of the records: the back-sweetening is earlier than every
+    ``stabilise`` record's time plus its wait. One that was over in time is
+    enough, so stabilising a second time later changes nothing. False while
+    either record, or a time, is missing.
+    """
+    steps = list(getattr(batch, "steps", None) or ())
+    sweetened_at = _utc(getattr(_latest_step(steps, BACK_SWEETEN_STEP), "done_at", None))
+    ready = [
+        _wait_until(step) or _utc(getattr(step, "done_at", None))
+        for step in steps
+        if getattr(step, "step_key", None) == STABILISE_STEP
+    ]
+    if sweetened_at is None or not ready or None in ready:
+        return False
+    return sweetened_at < min(ready)
+
+
 def refermentation_risk(batch: Any) -> bool:
     """Whether a fermentable sweetener in this cider can ferment again.
 
     With a fermentable sweetener in, the risk stays unless a ``stabilise``
-    step is recorded *and* the batch does not show that sorbate was left out
-    (:func:`sorbate_listed` is not False). Sulphite alone stuns the yeast; it
-    is the sorbate that keeps it from multiplying. With no stabilising
-    additives listed at all the record is trusted.
+    step is recorded, the batch does not show that sorbate was left out
+    (:func:`sorbate_listed` is not False) *and* the sweetener did not go in
+    too early (:func:`sweetened_early`). Sulphite alone stuns the yeast; it
+    is the sorbate that keeps it from multiplying, and only one that is not
+    working yet. With no stabilising additives listed at all the record is
+    trusted.
     """
     if beverage_types.is_wort_based(getattr(batch, "beverage_type", None)):
         return False
     if not _has_fermentable_sweetener(batch):
         return False
-    return not _stabilised(batch) or sorbate_listed(batch) is False
+    return (
+        not _stabilised(batch)
+        or sorbate_listed(batch) is False
+        or sweetened_early(batch)
+    )
 
 
 def refermentation_warning(batch: Any) -> Optional[str]:
@@ -613,9 +658,11 @@ def refermentation_warning(batch: Any) -> Optional[str]:
     """
     if not refermentation_risk(batch):
         return None
-    if _stabilised(batch):
+    if not _stabilised(batch):
+        return REFERMENTATION_WARNING
+    if sorbate_listed(batch) is False:
         return REFERMENTATION_WITHOUT_SORBATE_WARNING
-    return REFERMENTATION_WARNING
+    return REFERMENTATION_SWEETENED_EARLY_WARNING
 
 
 def priming_warning(batch: Any) -> Optional[str]:
@@ -664,10 +711,7 @@ def finishing_for_batch(batch: Any) -> Optional[Dict[str, Any]]:
     og = getattr(batch, "measured_og", None)
 
     stabilised_at = _utc(getattr(stabilise, "done_at", None))
-    wait_hours = _number(getattr(stabilise, "wait_hours", None))
-    wait_until = None
-    if stabilised_at is not None and wait_hours is not None and wait_hours > 0:
-        wait_until = stabilised_at + timedelta(hours=wait_hours)
+    wait_until = _wait_until(stabilise)
 
     if sweetening is not None:
         fermented = fermented_abv(og, sweetening.gravity_before)

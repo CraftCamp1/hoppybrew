@@ -165,25 +165,13 @@ This project supports multi-agent AI collaboration. If you're an AI agent:
 
 ## Issue Reporting
 
-### Reporting Bugs
-When reporting bugs:
-- Use the [bug report template](.github/ISSUE_TEMPLATE/bug-report---.md)
-- Include steps to reproduce
-- Provide environment details (OS, Python version, etc.)
-- Include relevant error messages and logs
+[Open an issue](https://github.com/hoppybrew/hoppybrew/issues/new/choose) and
+pick the form that fits: something is wrong, an idea, or the documentation. The
+form asks for what is needed. Before you start on a larger change, say so in an
+issue first, so that nobody does the same work twice.
 
-### Requesting Features
-When requesting features:
-- Use the [feature request template](.github/ISSUE_TEMPLATE/feature-request---.md)
-- Clearly describe the use case
-- Explain the expected behavior
-- Consider implementation complexity
-
-### Other Issue Types
-We also have templates for:
-- [Security vulnerabilities](.github/ISSUE_TEMPLATE/security-vulnerability.md) - Please report critical issues privately
-- [Documentation improvements](.github/ISSUE_TEMPLATE/documentation-improvement.md)
-- [Performance issues](.github/ISSUE_TEMPLATE/performance-issue.md)
+Issues are public. A security problem somebody could use goes
+[here instead](SECURITY.md).
 
 ### How work is tracked
 Found something else while working on a change? Make an issue for it instead of

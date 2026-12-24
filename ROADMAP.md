@@ -19,8 +19,6 @@ Being worked on, or next in line:
   first, especially anything that stops an install or loses data.
 - **Documentation that matches the app.** Installation, upgrade and API pages
   checked against what the code does today.
-- **Issue templates as forms**, so a bug report asks for the version, how
-  HoppyBrew is installed and the steps to reproduce.
 
 ## Next
 

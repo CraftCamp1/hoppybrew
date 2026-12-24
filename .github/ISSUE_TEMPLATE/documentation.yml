@@ -1,0 +1,17 @@
+name: Documentation
+description: Something in the documentation is wrong, missing or hard to follow.
+labels: ["documentation"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where?
+      description: The page or its address. If it is missing, where you looked for it.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong or missing?
+    validations:
+      required: true

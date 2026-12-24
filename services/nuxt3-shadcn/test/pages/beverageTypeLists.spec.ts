@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Component } from 'vue'
 
 import BatchCard from '@/components/BatchCard.vue'
+import ListStatCard from '@/components/list/ListStatCard.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
@@ -249,5 +250,18 @@ describe('/batches in card view', () => {
 
     expect(list.findAllComponents(BatchCard)).toHaveLength(2)
     expect(badges(list)).toEqual([])
+  })
+})
+
+describe('the tiles above /batches', () => {
+  it('count what the list below them holds', async () => {
+    rows['/batches'] = PAGES[1].mixed
+    const list = await open(BatchesPage)
+    const tiles = () =>
+      Object.fromEntries(list.findAllComponents(ListStatCard).map((tile) => [tile.props('label'), tile.props('value')]))
+
+    expect(tiles()).toMatchObject({ Fermenting: 3, Total: 3 })
+    await choose(list, 'cider')
+    expect(tiles()).toMatchObject({ Fermenting: 1, Total: 1 })
   })
 })

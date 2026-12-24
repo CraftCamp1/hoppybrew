@@ -52,7 +52,7 @@ import time
 import unicodedata
 from collections import OrderedDict
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 from typing import Annotated, Any, Callable, Dict, List, Literal, Optional
 from urllib.parse import quote, urlencode, urlparse
@@ -388,6 +388,13 @@ _Average = _number(1, 5)
 _Count = Annotated[int, Field(ge=1, le=10_000_000)]
 
 
+def _day(value: Any) -> Optional[date]:
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        return None
+
+
 class RatingSummary(BaseModel):
     """What the people who brewed a recipe gave it, 1 to 5."""
 
@@ -395,6 +402,16 @@ class RatingSummary(BaseModel):
 
     average: _Average
     count: _Count
+    # When the last of them were sent, newest first (at most 50): "Trending".
+    dates: List[PublishedDate] = Field(default_factory=list)
+
+    @field_validator("dates", mode="before")
+    @classmethod
+    def _readable_dates(cls, value: Any) -> List[str]:
+        """Those that are dates: a bad one must not take the rating with it."""
+        if not isinstance(value, list):
+            return []
+        return [text for text in value[:50] if _day(text) is not None]
 
 
 class RatingNote(BaseModel):
@@ -576,10 +593,33 @@ def _best_rated(entry: IndexEntry) -> float:
     return -total / (entry.rating.count + 3)
 
 
+def _rated_within(entry: IndexEntry, days: int) -> int:
+    """How many of the last ratings of a recipe are at most ``days`` old."""
+    if entry.rating is None:
+        return 0
+    since = datetime.now(timezone.utc).date() - timedelta(days=days)
+    return sum(1 for text in entry.rating.dates if _day(text) >= since)
+
+
+#: "Trending" is offered once this many recipes were rated in the last 90 days:
+#: with fewer it would be the list of the one or two recipes that were.
+TRENDING_MIN_RECIPES = 3
+
+
+def _has_trending(entries: List[IndexEntry]) -> bool:
+    return sum(1 for e in entries if _rated_within(e, 90)) >= TRENDING_MIN_RECIPES
+
+
+def _trending(entry: IndexEntry) -> Any:
+    """Most rated this month first, then in three months, then the best rated."""
+    return -_rated_within(entry, 30), -_rated_within(entry, 90), _best_rated(entry)
+
+
 SORTS: Dict[str, Callable[[IndexEntry], Any]] = {
     # Newest first; the date is ISO, so its digits sort as they read.
     "newest": lambda e: -int(e.date_added.replace("-", "")),
     "best_rated": _best_rated,
+    "trending": _trending,
     "name": lambda e: 0,
     "abv_high": lambda e: -e.abv_percent,
     "abv_low": lambda e: e.abv_percent,
@@ -588,7 +628,8 @@ SORTS: Dict[str, Callable[[IndexEntry], Any]] = {
     "colour_low": lambda e: e.colour_ebc if e.colour_ebc is not None else 1e6,
 }
 SortName = Literal[
-    "newest", "best_rated", "name", "abv_high", "abv_low", "ibu_high", "colour_low"
+    "newest", "best_rated", "trending", "name", "abv_high", "abv_low", "ibu_high",
+    "colour_low",
 ]
 
 
@@ -603,9 +644,13 @@ def list_recipes(
 
     Every word of ``search`` must occur somewhere: in the name, the author, the
     style, the summary, the tags or the ingredients. ``styles`` lists the
-    styles of the chosen type, for the filter.
+    styles of the chosen type, for the filter. ``trending`` says whether that
+    sort means something yet; until it does, asking for it gives the newest.
     """
     index = load_index()
+    trending = _has_trending(index.entries)
+    if sort == "trending" and not trending:
+        sort = "newest"
     of_type = [e for e in index.entries if beverage_type in (None, e.beverage_type)]
     wanted_style = _fold(style or "")
     words = _fold(search or "").split()
@@ -622,6 +667,7 @@ def list_recipes(
         "total": len(index.entries),
         "beverage_types": sorted({e.beverage_type for e in index.entries}),
         "styles": sorted({e.style.name for e in of_type if e.style}, key=_fold),
+        "trending": trending,
         "items": found,
     }
 

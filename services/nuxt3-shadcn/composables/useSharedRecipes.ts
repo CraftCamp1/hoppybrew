@@ -25,6 +25,7 @@ import type {
 export const SHARED_RECIPE_SORTS = [
   { value: 'newest', label: 'Newest' },
   { value: 'best_rated', label: 'Best rated' },
+  { value: 'trending', label: 'Trending' },
   { value: 'name', label: 'Name' },
   { value: 'abv_high', label: 'ABV, high first' },
   { value: 'abv_low', label: 'ABV, low first' },
@@ -102,6 +103,10 @@ export function useSharedRecipes() {
   const status = computed<SharedRecipesStatus | null>(() => answer.value?.status ?? null)
   const beverageTypes = computed(() => answer.value?.beverage_types ?? [])
   const styles = computed(() => answer.value?.styles ?? [])
+  /** "Trending" only once enough recipes were rated lately; the server says. */
+  const sorts = computed(() =>
+    SHARED_RECIPE_SORTS.filter((sort) => sort.value !== 'trending' || answer.value?.trending)
+  )
   const filtered = computed(
     () =>
       !!filters.value.search.trim() ||
@@ -119,7 +124,12 @@ export function useSharedRecipes() {
     )
     if (!stale) {
       error.value = value.failure
-      if (value.list) answer.value = value.list
+      if (value.list) {
+        answer.value = value.list
+        // Chosen while there was a trend, and there is none now: this list is
+        // the newest first, so the box must say that.
+        if (filters.value.sort === 'trending' && !value.list.trending) filters.value.sort = 'newest'
+      }
     }
     if (newest) loading.value = false
   }
@@ -164,6 +174,7 @@ export function useSharedRecipes() {
     fetchedAt: computed(() => answer.value?.fetched_at ?? null),
     beverageTypes,
     styles,
+    sorts,
     filtered,
     loading,
     /** Before the first answer: nothing to show yet. */

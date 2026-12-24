@@ -1,0 +1,58 @@
+name: Something is wrong
+description: A bug, a wrong figure, something slow, or an install that does not start.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Leave out passwords, tokens, addresses of your server and anything else private.
+        For a security problem somebody could use, please [report it privately](https://github.com/hoppybrew/hoppybrew/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: A screenshot often says it best. You can drag one in here.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it again
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: At the bottom of Settings, under "About HoppyBrew". If the app does not start, the tag of the image.
+      placeholder: "2.12.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is it installed?
+      options:
+        - Docker Compose, with docker-compose.example.yml
+        - Docker in another way (Portainer, Unraid, a NAS, ...)
+        - From source
+        - Another way
+        - I do not know
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      description: If it is about how something looks or reacts.
+      placeholder: Firefox on Android
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log
+      description: If the app shows an error or does not start, the last lines of `docker compose logs app`. Read them first and take out what is private.
+      render: text

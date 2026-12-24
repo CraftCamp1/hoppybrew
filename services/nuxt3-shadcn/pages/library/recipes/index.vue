@@ -19,7 +19,7 @@ import ListToolbar from '@/components/list/ListToolbar.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ALL, SHARED_RECIPE_SORTS, useSharedRecipes } from '@/composables/useSharedRecipes'
+import { ALL, useSharedRecipes } from '@/composables/useSharedRecipes'
 import { beverageTypeDefinition } from '@/lib/beverageTypes'
 import { formatDateTime } from '@/lib/dates'
 import { plural } from '@/lib/plural'
@@ -35,6 +35,7 @@ const {
   fetchedAt,
   beverageTypes,
   styles,
+  sorts,
   filtered,
   loading,
   starting,
@@ -132,7 +133,7 @@ onMounted(load)
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem v-for="sort in SHARED_RECIPE_SORTS" :key="sort.value" :value="sort.value">
+            <SelectItem v-for="sort in sorts" :key="sort.value" :value="sort.value">
               {{ sort.label }}
             </SelectItem>
           </SelectContent>

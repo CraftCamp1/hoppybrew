@@ -47,6 +47,13 @@
       <!-- An admin's, like the video library's key: whose AI account is used
            and what it may cost. With sign-in switched off everybody is one. -->
       <AiChatCard v-if="userLoaded && (isAdmin || !currentUser)" />
+      <Alert v-else-if="userLoaded" data-testid="settings-ai-admin-only">
+        <AlertTitle>AI chat</AlertTitle>
+        <AlertDescription>
+          The AI chat is set up by an administrator. Once it is on, you find it
+          in the menu.
+        </AlertDescription>
+      </Alert>
 
       <!-- Version, licence, source and the donation link (#357). -->
       <AboutCard />

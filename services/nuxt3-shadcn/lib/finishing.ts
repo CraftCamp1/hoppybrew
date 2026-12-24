@@ -75,8 +75,9 @@ export interface BatchFinishing {
   /** The fermented ABV, thinned by the litres added. */
   final_abv: number | null
   /**
-   * A fermentable sweetener went in, and the cider was not stabilised or was
-   * stabilised without sorbate: Campden alone does not stop the yeast.
+   * A fermentable sweetener went in, and the cider was not stabilised, was
+   * stabilised without sorbate (Campden alone does not stop the yeast), or was
+   * sweetened before the stabiliser had worked.
    */
   refermentation_risk: boolean
   /** The sentence for it, or null. */

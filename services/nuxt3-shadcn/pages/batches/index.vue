@@ -55,8 +55,10 @@ const statusOrder: Record<string, number> = {
     archived: 7,
 }
 
-// Stats by status
+// Stats by status, of the chosen beverage: a tile filters the list below it, so
+// its number is what that list will hold.
 const stats = computed(() => {
+    const counted = beverageFilter.apply(batches.value)
     const statusCounts = {
         planning: 0,
         brewing: 0,
@@ -67,7 +69,7 @@ const stats = computed(() => {
         archived: 0,
     }
     
-    batches.value.forEach(batch => {
+    counted.forEach(batch => {
         // A legacy `packaging` batch counts as conditioning (2.3.0).
         const status = phaseOfStatus(batch.status) as keyof typeof statusCounts
         if (status in statusCounts) {
@@ -77,7 +79,7 @@ const stats = computed(() => {
     
     return {
         ...statusCounts,
-        total: batches.value.length,
+        total: counted.length,
         active: statusCounts.brewing + statusCounts.fermenting + statusCounts.conditioning,
     }
 })

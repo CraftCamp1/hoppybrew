@@ -96,6 +96,9 @@ class SharedRecipeList(BaseModel):
     total: int
     beverage_types: List[str]
     styles: List[str]
+    # Enough recipes were rated lately for the sort "trending"; without it that
+    # sort answers with the newest.
+    trending: bool = False
     items: List[SharedRecipeSummary]
 
 

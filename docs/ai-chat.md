@@ -12,6 +12,8 @@ and HoppyBrew contacts no AI provider.
 ## Set it up
 
 Sign in as an administrator, open **Settings** and find the **AI chat** card.
+A brewer or a viewer sees a line there instead, saying that an administrator
+sets it up.
 
 1. Choose the provider, and enter its address if it asks for one.
 2. Enter the key.

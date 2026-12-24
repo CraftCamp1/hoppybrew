@@ -26,9 +26,9 @@ Questions, ideas and "how do I…" go to
 is planned is in the [roadmap](ROADMAP.md).
 
 Open an [issue](https://github.com/hoppybrew/hoppybrew/issues/new/choose) and pick
-the template that fits. For a bug, say which version you run (shown on the
-`/health` endpoint and in the release you deployed), how you deployed it, what
-you did, what you expected and what happened instead. Leave out passwords,
+the form that fits. For a bug it asks which version you run (at the bottom of
+Settings, or on the `/health` endpoint), how it is installed, what you did, what
+you expected and what happened instead. Leave out passwords,
 tokens and anything else private: issues are public.
 
 ## Security problems

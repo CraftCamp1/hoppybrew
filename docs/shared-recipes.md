@@ -107,14 +107,19 @@ repository, made with its form `rate-recipe.yml`, and the collection's build
 reads all of them. How they are counted and which notes are shown is described
 there, in `docs/maintaining.md`.
 
-- **Reading.** `index.json` has a `rating` (`average`, `count`) for each recipe
-  that somebody rated, and `ratings/<slug>.json` has how many gave each score
+- **Reading.** `index.json` has a `rating` (`average`, `count`, and `dates`:
+  when the last 50 were sent) for each recipe that somebody rated, and `ratings/<slug>.json` has how many gave each score
   and the notes. The second is asked for only when a rated recipe is opened. A
   rating or a note that cannot be read is left out; it never takes the recipe
   with it.
 - **Best rated** does not sort by the bare average, or a single 5 would beat
   ten that are nearly all 5. Each recipe starts with three imaginary ratings of
   3.5, and recipes without a rating come last.
+- **Trending** puts the recipes with the most ratings in the last 30 days
+  first, then those with the most in 90 days, then the best rated. HoppyBrew
+  counts them from `dates` when the list is read, so nothing has to run on a
+  schedule. The choice appears once at least three recipes were rated in the
+  last 90 days (`trending` in the answer); before that it would say little.
 - **Rating** happens on GitHub. The app fills in the form (`ratingFormUrl` in
   `lib/sharedRecipe.ts`) from the recipe's own address, so a copy among your
   recipes can be rated too. It sends nothing itself, and does not know who has

@@ -4,6 +4,9 @@ contact_links:
   - name: Report a security vulnerability privately
     url: https://github.com/hoppybrew/hoppybrew/security/advisories/new
     about: Exploitable problems go here, not in a public issue. See SECURITY.md.
+  - name: Ask a question
+    url: https://github.com/hoppybrew/hoppybrew/discussions
+    about: How do I do this, and anything else that is not a bug or an idea.
   - name: Getting help
     url: https://github.com/hoppybrew/hoppybrew/blob/main/SUPPORT.md
     about: Where to look first, and what to include when you ask.

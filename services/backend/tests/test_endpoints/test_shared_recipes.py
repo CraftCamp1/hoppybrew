@@ -7,7 +7,7 @@ files the format's contract is held to.
 
 import json
 import re
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
@@ -578,3 +578,44 @@ def test_best_rated_weighs_how_many_rated(client, site):
     assert [i["slug"] for i in items][:3] == [
         "candle-light-tripel", "backyard-pale-ale", "meadow-blonde-ale"]
     assert [i["rating"] for i in items][3:] == [None, None]
+
+
+def days_ago(*days):
+    today = datetime.now(timezone.utc).date()
+    return [(today - timedelta(days=n)).isoformat() for n in days]
+
+
+def rated_on(site, slug, average, dates):
+    rate(site, slug, average, max(1, len(dates)))
+    entry = next(r for r in site.files["index.json"]["recipes"] if r["slug"] == slug)
+    entry["rating"]["dates"] = dates
+
+
+def test_trending_is_what_was_rated_lately(client, site):
+    rated_on(site, "backyard-pale-ale", 5, days_ago(40, 50, 60, 200))
+    rated_on(site, "candle-light-tripel", 3, days_ago(1, 29))
+    rated_on(site, "meadow-blonde-ale", 4, days_ago(30, 80, 91))
+    body = client.get("/shared-recipes", params={"sort": "trending"}).json()
+    assert body["trending"] is True
+    assert [i["slug"] for i in body["items"]][:3] == [
+        "candle-light-tripel", "meadow-blonde-ale", "backyard-pale-ale"]
+    # What a card needs, and no more.
+    assert body["items"][0]["rating"] == {"average": 3, "count": 2}
+
+
+def test_trending_waits_for_three_recipes_and_is_the_newest_until_then(client, site):
+    rated_on(site, "backyard-pale-ale", 5, days_ago(1))
+    rated_on(site, "candle-light-tripel", 5, days_ago(2))
+    rated_on(site, "meadow-blonde-ale", 5, days_ago(91))
+    trending = client.get("/shared-recipes", params={"sort": "trending"}).json()
+    newest = client.get("/shared-recipes").json()
+    assert trending["trending"] is False and newest["trending"] is False
+    assert trending["items"] == newest["items"]
+
+
+@pytest.mark.parametrize("dates", ["soon", None, [3, "2026-13-40", "yesterday", None]])
+def test_dates_that_cannot_be_read_leave_the_rating(client, site, dates):
+    rated_on(site, "backyard-pale-ale", 5, [])
+    site.files["index.json"]["recipes"][0]["rating"] = {"average": 5, "count": 1, "dates": dates}
+    items = client.get("/shared-recipes").json()["items"]
+    assert {"average": 5, "count": 1} in [i["rating"] for i in items]

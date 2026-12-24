@@ -133,6 +133,11 @@ def record(client, batch_id, step_key, **body):
     return ok(client.post(f"/batches/{batch_id}/steps", json={"step_key": step_key, **body}))
 
 
+def stabilise(client, batch_id):
+    """Recorded 26 hours ago: its wait of a day is over before :func:`back_sweeten`."""
+    return record(client, batch_id, "stabilise", done_at=(now() - timedelta(hours=26)).isoformat())
+
+
 def sweeten(client, batch_id, row=SWEET_JUICE):
     return ok(client.post("/inventory/fermentables", json={**row, "batch_id": batch_id}), 201)
 
@@ -257,11 +262,25 @@ def test_a_fermentable_sweetener_without_stabilising_is_a_risk(client):
     assert packaged["warnings"] == [must.REFERMENTATION_WARNING]
     assert packaged["batch"]["measured_abv"] == pytest.approx(FINAL)
 
-    # Stabilised after all (from Conditioning): the risk is gone.
+    # Stabilised after all (from Conditioning), with the sweetener already in:
+    # the yeast may be at work, and sorbate does not stop it then.
     record(client, batch_id, "stabilise")
     after = get(client, batch_id)["finishing"]
-    assert after["refermentation_risk"] is False and after["warning"] is None
-    assert package(client, batch_id)["warnings"] == []
+    assert after["stabilised"] is True and after["refermentation_risk"] is True
+    assert after["warning"] == must.REFERMENTATION_SWEETENED_EARLY_WARNING
+    assert package(client, batch_id)["warnings"] == [must.REFERMENTATION_SWEETENED_EARLY_WARNING]
+
+
+def test_sweetened_while_the_wait_was_running_is_said_at_packaging(client):
+    batch_id = fermenting_cider(client)["id"]
+    record(client, batch_id, "stabilise", done_at=(now() - timedelta(hours=10)).isoformat())
+    sweeten(client, batch_id)
+    # A sweetener that is only planned yet says nothing.
+    assert get(client, batch_id)["finishing"]["warning"] is None
+    back_sweeten(client, batch_id)
+
+    assert get(client, batch_id)["finishing"]["warning"] == must.REFERMENTATION_SWEETENED_EARLY_WARNING
+    assert package(client, batch_id)["warnings"] == [must.REFERMENTATION_SWEETENED_EARLY_WARNING]
 
 
 SORBATE = {
@@ -282,7 +301,7 @@ def test_stabilised_with_campden_alone_the_warning_stays(client):
     """Sulphite does not stop the yeast: the step alone is not enough."""
     batch_id = fermenting_cider(client)["id"]
     add_additive(client, batch_id, CAMPDEN)
-    record(client, batch_id, "stabilise")
+    stabilise(client, batch_id)
     sweeten(client, batch_id)
     back_sweeten(client, batch_id)
 
@@ -309,7 +328,7 @@ def test_priming_a_stabilised_cider_is_said_not_to_carbonate(client):
     batch_id = fermenting_cider(client)["id"]
     add_additive(client, batch_id, SORBATE)
     add_additive(client, batch_id, CAMPDEN)
-    record(client, batch_id, "stabilise")
+    stabilise(client, batch_id)
     sweeten(client, batch_id)
     back_sweeten(client, batch_id)
     primed = dict(
@@ -395,7 +414,7 @@ def test_the_risk_is_told_by_the_rows_before_the_step_is_recorded(client):
 
 def test_an_abv_the_brewer_typed_wins_over_the_final_abv(client):
     batch_id = fermenting_cider(client)["id"]
-    record(client, batch_id, "stabilise")
+    stabilise(client, batch_id)
     sweeten(client, batch_id)
     back_sweeten(client, batch_id)
 
@@ -408,7 +427,7 @@ def test_an_abv_the_brewer_typed_wins_over_the_final_abv(client):
 
 def test_the_final_abv_does_not_wait_for_an_fg(client):
     batch_id = fermenting_cider(client)["id"]
-    record(client, batch_id, "stabilise")
+    stabilise(client, batch_id)
     sweeten(client, batch_id)
     back_sweeten(client, batch_id)
 
@@ -421,7 +440,7 @@ def test_the_final_abv_does_not_wait_for_an_fg(client):
 
 def test_a_back_sweetening_without_a_gravity_before_is_packaged_as_ever(client):
     batch_id = fermenting_cider(client)["id"]
-    record(client, batch_id, "stabilise")
+    stabilise(client, batch_id)
     sweeten(client, batch_id)
     record(client, batch_id, "back_sweeten")
 
@@ -637,7 +656,7 @@ def test_a_cider_s_chart_without_a_back_sweetening_is_as_it_was(client):
     start = now() - timedelta(days=3)
     read(client, batch_id, start, 1.020)
     read(client, batch_id, start + timedelta(days=1), 1.012)
-    record(client, batch_id, "stabilise")
+    stabilise(client, batch_id)
 
     data = chart(client, batch_id)
 
@@ -710,7 +729,7 @@ def test_the_dashboard_s_figures_are_split_by_drink(client):
     ready = (today + timedelta(days=10)).isoformat()
     cider_id = fermenting_cider(client, brew_date=brewed)["id"]
     fermenting_beer(client, brew_date=brewed, batch_size=25.0)
-    record(client, cider_id, "stabilise")
+    stabilise(client, cider_id)
     sweeten(client, cider_id)
     back_sweeten(client, cider_id, gravity_after=1.012)
     package(
@@ -801,7 +820,7 @@ def _statements(run):
 def test_the_batch_list_loads_the_steps_in_one_query(client):
     def a_sweetened_cider(number):
         batch_id = fermenting_cider(client, f"Cider {number}", batch_number=number)["id"]
-        record(client, batch_id, "stabilise")
+        stabilise(client, batch_id)
         sweeten(client, batch_id)
         back_sweeten(client, batch_id)
 

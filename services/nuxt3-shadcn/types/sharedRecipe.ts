@@ -68,6 +68,8 @@ export interface SharedRecipeList {
   total: number
   beverage_types: string[]
   styles: string[]
+  /** Enough recipes were rated lately to sort by "Trending". */
+  trending?: boolean
   items: SharedRecipeSummary[]
 }
 

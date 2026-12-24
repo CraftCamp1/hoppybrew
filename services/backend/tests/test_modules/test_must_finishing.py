@@ -268,6 +268,35 @@ def test_stabilised_with_campden_alone_the_risk_stays():
     assert must.refermentation_warning(beer) is None
 
 
+@pytest.mark.parametrize("stabilised_h, wait_h, early", [
+    ((-24,), 24, False),    # the wait was just over
+    ((-23,), 24, True),     # an hour too soon
+    ((-1,), None, False),   # recorded without a wait
+    ((1,), None, True),     # sweetened first
+    ((-30, 5), 24, False),  # stabilised in time, and once more later
+])
+def test_sweetened_before_the_stabiliser_had_worked(stabilised_h, wait_h, early):
+    steps = [
+        step("stabilise", SWEETENED + timedelta(hours=h), wait_hours=wait_h)
+        for h in stabilised_h
+    ] + [step("back_sweeten")]
+    cider = batch(steps, [row()], inventory_miscs=[SORBATE])
+
+    assert must.sweetened_early(cider) is early
+    assert must.refermentation_risk(cider) is early
+    assert must.refermentation_warning(cider) == (
+        must.REFERMENTATION_SWEETENED_EARLY_WARNING if early else None
+    )
+    # Nothing the yeast can eat: the order does not matter.
+    assert must.refermentation_risk(batch(steps, [row(not_fermentable=True)])) is False
+
+
+def test_sweetened_too_early_without_sorbate_says_the_sorbate():
+    steps = [step("stabilise", SWEETENED + timedelta(hours=1)), step("back_sweeten")]
+    cider = batch(steps, [row()], inventory_miscs=[CAMPDEN])
+    assert must.refermentation_warning(cider) == must.REFERMENTATION_WITHOUT_SORBATE_WARNING
+
+
 def test_what_priming_would_do():
     sweet, stabilised = row(), [step("stabilise")]
 
