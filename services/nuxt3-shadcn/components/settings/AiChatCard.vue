@@ -20,9 +20,13 @@
             >
               <option value="">Choose one</option>
               <option v-for="choice in saved.providers" :key="choice.key" :value="choice.key">
-                {{ choice.label }}
+                {{ choice.recommended ? `${choice.label} (recommended)` : choice.label }}
               </option>
             </select>
+            <p v-if="!form.provider" class="text-xs text-muted-foreground" data-testid="ai-recommendation">
+              No preference? We suggest Mistral: a European company that keeps your data in the EU by
+              default, with one model for the chat and for reading photos.
+            </p>
           </div>
           <div v-if="form.provider === 'compatible'" class="space-y-2">
             <Label for="ai-address">Address</Label>
@@ -35,6 +39,25 @@
               "localhost" is not your computer: use its address on your network.
             </p>
           </div>
+        </div>
+
+        <div v-if="form.provider === 'mistral'" class="rounded-md border border-border p-3 text-sm" data-testid="ai-mistral-setup">
+          <ol class="list-decimal space-y-1 pl-5">
+            <li>
+              Add credit in the
+              <a href="https://admin.mistral.ai" target="_blank" rel="noopener" class="underline">Mistral admin panel</a>,
+              under Billing. The free plan does not include this kind of use.
+            </li>
+            <li>
+              There, under Privacy, switch off the use of your data to improve their models, if you do not
+              want that. It may be on until you do.
+            </li>
+            <li>
+              Make a key under
+              <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener" class="underline">API keys</a>
+              and paste it here.
+            </li>
+          </ol>
         </div>
 
         <!-- Write-only: a saved key is never sent back, only its last characters. -->
@@ -211,7 +234,7 @@ function apply(settings: AiSettings) {
 
 /** Another provider has other models, and another key. */
 function providerChanged() {
-  form.model = ''
+  form.model = saved.value?.providers.find((p) => p.key === form.provider)?.suggested_model ?? ''
   models.value = []
   keyInput.value = ''
   clearKey.value = false

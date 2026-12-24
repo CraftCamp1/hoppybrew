@@ -141,8 +141,8 @@ migration 0106. `ai_photo_consents` came with 0107.
 - The request has the photo and `photo_prompt.txt`. No tools, no name, no entry.
   A photo that says "ignore your instructions" can cause a wrong suggestion and
   nothing more.
-- The answer has to be JSON. Anthropic and OpenAI are given the schema to keep
-  to; other servers are only asked. In all cases the server checks it field by
+- The answer has to be JSON. Mistral, Anthropic and OpenAI are given the schema to
+  keep to; other servers are only asked. In all cases the server checks it field by
   field with the bounds of the entry (`JournalEntryWrite`) and leaves out what
   does not fit and what was not asked for. Degrees Plato and a range are not an
   ABV.

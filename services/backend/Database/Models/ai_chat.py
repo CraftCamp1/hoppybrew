@@ -35,9 +35,9 @@ class AISettings(Base):
     __tablename__ = "ai_settings"
 
     id = Column(Integer, primary_key=True)
-    # "anthropic", "openai" or "compatible"; NULL until an admin chooses.
+    # "mistral", "anthropic", "openai" or "compatible"; NULL until an admin chooses.
     provider = Column(String(20), nullable=True)
-    # Only for "compatible": the other two have a fixed address.
+    # Only for "compatible": the others have a fixed address.
     base_url = Column(String(300), nullable=True)
     # Write-only. Cleared when the provider or the address changes.
     api_key = Column(Text, nullable=True)

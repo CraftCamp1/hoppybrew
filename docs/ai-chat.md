@@ -26,6 +26,34 @@ sets it up.
 **AI chat** then appears in the menu, and as a button in the bar on a phone, for
 everyone who can sign in.
 
+### Mistral (recommended)
+
+If you have no preference, we suggest Mistral:
+
+- It is a European company, and
+  [keeps your data in the European Union by default](https://help.mistral.ai/en/articles/347629-where-do-you-store-my-data-or-my-organization-s-data).
+- One model, `mistral-large-latest`, can use tools and read photos, so the chat
+  and the Tasting Journal both work. HoppyBrew fills it in for you.
+- Its [price](https://docs.mistral.ai/inference/pricing) is low for what the
+  model can do.
+
+HoppyBrew gets nothing for this, and the other providers work the same way.
+
+1. Make an account, and add credit in the
+   [admin panel](https://admin.mistral.ai) under **Billing**. Mistral's free plan
+   does not include this kind of use: without credit HoppyBrew says that the
+   account has none.
+2. In the admin panel under **Privacy**, switch off **Anonymous improvement
+   data** if you do not want Mistral to
+   [train its models with what you send](https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training).
+   It may be on until you do.
+3. Make a key under [API keys](https://console.mistral.ai/api-keys). It is shown
+   once.
+4. Set a [monthly limit](https://admin.mistral.ai/organization/spending-limits)
+   while you are there.
+
+The list of models shows which ones read pictures, and which are being retired.
+
 ### Anthropic (Claude)
 
 Make a key in the [Claude Console](https://platform.claude.com/). The API is
@@ -80,11 +108,11 @@ Instead of saving the key in the app, you can set it in `.env`:
 
 ```sh
 HOPPYBREW_AI_KEY=your-key
-HOPPYBREW_AI_KEY_FOR=anthropic
+HOPPYBREW_AI_KEY_FOR=mistral
 ```
 
-`HOPPYBREW_AI_KEY_FOR` is `anthropic`, `openai`, or the address of another
-server as shown in Settings. This key wins over a saved one, but only for that
+`HOPPYBREW_AI_KEY_FOR` is `mistral`, `anthropic`, `openai`, or the address of
+another server as shown in Settings. This key wins over a saved one, but only for that
 provider or address. The rest is still set in the app.
 
 ## What it can do
@@ -182,7 +210,7 @@ proxy must pass it on as it comes and not cut it off while the AI is thinking.
 | Message | What to do |
 |---|---|
 | The AI provider refused the key | Enter the key again. A saved key is removed when the provider or address changes. |
-| The account has no credit left | Add credit at the provider. |
+| The account has no credit left | Add credit at the provider. Mistral's free plan has none for this. |
 | The AI provider does not know this model | Press **Get list** and choose one. |
 | This model cannot use tools | Choose another model. |
 | This AI model cannot read pictures | Choose a model that can, in **Settings > AI chat**. The chat works with this one. |

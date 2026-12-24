@@ -23,7 +23,8 @@ from config import settings as app_config
 from Database.Models.ai_chat import AISettings
 
 from .providers import (
-    ANTHROPIC, ANTHROPIC_URL, COMPATIBLE, LABELS, OPENAI, OPENAI_URL, Connection,
+    ANTHROPIC, ANTHROPIC_URL, COMPATIBLE, LABELS, MISTRAL, MISTRAL_URL, OPENAI, OPENAI_URL,
+    RECOMMENDED, SUGGESTED_MODELS, Connection,
 )
 from .transport import clean_base_url
 
@@ -31,7 +32,7 @@ ROW_ID = 1
 DEFAULT_DAILY_LIMIT = 50
 MAX_DAILY_LIMIT = 1000
 MAX_KEY_CHARS = 1000
-FIXED_URLS = {ANTHROPIC: ANTHROPIC_URL, OPENAI: OPENAI_URL}
+FIXED_URLS = {MISTRAL: MISTRAL_URL, ANTHROPIC: ANTHROPIC_URL, OPENAI: OPENAI_URL}
 
 UNSET: Any = object()
 
@@ -130,7 +131,13 @@ def admin_view(db: Session) -> Dict[str, Any]:
         "key_from_environment": bool(from_environment),
         # Set, but for another provider or address, or without saying for which.
         "environment_key_unused": bool(app_config.AI_KEY) and not from_environment,
-        "providers": [{"key": key_, "label": label} for key_, label in LABELS.items()],
+        "providers": [
+            {
+                "key": key_, "label": label, "recommended": key_ == RECOMMENDED,
+                "suggested_model": SUGGESTED_MODELS.get(key_),
+            }
+            for key_, label in LABELS.items()
+        ],
     }
 
 
@@ -196,7 +203,7 @@ def _missing(row: AISettings) -> str:
         return "Choose a provider before switching the chat on."
     if row.provider == COMPATIBLE and not row.base_url:
         return "Enter the address of the AI server before switching the chat on."
-    if row.provider in (ANTHROPIC, OPENAI) and not (
+    if row.provider in FIXED_URLS and not (
         row.api_key or _environment_key(row.provider, None)
     ):
         return "Enter the key before switching the chat on."

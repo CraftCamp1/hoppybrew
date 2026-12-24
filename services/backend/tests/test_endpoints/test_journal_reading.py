@@ -122,8 +122,8 @@ def test_what_the_provider_is_sent(agreed, fake):  # noqa: F811
     assert not sent.getexif() and "Secret" not in base64.b64decode(data).decode("latin-1")
 
 
-@pytest.mark.parametrize("provider", ["anthropic", "openai"])
-def test_the_two_fixed_providers(client, fake, monkeypatch, provider):  # noqa: F811
+@pytest.mark.parametrize("provider", ["mistral", "anthropic", "openai"])
+def test_the_fixed_providers(client, fake, monkeypatch, provider):  # noqa: F811
     monkeypatch.setitem(settings.FIXED_URLS, provider, fake.url)
     monkeypatch.setattr(providers.Connection, "private_ok", property(lambda self: True))
     set_up(client, fake, provider=provider, base_url=None)
@@ -138,6 +138,10 @@ def test_the_two_fixed_providers(client, fake, monkeypatch, provider):  # noqa: 
         assert image["source"]["type"] == "base64" and image["source"]["media_type"] == "image/jpeg"
         assert base64.b64decode(image["source"]["data"])[:2] == b"\xff\xd8" and words["type"] == "text"
         assert body["output_config"] == {"format": {"type": "json_schema", "schema": photo_reading.SCHEMA}}
+    elif provider == "mistral":
+        image, words = body["messages"][1]["content"]
+        assert image["image_url"]["url"].startswith("data:image/jpeg;base64,") and words["type"] == "text"
+        assert body["response_format"]["json_schema"]["schema"] == photo_reading.SCHEMA
     else:
         image, words = body["input"][0]["content"]
         assert image["type"] == "input_image" and image["image_url"].startswith("data:image/jpeg;base64,")

@@ -6,8 +6,8 @@ fetches come from users and from scraped pages. An AI on the home network
 
 - The address comes from one place: the admin's settings. Nothing a chat user
   types, a recipe says or a model answers reaches this module as an address.
-- Anthropic and OpenAI have a fixed https address and must resolve to a public
-  one.
+- Mistral, Anthropic and OpenAI have a fixed https address and must resolve to a
+  public one.
 - The "local or other" address may be private or on this machine. A public one
   must be https, so a key and a conversation never cross the internet in the
   clear.

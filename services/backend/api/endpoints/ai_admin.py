@@ -47,6 +47,9 @@ router = APIRouter(route_class=_QuietRoute)
 class ProviderChoice(BaseModel):
     key: str
     label: str
+    recommended: bool = False
+    # Filled in when the provider is chosen; the admin can change it.
+    suggested_model: Optional[str] = None
 
 
 class AISettingsView(BaseModel):

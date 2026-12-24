@@ -1,4 +1,4 @@
-"""The three AI provider APIs, behind one small interface.
+"""The AI provider APIs, behind one small interface.
 
 Each provider is a :class:`Conversation`: made with the standing instructions,
 the earlier questions and answers and the new question, then asked for one
@@ -7,8 +7,8 @@ conversation says why it ended, which tools the model wants and what it used.
 The caller runs the tools and hands the results back for the next round.
 
 Written against the providers' HTTP APIs (checked December 2026) rather than
-their client libraries: three libraries would be three more dependencies, each
-with its own idea of retries, redirects and logging, and all of a request has to
+their client libraries: each library would be one more dependency, with
+its own idea of retries, redirects and logging, and all of a request has to
 go through ``transport``.
 
 - **Anthropic**: the Messages API. No sampling or thinking parameters, so the
@@ -18,13 +18,16 @@ go through ``transport``.
 - **OpenAI**: the Responses API; Chat Completions does not offer tools together
   with reasoning on the current models. ``store: false``: OpenAI is asked not
   to keep the conversation, so every output item is sent back in the next round.
+- **Mistral**: its own Chat Completions API, which is nearly the one below. What
+  differs is in :class:`MistralConversation`. Its OpenAI-compatible address is a
+  preview that may change, so it is not used.
 - **OpenAI-compatible** (Ollama, LM Studio, OpenRouter, ...): Chat Completions,
   the part of it those servers have in common.
 
 A question can carry one picture, in each API's own form for a JPEG in the
 request (never a link: nothing here is served to the outside), and ask for an
-answer that fits a JSON schema. The two providers with a fixed address enforce
-the schema; the servers of the third differ too much for that, so for them it is
+answer that fits a JSON schema. The providers with a fixed address enforce
+the schema; the other servers differ too much for that, so for them it is
 only in the instructions. Either way the caller checks the answer.
 
 What a provider sends is not trusted to be well formed. Anything that does not
@@ -44,16 +47,26 @@ from . import transport
 from .errors import AIError, redact
 from .transport import HTTPFailure
 
+MISTRAL = "mistral"
 ANTHROPIC = "anthropic"
 OPENAI = "openai"
 COMPATIBLE = "compatible"
 
+#: In the order the settings show them.
 LABELS = {
+    MISTRAL: "Mistral",
     ANTHROPIC: "Anthropic (Claude)",
     OPENAI: "OpenAI",
     COMPATIBLE: "Local or other (OpenAI-compatible)",
 }
 
+#: What HoppyBrew suggests to somebody who has no preference (docs/ai-chat.md
+#: says why), and the model filled in for it: one that uses tools and reads
+#: pictures. ``-latest`` is Mistral's own name for the newest of its kind.
+RECOMMENDED = MISTRAL
+SUGGESTED_MODELS = {MISTRAL: "mistral-large-latest"}
+
+MISTRAL_URL = "https://api.mistral.ai/v1"
 ANTHROPIC_URL = "https://api.anthropic.com/v1"
 ANTHROPIC_VERSION = "2026-10-21"
 OPENAI_URL = "https://api.openai.com/v1"
@@ -177,11 +190,12 @@ def error_from(code: str, message: str, status: int = 0) -> AIError:
         return AIError("bad_key", message)
     if status == 402:
         return AIError("no_credit", message)
-    if says("does not support tools", "tool use", "tools is not supported", "tool choice") and status in (400, 404):
+    if says("does not support tools", "tool use", "tools is not supported", "tool choice",
+            "function calling is not enabled") and status in (400, 404):
         return AIError("no_tools", message)
     if says("prompt is too long", "context_length", "context length", "maximum context", "too many tokens"):
         return AIError("too_long", message)
-    if status == 404 or says("model_not_found", "not_found_error"):
+    if status == 404 or says("model_not_found", "not_found_error", "invalid_model", "invalid model"):
         return AIError("model_not_found", message)
     if status == 403 or says("permission_error"):
         return AIError("forbidden", message)
@@ -193,17 +207,28 @@ def error_from(code: str, message: str, status: int = 0) -> AIError:
         return AIError("rate_limited", message)
     if status in (408, 504) or says("timeout"):
         return AIError("timeout", message)
-    if status == 400 or says("invalid_request"):
+    if status in (400, 422) or says("invalid_request"):
         return AIError("bad_request", message)
     return AIError("provider_error", message)
+
+
+def _said(value: Any) -> str:
+    """A message, or the messages in a list of what did not fit the API."""
+    if isinstance(value, dict):
+        return _said(value.get("detail")) or _text(value.get("msg"))
+    if isinstance(value, list):
+        return "; ".join(filter(None, (_text(_dict(item).get("msg")) for item in value[:5])))
+    return _text(value)
 
 
 def _failure(exc: HTTPFailure, api_key: Optional[str]) -> AIError:
     """The error in a response that is not 200.
 
     Anthropic: ``{"error": {"type", "message", "details"}}``. OpenAI and those
-    like it: ``{"error": {"message", "type", "code"}}``. Some servers answer
-    ``{"error": "..."}``, or a page of HTML.
+    like it: ``{"error": {"message", "type", "code"}}``. Mistral: the same three
+    without the ``error`` around them, or ``{"detail": "..."}``, or a ``detail``
+    with a list of what did not fit. Some servers answer ``{"error": "..."}``,
+    or a page of HTML.
     """
     try:
         body = json.loads(exc.body or b"{}")
@@ -215,7 +240,9 @@ def _failure(exc: HTTPFailure, api_key: Optional[str]) -> AIError:
         code = " ".join(str(v) for v in (error.get("type"), error.get("code"), details.get("error_code")) if v)
         message = _text(error.get("message"))
     else:
-        code, message = "", _text(error) or _text(_dict(body).get("message"))
+        body = _dict(body)
+        code = " ".join(str(v) for v in (body.get("type"), body.get("code")) if v)
+        message = _text(error) or _said(body.get("message")) or _said(body.get("detail"))
     return error_from(code, redact(message or f"Status {exc.status}", api_key), exc.status)
 
 
@@ -223,10 +250,10 @@ def _failure(exc: HTTPFailure, api_key: Optional[str]) -> AIError:
 #: "... only supported by certain models" (OpenAI), "No endpoints found that
 #: support image input" (OpenRouter), "missing data required for image input"
 #: (Ollama), "you may need to provide the mmproj" (llama.cpp), "is not a
-#: multimodal model" (vLLM), "unknown variant `image_url`, expected `text`".
+#: multimodal model" (vLLM), "is not enabled for this model" (Mistral), "unknown variant `image_url`, expected `text`".
 _PICTURE_WORDS = ("image", "vision", "multimodal", "multi-modal", "mmproj")
 _NOT_FOR_PICTURES = (
-    "support", "missing data", "mmproj", "not a multi", "unknown variant", "expected", "not capable",
+    "support", "not enabled", "missing data", "mmproj", "not a multi", "unknown variant", "expected", "not capable",
     "invalid content type", "at most 0",
 )
 
@@ -591,10 +618,18 @@ class CompatibleConversation(Conversation):
                 }
                 for t in self.tools
             ]
+        self._adapt(body)
         return transport.post_events(
             client, f"{self.connection.base_url}/chat/completions", bearer_headers(self.connection),
             body,
         )
+
+    def _adapt(self, body: Dict[str, Any]) -> None:
+        """For a provider whose request differs a little."""
+
+    def _piece(self, content: Any) -> str:
+        """The text in one ``delta.content``."""
+        return _text(content)
 
     def _read(self, event):
         if event.get("error"):
@@ -615,7 +650,7 @@ class CompatibleConversation(Conversation):
         delta = _dict(choice.get("delta"))
         for position, part in enumerate(_list(delta.get("tool_calls"))):
             self._tool_part(position, _dict(part))
-        piece = _text(delta.get("content"))
+        piece = self._piece(delta.get("content"))
         self._answer = self._grow(self._answer, piece, MAX_ANSWER_CHARS)
         return piece
 
@@ -648,7 +683,7 @@ class CompatibleConversation(Conversation):
         if self._stop == "content_filter":
             self.ended = "refused"
             return
-        if self._stop == "length":
+        if self._stop in ("length", "model_length"):
             self.ended = "length"
             return
         for index in sorted(self._parts):
@@ -674,7 +709,40 @@ class CompatibleConversation(Conversation):
         )
 
 
+class MistralConversation(CompatibleConversation):
+    """Mistral's Chat Completions, where it is not like the others.
+
+    ``stream_options`` is not one of its parameters: the use is always in the
+    last event. An answer can come as a list of chunks, of which only the text
+    is for the reader. A tool's result names the tool. It can hold the answer
+    to a JSON schema.
+    """
+
+    def _adapt(self, body):
+        del body["stream_options"]
+        body["max_tokens"] = MAX_OUTPUT_TOKENS
+        if self.schema:
+            body["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": "answer", "strict": True, "schema": self.schema,
+            }}
+
+    def _piece(self, content):
+        if isinstance(content, list):
+            return "".join(
+                _text(_dict(chunk).get("text"))
+                for chunk in content if _dict(chunk).get("type") == "text"
+            )
+        return _text(content)
+
+    def add_results(self, results):
+        self._messages.extend(
+            {"role": "tool", "tool_call_id": r.call.id, "name": r.call.name, "content": r.content}
+            for r in results
+        )
+
+
 CONVERSATIONS = {
+    MISTRAL: MistralConversation,
     ANTHROPIC: AnthropicConversation,
     OPENAI: OpenAIConversation,
     COMPATIBLE: CompatibleConversation,
@@ -707,6 +775,17 @@ _NOT_FOR_CHAT = (
 )
 
 
+def _mistral_name(row: Dict[str, Any], name: str) -> Optional[str]:
+    """The name with what matters for the choice; None: it cannot do the chat."""
+    can = _dict(row.get("capabilities"))
+    if can.get("completion_chat") is False or can.get("function_calling") is False:
+        return None
+    notes = ["reads pictures"] if can.get("vision") is True else []
+    if row.get("deprecation"):
+        notes.append("being retired")
+    return f"{name} ({', '.join(notes)})" if notes else name
+
+
 async def list_models(connection: Connection) -> List[Dict[str, str]]:
     """The provider's own list, as ``[{"id", "name"}]``, sorted by id."""
     anthropic = connection.provider == ANTHROPIC
@@ -720,7 +799,8 @@ async def list_models(connection: Connection) -> List[Dict[str, str]]:
     except HTTPFailure as exc:
         raise _failure(exc, connection.api_key) from None
     try:
-        rows = _list(_dict(json.loads(raw)).get("data"))
+        body = json.loads(raw)
+        rows = body if isinstance(body, list) else _list(_dict(body).get("data"))
     except (ValueError, RecursionError) as exc:
         raise AIError("bad_answer", "The list of models is not JSON.") from exc
     models = {}
@@ -731,5 +811,13 @@ async def list_models(connection: Connection) -> List[Dict[str, str]]:
         if connection.provider == OPENAI and any(word in model_id for word in _NOT_FOR_CHAT):
             continue
         name = _text(_dict(row).get("display_name")) or _text(_dict(row).get("name")) or model_id
-        models[model_id] = {"id": model_id, "name": name[:200]}
+        ids = [model_id]
+        if connection.provider == MISTRAL:
+            described = _mistral_name(row, name)
+            if described is None:
+                continue
+            name = described
+            ids += [a for a in _list(row.get("aliases"))[:20] if _text(a) and len(a) <= 200]
+        for each in ids:
+            models.setdefault(each, {"id": each, "name": name[:200]})
     return [models[key] for key in sorted(models)]

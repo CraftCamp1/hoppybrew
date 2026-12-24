@@ -313,7 +313,7 @@ class Settings:
 
         # The AI chat's key, for an operator who does not want it in the
         # database. It wins over a key saved in the app, and is used only for
-        # the provider (``anthropic``, ``openai``) or the address that
+        # the provider (``mistral``, ``anthropic``, ``openai``) or the address that
         # AI_KEY_FOR names, so changing the address in the app cannot send it
         # somewhere else. The chat itself is switched on in the app, by an
         # admin; these alone do nothing. See modules/ai_chat/settings.py.

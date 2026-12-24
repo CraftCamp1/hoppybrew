@@ -12,6 +12,15 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Added
+
+- **Mistral for the AI chat**, and it is the one we suggest if you have no
+  preference: a European company that keeps your data in the EU by default, with
+  one model for the chat and for reading photos. Settings says what to do before
+  you make the key: the free plan does not include this, and your data may be
+  used to improve their models until you switch that off. The other providers
+  work as before.
+
 ## [2.12.0] - 2026-12-24
 
 Ratings for the shared recipes, a new logo, and a warning for a cider that was

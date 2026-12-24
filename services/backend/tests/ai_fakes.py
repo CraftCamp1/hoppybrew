@@ -1,7 +1,7 @@
 """A pretend AI provider on a real socket, for the AI chat tests.
 
-It speaks the streams the three providers document (Anthropic Messages, OpenAI
-Responses, Chat Completions as Ollama and others send it) and plays back what a
+It speaks the streams the providers document (Mistral's Chat Completions, Anthropic
+Messages, OpenAI Responses, Chat Completions as Ollama and others send it) and plays back what a
 test scripted: one reply per request, in order, the last one again after that.
 Every request is kept, so a test can look at exactly what left the server.
 
@@ -129,6 +129,38 @@ def compatible(text="", calls=(), finish=None, usage=(100, 20), done=True):
             "total_tokens": sum(usage),
         }})
     return Reply(chunks=[b": keep-alive\n\n", *sse(*events), *([b"data: [DONE]\n\n"] if done else [])])
+
+
+# -- Mistral Chat Completions --------------------------------------------------
+
+
+def mistral(text="", calls=(), finish=None, usage=(100, 20), thinking=False):
+    """Each call whole in one event, and the use in the event that ends it."""
+    def chunk(delta, reason=None, **more):
+        return {
+            "id": "m1", "object": "chat.completion.chunk", "model": "fake-1", "usage": None,
+            "choices": [{"index": 0, "delta": delta, "finish_reason": reason}], **more,
+        }
+
+    events = [chunk({"role": "assistant", "content": ""})]
+    if thinking:
+        events.append(chunk({"content": [
+            {"type": "thinking", "thinking": [{"type": "text", "text": "Hm, secret."}]},
+        ]}))
+        events += [chunk({"content": [{"type": "text", "text": piece}]}) for piece in _pieces(text)]
+    else:
+        events += [chunk({"content": piece}) for piece in _pieces(text)]
+    last = {"content": ""}
+    if calls:
+        last["tool_calls"] = [
+            {"index": n, "id": f"D681Pev{n:02}",
+             "function": {"name": name, "arguments": json.dumps(arguments)}}
+            for n, (name, arguments) in enumerate(calls)
+        ]
+    events.append(chunk(last, finish or ("tool_calls" if calls else "stop"), usage={
+        "prompt_tokens": usage[0], "completion_tokens": usage[1], "total_tokens": sum(usage),
+    }))
+    return Reply(chunks=[*sse(*events), b"data: [DONE]\n\n"])
 
 
 # -- Anthropic Messages -------------------------------------------------------

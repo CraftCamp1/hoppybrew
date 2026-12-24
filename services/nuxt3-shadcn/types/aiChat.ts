@@ -101,7 +101,8 @@ export interface AiSettings {
   key_hint: string | null
   key_from_environment: boolean
   environment_key_unused: boolean
-  providers: { key: string; label: string }[]
+  /** `suggested_model` is filled in when the provider is chosen. */
+  providers: { key: string; label: string; recommended?: boolean; suggested_model?: string | null }[]
 }
 
 export interface AiModel {

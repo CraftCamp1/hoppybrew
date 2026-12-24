@@ -151,9 +151,9 @@ Database/Models, Database/Schemas, other modules
   and no database.
 - `modules/ai_chat/` — the optional AI chat (`docs/ai-chat.md`):
   - `transport.py` is the only way to a provider: which addresses are allowed,
-    time and size limits, no redirects. `providers.py` speaks the three
-    protocols (Anthropic Messages, OpenAI Responses, OpenAI-compatible Chat
-    Completions) and gives `turn.py` one shape for all.
+    time and size limits, no redirects. `providers.py` speaks their
+    protocols (Mistral Chat Completions, Anthropic Messages, OpenAI Responses,
+    OpenAI-compatible Chat Completions) and gives `turn.py` one shape for all.
   - `settings.py` is the only code that reads the key. `errors.py` holds every
     message a user can see and redacts keys from what a provider says.
   - `turn.py` writes one answer in the event loop and holds no database session

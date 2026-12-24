@@ -790,8 +790,8 @@ def test_one_answer_at_a_time(on, fake):
         turn.running.release(number, token)
 
 
-@pytest.mark.parametrize("provider", ["anthropic", "openai"])
-def test_the_two_fixed_providers_end_to_end(client, fake, monkeypatch, provider):
+@pytest.mark.parametrize("provider", ["mistral", "anthropic", "openai"])
+def test_the_fixed_providers_end_to_end(client, fake, monkeypatch, provider):
     """The same chat with their own protocols; only the address is pretend."""
     monkeypatch.setitem(settings.FIXED_URLS, provider, fake.url)
     monkeypatch.setattr(providers.Connection, "private_ok", property(lambda self: True))
@@ -809,4 +809,13 @@ def test_the_two_fixed_providers_end_to_end(client, fake, monkeypatch, provider)
 
 def test_the_fixed_addresses():
     assert settings.FIXED_URLS == {
+        "mistral": "https://api.mistral.ai/v1",
         "anthropic": "https://api.anthropic.com/v1", "openai": "https://api.openai.com/v1"}
+
+
+def test_mistral_comes_first_and_is_the_one_recommended(client):
+    listed = client.get("/ai/admin/settings").json()["providers"]
+    assert [p["key"] for p in listed] == ["mistral", "anthropic", "openai", "compatible"]
+    assert [p["key"] for p in listed if p["recommended"]] == ["mistral"]
+    assert listed[0]["suggested_model"] == "mistral-large-latest"
+    assert all(p["suggested_model"] is None for p in listed[1:])

@@ -1,4 +1,4 @@
-"""The three provider adapters and the transport under them (docs/ai-chat.md)."""
+"""The provider adapters and the transport under them (docs/ai-chat.md)."""
 
 import asyncio
 import json
@@ -7,12 +7,17 @@ import pytest
 
 from modules.ai_chat import providers, transport
 from modules.ai_chat.errors import AIError, redact
-from modules.ai_chat.providers import ANTHROPIC, COMPATIBLE, OPENAI, Connection, Past, ToolResult, ToolSpec
+from modules.ai_chat.providers import (
+    ANTHROPIC, COMPATIBLE, MISTRAL, OPENAI, Connection, Past, ToolResult, ToolSpec,
+)
 from tests import ai_fakes
 from tests.ai_fakes import FAKE_KEY, FakeProvider, Reply, sse
 
 TOOL = ToolSpec("look", "Looks.", {"type": "object", "properties": {"id": {"type": "integer"}}})
-FAKES = {ANTHROPIC: ai_fakes.anthropic, OPENAI: ai_fakes.openai, COMPATIBLE: ai_fakes.compatible}
+FAKES = {
+    ANTHROPIC: ai_fakes.anthropic, OPENAI: ai_fakes.openai, COMPATIBLE: ai_fakes.compatible,
+    MISTRAL: ai_fakes.mistral,
+}
 
 
 @pytest.fixture
@@ -90,7 +95,13 @@ def test_a_tool_round_goes_back_as_the_provider_wants_it(fake, provider):
             "reasoning", "message", "function_call", "function_call",
             "function_call_output", "function_call_output",
         ]
+    elif provider == MISTRAL:
+        assert "stream_options" not in first and first["max_tokens"] == providers.MAX_OUTPUT_TOKENS
+        assert second["messages"][-1] == {
+            "role": "tool", "tool_call_id": "D681Pev01", "name": "look", "content": "no"}
+        assert [c["id"] for c in second["messages"][-3]["tool_calls"]] == ["D681Pev00", "D681Pev01"]
     else:
+        assert first["stream_options"] == {"include_usage": True}
         assert second["messages"][-1] == {"role": "tool", "tool_call_id": "call_1", "content": "no"}
         assert second["messages"][-3]["tool_calls"][0]["function"]["name"] == "look"
 
@@ -113,6 +124,8 @@ def test_thinking_goes_back_unchanged(fake):
                              incomplete_details={"reason": "max_output_tokens"}), "length"),
     (COMPATIBLE, ai_fakes.compatible("Half", finish="length"), "length"),
     (COMPATIBLE, ai_fakes.compatible("", finish="content_filter"), "refused"),
+    (MISTRAL, ai_fakes.mistral("Half", finish="length"), "length"),
+    (MISTRAL, ai_fakes.mistral("Half", finish="model_length"), "length"),
 ])
 def test_other_endings(fake, provider, reply, ended):
     fake.says(reply)
@@ -127,15 +140,16 @@ def test_headers(fake):
         run_round(conversation(fake, provider))
     fake.says(ai_fakes.compatible("Ok"))
     run_round(conversation(fake, COMPATIBLE, key=None))
-    anthropic, openai, local, keyless = [
+    anthropic, openai, local, mistral, keyless = [
         {k.lower(): v for k, v in headers.items()} for _m, _p, headers, _b in fake.requests
     ]
     assert anthropic["x-api-key"] == FAKE_KEY and anthropic["anthropic-version"] == "2026-10-21"
     assert "authorization" not in anthropic
-    assert openai["authorization"] == local["authorization"] == f"Bearer {FAKE_KEY}"
+    assert openai["authorization"] == local["authorization"] == mistral["authorization"] \
+        == f"Bearer {FAKE_KEY}"
     assert "authorization" not in keyless
     assert [p for _m, p, _h, _b in fake.requests] == [
-        "/v1/messages", "/v1/responses", "/v1/chat/completions", "/v1/chat/completions"
+        "/v1/messages", "/v1/responses", *["/v1/chat/completions"] * 3
     ]
 
 
@@ -417,6 +431,72 @@ def test_a_refusal_in_the_stream_and_one_without_an_error_object(fake):
     fake.says(Reply(400, [b'{"object": "error", "message": "fake-1 is not a multimodal model"}'],
                     "application/json"))
     assert fails(about_a_picture(fake)).code == "no_vision"
+
+
+# ---------------------------------------------------------------------------
+# Mistral, where it is not like the others
+# ---------------------------------------------------------------------------
+
+
+def test_mistral_thinking_is_not_part_of_the_answer(fake):
+    fake.says(ai_fakes.mistral("Hop later.", thinking=True))
+    assert "".join(run_round(conversation(fake, MISTRAL))) == "Hop later."
+
+
+@pytest.mark.parametrize("status, body, code, detail", [
+    (401, {"detail": "Unauthorized"}, "bad_key", "Unauthorized"),
+    (402, {"object": "error", "message": "Enable pay-as-you-go", "type": "x", "code": "2314"},
+     "no_credit", "Enable pay-as-you-go"),
+    (400, {"object": "error", "message": "Invalid model: nope", "type": "invalid_model", "code": "1500"},
+     "model_not_found", "Invalid model: nope"),
+    (422, {"detail": [{"loc": ["body", "x"], "msg": "Extra inputs are not permitted"}]},
+     "bad_request", "Extra inputs are not permitted"),
+    (422, {"message": {"detail": [{"msg": "Field required"}]}}, "bad_request", "Field required"),
+    (400, {"message": "Function calling is not enabled for this model"}, "no_tools",
+     "Function calling is not enabled for this model"),
+    (429, {"message": "Requests rate limit exceeded", "type": "rate_limited"}, "rate_limited",
+     "Requests rate limit exceeded"),
+    (500, {"detail": "oops"}, "provider_error", "oops"),
+    (500, ["odd"], "provider_error", "Status 500"),
+])
+def test_mistral_says_what_is_wrong_in_its_own_shape(fake, status, body, code, detail):
+    fake.says(Reply(status, [json.dumps(body).encode()], "application/json"))
+    problem = fails(conversation(fake, MISTRAL))
+    assert (problem.code, problem.detail) == (code, detail)
+
+
+def test_mistral_reads_a_picture_and_keeps_to_the_schema(fake):
+    fake.says(ai_fakes.mistral("{}"))
+    run_round(about_a_picture(fake, MISTRAL))
+    [body] = fake.posts
+    assert body["messages"][1]["content"][0]["image_url"]["url"].startswith("data:image/jpeg;base64,")
+    assert body["response_format"] == {
+        "type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": {"type": "object"}}}
+    fake.says(Reply(400, [b'{"message": "Image input is not enabled for this model"}'], "application/json"))
+    assert fails(about_a_picture(fake, MISTRAL)).code == "no_vision"
+
+
+def test_mistral_models_that_can_do_the_chat(fake):
+    can = {"completion_chat": True, "function_calling": True}
+    fake.models = [
+        {"id": "big-4", "aliases": ["big-latest", 3], "capabilities": {**can, "vision": True}},
+        {"id": "big-latest", "name": "big-4", "capabilities": {**can, "vision": True}},
+        {"id": "old-1", "capabilities": can, "deprecation": "2026-10-31T00:00:00Z"},
+        {"id": "embed", "capabilities": {"completion_chat": False}},
+        {"id": "no-tools", "capabilities": {**can, "function_calling": False}},
+        {"id": "unknown"},
+    ]
+    listed = asyncio.run(providers.list_models(_Local(MISTRAL, fake.url, "", FAKE_KEY)))
+    assert {m["id"]: m["name"] for m in listed} == {
+        "big-4": "big-4 (reads pictures)", "big-latest": "big-4 (reads pictures)",
+        "old-1": "old-1 (being retired)", "unknown": "unknown",
+    }
+
+
+class _Local(Connection):
+    """The fake is on this machine, where a fixed provider may not be."""
+
+    private_ok = True
 
 
 def test_the_picture_is_not_in_the_words_of_the_code():

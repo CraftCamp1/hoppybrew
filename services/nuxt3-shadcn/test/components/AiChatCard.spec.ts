@@ -7,6 +7,7 @@ import type { AiSettings } from '@/types/aiChat'
 import { ON, reply, serve, type Routes } from '../utils/aiChatApi'
 
 const PROVIDERS = [
+  { key: 'mistral', label: 'Mistral', recommended: true, suggested_model: 'big-latest' },
   { key: 'anthropic', label: 'Anthropic (Claude)' },
   { key: 'openai', label: 'OpenAI' },
   { key: 'compatible', label: 'Local or other (OpenAI-compatible)' },
@@ -50,6 +51,28 @@ describe('AiChatCard', () => {
     expect(get('ai-what-is-sent').text()).toContain('goes to Anthropic (Claude)')
     expect(get('ai-what-is-sent').text()).toContain('bills whoever the key belongs to')
     expect(has('ai-address')).toBe(false)
+  })
+
+  it('suggests Mistral to somebody without a preference, and says what it needs', async () => {
+    const { get, has } = await card()
+    const choices = get('ai-provider').findAll('option').map((option) => option.text())
+    expect(choices.slice(0, 3)).toEqual(['Choose one', 'Mistral (recommended)', 'Anthropic (Claude)'])
+    expect(get('ai-recommendation').text()).toContain('We suggest Mistral')
+    await get('ai-provider').setValue('mistral')
+    expect(has('ai-recommendation')).toBe(false)
+    expect(get('ai-mistral-setup').text()).toContain('The free plan does not include')
+    expect(get('ai-mistral-setup').text()).toContain('switch off the use of your data')
+    expect((get('ai-model').element as HTMLInputElement).value).toBe('big-latest')
+    await get('ai-provider').setValue('openai')
+    expect(has('ai-mistral-setup')).toBe(false)
+    expect((get('ai-model').element as HTMLInputElement).value).toBe('')
+  })
+
+  it('does not push it on somebody who has chosen', async () => {
+    const { has, get } = await card(settings({ provider: 'anthropic', model: 'm', has_key: true }))
+    expect(has('ai-recommendation')).toBe(false)
+    expect(has('ai-mistral-setup')).toBe(false)
+    expect((get('ai-model').element as HTMLInputElement).value).toBe('m')
   })
 
   it('saves what was typed and forgets the key', async () => {

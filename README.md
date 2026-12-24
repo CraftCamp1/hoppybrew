@@ -220,9 +220,9 @@ format and how it all works are in
 ## AI chat
 
 HoppyBrew can talk to an AI, if you bring one. An administrator connects it
-under **Settings > AI chat**: Anthropic (Claude), OpenAI, or any server with an
-OpenAI-compatible API, such as Ollama or LM Studio at home. Until then there is
-no button and nothing is sent to anyone.
+under **Settings > AI chat**: Mistral (recommended), Anthropic (Claude), OpenAI,
+or any server with an OpenAI-compatible API, such as Ollama or LM Studio at home.
+Until then there is no button and nothing is sent to anyone.
 
 The chat opens beside the page and knows the recipe or batch you are looking at.
 It can look things up in your recipes, batches, stock and your own Tasting
