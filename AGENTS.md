@@ -20,7 +20,10 @@ Keep it short; link to the detailed sources of truth. Human contributors start i
 ## Live GitHub Data (do not pin here)
 - Open PRs / issues / project board are volatile — read them from GitHub, not from
   durable docs. Never pin a "current branch/PR" in this file; that state belongs in
-  the relevant issue or PR. Label taxonomy: [.github/LABELS.md](.github/LABELS.md).
+  the relevant issue or PR. Labels, milestones and order:
+  [.github/LABELS.md](.github/LABELS.md).
+- Something found on the way (a bug next door, a side effect, an idea) becomes an
+  issue with the label `follow-up`, checked first, not part of the same change.
 - Wiki: canonical on GitHub; its pages are kept in [wiki/](wiki/).
 
 ## Quickstart (backend)

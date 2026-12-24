@@ -332,9 +332,8 @@ app = FastAPI(
     ),
     version=get_version(),
     contact={
-        "name": "HoppyBrew Team",
-        "url": "https://github.com/hoppybrew/hoppybrew",
-        "email": "support@hoppybrew.io",
+        "name": "HoppyBrew",
+        "url": "https://github.com/hoppybrew/hoppybrew/blob/main/SUPPORT.md",
     },
     terms_of_service="https://github.com/hoppybrew/hoppybrew/blob/main/README.md",
     license_info={

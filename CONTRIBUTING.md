@@ -185,8 +185,10 @@ We also have templates for:
 - [Documentation improvements](.github/ISSUE_TEMPLATE/documentation-improvement.md)
 - [Performance issues](.github/ISSUE_TEMPLATE/performance-issue.md)
 
-### Understanding Labels and Priorities
-- See [Label Taxonomy](.github/LABELS.md) for label and priority meanings
+### How work is tracked
+Found something else while working on a change? Make an issue for it instead of
+adding it to the same pull request. [How work is tracked](.github/LABELS.md)
+says what to write, and explains the labels, the milestones and the order.
 
 ## Code of Conduct
 
