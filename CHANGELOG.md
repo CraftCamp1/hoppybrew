@@ -12,6 +12,11 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-24
+
+Ratings for the shared recipes, a new logo, and a warning for a cider that was
+sweetened too early. There are no database changes.
+
 ### Added
 
 - **Ratings for shared recipes.** Brewed one? Choose **Rate it** on the recipe,
