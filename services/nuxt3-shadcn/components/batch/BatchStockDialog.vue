@@ -213,7 +213,15 @@ const absent = computed(() =>
 const takes = computed(() => rows.value.some(isTaken))
 const returnable = computed(() => props.done.filter((line) => line.status === 'taken'))
 
-const itemOf = (row: StockPickRow) => props.stock.find((item) => item.id === row.itemId)
+const stockById = computed(() => {
+  const items = new Map<number, StockChoice>()
+  for (const item of props.stock) {
+    if (!items.has(item.id)) items.set(item.id, item)
+  }
+  return items
+})
+const itemOf = (row: StockPickRow) =>
+  row.itemId == null ? undefined : stockById.value.get(row.itemId)
 const held = (row: StockPickRow) => {
   const item = itemOf(row)
   return item ? `${shownQuantity(item.onHand)} ${item.unit}` : ''
