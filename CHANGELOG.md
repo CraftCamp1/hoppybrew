@@ -38,6 +38,8 @@ and do not link to issues here.
   "Caramel malt 100 EBC". It did not find them, or chose a much darker one (#126).
 - The time of a hop addition at the start of the boil no longer prints over the
   scale of the boil schedule.
+- **The AI chat keeps to your language.** It is now told so right next to your
+  question; Mistral had once answered an English question in German.
 
 ## [2.16.0] - 2026-12-25
 

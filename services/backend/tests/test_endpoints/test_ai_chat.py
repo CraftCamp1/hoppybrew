@@ -538,7 +538,9 @@ def test_the_open_page_goes_along_unless_it_is_switched_off(on, fake):
     question = events_of(ask(on, "Better?", context={"kind": "recipe", "id": recipe["id"]}))
     sent = fake.posts[-1]["messages"][-1]["content"]
     assert "House Pale" in sent and "Secret Person" not in sent and "1234.5" not in sent
-    assert sent.count("</app_data>") == 1 and sent.endswith("</app_data>\n\nBetter?")
+    assert sent.count("</app_data>") == 1 and sent.endswith(
+        "</app_data>\n\nAnswer in the language of this message:\n\nBetter?"
+    )
     chat = on.get(f"/ai/chats/{question[0]['chat_id']}").json()
     assert chat["messages"][0]["context"] == {"kind": "recipe", "id": recipe["id"], "name": "House Pale"}
     assert chat["messages"][0]["text"] == "Better?"

@@ -19,6 +19,10 @@ from typing import Any, Dict, List, Optional
 
 SYSTEM = (Path(__file__).parent / "system_prompt.txt").read_text(encoding="utf-8")
 
+# Also in the system prompt, but that is long, and Mistral has once answered an
+# English question in German. Next to the question it is harder to overlook.
+SAME_LANGUAGE = "Answer in the language of this message:"
+
 
 def as_data(value: Any) -> str:
     """JSON that cannot close the ``<app_data>`` it stands in."""
@@ -37,4 +41,4 @@ def question(
     if proposals:
         parts.append(f"Your earlier proposals in this chat: {as_data(proposals)}")
     data = "\n".join(parts)
-    return f"<app_data>\n{data}\n</app_data>\n\n{text}"
+    return f"<app_data>\n{data}\n</app_data>\n\n{SAME_LANGUAGE}\n\n{text}"

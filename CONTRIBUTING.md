@@ -12,6 +12,18 @@ Thank you for your interest in contributing to HoppyBrew! This document provides
 
 ## Getting Started
 
+**Start with an issue.** Pick an [open issue](https://github.com/hoppybrew/hoppybrew/issues)
+or open a new one, and wait for a reply before you write code. HoppyBrew has
+one maintainer who reads every line before it is merged, so a pull request
+that nobody asked for may be closed, however good it is.
+
+- Small fixes to typos and translations are welcome without an issue.
+- For a speed-up, show what is slow: a measurement before and after, with a
+  realistic amount of data.
+- Security problems do not go in an issue: see [SECURITY.md](SECURITY.md).
+
+Then:
+
 1. Fork the repository
 2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/HoppyBrew.git`
 3. Create a new branch: `git checkout -b feature/your-feature-name`
