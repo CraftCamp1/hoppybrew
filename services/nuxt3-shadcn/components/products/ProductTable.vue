@@ -9,6 +9,7 @@
  * The name and the picture are links to the product (#711); the row itself
  * is not, so the price and the rest of the row are only text.
  */
+import { computed } from 'vue'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -37,7 +38,6 @@ import {
   productCategoryIconBackground,
   productStockTooltip,
   productUnitPrice,
-  supplierNameFor,
   type ProductCatalogFormatters,
 } from '@/composables/productCatalog'
 
@@ -64,7 +64,17 @@ const emit = defineEmits<{
 }>()
 
 const isProductSelected = (productId: number) => props.selectedProducts.has(productId)
-const getSupplierName = (supplierId: number) => supplierNameFor(props.suppliers, supplierId)
+const suppliersById = computed(() => {
+  const map = new Map<number, ScrapingSupplier>()
+  for (const supplier of props.suppliers) {
+    if (supplier.id != null && !map.has(supplier.id)) map.set(supplier.id, supplier)
+  }
+  return map
+})
+const getSupplierName = (supplierId: number) =>
+  suppliersById.value.get(supplierId)?.name || 'Unknown'
+const getSupplierFlag = (supplierId: number) =>
+  props.formatters.getCountryFlag(suppliersById.value.get(supplierId)?.country_code ?? '')
 </script>
 
 <template>
@@ -192,8 +202,7 @@ const getSupplierName = (supplierId: number) => supplierNameFor(props.suppliers,
                   to="/suppliers"
                   class="flex items-center gap-2 hover:text-primary hover:underline"
                   :title="`View supplier: ${getSupplierName(product.supplier_id)}`">
-                  {{formatters.getCountryFlag(suppliers.find(s => s.id ===
-                    product.supplier_id)?.country_code ?? '')}}
+                  {{ getSupplierFlag(product.supplier_id) }}
                   {{ getSupplierName(product.supplier_id) }}
                 </NuxtLink>
               </TableCell>
