@@ -8,11 +8,13 @@
  */
 import { tx } from './translate'
 
+const LAST_READING = 'Last reading {0}. Check the battery and the Wi-Fi.'
+
 /** Longer ones first where two could match: the first match is used. */
 export const SERVER_TEXTS: readonly string[] = [
   // The dashboard's "Needs attention" (modules/dashboard_summary.py)
   '{0} has stopped reporting',
-  'Last reading {0}. Check the battery and the Wi-Fi.',
+  LAST_READING,
   '{0} min ago',
   '{0} h ago',
   '{0} days ago',
@@ -158,8 +160,9 @@ export const fromServer = (said: string): string => {
   if (SERVER_TEXTS.includes(said)) return tx(said)
   for (const { text, pattern } of patternsOf()) {
     const values = pattern.exec(said)?.slice(1)
-    // A value can be a text of the server's too: "Last reading 3 h ago."
-    if (values) return tx(text, values.map(fromServer))
+    if (!values) continue
+    // Only the reading age is itself a server message. Names are user input.
+    return tx(text, text === LAST_READING ? values.map(fromServer) : values)
   }
   return said
 }

@@ -50,6 +50,11 @@ describe('fromServer', () => {
     expect(fromServer('')).toBe('')
   })
 
+  it('keeps a device name even when it matches a server message', () => {
+    setLanguage('sk', { Other: 'Misc', '{0}: battery low': 'Low battery on {0}' })
+    expect(fromServer('Other: battery low')).toBe('Low battery on Other')
+  })
+
   it('translates the sentence round its values, and a value that is one of its own', () => {
     setLanguage('sk', {
       'Last reading {0}. Check the battery and the Wi-Fi.': 'Posledné meranie {0}. Skontroluj batériu a Wi-Fi.',
