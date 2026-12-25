@@ -13,6 +13,7 @@
  * cells_per_package_billions instead of working the starter out itself.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLanguage } from '@/lib/translate'
 import { flushPromises, mount } from '@vue/test-utils'
 import YeastPitchCalculator from '@/components/recipe/YeastPitchCalculator.vue'
 import {
@@ -65,8 +66,19 @@ describe('YeastPitchCalculator', () => {
     api = installCalculatorApi()
   })
   afterEach(() => {
+    setLanguage('en')
     vi.useRealTimers()
     vi.unstubAllGlobals()
+  })
+
+  it('groups millilitres in the selected language', () => {
+    setLanguage('cs')
+    const wrapper = mount(YeastPitchCalculator, {
+      props: { initialBatchSize: 20, initialOG: 1.05 },
+      global: { stubs },
+    })
+    expect(wrapper.text()).toContain(`${(20000).toLocaleString('cs')} mL`)
+    wrapper.unmount()
   })
 
   it('asks nothing while the dialog is closed', async () => {
