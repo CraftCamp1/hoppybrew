@@ -27,7 +27,7 @@
 
 services:
   app:
-    image: ghcr.io/hoppybrew/hoppybrew:${HOPPYBREW_TAG:-2.12.0}
+    image: ghcr.io/hoppybrew/hoppybrew:${HOPPYBREW_TAG:-2.13.0}
     depends_on:
       db:
         condition: service_healthy

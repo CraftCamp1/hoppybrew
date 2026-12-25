@@ -12,6 +12,11 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-25
+
+New colours for the app, the website and the recipe site, and Mistral for the AI
+chat. There are no database changes.
+
 ### Added
 
 - **Mistral for the AI chat**, and it is the one we suggest if you have no
