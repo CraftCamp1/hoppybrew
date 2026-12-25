@@ -26,11 +26,19 @@ const emit = defineEmits<{
 
 const showAll = ref(false)
 
+const tagsByKey = computed(() => {
+  const map = new Map<string, ProductTaxonomyNode>()
+  for (const tag of props.tags) {
+    if (!map.has(tag.key)) map.set(tag.key, tag)
+  }
+  return map
+})
+const selectedSet = computed(() => new Set(props.selected))
 const chosen = computed<ProductTaxonomyNode[]>(() =>
   props.selected.map(
-    (key) => props.tags.find((t) => t.key === key) ?? { key, label: humanizeTaxonomyKey(key), count: 0 }
+    (key) => tagsByKey.value.get(key) ?? { key, label: humanizeTaxonomyKey(key), count: 0 }
   ))
-const others = computed(() => props.tags.filter((t) => !props.selected.includes(t.key)))
+const others = computed(() => props.tags.filter((t) => !selectedSet.value.has(t.key)))
 const shown = computed(() => (showAll.value ? others.value : others.value.slice(0, props.limit)))
 const hidden = computed(() => others.value.length - shown.value.length)
 
