@@ -12,6 +12,9 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-25
+
+Brewing takes the ingredients out of your stock, and the colours are livelier.
 There are no database changes.
 
 ### Added
@@ -22,7 +25,7 @@ There are no database changes.
   taken from. Untick a line to leave it out, or choose **Change** for another
   amount or another stock item. The message afterwards has an **Undo**, and
   nothing is taken twice. If your stock cannot be read, the brew day starts all
-  the same and the app tells you.
+  the same and the app tells you (#119).
 - **Stock for this batch** in the batch's menu shows what was taken, puts it
   back, and takes the ingredients for a batch that was brewed without it.
 
@@ -30,7 +33,8 @@ There are no database changes.
 
 - **Livelier colours.** The brown and cream of 2.13.0 looked like a screen with a
   night filter on. The dark theme is now a deep blue and the light theme a cool
-  light blue, so that gold, copper and hop green stand out.
+  light blue, so that gold, copper and hop green stand
+  out (#118).
 - **Colour in more places.** On the dashboard each phase has the colour of its
   stage, each beer is a glass in its own colour, and temperature has its own
   colour next to gravity. The icons of the menu are coloured too.
