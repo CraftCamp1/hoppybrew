@@ -22,6 +22,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
+import { setLanguage } from '@/lib/translate'
 
 import {
   buildAmountRows,
@@ -334,6 +335,15 @@ describe('the small helpers', () => {
     [0, 0],
   ])('finiteOrNull(%p) is %p', (input, expected) => {
     expect(finiteOrNull(input)).toBe(expected)
+  })
+
+  it.each(['sk', 'cs'] as const)('uses the decimal separator for %s', (language) => {
+    setLanguage(language)
+    try {
+      expect(formatQuantity(16.666666, 'L')).toBe('16,67 L')
+    } finally {
+      setLanguage('en')
+    }
   })
 
   it.each([
