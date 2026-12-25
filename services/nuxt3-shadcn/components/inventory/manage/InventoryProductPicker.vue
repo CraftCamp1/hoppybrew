@@ -7,6 +7,7 @@
  * supplier are `v-model`s; the search itself (debounced) and the results
  * belong to `useInventoryAddItem` in the page.
  */
+import { computed } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -20,13 +21,23 @@ import {
 import type { ScrapingSupplier, SupplierProduct } from '~/composables/useSupplierScraper'
 import { withIds } from '~/lib/withIds'
 
-defineProps<{
+const props = defineProps<{
   suppliers: ScrapingSupplier[]
   results: SupplierProduct[]
   loading: boolean
   error: string | null
   selected: SupplierProduct | null
 }>()
+
+const suppliersById = computed(() => {
+  const map = new Map<number, ScrapingSupplier>()
+  for (const supplier of props.suppliers) {
+    if (supplier.id != null && !map.has(supplier.id)) map.set(supplier.id, supplier)
+  }
+  return map
+})
+const getSupplierName = (supplierId?: number) =>
+  (supplierId == null ? undefined : suppliersById.value.get(supplierId)?.name) || 'Unknown supplier'
 
 const query = defineModel<string>('query', { required: true })
 const supplier = defineModel<number | 'all'>('supplier', { required: true })
@@ -80,7 +91,7 @@ const emit = defineEmits<{
           <div class="min-w-0">
             <div class="font-medium truncate">{{ p.name }}</div>
             <div class="text-xs text-muted-foreground truncate">
-              {{ suppliers.find(s => s.id === p.supplier_id)?.name || 'Unknown supplier' }}
+              {{ getSupplierName(p.supplier_id) }}
               <span v-if="p.package_size"> • {{ p.package_size }}</span>
             </div>
           </div>
@@ -98,7 +109,7 @@ const emit = defineEmits<{
       <div class="min-w-0">
         <div class="font-medium truncate">{{ selected.name }}</div>
         <div class="text-xs text-muted-foreground truncate">
-          {{ suppliers.find(s => s.id === selected?.supplier_id)?.name || 'Unknown supplier' }}
+          {{ getSupplierName(selected.supplier_id) }}
           <span v-if="selected.package_size"> • {{ selected.package_size }}</span>
           <span v-if="selected.price != null"> • {{ selected.price }} {{ selected.currency }}</span>
         </div>
