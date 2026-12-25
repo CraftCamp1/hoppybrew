@@ -4,6 +4,7 @@
  * the options and the formatters.
  */
 import { describe, expect, it } from 'vitest'
+import { setLanguage } from '@/lib/translate'
 
 import {
   defaultScraperConfig,
@@ -78,6 +79,12 @@ describe('options', () => {
 })
 
 describe('formatters', () => {
+  it('groups catalogue counts in the selected language', ({ onTestFinished }) => {
+    onTestFinished(() => setLanguage('en'))
+    setLanguage('sk')
+    expect(formatSupplierStat(12500)).toBe((12500).toLocaleString('sk'))
+  })
+
   it('shows a count not loaded yet as a dash, never 0', () => {
     expect(formatSupplierStat(null)).toBe('--')
     expect(formatSupplierStat(undefined as unknown as null)).toBe('--')
