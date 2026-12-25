@@ -24,8 +24,8 @@
               </option>
             </select>
             <p v-if="!form.provider" class="text-xs text-muted-foreground" data-testid="ai-recommendation">
-              No preference? We suggest Mistral: a European company that keeps your data in the EU by
-              default, with one model for the chat and for reading photos.
+              No preference? We suggest Mistral: a European company, with one model for the chat and
+              for reading photos.
             </p>
           </div>
           <div v-if="form.provider === 'compatible'" class="space-y-2">
@@ -44,9 +44,10 @@
         <div v-if="form.provider === 'mistral'" class="rounded-md border border-border p-3 text-sm" data-testid="ai-mistral-setup">
           <ol class="list-decimal space-y-1 pl-5">
             <li>
-              Add credit in the
+              In the
               <a href="https://admin.mistral.ai" target="_blank" rel="noopener" class="underline">Mistral admin panel</a>,
-              under Billing. The free plan does not include this kind of use.
+              add credit under Billing, then switch on pay-as-you-go under Subscription. The free plan does not
+              include this kind of use, and may not list the newest models.
             </li>
             <li>
               There, under Privacy, switch off the use of your data to improve their models, if you do not
@@ -97,22 +98,39 @@
           <div class="space-y-2">
             <Label for="ai-model">Model</Label>
             <div class="flex gap-2">
+              <!-- Not a <datalist>: that only offers what matches the name already in the box. -->
+              <select
+                v-if="pickModel" id="ai-model" v-model="form.model" data-testid="ai-model"
+                class="h-11 min-w-0 flex-1 rounded-md border border-input bg-card dark:bg-secondary px-3 text-sm"
+              >
+                <option v-if="!form.model" value="">Choose one</option>
+                <option v-for="model in modelChoices" :key="model.id" :value="model.id">
+                  {{ model.recommended ? `${model.name} – recommended` : model.name }}
+                </option>
+              </select>
               <Input
-                id="ai-model" v-model="form.model" class="h-11 min-w-0 flex-1 font-mono text-sm" autocomplete="off"
-                list="ai-models" placeholder="Name of the model" data-testid="ai-model"
+                v-else id="ai-model" v-model="form.model" class="h-11 min-w-0 flex-1 font-mono text-sm" autocomplete="off"
+                placeholder="Name of the model" data-testid="ai-model"
               />
               <Button variant="outline" class="h-11 shrink-0" :disabled="!!busy" data-testid="ai-load-models" @click="loadModels">
                 {{ busy === 'models' ? 'Loading…' : 'Get list' }}
               </Button>
             </div>
-            <datalist id="ai-models">
-              <option v-for="model in models" :key="model.id" :value="model.id">{{ model.name }}</option>
-            </datalist>
             <p class="text-xs text-muted-foreground" data-testid="ai-models-help">
               {{ models.length
-                ? `The provider lists ${models.length} models. Click the box to choose, or type a name.`
+                ? 'What we recommend is first, then the newest. The model must be able to use tools.'
                 : 'Get the list from the provider, or type a name. The model must be able to use tools.' }}
             </p>
+            <p v-if="notOffered" class="text-xs text-warn" data-testid="ai-model-missing">
+              The provider does not list {{ form.model.trim() }} for this key. It may need a paid plan or
+              credit first, or it no longer exists.
+            </p>
+            <Button
+              v-if="models.length" variant="link" class="h-11 px-0 sm:h-8" data-testid="ai-model-switch"
+              @click="typeModel = !typeModel"
+            >
+              {{ typeModel ? 'Choose from the list' : 'Type a name instead' }}
+            </Button>
           </div>
           <div class="space-y-2">
             <Label for="ai-limit">Questions per person per day</Label>
@@ -196,6 +214,7 @@ const error = ref('')
 const message = ref('')
 const saved = ref<AiSettings | null>(null)
 const models = ref<AiModel[]>([])
+const typeModel = ref(false)
 const keyInput = ref('')
 const clearKey = ref(false)
 const form = reactive({
@@ -214,6 +233,19 @@ const moved = computed(
 const keyPlaceholder = computed(() => {
   if (saved.value?.has_key && !moved.value) return 'Saved'
   return form.provider === 'compatible' ? 'Only if the server asks for one' : 'Paste the key'
+})
+const pickModel = computed(() => models.value.length > 0 && !typeModel.value)
+const notOffered = computed(() => {
+  const chosen = form.model.trim()
+  return !!chosen && models.value.length > 0 &&
+    !models.value.some((m) => m.id === chosen || m.aliases?.includes(chosen))
+})
+/** The provider's list, with the chosen model in it even when the provider leaves it out. */
+const modelChoices = computed<AiModel[]>(() => {
+  const chosen = form.model.trim()
+  return !chosen || models.value.some((m) => m.id === chosen)
+    ? models.value
+    : [{ id: chosen, name: notOffered.value ? `${chosen} (not in the list)` : chosen }, ...models.value]
 })
 const destination = computed(() => {
   if (form.provider === 'compatible') return form.base_url.trim() || 'the address above'
@@ -269,7 +301,9 @@ async function run(what: 'save' | 'models' | 'test', work: () => Promise<void>) 
 const save = () =>
   run('save', async () => {
     await persist()
-    message.value = form.enabled ? 'Saved. The AI chat is on.' : 'Saved. The AI chat is off.'
+    message.value = form.enabled
+      ? 'Saved. The AI chat is on.'
+      : 'Saved. The AI chat is off: tick "Switch the AI chat on" and save to use it.'
   })
 
 /** The provider is asked with what is saved, so what is on screen is saved first. */
@@ -280,6 +314,10 @@ const loadModels = () =>
     await persist(wanted && !!form.model.trim())
     form.enabled = wanted
     models.value = await listModels()
+    typeModel.value = false
+    // Another name of a model in the list: the same model, so show it as that one.
+    const same = models.value.find((m) => m.aliases?.includes(form.model.trim()))
+    if (same) form.model = same.id
     if (!models.value.length) error.value = 'The provider lists no models. Type the name of one.'
   })
 

@@ -48,6 +48,13 @@ and do not link to issues here.
 - On the dashboard, the FG of a sweetened cider is compared with the plan as it was
   before the sweetener went in.
 - The colour of a malt that a shop lists is kept when its catalogue is read.
+- **The AI chat's model list** in Settings is a real list: each model once, what we
+  recommend first and then the newest, with when it came out. It offered only names
+  like the one already in the box, and the same model under many names.
+- Settings said that Mistral keeps your data in the EU by default. Mistral does not
+  promise where a question sent to its general address is processed, so that is gone.
+- Setting up Mistral mentions switching on pay-as-you-go, which it needs besides
+  credit.
 
 ## [2.14.0] - 2026-12-25
 

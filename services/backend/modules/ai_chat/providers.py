@@ -38,7 +38,9 @@ from __future__ import annotations
 
 import base64
 import json
+import os.path
 from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
 from typing import Any, AsyncIterator, Dict, List, Optional
 
 import httpx
@@ -775,19 +777,50 @@ _NOT_FOR_CHAT = (
 )
 
 
-def _mistral_name(row: Dict[str, Any], name: str) -> Optional[str]:
-    """The name with what matters for the choice; None: it cannot do the chat."""
+def _mistral_model(row: Dict[str, Any], model_id: str) -> Optional[Dict[str, Any]]:
+    """One of Mistral's models as a choice; None: it is not for this chat.
+
+    Mistral lists a model once for each of its names. They become one choice,
+    under the name that moves along with new versions (``-latest``) if it has one.
+    """
     can = _dict(row.get("capabilities"))
     if can.get("completion_chat") is False or can.get("function_calling") is False:
         return None
+    if can.get("completion_fim") is True or can.get("audio") is True:  # for code, for sound
+        return None
+    own = _text(row.get("name")) or model_id
+    aliases = [a for a in _list(row.get("aliases"))[:20] if _text(a) and len(a) <= 200]
+    names = sorted({model_id, *aliases})
+    # "magistral-small-latest" is also a name of Mistral Small: the most alike is its own.
+    latest = [name for name in names if name.endswith("-latest")]
+    if latest:
+        chosen = max(latest, key=lambda name: len(os.path.commonprefix([name, own])))
+    else:
+        chosen = own if own in names else min(names, key=len)
     notes = ["reads pictures"] if can.get("vision") is True else []
     if row.get("deprecation"):
         notes.append("being retired")
-    return f"{name} ({', '.join(notes)})" if notes else name
+    return {"id": chosen, "name": chosen, "aliases": [n for n in names if n != chosen], "notes": notes}
 
 
-async def list_models(connection: Connection) -> List[Dict[str, str]]:
-    """The provider's own list, as ``[{"id", "name"}]``, sorted by id."""
+def _released(row: Dict[str, Any], provider: str) -> Optional[date]:
+    """When the model came out. Mistral's ``created`` is the time of asking, and
+    on a server at home it is often when the model was downloaded."""
+    try:
+        if provider == OPENAI:
+            return datetime.fromtimestamp(row["created"], tz=timezone.utc).date()
+        if provider in (MISTRAL, ANTHROPIC):
+            value = row["released_at" if provider == MISTRAL else "created_at"]
+            return date.fromisoformat(value[:10])
+    except (KeyError, TypeError, ValueError, OverflowError, OSError):
+        pass
+    return None
+
+
+async def list_models(connection: Connection) -> List[Dict[str, Any]]:
+    """The provider's own list, each model once: ``id``, ``name``, its other
+    names in ``aliases``, ``released`` and ``recommended``. What HoppyBrew
+    suggests comes first, then the newest; without dates, by id."""
     anthropic = connection.provider == ANTHROPIC
     headers = anthropic_headers(connection) if anthropic else bearer_headers(connection)
     try:
@@ -803,21 +836,31 @@ async def list_models(connection: Connection) -> List[Dict[str, str]]:
         rows = body if isinstance(body, list) else _list(_dict(body).get("data"))
     except (ValueError, RecursionError) as exc:
         raise AIError("bad_answer", "The list of models is not JSON.") from exc
-    models = {}
+    suggested = SUGGESTED_MODELS.get(connection.provider)
+    models: Dict[str, Dict[str, Any]] = {}
     for row in rows[:5000]:
         model_id = _text(_dict(row).get("id"))
         if not model_id or len(model_id) > 200:
             continue
         if connection.provider == OPENAI and any(word in model_id for word in _NOT_FOR_CHAT):
             continue
-        name = _text(_dict(row).get("display_name")) or _text(_dict(row).get("name")) or model_id
-        ids = [model_id]
+        notes: List[str] = []
         if connection.provider == MISTRAL:
-            described = _mistral_name(row, name)
-            if described is None:
+            model = _mistral_model(row, model_id)
+            if model is None:
                 continue
-            name = described
-            ids += [a for a in _list(row.get("aliases"))[:20] if _text(a) and len(a) <= 200]
-        for each in ids:
-            models.setdefault(each, {"id": each, "name": name[:200]})
-    return [models[key] for key in sorted(models)]
+            notes = model.pop("notes")
+        else:
+            name = _text(row.get("display_name")) or _text(row.get("name")) or model_id
+            model = {"id": model_id, "name": name[:200], "aliases": []}
+        released = _released(row, connection.provider)
+        if released:
+            notes.insert(0, f"{released:%b %Y}")
+        if notes:
+            model["name"] += f" ({', '.join(notes)})"
+        model["released"] = released
+        model["recommended"] = suggested is not None and suggested in (model["id"], *model["aliases"])
+        models.setdefault(model["id"], model)
+    return sorted(models.values(), key=lambda m: (
+        not m["recommended"], -(m["released"].toordinal() if m["released"] else 0), m["id"],
+    ))

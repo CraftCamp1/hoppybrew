@@ -6,6 +6,7 @@
 
 import asyncio
 import time
+from datetime import date
 from typing import Any, Callable, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -83,6 +84,10 @@ class AISettingsUpdate(WriteModel):
 class ModelChoice(BaseModel):
     id: str
     name: str
+    # The provider's other names for the same model.
+    aliases: List[str] = []
+    released: Optional[date] = None
+    recommended: bool = False
 
 
 class TestResult(BaseModel):

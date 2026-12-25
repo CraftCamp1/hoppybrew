@@ -108,6 +108,10 @@ export interface AiSettings {
 export interface AiModel {
   id: string
   name: string
+  /** The provider's other names for the same model. */
+  aliases?: string[]
+  released?: string | null
+  recommended?: boolean
 }
 
 export interface AiTestResult {

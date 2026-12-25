@@ -12,8 +12,9 @@ from typing import Optional
 
 MESSAGES = {
     "bad_key": "The AI provider refused the key. An administrator can check it in Settings.",
-    "no_credit": "The AI provider says the account has no credit left, or has reached its spending limit.",
-    "forbidden": "The AI provider does not allow this account to use the model.",
+    "no_credit": "The AI provider says the account has no paid plan or no credit left, or has "
+                 "reached its spending limit.",
+    "forbidden": "The AI provider does not allow this account to use the model. It may need a paid plan.",
     "model_not_found": "The AI provider does not know this model. An administrator can pick another in Settings.",
     "no_tools": "This model cannot use tools, which the chat needs. An administrator can pick another in Settings.",
     "no_vision": "This AI model cannot read pictures. An administrator can choose one that can in Settings, AI chat.",

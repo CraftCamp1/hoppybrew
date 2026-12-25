@@ -30,8 +30,8 @@ everyone who can sign in.
 
 If you have no preference, we suggest Mistral:
 
-- It is a European company, and
-  [keeps your data in the European Union by default](https://help.mistral.ai/en/articles/347629-where-do-you-store-my-data-or-my-organization-s-data).
+- It is a European company. HoppyBrew uses its general address, for which Mistral
+  [does not promise where a question is processed](https://docs.mistral.ai/inference/regional-inference).
 - One model, `mistral-large-latest`, can use tools and read photos, so the chat
   and the Tasting Journal both work. HoppyBrew fills it in for you.
 - Its [price](https://docs.mistral.ai/inference/pricing) is low for what the
@@ -39,10 +39,10 @@ If you have no preference, we suggest Mistral:
 
 HoppyBrew gets nothing for this, and the other providers work the same way.
 
-1. Make an account, and add credit in the
-   [admin panel](https://admin.mistral.ai) under **Billing**. Mistral's free plan
-   does not include this kind of use: without credit HoppyBrew says that the
-   account has none.
+1. Make an account. In the [admin panel](https://admin.mistral.ai) add credit under
+   **Billing**, then switch on pay-as-you-go under **Subscription**. Mistral's free
+   plan does not include this kind of use: the test then says that the account has
+   no paid plan or no credit. It may not list the newest models either.
 2. In the admin panel under **Privacy**, switch off **Anonymous improvement
    data** if you do not want Mistral to
    [train its models with what you send](https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training).
@@ -52,7 +52,9 @@ HoppyBrew gets nothing for this, and the other providers work the same way.
 4. Set a [monthly limit](https://admin.mistral.ai/organization/spending-limits)
    while you are there.
 
-The list of models shows which ones read pictures, and which are being retired.
+The list of models shows each model once, with when it came out, whether it reads
+pictures and whether it is being retired. What we recommend is first, then the
+newest.
 
 ### Anthropic (Claude)
 
@@ -212,7 +214,7 @@ proxy must pass it on as it comes and not cut it off while the AI is thinking.
 | Message | What to do |
 |---|---|
 | The AI provider refused the key | Enter the key again. A saved key is removed when the provider or address changes. |
-| The account has no credit left | Add credit at the provider. Mistral's free plan has none for this. |
+| The account has no paid plan or no credit left | Add credit at the provider. At Mistral also switch on pay-as-you-go; its free plan does not include this. |
 | The AI provider does not know this model | Press **Get list** and choose one. |
 | This model cannot use tools | Choose another model. |
 | This AI model cannot read pictures | Choose a model that can, in **Settings > AI chat**. The chat works with this one. |

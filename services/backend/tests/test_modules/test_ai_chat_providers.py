@@ -379,7 +379,7 @@ def test_an_address_that_is_refused(typed):
 def test_models(fake):
     fake.models = [{"id": "b"}, {"id": "a", "name": "Model A"}, {"id": 3}, "x", {"id": "y" * 500}]
     listed = asyncio.run(providers.list_models(Connection(COMPATIBLE, fake.url, "", None)))
-    assert listed == [{"id": "a", "name": "Model A"}, {"id": "b", "name": "b"}]
+    assert [(m["id"], m["name"]) for m in listed] == [("a", "Model A"), ("b", "b")]
     fake.models = None
     with pytest.raises(AIError):
         asyncio.run(providers.list_models(Connection(COMPATIBLE, fake.url, "", None)))
@@ -476,21 +476,56 @@ def test_mistral_reads_a_picture_and_keeps_to_the_schema(fake):
     assert fails(about_a_picture(fake, MISTRAL)).code == "no_vision"
 
 
+def _mistral_list(fake, rows):
+    fake.models = rows
+    return asyncio.run(providers.list_models(_Local(MISTRAL, fake.url, "", FAKE_KEY)))
+
+
 def test_mistral_models_that_can_do_the_chat(fake):
     can = {"completion_chat": True, "function_calling": True}
-    fake.models = [
-        {"id": "big-4", "aliases": ["big-latest", 3], "capabilities": {**can, "vision": True}},
-        {"id": "big-latest", "name": "big-4", "capabilities": {**can, "vision": True}},
+    listed = _mistral_list(fake, [
         {"id": "old-1", "capabilities": can, "deprecation": "2026-10-31T00:00:00Z"},
         {"id": "embed", "capabilities": {"completion_chat": False}},
         {"id": "no-tools", "capabilities": {**can, "function_calling": False}},
-        {"id": "unknown"},
+        {"id": "for-code", "capabilities": {**can, "completion_fim": True}},
+        {"id": "for-sound", "capabilities": {**can, "audio": True}},
+        {"id": "unknown", "released_at": "soon"},
+    ])
+    assert [m["name"] for m in listed] == ["old-1 (being retired)", "unknown"]
+
+
+def test_a_mistral_model_with_many_names_is_one_choice(fake):
+    """As Mistral answers: the same model again for each of its names."""
+    can = {"completion_chat": True, "function_calling": True, "vision": True}
+
+    def model(name, released, *names):
+        return [
+            {"id": each, "name": name, "aliases": [n for n in names if n != each],
+             "released_at": released, "capabilities": can} for each in names
+        ]
+
+    listed = _mistral_list(fake, [
+        *model("mistral-small-2603", "2026-03-16",
+               "mistral-small-2603", "magistral-small-latest", "mistral-small-latest"),
+        *model("mistral-large-4", "2026-01-10", "mistral-large-4", "mistral-large-latest"),
+        *model("mistral-5-flash", "2026-11-20", "mistral-5-flash", "mistral-5-0-flash"),
+    ])
+    assert [(m["id"], m["name"], m["recommended"]) for m in listed] == [
+        ("mistral-large-latest", "mistral-large-latest (Jan 2026, reads pictures)", True),
+        ("mistral-5-flash", "mistral-5-flash (Nov 2026, reads pictures)", False),
+        ("mistral-small-latest", "mistral-small-latest (Mar 2026, reads pictures)", False),
     ]
-    listed = asyncio.run(providers.list_models(_Local(MISTRAL, fake.url, "", FAKE_KEY)))
-    assert {m["id"]: m["name"] for m in listed} == {
-        "big-4": "big-4 (reads pictures)", "big-latest": "big-4 (reads pictures)",
-        "old-1": "old-1 (being retired)", "unknown": "unknown",
-    }
+    assert listed[2]["aliases"] == ["magistral-small-latest", "mistral-small-2603"]
+
+
+@pytest.mark.parametrize("provider, older, newer", [
+    (OPENAI, {"id": "a", "created": 1_750_000_000}, {"id": "b", "created": 1_790_000_000}),
+    (ANTHROPIC, {"id": "a", "created_at": "2025-06-15T00:00:00Z"}, {"id": "b", "created_at": "2026-09-21T00:00:00Z"}),
+])
+def test_the_newest_model_is_first(fake, provider, older, newer):
+    fake.models = [older, newer, {"id": "c"}]
+    listed = asyncio.run(providers.list_models(_Local(provider, fake.url, "", FAKE_KEY)))
+    assert [m["name"] for m in listed] == ["b (Sep 2026)", "a (Jun 2025)", "c"]
 
 
 class _Local(Connection):

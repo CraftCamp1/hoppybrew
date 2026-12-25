@@ -127,7 +127,39 @@ describe('AiChatCard', () => {
     await press('ai-load-models')
     expect(api.bodies(PUT)[0]).toMatchObject({ enabled: false, base_url: 'http://192.168.1.10:11434' })
     expect((get('ai-enabled').element as HTMLInputElement).checked).toBe(true)
-    expect(get('ai-models-help').text()).toContain('lists 2 models')
+    expect(get('ai-model').findAll('option').map((option) => option.text())).toEqual(['Choose one', 'A', 'B'])
+  })
+
+  it('offers every model in the list, whatever is chosen already', async () => {
+    const { get, has, press } = await card(settings({ provider: 'mistral', model: 'big-latest', has_key: true }), {
+      'GET /ai/admin/models': () => reply([
+        { id: 'medium-latest', name: 'medium-latest (Apr 2026)', aliases: ['medium'], recommended: true },
+        { id: 'small', name: 'small' },
+      ]),
+    })
+    expect(has('ai-model-switch')).toBe(false)
+    await press('ai-load-models')
+    const texts = () => get('ai-model').findAll('option').map((option) => option.text())
+    expect(texts()).toEqual(['big-latest (not in the list)', 'medium-latest (Apr 2026) – recommended', 'small'])
+    expect((get('ai-model').element as HTMLSelectElement).value).toBe('big-latest')
+    expect(get('ai-model-missing').text()).toContain('does not list big-latest for this key')
+    await get('ai-model').setValue('small')
+    expect(has('ai-model-missing')).toBe(false)
+    expect(texts()).toHaveLength(2)
+    await press('ai-model-switch')
+    expect(get('ai-model').element.tagName).toBe('INPUT')
+    expect((get('ai-model').element as HTMLInputElement).value).toBe('small')
+    await press('ai-model-switch')
+    expect(get('ai-model').element.tagName).toBe('SELECT')
+  })
+
+  it('shows a model saved under another name as the one in the list', async () => {
+    const { get, has, press } = await card(settings({ provider: 'mistral', model: 'medium', has_key: true }), {
+      'GET /ai/admin/models': () => reply([{ id: 'medium-latest', name: 'medium-latest', aliases: ['medium'] }]),
+    })
+    await press('ai-load-models')
+    expect((get('ai-model').element as HTMLSelectElement).value).toBe('medium-latest')
+    expect(has('ai-model-missing')).toBe(false)
   })
 
   it('shows how a test went', async () => {

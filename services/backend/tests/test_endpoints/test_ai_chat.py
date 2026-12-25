@@ -260,7 +260,9 @@ def test_a_key_from_the_environment_wins_but_only_where_it_belongs(on, fake, mon
 
 
 def test_the_list_of_models_and_the_test_button(on, fake):
-    assert on.get("/ai/admin/models").json() == [{"id": "fake-1", "name": "fake-1"}]
+    assert on.get("/ai/admin/models").json() == [
+        {"id": "fake-1", "name": "fake-1", "aliases": [], "released": None, "recommended": False}
+    ]
     result = on.post("/ai/admin/test").json()
     assert result["ok"] is True and "fake-1" in result["message"]
     assert fake.posts[-1]["tools"]  # a model without tools is found out here
