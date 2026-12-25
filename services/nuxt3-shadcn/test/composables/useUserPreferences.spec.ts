@@ -38,6 +38,7 @@ const TRUE_DEFAULTS = {
   pressureUnit: 'psi',
   // The install's VAT rate: none until it is set (2.1.1).
   vatRate: null,
+  country: null,
 }
 
 beforeEach(() => {
@@ -65,12 +66,13 @@ describe('Reset to Defaults', () => {
     expect(prefs.preferences.value).toEqual(TRUE_DEFAULTS)
   })
 
-  it('keeps the VAT rate: it is not a display unit (2.1.1)', () => {
+  it('keeps the VAT rate and the country: they are not display units (2.1.1)', () => {
     const prefs = useUserPreferences()
+    prefs.updatePreference('country', 'SK')
     prefs.updatePreference('vatRate', 21)
     prefs.applyUnitSystem('imperial')
     prefs.resetPreferences()
-    expect(prefs.preferences.value).toEqual({ ...TRUE_DEFAULTS, vatRate: 21 })
+    expect(prefs.preferences.value).toEqual({ ...TRUE_DEFAULTS, vatRate: 21, country: 'SK' })
   })
 
   it('leaves the defaults alone for the next page load', () => {

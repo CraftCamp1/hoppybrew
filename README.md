@@ -373,7 +373,7 @@ description and its default. Most people only need these:
 | `HOPPYBREW_PORT` | Port on the host, default `3010`. |
 | `HOPPYBREW_ADMIN_PASSWORD` | Choose the first admin's password (at least 8 characters) instead of getting a random one. Only used on the very first start. |
 | `HOPPYBREW_DEMO_DATA` | `true` adds the demo brewery to an empty database, once. |
-| `HOPPYBREW_SHARED_RECIPES_URL` | Where [Shared Recipes](#shared-recipes) come from. Set it to nothing to switch them off. |
+| `HOPPYBREW_SHARED_RECIPES_URL` | Where [Shared Recipes](#shared-recipes) and the [list of shops](docs/shop-list.md) come from. Set it to nothing to switch both off. |
 | `HOPPYBREW_AI_KEY`, `HOPPYBREW_AI_KEY_FOR` | The [AI chat](#ai-chat)'s key and the provider or address it is for, instead of saving it in the app. |
 | `MAX_JOURNAL_STORAGE_PER_USER` | Room for each person's [Tasting Journal](#tasting-journal) photos, in bytes. 1 GB by default. |
 | `LOG_LEVEL` | `INFO` by default; `DEBUG` when you are chasing a problem. |

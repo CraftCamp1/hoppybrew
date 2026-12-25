@@ -10,6 +10,7 @@
  */
 import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import { requestApiJson } from '@/composables/useApi'
+import { useHomeCountry } from '@/composables/useHomeCountry'
 import { fromShelf, onShelf, optionOf } from '@/lib/makeItMine/amounts'
 import { leftOut, waysToBuy, type BuyingKey } from '@/lib/makeItMine/shops'
 import { draftOf, resolve, saveBody, shoppingOf } from '@/lib/makeItMine/version'
@@ -25,6 +26,7 @@ export const MOST_LITRES = 10000
 
 export function useMakeItMine(recipeId: string) {
   const { buildUrl } = useApiConfig()
+  const { home, loadHome } = useHomeCountry()
 
   const plan = shallowRef<MakeItMinePlan | null>(null)
   const loading = ref(false)
@@ -36,12 +38,12 @@ export function useMakeItMine(recipeId: string) {
     loading.value = true
     error.value = null
     try {
-      const found = await requestApiJson<MakeItMinePlan>(buildUrl(`/recipes/${recipeId}/make-it-mine`))
+      const [found] = await Promise.all([requestApiJson<MakeItMinePlan>(buildUrl(`/recipes/${recipeId}/make-it-mine`)), loadHome()])
       Object.assign(choices, {
         litres: Number(found.recipe.batch_size),
         needs: {},
         packs: {},
-        shops: found.shops.filter((shop) => !leftOut(found, shop)).map((shop) => shop.id),
+        shops: found.shops.filter((shop) => !leftOut(found, shop, home.value)).map((shop) => shop.id),
       })
       plan.value = found
     } catch (e) {

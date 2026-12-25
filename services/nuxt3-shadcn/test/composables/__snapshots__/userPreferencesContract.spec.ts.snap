@@ -41,6 +41,7 @@ exports[`useUserPreferences module contract > answers the pure helpers as before
 [
   {
     "colorUnit": "ebc",
+    "country": null,
     "currency": "EUR",
     "gravityUnit": "sg",
     "pressureUnit": "psi",
@@ -52,6 +53,7 @@ exports[`useUserPreferences module contract > answers the pure helpers as before
   },
   {
     "colorUnit": "ebc",
+    "country": null,
     "currency": "NOK",
     "gravityUnit": "sg",
     "pressureUnit": "psi",
@@ -63,6 +65,7 @@ exports[`useUserPreferences module contract > answers the pure helpers as before
   },
   {
     "colorUnit": "ebc",
+    "country": null,
     "currency": "CZK",
     "gravityUnit": "plato",
     "pressureUnit": "psi",
@@ -74,6 +77,7 @@ exports[`useUserPreferences module contract > answers the pure helpers as before
   },
   {
     "colorUnit": "srm",
+    "country": null,
     "currency": "DKK",
     "gravityUnit": "sg",
     "pressureUnit": "psi",
@@ -338,7 +342,7 @@ exports[`useUserPreferences module contract > reads and writes the browser copie
       "where": "local",
     },
     {
-      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"NOK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"NOK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"weightUnit":"lb"}}",
     },
   ],
@@ -348,7 +352,7 @@ exports[`useUserPreferences module contract > reads and writes the browser copie
       "where": "server",
     },
     {
-      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"NOK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"NOK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
     },
     [
       [
@@ -361,6 +365,7 @@ exports[`useUserPreferences module contract > reads and writes the browser copie
         },
         {
           "colorUnit": "ebc",
+          "country": null,
           "currency": "NOK",
           "gravityUnit": "sg",
           "pressureUnit": "psi",
@@ -391,6 +396,7 @@ exports[`useUserPreferences module contract > reads and writes the browser copie
         },
         {
           "colorUnit": "ebc",
+          "country": null,
           "currency": "NOK",
           "gravityUnit": "sg",
           "pressureUnit": "psi",
@@ -426,6 +432,7 @@ exports[`useUserPreferences module contract > reads and writes the browser copie
         },
         {
           "colorUnit": "ebc",
+          "country": null,
           "currency": "NOK",
           "gravityUnit": "sg",
           "pressureUnit": "psi",
@@ -474,6 +481,7 @@ exports[`useUserPreferences module contract > reads and writes the browser copie
         },
         {
           "colorUnit": "ebc",
+          "country": null,
           "currency": "NOK",
           "gravityUnit": "sg",
           "pressureUnit": "psi",
@@ -753,6 +761,7 @@ exports[`useUserPreferences module contract > returns the same composable 3`] = 
       "defaults",
       {
         "colorUnit": "ebc",
+        "country": null,
         "currency": "EUR",
         "gravityUnit": "sg",
         "pressureUnit": "psi",
@@ -792,6 +801,7 @@ exports[`useUserPreferences module contract > returns the same composable 3`] = 
       "imperial",
       {
         "colorUnit": "ebc",
+        "country": null,
         "currency": "EUR",
         "gravityUnit": "sg",
         "pressureUnit": "psi",
@@ -831,6 +841,7 @@ exports[`useUserPreferences module contract > returns the same composable 3`] = 
       "plato, CZK",
       {
         "colorUnit": "ebc",
+        "country": null,
         "currency": "CZK",
         "gravityUnit": "plato",
         "pressureUnit": "psi",
@@ -870,6 +881,7 @@ exports[`useUserPreferences module contract > returns the same composable 3`] = 
       "USD",
       {
         "colorUnit": "ebc",
+        "country": null,
         "currency": "USD",
         "gravityUnit": "plato",
         "pressureUnit": "psi",
@@ -909,6 +921,7 @@ exports[`useUserPreferences module contract > returns the same composable 3`] = 
       "metric",
       {
         "colorUnit": "ebc",
+        "country": null,
         "currency": "USD",
         "gravityUnit": "plato",
         "pressureUnit": "psi",
@@ -948,6 +961,7 @@ exports[`useUserPreferences module contract > returns the same composable 3`] = 
       "reset",
       {
         "colorUnit": "ebc",
+        "country": null,
         "currency": "EUR",
         "gravityUnit": "sg",
         "pressureUnit": "psi",
@@ -987,6 +1001,7 @@ exports[`useUserPreferences module contract > returns the same composable 3`] = 
       "loaded on the server side: nothing",
       {
         "colorUnit": "ebc",
+        "country": null,
         "currency": "EUR",
         "gravityUnit": "sg",
         "pressureUnit": "psi",
@@ -1026,6 +1041,7 @@ exports[`useUserPreferences module contract > returns the same composable 3`] = 
       "changed through another call",
       {
         "colorUnit": "ebc",
+        "country": null,
         "currency": "EUR",
         "gravityUnit": "sg",
         "pressureUnit": "psi",
@@ -1094,6 +1110,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     ],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "CZK",
       "gravityUnit": "plato",
       "pressureUnit": "psi",
@@ -1104,7 +1121,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "kg",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons"}}",
     },
   },
@@ -1117,6 +1134,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     "log": [],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "CZK",
       "gravityUnit": "plato",
       "pressureUnit": "psi",
@@ -1127,7 +1145,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "kg",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons"}}",
     },
   },
@@ -1146,6 +1164,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     "log": [],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "CZK",
       "gravityUnit": "plato",
       "pressureUnit": "psi",
@@ -1156,7 +1175,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "lb",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1179,6 +1198,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     ],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "CZK",
       "gravityUnit": "plato",
       "pressureUnit": "psi",
@@ -1189,7 +1209,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "lb",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1202,6 +1222,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     "log": [],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "CZK",
       "gravityUnit": "plato",
       "pressureUnit": "psi",
@@ -1212,7 +1233,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "lb",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1227,6 +1248,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     ],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "CZK",
       "gravityUnit": "plato",
       "pressureUnit": "psi",
@@ -1237,7 +1259,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "lb",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1250,6 +1272,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     "log": [],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "CZK",
       "gravityUnit": "plato",
       "pressureUnit": "psi",
@@ -1260,7 +1283,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "lb",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1270,6 +1293,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     "log": [],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "EUR",
       "gravityUnit": "sg",
       "pressureUnit": "psi",
@@ -1280,7 +1304,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "kg",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1290,6 +1314,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     "log": [],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "EUR",
       "gravityUnit": "sg",
       "pressureUnit": "psi",
@@ -1300,7 +1325,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "kg",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":2,"value":{"unitSystem":"metric","currency":"CZK","gravityUnit":"plato","temperatureUnit":"celsius","volumeUnit":"gallons","weightUnit":"lb","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1320,6 +1345,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     ],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "EUR",
       "gravityUnit": "sg",
       "pressureUnit": "psi",
@@ -1330,7 +1356,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "kg",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"EUR","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"EUR","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1343,6 +1369,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
   {
     "install": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "DKK",
       "gravityUnit": "sg",
       "pressureUnit": "psi",
@@ -1364,6 +1391,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
         },
         {
           "colorUnit": "ebc",
+          "country": null,
           "currency": "DKK",
           "gravityUnit": "sg",
           "pressureUnit": "psi",
@@ -1377,6 +1405,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     ],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "DKK",
       "gravityUnit": "sg",
       "pressureUnit": "psi",
@@ -1387,7 +1416,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "kg",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"DKK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"DKK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1401,6 +1430,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
   {
     "install": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "DKK",
       "gravityUnit": "sg",
       "pressureUnit": "psi",
@@ -1422,6 +1452,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
         },
         {
           "colorUnit": "ebc",
+          "country": null,
           "currency": "GBP",
           "gravityUnit": "sg",
           "pressureUnit": "psi",
@@ -1447,6 +1478,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     ],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "DKK",
       "gravityUnit": "sg",
       "pressureUnit": "psi",
@@ -1457,7 +1489,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "kg",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"DKK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"DKK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1471,6 +1503,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
   {
     "install": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "NOK",
       "gravityUnit": "sg",
       "pressureUnit": "psi",
@@ -1492,6 +1525,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
         },
         {
           "colorUnit": "ebc",
+          "country": null,
           "currency": "SEK",
           "gravityUnit": "sg",
           "pressureUnit": "psi",
@@ -1512,6 +1546,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
         },
         {
           "colorUnit": "ebc",
+          "country": null,
           "currency": "NOK",
           "gravityUnit": "sg",
           "pressureUnit": "psi",
@@ -1537,6 +1572,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     ],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "NOK",
       "gravityUnit": "sg",
       "pressureUnit": "psi",
@@ -1547,7 +1583,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "kg",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"NOK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"NOK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1567,6 +1603,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     ],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "EUR",
       "gravityUnit": "sg",
       "pressureUnit": "psi",
@@ -1577,7 +1614,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "kg",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"NOK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"NOK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },
@@ -1602,6 +1639,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
     ],
     "preferences": {
       "colorUnit": "ebc",
+      "country": null,
       "currency": "EUR",
       "gravityUnit": "sg",
       "pressureUnit": "psi",
@@ -1612,7 +1650,7 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
       "weightUnit": "kg",
     },
     "storage": {
-      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"NOK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null}}",
+      "hoppybrew-preferences-cache": "{"account":1,"value":{"unitSystem":"metric","currency":"NOK","gravityUnit":"sg","temperatureUnit":"celsius","volumeUnit":"liters","weightUnit":"kg","colorUnit":"ebc","pressureUnit":"psi","vatRate":null,"country":null}}",
       "hoppybrew-preferences-own": "{"account":2,"value":{"volumeUnit":"gallons","weightUnit":"lb"}}",
     },
   },

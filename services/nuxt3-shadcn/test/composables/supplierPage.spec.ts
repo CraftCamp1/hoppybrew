@@ -6,7 +6,6 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  SUPPLIER_COUNTRY_OPTIONS,
   defaultScraperConfig,
   emptySupplierForm,
   formatSupplierDate,
@@ -28,6 +27,10 @@ describe('emptySupplierForm', () => {
       notes: '',
       is_active: true,
     })
+  })
+
+  it('starts in the country of the brewer', () => {
+    expect(emptySupplierForm('CZ').country_code).toBe('CZ')
   })
 
   it('hands out a new object each time', () => {
@@ -65,11 +68,6 @@ describe('defaultScraperConfig', () => {
 })
 
 describe('options', () => {
-  it('lists six countries, Slovakia first', () => {
-    expect(SUPPLIER_COUNTRY_OPTIONS.map((o) => o.value)).toEqual(['SK', 'CZ', 'DE', 'BE', 'AT', 'HU', 'US', 'GB'])
-    expect(SUPPLIER_COUNTRY_OPTIONS[0].label).toBe('🇸🇰 Slovakia')
-  })
-
   it('labels each currency with its symbol', () => {
     expect(supplierCurrencyOptions([{ code: 'EUR', symbol: '€' }, { code: 'CZK', symbol: 'Kč' }])).toEqual([
       { value: 'EUR', label: '€ EUR' },

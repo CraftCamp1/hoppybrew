@@ -188,7 +188,7 @@ export function useUserPreferences() {
   const resetPreferences = () => {
     preferences.value = localOnly.value
       ? mergedPreferences({}, installPreferences.value)
-      : { ...DEFAULT_PREFERENCES, vatRate: preferences.value.vatRate ?? null }
+      : { ...DEFAULT_PREFERENCES, vatRate: preferences.value.vatRate ?? null, country: preferences.value.country ?? null }
     savePreferences()
   }
 

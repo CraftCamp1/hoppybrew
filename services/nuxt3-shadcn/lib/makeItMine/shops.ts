@@ -8,6 +8,7 @@
  */
 import { PACK_SLACK, toBuy } from './amounts'
 import type { Choices, Fit, MakeItMinePlan, PlanNeed, PlanOffer, PlanOption, PlanShop } from './types'
+import { deliversTo } from '@/lib/shops'
 import { tx } from '@/lib/translate'
 
 const MOST_SHOPS = 3
@@ -229,7 +230,8 @@ const DAY = 86400000
 export const FRESH_PRICE_DAYS = 60
 
 /** Why a shop is left out until the brewer adds it; null for one that is in. */
-export function leftOut(plan: MakeItMinePlan, shop: PlanShop, now: Date = new Date()): string | null {
+export function leftOut(plan: MakeItMinePlan, shop: PlanShop, home: string | null, now: Date = new Date()): string | null {
+  if (!deliversTo(shop, home)) return tx('Does not deliver to you')
   const offers = Object.values(plan.groups).flatMap((group) => group.offers.filter((offer) => offer.shop_id === shop.id))
   if (offers.length && offers.every((offer) => offer.price === null)) return tx('Its prices are not known')
   if (!shop.prices_from) return tx('Its prices were never read')

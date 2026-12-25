@@ -5,6 +5,7 @@
  * these modules and holds their types. This folder is not auto-imported by
  * Nuxt (only the top level of `composables/` is).
  */
+import { countryFlag } from '@/lib/countries'
 import { uiLocale, tx } from '@/lib/translate'
 
 export function supplierDisplayHelpers() {
@@ -43,14 +44,5 @@ export function supplierDisplayHelpers() {
     }).format(price)
   }
   
-  const getCountryFlag = (countryCode: string): string => {
-    // Convert country code to flag emoji
-    const codePoints = countryCode
-      .toUpperCase()
-      .split('')
-      .map(char => 127397 + char.charCodeAt(0))
-    return String.fromCodePoint(...codePoints)
-  }
-
-  return { getMatchStatusColor, getMatchStatusLabel, formatPrice, getCountryFlag }
+  return { getMatchStatusColor, getMatchStatusLabel, formatPrice, getCountryFlag: countryFlag }
 }

@@ -102,6 +102,7 @@ READABLE_BY_A_VIEWER = {
     # The Shared Recipes page: a viewer browses; copying and sharing are
     # POSTs, a writer's.
     "shared_recipes",
+    "shop_directory",
 }
 
 # A writer for every method, reads included. Exactly as before #309.

@@ -22,7 +22,10 @@ import { formatSupplierDate, scraperLogStatusClass, supplierCurrencyOptions } fr
 import { parseSupplierId, supplierVatText, useSupplierDetail } from '@/composables/useSupplierDetail'
 import { useSupplierScraper, type ScrapingSupplier } from '@/composables/useSupplierScraper'
 import { errorMessage } from '~/lib/errors'
+import { useHomeCountry } from '@/composables/useHomeCountry'
+import { countryName } from '~/lib/countries'
 import { deliveryLines } from '~/lib/makeItMine/delivery'
+import { deliveryCountries } from '~/lib/shops'
 import { plural } from '~/lib/plural'
 import { tx } from '@/lib/translate'
 
@@ -50,7 +53,8 @@ const {
   load,
 } = useSupplierDetail(supplierId)
 
-onMounted(load)
+const { home, loadHome } = useHomeCountry()
+onMounted(() => { load(); loadHome() })
 watch(supplierId, load)
 
 const { canWrite } = useCurrentUser()
@@ -175,6 +179,8 @@ const statusWord = (status: string) => status.charAt(0).toUpperCase() + status.s
                 </span>
                 <span v-else class="text-muted-foreground">No orders yet</span>
               </dd>
+              <dt class="text-muted-foreground">Delivers to</dt>
+              <dd data-testid="supplier-delivers-to-list">{{ deliveryCountries(supplier, home).map(countryName).join(', ') || 'Nowhere' }}</dd>
               <dt class="text-muted-foreground">Delivery</dt>
               <dd data-testid="supplier-delivery-prices">
                 <span v-for="line in delivery" :key="line" class="block">{{ line }}</span>

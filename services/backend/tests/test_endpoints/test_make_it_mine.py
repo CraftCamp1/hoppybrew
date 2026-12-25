@@ -297,6 +297,25 @@ def test_a_shop_takes_delivery_prices_and_sorts_them(client, world):
     assert client.put(f"/suppliers/{world.far}", json={"delivery": None}).json()["delivery"] is None
 
 
+def test_a_shop_says_where_it_delivers(client, world, db_session):
+    def put(countries):
+        return client.put(f"/suppliers/{world.far}", json={"delivers_to": countries})
+
+    assert client.get(f"/suppliers/{world.far}").json()["delivers_to"] is None
+    assert put(["hu", " SK", "HU"]).json()["delivers_to"] == ["HU", "SK"]
+    shops = {shop["id"]: shop for shop in _plan(client, world)["shops"]}
+    assert shops[world.far]["delivers_to"] == ["HU", "SK"]
+    assert shops[world.near]["delivers_to"] is None
+    # Nowhere is an answer too: a shop that is only a counter.
+    assert put([]).json()["delivers_to"] == []
+    for wrong in (["Slovakia"], ["S1"], "SK", [None]):
+        assert put(wrong).status_code == 422
+    assert put(None).json()["delivers_to"] is None
+    db_session.get(ScrapingSupplier, world.far).delivers_to = {"SK": True}
+    db_session.commit()
+    assert client.get(f"/suppliers/{world.far}").json()["delivers_to"] is None
+
+
 def test_unreadable_delivery_prices_read_as_none(client, world, db_session):
     db_session.get(ScrapingSupplier, world.near).delivery = {"tiers": "by hand"}
     db_session.commit()

@@ -12,6 +12,15 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Added
+
+- **Say where you live, and see the shops that deliver to you.** Choose **Your country**
+  in **Settings → User Preferences**. The shops that deliver there come first on the
+  Suppliers page, and Make it mine compares those. Each shop has a **Delivers to** list.
+- **Find shops.** The Suppliers page offers a public list of shops for your country, with
+  what a parcel costs where that is known. Tick the ones you want. The list is by name,
+  and has no products or product prices. See [docs/shop-list.md](docs/shop-list.md).
+
 ## [2.17.0] - 2026-12-25
 
 ### Added

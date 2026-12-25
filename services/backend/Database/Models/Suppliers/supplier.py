@@ -60,6 +60,8 @@ class ScrapingSupplier(Base):
     # shop's own page: ``Database.Schemas.make_it_mine.DeliveryTerms``, in the
     # shop's currency. NULL: nobody has entered it.
     delivery = Column(JSON(none_as_null=True), nullable=True)
+    # The countries it delivers to, as codes (``0110``). NULL: nobody has said.
+    delivers_to = Column(JSON(none_as_null=True), nullable=True)
     created_at = Column(UTCDateTime(), server_default=func.now(), nullable=False)
     updated_at = Column(UTCDateTime(), server_default=func.now(),
                         onupdate=func.now(), nullable=False)
@@ -89,6 +91,7 @@ class ScrapingSupplier(Base):
             "last_scraped_at": self.last_scraped_at.isoformat() if self.last_scraped_at else None,
             "notes": self.notes,
             "delivery": self.delivery,
+            "delivers_to": self.delivers_to,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
             "product_count": len(self.products) if self.products else 0,

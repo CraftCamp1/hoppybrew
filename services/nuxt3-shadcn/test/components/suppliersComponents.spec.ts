@@ -16,6 +16,7 @@ import SupplierScraperConfigDialog from '@/components/suppliers/SupplierScraperC
 import SupplierStatsCards from '@/components/suppliers/SupplierStatsCards.vue'
 import SupplierTable from '@/components/suppliers/SupplierTable.vue'
 import { emptySupplierForm, defaultScraperConfig } from '@/composables/supplierPage'
+import { countryOptions } from '@/lib/countries'
 
 const SUPPLIERS = [
   { id: 1, name: 'Example Homebrew Shop', website_url: 'https://shop.example.com', country_code: 'SK', currency: 'EUR', is_active: true, last_scraped_at: '2026-11-28T09:30:00Z' },
@@ -137,7 +138,7 @@ describe('the supplier dialogs', () => {
     await wrapper.get('#name').setValue('Other Example Shop')
     await wrapper.get('#website').setValue('https://other-shop.example.com')
     expect(form).toMatchObject({ name: 'Other Example Shop', website_url: 'https://other-shop.example.com' })
-    expect(wrapper.findAll('.option').map((o) => o.attributes('data-value'))).toEqual(['SK', 'CZ', 'DE', 'BE', 'AT', 'HU', 'US', 'GB', 'EUR'])
+    expect(wrapper.findAll('.option').map((o) => o.attributes('data-value'))).toEqual([...countryOptions().map(({ value }) => value), 'EUR'])
     await buttonWith(wrapper, 'Add Supplier').trigger('click')
     expect(wrapper.emitted('save')).toHaveLength(1)
     await buttonWith(wrapper, 'Cancel').trigger('click')

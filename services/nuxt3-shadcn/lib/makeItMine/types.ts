@@ -102,6 +102,8 @@ export interface PlanShop {
   prices_from: string | null
   /** Null when nobody has entered what a parcel costs. */
   delivery: Delivery | null
+  /** Country codes; null when nobody has said. */
+  delivers_to?: string[] | null
 }
 
 export interface MakeItMinePlan {

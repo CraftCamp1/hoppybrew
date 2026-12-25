@@ -80,6 +80,18 @@
             rate it was placed at. Leave it blank if you pay no VAT.
           </p>
         </div>
+
+        <div class="space-y-2">
+          <Label for="home-country">Your country</Label>
+          <Select :model-value="home ?? 'none'" @update:model-value="(code) => setHome(code === 'none' ? null : String(code))">
+            <SelectTrigger id="home-country" data-testid="home-country"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Not chosen</SelectItem>
+              <SelectItem v-for="option in countries" :key="option.value" :value="option.value">{{ option.label }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p class="text-xs text-muted-foreground">Shops that deliver there come first, and Make it mine compares those.</p>
+        </div>
       </div>
 
       <!-- Gravity Units -->
@@ -204,7 +216,7 @@
  * picked: for the whole install by a brewer or admin, in this browser by a
  * viewer (who cannot change the VAT rate).
  */
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   Card,
   CardContent,
@@ -223,11 +235,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useHomeCountry } from '@/composables/useHomeCountry'
 import { useUserPreferences } from '@/composables/useUserPreferences'
 import { parseVatRateInput } from '@/composables/userPreferences/options'
+import { countryOptions } from '@/lib/countries'
 import { tx } from '@/lib/translate'
 
 const userPrefs = useUserPreferences()
+const { home, setHome } = useHomeCountry()
+const countries = computed(() => countryOptions(home.value))
 
 // The VAT box holds text while it is typed in; it is kept on blur or Enter.
 const vatAsText = (rate: number | null | undefined) => (rate === null || rate === undefined ? '' : String(rate))

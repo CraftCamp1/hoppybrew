@@ -16,7 +16,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { SUPPLIER_COUNTRY_OPTIONS, type NewSupplierForm } from '@/composables/supplierPage'
+import type { NewSupplierForm } from '@/composables/supplierPage'
+import { countryOptions as allCountries } from '@/lib/countries'
 
 const open = defineModel<boolean>('open', { default: false })
 defineProps<{
@@ -24,7 +25,7 @@ defineProps<{
   currencyOptions: { value: string; label: string }[]
 }>()
 const emit = defineEmits<{ save: [] }>()
-const countryOptions = SUPPLIER_COUNTRY_OPTIONS
+const countryOptions = allCountries()
 </script>
 
 <template>

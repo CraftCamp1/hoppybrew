@@ -2,11 +2,36 @@
 
 from __future__ import annotations
 
-from typing import Any, List, Optional
+import re
+from typing import Annotated, Any, List, Optional
 
-from pydantic import BaseModel, Field, ValidationError, model_validator
+from pydantic import AfterValidator, BaseModel, Field, ValidationError, model_validator
 
 from Database.Schemas.strict_input import WriteModel
+
+
+_COUNTRY = re.compile(r"[A-Z]{2}")
+
+
+def _country_codes(codes: List[str]) -> List[str]:
+    tidy = list(dict.fromkeys(code.strip().upper() for code in codes))
+    if not all(_COUNTRY.fullmatch(code) for code in tidy):
+        raise ValueError("A country is a code of two letters, such as SK.")
+    return tidy
+
+
+#: The countries a shop delivers to: two-letter codes, each once.
+Countries = Annotated[List[str], Field(max_length=300), AfterValidator(_country_codes)]
+
+
+def readable_countries(stored: Any) -> Optional[List[str]]:
+    """What is stored, or None: a read must never fail on it."""
+    if not isinstance(stored, list) or not all(isinstance(code, str) for code in stored):
+        return None
+    try:
+        return _country_codes(stored)
+    except ValueError:
+        return None
 
 
 class DeliveryTier(WriteModel):

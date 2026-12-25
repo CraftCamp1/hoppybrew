@@ -112,6 +112,8 @@ class PlanShop(BaseModel):
     prices_from: Optional[datetime] = None
     #: In euros. None: nobody has entered what this shop charges for a parcel.
     delivery: Optional[Delivery] = None
+    #: Country codes. None: nobody has said.
+    delivers_to: Optional[List[str]] = None
 
 
 class MakeItMinePlan(BaseModel):

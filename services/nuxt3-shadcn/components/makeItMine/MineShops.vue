@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { typedQuantity } from '@/composables/batchStockList'
 import { useCurrency } from '@/composables/useCurrency'
+import { useHomeCountry } from '@/composables/useHomeCountry'
 import type { MakeItMine } from '@/composables/useMakeItMine'
 import { formatDate } from '@/lib/dates'
 import { leftOut, type BuyLine } from '@/lib/makeItMine/shops'
@@ -17,6 +18,7 @@ import { plural } from '@/lib/plural'
 
 const props = defineProps<{ mine: MakeItMine }>()
 const { formatPrice } = useCurrency()
+const { home } = useHomeCountry()
 const euros = (value: number) => formatPrice(value, 'EUR')
 
 const plan = computed(() => props.mine.plan.value!)
@@ -43,7 +45,7 @@ function setPacks(line: BuyLine, event: Event) {
         <input type="checkbox" class="h-4 w-4 accent-primary" :checked="choices.shops.includes(shop.id)" @change="mine.toggleShop(shop.id)" >
         <span>
           {{ shop.name }}
-          <span class="block text-xs text-muted-foreground">{{ leftOut(plan, shop) ?? `Prices from ${formatDate(shop.prices_from)}` }}</span>
+          <span class="block text-xs text-muted-foreground">{{ leftOut(plan, shop, home) ?? `Prices from ${formatDate(shop.prices_from)}` }}</span>
         </span>
       </label>
     </fieldset>

@@ -84,6 +84,7 @@ export const WRITE_SCHEMA_KEYS = {
     'is_active',
     'notes',
     'delivery',
+    'delivers_to',
   ],
   // PUT /suppliers/{id}/scraper-config
   ScraperConfigUpdate: [

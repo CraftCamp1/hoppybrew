@@ -37,6 +37,8 @@ export interface ScrapingSupplier {
   notes?: string
   /** What a parcel costs, in the shop's currency; null when nobody entered it. */
   delivery?: Delivery | null
+  /** Country codes; null when nobody has said (`lib/shops.ts`). */
+  delivers_to?: string[] | null
   created_at?: string
   updated_at?: string
 }

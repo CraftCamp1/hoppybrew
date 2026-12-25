@@ -100,12 +100,14 @@ describe('packs and parcels', () => {
   it('says why a shop is left out', () => {
     const plan = examplePlan()
     const [first, , third] = plan.shops
-    expect(leftOut(plan, first, NOW)).toBeNull()
-    expect(leftOut(plan, third, NOW)).toBe('Its delivery prices are not entered')
-    expect(leftOut(plan, { ...first, prices_from: null }, NOW)).toBe('Its prices were never read')
-    expect(leftOut(plan, { ...first, prices_from: '2026-09-01T12:00:00Z' }, NOW)).toBe('Its prices are 110 days old')
+    expect(leftOut(plan, first, null, NOW)).toBeNull()
+    expect(leftOut(plan, third, null, NOW)).toBe('Its delivery prices are not entered')
+    expect(leftOut(plan, { ...first, prices_from: null }, null, NOW)).toBe('Its prices were never read')
+    expect(leftOut(plan, { ...first, country_code: 'SK', delivers_to: ['SK'] }, 'AT', NOW)).toBe('Does not deliver to you')
+    expect(leftOut(plan, { ...first, country_code: 'SK', delivers_to: null }, 'AT', NOW)).toBeNull()
+    expect(leftOut(plan, { ...first, prices_from: '2026-09-01T12:00:00Z' }, null, NOW)).toBe('Its prices are 110 days old')
     for (const group of Object.values(plan.groups)) for (const one of group.offers) one.price = null
-    expect(leftOut(plan, first, NOW)).toBe('Its prices are not known')
+    expect(leftOut(plan, first, null, NOW)).toBe('Its prices are not known')
   })
 })
 

@@ -4,7 +4,7 @@
  * supplier is the page's copy of the row, so the inputs write straight into
  * it and Save sends it.
  */
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -18,17 +18,18 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import SupplierDeliversTo from '@/components/suppliers/SupplierDeliversTo.vue'
 import SupplierDeliveryFields from '@/components/suppliers/SupplierDeliveryFields.vue'
-import { SUPPLIER_COUNTRY_OPTIONS } from '@/composables/supplierPage'
 import type { ScrapingSupplier } from '@/composables/useSupplierScraper'
+import { countryOptions as allCountries } from '@/lib/countries'
 
 const open = defineModel<boolean>('open', { default: false })
-defineProps<{
+const props = defineProps<{
   supplier: ScrapingSupplier | null
   currencyOptions: { value: string; label: string }[]
 }>()
 const emit = defineEmits<{ save: [] }>()
-const countryOptions = SUPPLIER_COUNTRY_OPTIONS
+const countryOptions = computed(() => allCountries(props.supplier?.country_code))
 
 /** A delivery price that cannot be stored. */
 const deliveryProblem = ref<string | null>(null)
@@ -85,6 +86,8 @@ watch(open, () => { deliveryProblem.value = null })
             </Select>
           </div>
         </div>
+
+        <SupplierDeliversTo v-model="supplier.delivers_to" :shop="supplier" />
 
         <SupplierDeliveryFields
           :key="supplier.id" v-model="supplier.delivery" v-model:problem="deliveryProblem"

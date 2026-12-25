@@ -62,6 +62,7 @@ from .endpoints import (
     video_library,
     video_library_admin,
     shared_recipes,
+    shop_directory,
     ai_chat,
     journal,
     ai_admin,
@@ -238,6 +239,8 @@ router.include_router(plugins.router, tags=["suppliers"], dependencies=_WRITE)
 # product's shop with and the supplier page shows. Its GET handlers write
 # nothing. Every change, scrape and import is still a writer's.
 router.include_router(suppliers.router, tags=["suppliers"], dependencies=_READ_WRITE)
+# The public list of shops to add suppliers from: read only.
+router.include_router(shop_directory.router, tags=["suppliers"], dependencies=_READ_WRITE)
 # A supplier's scraper configuration stays writer-only, reads included: its
 # request headers may carry a shop's cookie or API key (#767).
 router.include_router(

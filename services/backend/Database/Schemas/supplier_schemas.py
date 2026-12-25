@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field, ConfigDict, field_validator
 from typing import Any, ClassVar, Dict, FrozenSet, List, Optional
 from datetime import datetime
 from decimal import Decimal
-from Database.Schemas.delivery import Delivery, DeliveryTerms
+from Database.Schemas.delivery import Countries, Delivery, DeliveryTerms, readable_countries
 from Database.Schemas.strict_input import WriteModel
 
 
@@ -21,6 +21,8 @@ class ScrapingSupplierBase(WriteModel):
     notes: Optional[str] = None
     # What a parcel from this shop costs, for "Make it mine".
     delivery: Optional[DeliveryTerms] = None
+    # The countries it delivers to; None when nobody has said.
+    delivers_to: Optional[Countries] = None
 
 
 class ScrapingSupplierCreate(ScrapingSupplierBase):
@@ -45,6 +47,8 @@ class ScrapingSupplierUpdate(WriteModel):
     is_active: Optional[bool] = None
     notes: Optional[str] = None
     delivery: Optional[DeliveryTerms] = None
+    # The countries it delivers to; None when nobody has said.
+    delivers_to: Optional[Countries] = None
 
 
 class ScrapingSupplier(ScrapingSupplierBase):
@@ -63,6 +67,11 @@ class ScrapingSupplier(ScrapingSupplierBase):
     @classmethod
     def _readable_delivery(cls, value: Any) -> Any:
         return Delivery.of(value) if isinstance(value, dict) else value
+
+    @field_validator("delivers_to", mode="before")
+    @classmethod
+    def _readable_countries(cls, value: Any) -> Any:
+        return readable_countries(value)
 
 
 # Scraper Configuration Schemas

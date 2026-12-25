@@ -31,6 +31,8 @@ export interface UserPreferences {
    * (backend `modules/vat_setting.py`).
    */
   vatRate: number | null
+  /** Where the brewer lives, as a code (SK), or null. Shops that deliver there come first. */
+  country: string | null
 }
 
 // Frozen, so a write that reaches it by mistake fails loudly instead of
@@ -45,6 +47,7 @@ export const DEFAULT_PREFERENCES: Readonly<UserPreferences> = Object.freeze({
   colorUnit: 'ebc',
   pressureUnit: 'psi',
   vatRate: null,
+  country: null,
 })
 
 /** A stored `vatRate` (a percentage) as a fraction, or null for none or nonsense. */

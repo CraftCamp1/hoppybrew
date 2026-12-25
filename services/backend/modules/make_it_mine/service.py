@@ -22,7 +22,7 @@ import Database.Schemas as schemas
 from Database.Models.stock_ledger import StockItem, WantedItem
 from Database.Models.Suppliers import ScrapingSupplier, SupplierProduct
 from Database.Schemas import make_it_mine as shapes
-from Database.Schemas.delivery import Delivery, DeliveryPrice
+from Database.Schemas.delivery import Delivery, DeliveryPrice, readable_countries
 from modules import recipe_service
 from modules.colour import ebc_to_srm
 from modules.make_it_mine import equivalents
@@ -204,6 +204,7 @@ def _shop(shop: ScrapingSupplier, prices_from: Optional[datetime]) -> shapes.Pla
     return shapes.PlanShop(
         id=shop.id, name=shop.name, country_code=shop.country_code, website_url=shop.website_url,
         currency=shop.currency, prices_from=prices_from, delivery=delivery,
+        delivers_to=readable_countries(shop.delivers_to),
     )
 
 

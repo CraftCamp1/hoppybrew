@@ -45,6 +45,14 @@ weight if every parcel costs the same. Two more boxes are for shops that send
 for free above an amount, or that limit the malt in one parcel. Prices are in the
 shop's own currency and are shown in euros.
 
+**Say where you live** in **Settings → User Preferences → Your country**. Shops that
+do not deliver there are left out until you tick them, and move to **Other shops** on
+the Suppliers page. Until you change **Delivers to** on a shop, the app goes by the
+shop's own country, and by whether you entered a delivery price.
+
+**Find shops**, on the Suppliers page, offers shops that deliver to your country from
+a [public list](shop-list.md), with what a parcel costs where that is known.
+
 It is an estimate. The weight is worked out from the packs, and the shop's own
 page has the last word.
 

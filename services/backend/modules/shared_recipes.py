@@ -6,6 +6,7 @@ GitHub Pages site of the project's recipes repository)::
     <address>index.json              a summary of every recipe
     <address>recipes/<slug>.json     one recipe (modules/shared_recipe_format.py)
     <address>ratings/<slug>.json     its ratings, once somebody has rated it
+    <address>shops.json              shops by country (modules/shop_directory.py)
 
 This module fetches those, keeps them for a while, lists and searches them,
 copies one into this install and turns one of this install's recipes into a
@@ -562,12 +563,33 @@ def load_index() -> Index:
     )
 
 
+def read_beside(name: str, limit: int, parse: Callable[[Any], Any]) -> Index:
+    """Another JSON file of the collection, read the way the index is.
+
+    ``parse`` gets the file's content and returns the entries; it raises
+    ``ValueError`` when the file is not what it should be. Never raises.
+    """
+    def parsed(body: bytes) -> Any:
+        try:
+            return parse(_parse_json(body))
+        except ValueError as exc:
+            raise _FetchFailed(f"{name}: {exc}") from exc
+
+    if not is_enabled():
+        return Index("off")
+    try:
+        read = _read(base_url() + name, limit, parsed)
+    except (SharedRecipesError, _FetchFailed):
+        return Index("unavailable")
+    return Index("fresh" if read.fresh else "cached", read.value, read.fetched_at)
+
+
 # --------------------------------------------------------------------------
 # List, search, sort
 # --------------------------------------------------------------------------
 
 
-def _fold(text: str) -> str:
+def fold(text: str) -> str:
     """Lower case, without accents and with single spaces: "Kölsch " -> "kolsch"."""
     decomposed = unicodedata.normalize("NFKD", text or "")
     plain = "".join(c for c in decomposed if not unicodedata.combining(c))
@@ -576,7 +598,7 @@ def _fold(text: str) -> str:
 
 def _haystack(entry: IndexEntry) -> str:
     style = f"{entry.style.name} {entry.style.code or ''}" if entry.style else ""
-    return _fold(" ".join(
+    return fold(" ".join(
         [entry.name, entry.author, style, entry.summary, *entry.tags, *entry.ingredients]
     ))
 
@@ -652,21 +674,21 @@ def list_recipes(
     if sort == "trending" and not trending:
         sort = "newest"
     of_type = [e for e in index.entries if beverage_type in (None, e.beverage_type)]
-    wanted_style = _fold(style or "")
-    words = _fold(search or "").split()
+    wanted_style = fold(style or "")
+    words = fold(search or "").split()
     found = [
         entry for entry in of_type
-        if (not wanted_style or (entry.style and _fold(entry.style.name) == wanted_style))
+        if (not wanted_style or (entry.style and fold(entry.style.name) == wanted_style))
         and all(word in _haystack(entry) for word in words)
     ]
-    found.sort(key=lambda e: (SORTS.get(sort, SORTS["newest"])(e), _fold(e.name)))
+    found.sort(key=lambda e: (SORTS.get(sort, SORTS["newest"])(e), fold(e.name)))
     return {
         "status": index.status,
         "message": index.message,
         "fetched_at": index.fetched_at,
         "total": len(index.entries),
         "beverage_types": sorted({e.beverage_type for e in index.entries}),
-        "styles": sorted({e.style.name for e in of_type if e.style}, key=_fold),
+        "styles": sorted({e.style.name for e in of_type if e.style}, key=fold),
         "trending": trending,
         "items": found,
     }
@@ -762,7 +784,7 @@ def get_ratings(shared: SharedRecipeRead) -> Optional[Ratings]:
 
 def _guide_key(name: Optional[str]) -> str:
     """"BJCP Cider 2025" -> "bjcp cider": the guideline whatever its year."""
-    return _fold(re.sub(r"\b(?:19|20)\d\d\b", " ", name or ""))
+    return fold(re.sub(r"\b(?:19|20)\d\d\b", " ", name or ""))
 
 
 def match_style(db: Session, style: Optional[SharedStyle], beverage_type: str):
@@ -788,7 +810,7 @@ def match_style(db: Session, style: Optional[SharedStyle], beverage_type: str):
         source = row.guideline_source
         return bool(guide) and source is not None and _guide_key(source.name) == guide
 
-    named = [row for row in rows if _fold(row.name) == _fold(style.name)]
+    named = [row for row in rows if fold(row.name) == fold(style.name)]
     for row in named:
         if in_guide(row):
             return row
@@ -796,7 +818,7 @@ def match_style(db: Session, style: Optional[SharedStyle], beverage_type: str):
         return named[0]
     if style.code:
         for row in rows:
-            if in_guide(row) and _fold(row.style_code or "") == _fold(style.code):
+            if in_guide(row) and fold(row.style_code or "") == fold(style.code):
                 return row
     return None
 
@@ -896,7 +918,7 @@ def _was_brewed(db: Session, recipe: "models.Recipes") -> bool:
 def _names_of(user: Optional["models.Users"]) -> set:
     if user is None:
         return set()
-    return {_fold(name) for name in (user.username, user.full_name) if name}
+    return {fold(name) for name in (user.username, user.full_name) if name}
 
 
 def _based_on(source: Dict[str, Any]) -> Dict[str, Any]:
@@ -948,7 +970,7 @@ def share_recipe(
     mine = _names_of(user)
     written_by = None  # somebody else's name on the recipe
     if not based_on:
-        if recipe.brewer and _fold(recipe.brewer) and _fold(recipe.brewer) not in mine:
+        if recipe.brewer and fold(recipe.brewer) and fold(recipe.brewer) not in mine:
             written_by = recipe.brewer.strip()
         elif recipe.owner is not None and user is not None and recipe.owner_id != user.id:
             written_by = recipe.owner.full_name
@@ -966,7 +988,7 @@ def share_recipe(
         problems.append("Fill in the name to credit.")
     if not description.strip():
         problems.append("Write a short description.")
-    if based_on and _fold(recipe.name or "") == _fold(based_on["name"]):
+    if based_on and fold(recipe.name or "") == fold(based_on["name"]):
         # The collection takes a name once, and refuses it after the form.
         problems.append(
             "Give your version a name of its own: close this, choose Edit and change the name."

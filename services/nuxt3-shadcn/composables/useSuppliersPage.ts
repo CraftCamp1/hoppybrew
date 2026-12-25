@@ -16,6 +16,7 @@ import { useSupplierProducts } from '~/composables/useSupplierProducts'
 import { useSupplierConfigDialog } from '~/composables/useSupplierConfigDialog'
 import { useSupplierCsvImport } from '~/composables/useSupplierCsvImport'
 import { emptySupplierForm, matchAllSummary, supplierCurrencyOptions } from '~/composables/supplierPage'
+import { useHomeCountry } from '~/composables/useHomeCountry'
 import { useCurrency } from '~/composables/useCurrency'
 import { useViewMode } from '~/composables/useViewMode'
 import { tx } from '@/lib/translate'
@@ -42,6 +43,7 @@ export function useSuppliersPage() {
     matchAllProducts,
   } = scraper
   const { listProductsOfSupplier } = useSupplierProducts()
+  const { home, loadHome } = useHomeCountry()
   const toast = (useNuxtApp() as unknown as { $toast?: SuppliersPageToast }).$toast
 
   // UI State
@@ -69,12 +71,12 @@ export function useSuppliersPage() {
   // Load data on mount. The product totals come from the backend rather than
   // from the rows on screen (#367), so they need their own fetch.
   onMounted(async () => {
-    await Promise.all([fetchSuppliers(), fetchProductStats()])
+    await Promise.all([fetchSuppliers(), fetchProductStats(), loadHome()])
   })
 
   // Actions
   const openAddDialog = () => {
-    newSupplier.value = emptySupplierForm()
+    newSupplier.value = emptySupplierForm(home.value ?? undefined)
     showAddDialog.value = true
   }
 
@@ -254,6 +256,8 @@ export function useSuppliersPage() {
 
   return {
     suppliers,
+    home,
+    createSupplier,
     products: scraper.products,
     scraperLogs: scraper.scraperLogs,
     loading: scraper.loading,

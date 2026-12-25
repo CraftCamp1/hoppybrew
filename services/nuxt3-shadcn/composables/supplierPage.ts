@@ -1,7 +1,6 @@
 /**
  * Pure helpers for the Supplier Management page (pages/suppliers.vue): the
- * empty add-supplier form, the default scraper configuration, the country
- * options and the small formatters its cards and dialogs share.
+ * empty add-supplier form, the default scraper configuration, and the small formatters its cards and dialogs share.
  *
  * Extracted from pages/suppliers.vue (#66).
  */
@@ -28,11 +27,11 @@ export interface NewSupplierForm {
   is_active: boolean
 }
 
-/** A fresh Add Supplier form: Slovakia, EUR, active. */
-export const emptySupplierForm = (): NewSupplierForm => ({
+/** A fresh Add Supplier form: the brewer's country, else Slovakia; EUR, active. */
+export const emptySupplierForm = (country = 'SK'): NewSupplierForm => ({
   name: '',
   website_url: '',
-  country_code: 'SK',
+  country_code: country,
   currency: 'EUR',
   contact_email: '',
   contact_phone: '',
@@ -64,18 +63,6 @@ export const defaultScraperConfig = (
   rate_limit_seconds: 3,
   is_active: true,
 })
-
-/** The countries a supplier can be in. */
-export const SUPPLIER_COUNTRY_OPTIONS = [
-  { value: 'SK', label: tx('🇸🇰 Slovakia') },
-  { value: 'CZ', label: tx('🇨🇿 Czech Republic') },
-  { value: 'DE', label: tx('🇩🇪 Germany') },
-  { value: 'BE', label: tx('🇧🇪 Belgium') },
-  { value: 'AT', label: tx('🇦🇹 Austria') },
-  { value: 'HU', label: tx('🇭🇺 Hungary') },
-  { value: 'US', label: tx('🇺🇸 United States') },
-  { value: 'GB', label: tx('🇬🇧 United Kingdom') },
-]
 
 /** The currency select's options, from useCurrency's supported list. */
 export const supplierCurrencyOptions = (
