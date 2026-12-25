@@ -4,7 +4,7 @@
  * Why this exists (issue #364): `/products` shipped broken in July 2026 and
  * nobody noticed for three months. The page threw during `<script setup>` (a
  * `watch` reading refs declared further down -- temporal dead zone), so Nuxt
- * replaced the whole app with its 500 error page. Nothing caught it: unit tests
+ * replaced the whole app with its error page. Nothing caught it: unit tests
  * do not mount pages, `yarn build` compiles a page that throws at runtime just
  * fine, and no test ever loaded the built app.
  *
@@ -32,8 +32,8 @@ const LOGIN_ROUTE = '/login'
 
 const signedInRoutes = staticRoutes.filter((route) => route !== LOGIN_ROUTE)
 
-/** Nuxt's error page titles itself "<status> - <message> | Nuxt". */
-const ERROR_PAGE_TITLE = /^(\d{3})\s*-\s*(.*?)(?:\s*\|\s*Nuxt)?$/
+/** The app's own error page (`error.vue`): the whole app has failed. */
+const errorPage = (page: Page) => page.getByTestId('error-page')
 
 /**
  * Load one route and assert the app rendered it. Collects the browser-side
@@ -74,12 +74,8 @@ const expectRouteRenders = async (page: Page, route: string): Promise<void> => {
     .waitForLoadState('networkidle', { timeout: 5_000 })
     .catch((): undefined => undefined)
 
-  const title = await page.title()
-  const asErrorPage = title.match(ERROR_PAGE_TITLE)
-  expect(
-    asErrorPage ? `${asErrorPage[1]}: ${asErrorPage[2]}` : null,
-    `${route} rendered Nuxt's error page`
-  ).toBeNull()
+  const failure = await errorPage(page).allInnerTexts()
+  expect(failure, `${route} rendered the error page`).toEqual([])
 
   expect(crashes, `${route} raised an uncaught exception`).toEqual([])
   expect(serverErrors, `${route} got a 5xx`).toEqual([])
@@ -111,6 +107,38 @@ test.describe('built app route smoke', () => {
         ).not.toBe(LOGIN_ROUTE)
       })
     }
+  })
+
+  test.describe('when something is wrong', () => {
+    test.beforeEach(async ({ context, baseURL }) => {
+      await seedSession(context)
+      await stubNetwork(context, baseURL as string)
+    })
+
+    test('an address that does not exist keeps the menu, and leads on', async ({ page }) => {
+      await page.goto('/no/such-page')
+      await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+      await expect(page.getByTestId('app-sidebar')).toBeVisible()
+      await expect(errorPage(page)).toHaveCount(0)
+
+      await page.getByRole('link', { name: 'Go to the dashboard' }).click()
+      await expect(page).toHaveURL(/\/dashboard$/)
+      await expect(page.getByRole('heading', { name: 'Page not found' })).toHaveCount(0)
+    })
+
+    // Also proves that the sweep above can see a page that crashed.
+    test('an error that stops the app shows the error page', async ({ page }) => {
+      await page.goto('/tools')
+      await expect(page.getByTestId('app-sidebar')).toBeVisible()
+      await page.evaluate(() => {
+        const root = document.querySelector('#__nuxt') as unknown as {
+          __vue_app__: { $nuxt: { payload: { error: unknown } } }
+        }
+        root.__vue_app__.$nuxt.payload.error = { statusCode: 500, message: 'Test failure' }
+      })
+      await expect(errorPage(page)).toContainText('Something went wrong')
+      await expect(page.getByTestId('error-message')).toHaveText('Test failure')
+    })
   })
 
   test(`renders ${LOGIN_ROUTE} signed out`, async ({ browser, baseURL }) => {

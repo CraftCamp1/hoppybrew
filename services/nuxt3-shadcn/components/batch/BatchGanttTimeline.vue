@@ -78,6 +78,10 @@ const todayPct = computed(() => toPct(today))
 
 // ── Month/week axis ticks ──────────────────────────────────────────────────────
 
+/** Months between two labels; from 12 on the label is the year. */
+const MONTH_STEPS = [1, 2, 3, 6, 12, 24, 60, 120]
+const MAX_MONTH_LABELS = 8
+
 const axisTicks = computed(() => {
     const ticks: { pct: number; label: string; isMajor: boolean }[] = []
     const span = totalDays.value
@@ -97,21 +101,31 @@ const axisTicks = computed(() => {
             d.setDate(d.getDate() + 7)
         }
     } else {
-        // monthly ticks
+        // Every month, or every 2nd, 3rd, 6th... so that the labels fit beside
+        // each other at the narrowest the axis gets (about 400px, on a phone).
+        const step = MONTH_STEPS.find(m => span / 30.4 / m <= MAX_MONTH_LABELS)
+            ?? MONTH_STEPS[MONTH_STEPS.length - 1]
         const d = new Date(rangeStart.value)
         d.setDate(1)
-        if (d < rangeStart.value) d.setMonth(d.getMonth() + 1)
+        while (d < rangeStart.value || (d.getFullYear() * 12 + d.getMonth()) % step !== 0) {
+            d.setMonth(d.getMonth() + 1)
+        }
         while (d <= rangeEnd.value) {
             ticks.push({
                 pct: toPct(d),
-                label: d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }),
+                label: d.toLocaleDateString('en-GB', step >= 12
+                    ? { year: 'numeric' }
+                    : { month: 'short', year: '2-digit' }),
                 isMajor: true,
             })
-            d.setMonth(d.getMonth() + 1)
+            d.setMonth(d.getMonth() + step)
         }
     }
     return ticks
 })
+
+/** A label is centred on its line, so one at the very end would be cut off. */
+const axisLabels = computed(() => axisTicks.value.filter(tick => tick.pct <= 95))
 
 // ── Scroll highlighted batch into view ─────────────────────────────────────────
 
@@ -176,8 +190,8 @@ function phaseOpacity(phaseIdx: number, batchPhaseIdx: number): string {
                 <div class="min-w-[600px]">
                     <!-- Date axis -->
                     <div class="flex ml-48 mb-1 relative h-6 select-none">
-                        <div v-for="tick in axisTicks" :key="tick.pct"
-                            class="absolute text-xs text-muted-foreground -translate-x-1/2"
+                        <div v-for="tick in axisLabels" :key="tick.pct" data-testid="axis-label"
+                            class="absolute whitespace-nowrap text-xs text-muted-foreground -translate-x-1/2"
                             :style="{ left: tick.pct + '%' }">
                             {{ tick.label }}
                         </div>

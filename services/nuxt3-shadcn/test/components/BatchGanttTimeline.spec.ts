@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import BatchGanttTimeline from '@/components/batch/BatchGanttTimeline.vue'
 import type { Batch } from '@/composables/useBatches'
 
@@ -84,5 +84,26 @@ describe('BatchGanttTimeline.vue', () => {
     expect(wrapper.text()).toContain('fermenting')
     expect(wrapper.text()).toContain('conditioning')
     expect(wrapper.text()).toContain('complete')
+  })
+
+  it.each([
+    ['2024-10-20', '2024-12-01'],
+    ['2024-01-10', '2024-12-01'],
+    ['2021-03-05', '2024-12-01'],
+    ['2004-03-05', '2024-12-01'],
+  ])('keeps the axis labels apart for batches from %s to %s', (from, to) => {
+    vi.useFakeTimers({ now: new Date('2024-12-10T12:00:00Z') })
+    const wrapper = mount(BatchGanttTimeline, {
+      props: { batches: [{ ...mockBatches[0], brew_date: to }, { ...mockBatches[1], brew_date: from }] },
+    })
+    vi.useRealTimers()
+
+    const labels = wrapper.findAll('[data-testid="axis-label"]')
+    const at = labels.map((l) => parseFloat((l.element as HTMLElement).style.left))
+    expect(labels.length).toBeGreaterThan(1)
+    // The axis is at least 408px wide and a label about 40px.
+    for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThan(10.5)
+    expect(Math.max(...at)).toBeLessThanOrEqual(95)
+    expect(new Set(labels.map((l) => l.text())).size).toBe(labels.length)
   })
 })

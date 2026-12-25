@@ -39,6 +39,11 @@ and do not link to issues here.
 
 - The bar of the installed app was still blue. The bar and the splash screen now
   match the menu (#99).
+- The month labels on the Batch Timeline were drawn on top of each other when the
+  batches covered more than a year or so (#113).
+- An address that does not exist showed a plain white page without the menu. It
+  now says so in the app itself, and an error that stops the app has a page of its
+  own with a button to reload (#114).
 
 ## [2.12.0] - 2026-12-24
 
