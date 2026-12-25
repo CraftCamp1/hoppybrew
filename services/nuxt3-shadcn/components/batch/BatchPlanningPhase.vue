@@ -267,6 +267,8 @@ const BatchFlavourView = defineAsyncComponent(() => import('~/components/batch/B
 
 const props = defineProps<{
   batch: PlanningBatch
+  /** Bumped by the page when the batch took from stock or put back. */
+  stockRevision?: number
 }>()
 
 const emit = defineEmits<{

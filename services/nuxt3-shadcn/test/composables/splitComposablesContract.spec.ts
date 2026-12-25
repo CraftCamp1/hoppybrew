@@ -168,6 +168,8 @@ describe('useInventoryLedger', () => {
     expect(Object.keys(ledgerModule.useInventoryLedger())).toEqual([
       'fetchStockItems',
       'fetchStockItem',
+      // Added after the split: a batch's ingredients with their stock.
+      'fetchBatchStock',
       'createStockItem',
       'createStockItemFromProduct',
       'updateStockItem',
@@ -210,6 +212,7 @@ describe('useInventoryLedger', () => {
       ['fetchStockItems(all)', () => l.fetchStockItems({ category: 'hop', product_id: 0, search: 'cit', low_stock_only: true, active_only: false, limit: 5, offset: 10 })],
       ['fetchStockItem', () => l.fetchStockItem(3)],
       ['fetchStockItem(tx)', () => l.fetchStockItem(3, true)],
+      ['fetchBatchStock', () => l.fetchBatchStock(7)],
       ['createStockItem', () => l.createStockItem({ name: 'Citra', category: 'hop', default_unit: 'g' })],
       ['createStockItemFromProduct', () => l.createStockItemFromProduct(4)],
       ['updateStockItem', () => l.updateStockItem(3, { notes: 'cold' })],

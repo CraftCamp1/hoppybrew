@@ -112,6 +112,11 @@
               <Icon name="mdi:note-text" class="mr-2 h-4 w-4" />
               Notes
             </DropdownMenuItem>
+            <!-- A viewer takes nothing from stock. -->
+            <DropdownMenuItem v-if="canWrite" @click="$emit('open-stock')">
+              <Icon name="mdi:package-variant" class="mr-2 h-4 w-4" />
+              Stock for this batch
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem @click="printBrewSheet">
               <Icon name="mdi:printer" class="mr-2 h-4 w-4" />
@@ -185,6 +190,7 @@ const emit = defineEmits<{
   'phase-change': [phase: BatchStatus]
   'open-schedule': []
   'open-notes': []
+  'open-stock': []
   'edit': []
   'duplicate': []
   'delete': []

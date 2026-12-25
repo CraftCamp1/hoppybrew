@@ -949,11 +949,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
         undefined,
       ],
       [
-        "ledger.fetchStockItems",
-        {
-          "active_only": true,
-          "limit": 500,
-        },
+        "ledger.fetchBatchStock",
+        7,
       ],
       [
         "fetch",
@@ -7342,7 +7339,12 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="MiscOrderDialog"></div>
 </div>",
     "label": "linked",
-    "log": [],
+    "log": [
+      [
+        "ledger.fetchBatchStock",
+        7,
+      ],
+    ],
     "toasts": [],
   },
   {
@@ -7669,7 +7671,12 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="MiscOrderDialog"></div>
 </div>",
     "label": "unlinked",
-    "log": [],
+    "log": [
+      [
+        "ledger.fetchBatchStock",
+        7,
+      ],
+    ],
     "toasts": [],
   },
   {
@@ -8494,6 +8501,20 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
           "quantity": 100,
           "unit": "g",
         },
+      ],
+      [
+        "fetch",
+        "PATCH",
+        "/batches/7/ingredient-sourcing",
+        {
+          "ingredient_name": "Citra",
+          "ingredient_type": "hop",
+          "supplier_product_id": 502,
+        },
+      ],
+      [
+        "ledger.fetchBatchStock",
+        7,
       ],
     ],
     "toasts": [],
@@ -11745,11 +11766,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
         {},
       ],
       [
-        "ledger.fetchStockItems",
-        {
-          "active_only": true,
-          "limit": 500,
-        },
+        "ledger.fetchBatchStock",
+        7,
       ],
     ],
     "toasts": [],
@@ -12098,11 +12116,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
         {},
       ],
       [
-        "ledger.fetchStockItems",
-        {
-          "active_only": true,
-          "limit": 500,
-        },
+        "ledger.fetchBatchStock",
+        7,
       ],
     ],
     "toasts": [],
@@ -12593,11 +12608,8 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
         {},
       ],
       [
-        "ledger.fetchStockItems",
-        {
-          "active_only": true,
-          "limit": 500,
-        },
+        "ledger.fetchBatchStock",
+        7,
       ],
     ],
     "toasts": [],
@@ -13552,11 +13564,8 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
         undefined,
       ],
       [
-        "ledger.fetchStockItems",
-        {
-          "active_only": true,
-          "limit": 500,
-        },
+        "ledger.fetchBatchStock",
+        7,
       ],
       [
         "fetch",
@@ -14304,11 +14313,8 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
         undefined,
       ],
       [
-        "ledger.fetchStockItems",
-        {
-          "active_only": true,
-          "limit": 500,
-        },
+        "ledger.fetchBatchStock",
+        8,
       ],
       [
         "fetch",

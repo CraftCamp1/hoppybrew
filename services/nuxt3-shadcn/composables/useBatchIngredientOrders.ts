@@ -10,6 +10,10 @@
  * list has taken it (#667). A refusal leaves the row as it was and the dialog
  * open with what was chosen, and the toast says why.
  *
+ * The product ordered for an ingredient there is no stock of is linked to it
+ * (`linkOrdered`): what arrives is stocked under the shop's name, and the link
+ * is how brew day finds it.
+ *
  * Since #39 the amount comes from the packages the supplier sells: the
  * cheapest set of the picked product's sizes that covers the shortfall (see
  * `composables/packageSuggestion.ts`). Only when the product has no size data,
@@ -188,13 +192,24 @@ export function useBatchIngredientOrders(
   },
   catalog: ReturnType<typeof useSupplierCatalog>,
   inventoryLedger: ReturnType<typeof useInventoryLedger>,
-  toast: { error: (message: string) => unknown }
+  toast: { error: (message: string) => unknown },
+  /** Link the product ordered to the ingredient, for this batch. */
+  linkOrdered: (type: 'fermentable' | 'hop' | 'misc', name: string, productId: number) => unknown = () => {}
 ) {
   const { fermentablesData, hopsData, miscsData } = rows
 
   /** A refused or failed add: the row stays as it was, and the dialog open. */
   const notAdded = (name: string, error: unknown) =>
     toast.error(`${name} was not added to the shopping list${failureReason(error)}`)
+
+  /** Not when some is in stock: the link would hide that behind the order. */
+  const linkIfNew = (
+    type: 'fermentable' | 'hop' | 'misc',
+    row: OrderRow,
+    product: SupplierProductLite | null
+  ) => {
+    if (product && !(Number(row.stockAmount) > 0)) linkOrdered(type, row.name, Number(product.id))
+  }
 
   const fermentable = useOrderDialog(fermentablesData, 'malt', () => 'kg', () => FERMENTABLE_FALLBACK, catalog)
   const hop = useOrderDialog(hopsData, 'hop', () => 'g', () => HOP_FALLBACK, catalog)
@@ -251,6 +266,7 @@ export function useBatchIngredientOrders(
       now.wantedItemId = result?.id
       now.supplierProductId = selectedProduct?.id
     }
+    linkIfNew('fermentable', ferm, selectedProduct)
     fermentable.open.value = false
   }
 
@@ -297,6 +313,7 @@ export function useBatchIngredientOrders(
       now.wantedItemId = result?.id
       now.supplierProductId = selectedProduct?.id
     }
+    linkIfNew('hop', row, selectedProduct)
     hop.open.value = false
   }
 
@@ -339,6 +356,7 @@ export function useBatchIngredientOrders(
       now.wantedItemId = result?.id
       now.supplierProductId = selectedProduct?.id
     }
+    linkIfNew('misc', row, selectedProduct)
     misc.open.value = false
   }
 

@@ -21,6 +21,8 @@ import { reactiveLedgerLists } from './inventoryLedger/reactiveLists'
 export type {
   StockItem,
   StockTransaction,
+  BatchStockLine,
+  BatchStockKind,
   WantedItemStatus,
   WantedItemPriority,
   WantedItem,
@@ -75,6 +77,7 @@ export function useInventoryLedger() {
     // Inventory Items
     fetchStockItems: stock.fetchStockItems,
     fetchStockItem: stock.fetchStockItem,
+    fetchBatchStock: stock.fetchBatchStock,
     createStockItem: stock.createStockItem,
     createStockItemFromProduct: stock.createStockItemFromProduct,
     updateStockItem: stock.updateStockItem,

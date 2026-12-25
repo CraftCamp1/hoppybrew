@@ -12,7 +12,8 @@
  * failed shopping-list read. At each step the snapshot holds every value the
  * composable returns, every ledger call with its arguments, every save and
  * every toast. It was recorded with the original file; the split must give
- * the same snapshot.
+ * the same snapshot. Recorded again where what is on hand became the server's
+ * answer for the batch, not a lookup here in all of the stock.
  */
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -21,14 +22,17 @@ import { isRef, ref } from 'vue'
 import * as rowsModule from '@/composables/useBatchIngredientRows'
 import { useBatchIngredientRows } from '@/composables/useBatchIngredientRows'
 
+// What the server answers for each ingredient of the batch: the stock item is
+// its to find, by link or name. 'Loose Malt' is not on the batch yet.
 const STOCK = [
-  { id: 1, name: 'Pale Ale Malt', category: 'fermentable', current_stock: 3.5, current_stock_unit: 'kg' },
-  { id: 2, name: 'crystal  60', category: 'fermentable', current_stock: 400, current_stock_unit: 'g' },
-  { id: 3, name: 'Magnum', category: 'hop', current_stock: 0.05, current_stock_unit: 'kg' },
-  { id: 4, name: 'Citra Pellets', category: 'hop', product_id: 904, current_stock: 120.4, current_stock_unit: 'g' },
-  { id: 5, name: 'Gypsum', category: 'misc', current_stock: 30, current_stock_unit: 'g' },
-  { id: 6, name: 'Linked Malt', category: 'fermentable', product_id: 901, current_stock: 0 },
-  { id: 7, name: 'Irish Moss', category: 'kg', current_stock: 2 },
+  { inventory_item_type: 'fermentable', inventory_item_id: 31, name: 'Pale Ale Malt', on_hand: 3.5, status: 'open' },
+  { inventory_item_type: 'fermentable', inventory_item_id: 32, name: 'Crystal 60', on_hand: 0.4, status: 'open' },
+  { inventory_item_type: 'fermentable', inventory_item_id: 33, name: 'Wheat', on_hand: 1, status: 'taken' },
+  { inventory_item_type: 'hop', inventory_item_id: 41, name: 'Magnum', on_hand: 50, status: 'open' },
+  { inventory_item_type: 'hop', inventory_item_id: 42, name: 'Citra', on_hand: 120.4, status: 'open' },
+  { inventory_item_type: 'hop', inventory_item_id: 43, name: 'Saaz', on_hand: 0, status: 'imported' },
+  { inventory_item_type: 'misc', inventory_item_id: 51, name: 'Irish Moss', on_hand: 2000, status: 'open' },
+  { inventory_item_type: 'misc', inventory_item_id: 52, name: 'Gypsum', on_hand: 30, status: 'open' },
 ]
 
 const WANTED = [
@@ -90,8 +94,8 @@ const call = (name: string, ...args: unknown[]) => {
 }
 
 const ledger = {
-  fetchStockItems: vi.fn(async (params: unknown) => {
-    call('fetchStockItems', params)
+  fetchBatchStock: vi.fn(async (batchId: unknown) => {
+    call('fetchBatchStock', batchId)
     return structuredClone(STOCK)
   }),
   fetchWantedItems: vi.fn(async (params: unknown) => {
@@ -374,25 +378,25 @@ describe('useBatchIngredientRows contract', () => {
     const steps: unknown[] = []
     await loadAll(rows)
     snap('loaded')
-    rows.linkSupplierProduct('fermentable', 'Pale Ale Malt', 901)
-    rows.linkSupplierProduct('hop', 'Magnum', 904)
-    rows.linkSupplierProduct('misc', 'Irish Moss', 905)
-    rows.linkSupplierProduct('misc', 'Gypsum', 999)
-    rows.linkSupplierProduct('yeast', 'Pale Ale Malt', 1)
-    rows.linkSupplierProduct('hop', 'Nobody', 1)
+    await rows.linkSupplierProduct('fermentable', 'Pale Ale Malt', 901)
+    await rows.linkSupplierProduct('hop', 'Magnum', 904)
+    await rows.linkSupplierProduct('misc', 'Irish Moss', 905)
+    await rows.linkSupplierProduct('misc', 'Gypsum', 999)
+    await rows.linkSupplierProduct('yeast', 'Pale Ale Malt', 1)
+    await rows.linkSupplierProduct('hop', 'Nobody', 1)
     steps.push(snap('linked'))
-    rows.unlinkSupplierProduct('fermentable', 'Crystal 60')
-    rows.unlinkSupplierProduct('hop', 'Citra')
-    rows.unlinkSupplierProduct('misc', 'Gypsum')
-    rows.unlinkSupplierProduct('misc', 'Nobody')
-    rows.unlinkSupplierProduct('other', 'Citra')
+    await rows.unlinkSupplierProduct('fermentable', 'Crystal 60')
+    await rows.unlinkSupplierProduct('hop', 'Citra')
+    await rows.unlinkSupplierProduct('misc', 'Gypsum')
+    await rows.unlinkSupplierProduct('misc', 'Nobody')
+    await rows.unlinkSupplierProduct('other', 'Citra')
     steps.push(snap('unlinked'))
     expect(steps).toMatchSnapshot()
   })
 
   it('copes with a failed stock read, a failed shopping-list read and an empty batch', async () => {
     const steps: unknown[] = []
-    fail = new Set(['fetchStockItems', 'fetchWantedItems'])
+    fail = new Set(['fetchBatchStock', 'fetchWantedItems'])
     const { rows, snap } = setup()
     await loadAll(rows)
     steps.push(snap('both reads failed'))

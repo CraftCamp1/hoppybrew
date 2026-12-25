@@ -11,6 +11,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useBatchAnnotationsApi, type AnnotationPayload } from '~/composables/batchAnnotations'
 import { batchDeleteConfirmation } from '~/composables/batchDelete'
+import { useBatchStock } from '~/composables/useBatchStock'
 import { useBatchTasks } from '~/composables/useBatchTasks'
 import type { Batch, BatchStatus, BatchUpdate, WorkflowHistoryEntry } from '~/composables/useBatches'
 import { pickWriteFields } from '~/composables/writePayload'
@@ -122,14 +123,15 @@ export function useBatchDetail() {
 
   // Phase transition handlers - change the ACTUAL brew state (explicit actions
   // only, e.g. "Start Brew Day"); still governed by the backend state machine.
-  const handlePhaseChange = async (newPhase: BatchStatus) => {
-    if (!batch.value) return
+  // Resolves whether the batch moved.
+  const handlePhaseChange = async (newPhase: BatchStatus): Promise<boolean> => {
+    if (!batch.value) return false
 
     const currentStatus = batch.value.status
 
     // Don't process if clicking current status
     if (currentStatus === newPhase) {
-      return
+      return false
     }
 
     const result = await updateStatus(String(batch.value.id), {
@@ -154,7 +156,7 @@ export function useBatchDetail() {
       // `useApi` has already unwrapped that sentence through `errorMessageFrom`,
       // so show it rather than dropping it into the console (#399).
       toast.error(message, { title: 'Could not change phase' })
-      return
+      return false
     }
 
     await fetchBatch() // Refresh to show updated state
@@ -162,10 +164,48 @@ export function useBatchDetail() {
     // what dates the phase the batch has moved into -- so the day counters and
     // the phase pips are stale until this runs.
     await loadHistory()
+    return true
   }
 
+  /** What this batch takes out of stock, on Start Brew Day or from the menu. */
+  const stock = useBatchStock(batchId)
+  let startingBrewDay = false
+
+  /**
+   * Start Brew Day: first the list of what comes out of stock, whose button is
+   * `confirmStock`; straight on when there is nothing to take. Stock never
+   * stops the brew: a list that cannot be read is said afterwards.
+   */
   const startBrewDay = async () => {
-    await handlePhaseChange('brewing')
+    if (startingBrewDay) return
+    startingBrewDay = true
+    try {
+      const offered = await stock.offer()
+      if (offered === 'list') return
+      const started = await handlePhaseChange('brewing')
+      if (started && offered === 'failed') {
+        stock.notTaken('The brew day has started, but your stock could not be read, so nothing was taken from it.')
+      }
+    } finally {
+      startingBrewDay = false
+    }
+  }
+
+  /** The stock list's button: start the brew day and take, or only take. */
+  const confirmStock = async () => {
+    if (stock.mode.value === 'menu') return await stock.takeNow()
+    if (stock.busy.value) return
+    // As ticked now: the page is read again before anything is taken.
+    const lines = stock.toTake.value
+    stock.busy.value = true
+    try {
+      // The brew first. If that is refused, nothing leaves the stock.
+      const started = await handlePhaseChange('brewing')
+      stock.open.value = false
+      if (started) await stock.take(lines, true)
+    } finally {
+      stock.busy.value = false
+    }
   }
 
   const startFermentation = async () => {
@@ -394,6 +434,8 @@ export function useBatchDetail() {
     fetchBatch,
     handleViewPhase,
     startBrewDay,
+    stock,
+    confirmStock,
     startFermentation,
     startConditioning,
     handlePackaged,

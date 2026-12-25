@@ -330,13 +330,16 @@ describe('useBatchDetail', () => {
     calls.length = 0
     await detail.startBrewDay()
 
-    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
+    // First what it would take from stock (test/composables/batchStockAtBrew.spec.ts).
+    expect(calls[0].url).toContain('/batches/7/stock')
+    expect(calls.map((c) => `${c.method} ${c.url}`).filter((c) => !/stock|inventory/.test(c))).toEqual([
       'PUT /batches/7/status',
       'GET /batches/7',
       'GET /batches/7/workflow',
     ])
     // `today` is the brewer's calendar day, sent with every status change (#604).
-    expect(calls[0].body).toEqual({ status: 'brewing', today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) })
+    const status = calls.find((c) => c.method === 'PUT')
+    expect(status?.body).toEqual({ status: 'brewing', today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) })
     expect(detail.viewingPhase.value).toBe('brewing')
   })
 

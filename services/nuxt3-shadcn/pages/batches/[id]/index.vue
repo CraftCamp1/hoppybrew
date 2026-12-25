@@ -12,6 +12,7 @@
         @phase-change="handleViewPhase"
         @open-schedule="openSchedule"
         @open-notes="addNote"
+        @open-stock="openStock"
         @edit="showEditDialog = true"
         @duplicate="duplicateBatch"
         @delete="confirmDeleteBatch"
@@ -56,6 +57,7 @@
           <BatchPlanningPhase
             v-if="viewingPhase === 'planning'"
             :batch="currentBatch"
+            :stock-revision="stockRevision"
             @start-brew="startBrewDay"
             @update-batch="handleBatchUpdate"
             @refetch="fetchBatch"
@@ -169,6 +171,24 @@
         @save="saveEditDialog"
       />
 
+      <!-- What the batch takes out of stock: on Start Brew Day, and from the
+           header menu for a batch that was brewed without it. -->
+      <BatchStockDialog
+        v-model:open="stockOpen"
+        v-model:rows="stockRows"
+        :mode="stockMode"
+        :start-label="beverageTypeDefinition(currentBatch.beverage_type).brewDay.startLabel"
+        :loading="stockLoading"
+        :failed="stockFailed"
+        :busy="stockBusy"
+        :stock="stockItems"
+        :done="stockDone"
+        :short="stockShort"
+        @confirm="confirmStock"
+        @retry="loadStock"
+        @put-back="putStockBack"
+      />
+
       <!-- The header menu's "Notes": a note on the batch's timeline (#550),
            the same notes the Brew Log, the fermentation tracker and its chart
            show. Its old BatchNoteDialog emitted a message the page threw away
@@ -245,7 +265,7 @@ import { batchPhaseLoaders, preloadBatchPhases } from '@/components/batch/phaseC
 import { BREW_SCHEDULE_ID, useBatchDetail } from '@/composables/useBatchDetail'
 import { useAiPage } from '@/composables/useAiChat'
 import { provideBeverageType } from '@/composables/useBeverageNoun'
-import { isWortBased } from '@/lib/beverageTypes'
+import { beverageTypeDefinition, isWortBased } from '@/lib/beverageTypes'
 
 // Each phase, the Brew Schedule and the dialogs in chunks of their own
 // (#647); see `components/batch/phaseChunks.ts`.
@@ -258,6 +278,7 @@ const BatchBrewVolumes = defineAsyncComponent(() => import('@/components/batch/B
 const BatchBrewScheduleCard = defineAsyncComponent(() => import('@/components/batch/schedule/BatchBrewScheduleCard.vue'))
 const BatchEditDialog = defineAsyncComponent(() => import('@/components/batch/BatchEditDialog.vue'))
 const BatchAnnotationDialog = defineAsyncComponent(() => import('@/components/batch/BatchAnnotationDialog.vue'))
+const BatchStockDialog = defineAsyncComponent(() => import('@/components/batch/BatchStockDialog.vue'))
 const BatchTaskEditDialog = defineAsyncComponent(() => import('@/components/batch/BatchTaskEditDialog.vue'))
 preloadBatchPhases()
 
@@ -272,6 +293,8 @@ const {
   fetchBatch,
   handleViewPhase,
   startBrewDay,
+  stock: batchStock,
+  confirmStock,
   startFermentation,
   startConditioning,
   handlePackaged,
@@ -308,6 +331,21 @@ const {
   newSubtaskTitle,
   addSubtask,
 } = useBatchDetail()
+const {
+  open: stockOpen,
+  mode: stockMode,
+  rows: stockRows,
+  stock: stockItems,
+  loading: stockLoading,
+  failed: stockFailed,
+  busy: stockBusy,
+  done: stockDone,
+  short: stockShort,
+  revision: stockRevision,
+  load: loadStock,
+  openFromMenu: openStock,
+  putBack: putStockBack,
+} = batchStock
 
 // What this batch makes, for every sentence under this page that names it
 // ("this beer", "the cider"): composables/useBeverageNoun.ts.

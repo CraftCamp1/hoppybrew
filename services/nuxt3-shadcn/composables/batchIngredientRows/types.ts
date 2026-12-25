@@ -47,16 +47,6 @@ export function typedAmount(kind: EditableIngredientKind, text: unknown): number
   return kind === 'hops' ? Math.round(amount) : amount
 }
 
-export type StockItemLite = {
-  id: number
-  name: string
-  category: string
-  product_id?: number | null
-  current_stock?: number
-  current_stock_unit?: string
-  is_active?: boolean
-}
-
 export type FermentablePlanningRow = {
   batch_item_id?: number
   name: string
@@ -68,6 +58,8 @@ export type FermentablePlanningRow = {
   color?: number
   stockAmount: number
   stockUnit: 'kg'
+  /** This batch took it from stock already. */
+  taken?: boolean
   onOrder: boolean
   orderAmount: number
   /** What the shopping list holds, as last read or saved: the box's undo. */
@@ -90,6 +82,8 @@ export type HopPlanningRow = {
   ibu?: number
   stockAmount: number
   stockUnit: 'g'
+  /** This batch took it from stock already. */
+  taken?: boolean
   onOrder: boolean
   orderAmount: number
   wantedItemId?: number
@@ -107,6 +101,8 @@ export type MiscPlanningRow = {
   time?: number
   stockAmount: number
   stockUnit: string
+  /** This batch took it from stock already. */
+  taken?: boolean
   onOrder: boolean
   orderAmount: number
   wantedItemId?: number
@@ -157,6 +153,7 @@ export type IngredientSourcing = Partial<Record<'fermentable' | 'hop' | 'misc', 
 
 /** The fields of the batch the parts below read. */
 export interface IngredientRowsBatch {
+  id?: number | string | null
   batch_name?: string | null
   ingredient_sourcing?: IngredientSourcing | null
 }

@@ -16,6 +16,7 @@ import {
 } from './requestBodies'
 import type {
   AdjustmentInput,
+  BatchStockLine,
   CostAnalysisReport,
   CreateStockItem,
   InventoryDashboard,
@@ -71,6 +72,15 @@ export function stockLedgerApi(apiFetch: LedgerFetch) {
     query.set('today', brewerToday())
     return await apiFetch<StockItem>(`/inventory/items/${id}?${query}`)
   }
+
+  /**
+   * Each of a batch's ingredients with its stock: what is on hand, which
+   * stock item it is taken from, and whether it was taken already. The server
+   * finds the stock item, so the planning cards, the list on brew day and
+   * what is taken agree.
+   */
+  const fetchBatchStock = async (batchId: number | string): Promise<BatchStockLine[]> =>
+    await apiFetch<BatchStockLine[]>(`/batches/${batchId}/stock`)
 
   const createStockItem = async (item: CreateStockItem): Promise<StockItem> => {
     return await apiFetch<StockItem>(`/inventory/items`, {
@@ -213,6 +223,7 @@ export function stockLedgerApi(apiFetch: LedgerFetch) {
     // Inventory Items
     fetchStockItems,
     fetchStockItem,
+    fetchBatchStock,
     createStockItem,
     createStockItemFromProduct,
     updateStockItem,

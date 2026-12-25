@@ -31,6 +31,8 @@ export type PlanningBatch = Batch & {
 
 export interface PlanningPhaseProps {
   batch: PlanningBatch
+  /** Bumped by the page when the batch took from stock or put back. */
+  stockRevision?: number
 }
 
 /** The phase's `update-batch` event: the fields to save on the batch. */

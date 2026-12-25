@@ -44,6 +44,7 @@ _HTTP_STATUS = {
     batch_service.PackagingKegsRefused: 422,
     inventory_service.RecipeNotFound: 404,
     inventory_service.InventoryItemNotFound: 404,
+    inventory_service.ChosenStockItemNotFound: 404,
     inventory_service.InventoryItemNotInBatch: 400,
     inventory_service.BatchIdMismatch: 422,
     batch_service.SupplierProductNotFound: 404,
@@ -271,6 +272,10 @@ def consume_ingredients(
     little of is consumed and listed under ``ledger_warnings``. On a
     Brewfather-imported batch, a line the import already took off the stock
     ledger is skipped and listed under ``covered_by_import`` (#586).
+
+    A line may name the ``stock_item_id`` to take from (404 when there is no
+    such item). Left out, the batch's own links are followed before the name,
+    as ``GET /batches/{id}/stock`` shows.
     """
     try:
         return inventory_service.consume_ingredients(db, batch_id, request)
@@ -280,6 +285,37 @@ def consume_ingredients(
         logger.error(f"Error consuming ingredients: {e}", exc_info=True)
         db.rollback()
         raise HTTPException(status_code=500, detail="Internal server error")
+
+
+@router.get("/batches/{batch_id}/stock", response_model=List[schemas.BatchStockLine])
+def get_batch_stock(batch_id: int, db: Session = Depends(get_db)):
+    """Each of the batch's ingredients with what is in stock of it.
+
+    Which stock item it would be taken from and why, how much is on hand, and
+    whether it was taken for this batch already.
+    """
+    try:
+        return inventory_service.batch_stock(db, batch_id)
+    except BatchError as exc:
+        raise _http_error(exc)
+
+
+@router.post("/batches/{batch_id}/return-ingredients", response_model=dict)
+def return_ingredients(
+    batch_id: int,
+    request: schemas.ReturnIngredientsRequest,
+    db: Session = Depends(get_db),
+):
+    """Put ingredients this batch took back into stock.
+
+    Undoes ``consume-ingredients`` for the lines named, and nothing else: a
+    line that was not taken, or that a Brewfather import took, is listed under
+    ``not_taken``.
+    """
+    try:
+        return inventory_service.return_ingredients(db, batch_id, request)
+    except BatchError as exc:
+        raise _http_error(exc)
 
 
 @router.get(

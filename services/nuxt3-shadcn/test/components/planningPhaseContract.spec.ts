@@ -183,11 +183,11 @@ let wantedId = 600
 let refuse: Set<string> = new Set()
 
 const ledger = () => ({
-  fetchStockItems: async (params: unknown) => {
-    log.push(['ledger.fetchStockItems', params])
+  fetchBatchStock: async (batchId: unknown) => {
+    log.push(['ledger.fetchBatchStock', batchId])
     return [
-      { id: 1, name: 'Pale Ale Malt', category: 'fermentable', current_stock: 3, current_stock_unit: 'kg' },
-      { id: 2, name: 'Magnum', category: 'hop', current_stock: 50, current_stock_unit: 'g' },
+      { inventory_item_type: 'fermentable', inventory_item_id: 31, on_hand: 3, status: 'open' },
+      { inventory_item_type: 'hop', inventory_item_id: 41, on_hand: 50, status: 'open' },
     ]
   },
   fetchWantedItems: async (params: unknown) => {

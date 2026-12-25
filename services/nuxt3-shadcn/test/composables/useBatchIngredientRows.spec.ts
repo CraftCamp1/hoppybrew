@@ -44,7 +44,7 @@ const setup = (over: Partial<IngredientAmountSaves> = {}) => {
     ...over,
   }
   const ledger = {
-    fetchStockItems: vi.fn(async () => []),
+    fetchBatchStock: vi.fn(async () => []),
     fetchWantedItems: vi.fn(async () => []),
   }
   const rows = useBatchIngredientRows(batch, scaleFactor, ledger as never, amounts)
@@ -280,7 +280,7 @@ describe('the "on order" amount on a malt (#628, item 4)', () => {
       ...over,
     }
     const ledger = {
-      fetchStockItems: vi.fn(async () => []),
+      fetchBatchStock: vi.fn(async () => []),
       fetchWantedItems: vi.fn(async () => [
         { id: 901, custom_name: 'Pale Ale Malt', category: 'fermentable', status: 'wanted', quantity: 2 },
         { id: 902, custom_name: 'Pale Ale Malt', category: 'fermentable', status: 'ordered', quantity: 3 },
@@ -357,7 +357,7 @@ describe('the quick "mark ordered" badge on a malt (#664)', () => {
       toast: { error: vi.fn() },
     }
     const ledger = {
-      fetchStockItems: vi.fn(async () => []),
+      fetchBatchStock: vi.fn(async () => []),
       fetchWantedItems: vi.fn(async () => []),
       addToShoppingList: vi.fn(async () => ({ id: 950 })),
       deleteWantedItem: vi.fn(async () => undefined),
@@ -437,7 +437,7 @@ describe('the cart "remove from shopping list" buttons (#667)', () => {
       toast: { error: vi.fn() },
     }
     const ledger = {
-      fetchStockItems: vi.fn(async () => []),
+      fetchBatchStock: vi.fn(async () => []),
       fetchWantedItems: vi.fn(async () => []),
       deleteWantedItem: vi.fn(async () => undefined),
       ...ledgerOver,

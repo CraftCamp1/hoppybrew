@@ -82,6 +82,18 @@ describe('BatchHeader "Delete Batch" (#497)', () => {
     expect(wrapper.emitted('delete')).toHaveLength(1)
   })
 
+  it('offers "Stock for this batch" to who may write, and not to a viewer', async () => {
+    const stockItem = (wrapper: Awaited<ReturnType<typeof mountHeader>>) =>
+      wrapper.findAll('[role="menuitem"]').find((item) => item.text() === 'Stock for this batch')
+    setRole('brewer')
+    const wrapper = await mountHeader()
+    await stockItem(wrapper)!.trigger('click')
+    expect(wrapper.emitted('open-stock')).toHaveLength(1)
+
+    setRole('viewer')
+    expect(stockItem(await mountHeader())).toBeUndefined()
+  })
+
   it('is not offered to a viewer', async () => {
     setRole('viewer')
     const wrapper = await mountHeader()

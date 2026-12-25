@@ -5,7 +5,7 @@
  *
  * Extracted from `BatchPlanningPhase.vue` (#66) with no change in behaviour.
  * The rows are hydrated from the batch's frozen ingredient copies, scaled by
- * the planner's scale factor, matched against a read-only stock snapshot and
+ * the planner's scale factor, matched against what the server says is in stock and
  * the shopping list, and edited in place by the ingredient cards (`v-model`).
  *
  * The parent calls this right after `useBatchWaterVolumes`, so the two scale
@@ -47,8 +47,8 @@ import {
   type IngredientAmountSaves,
   type IngredientRowsContext,
   type MiscPlanningRow,
-  type StockItemLite,
 } from './batchIngredientRows/types'
+import type { BatchStockLine } from '@/composables/inventoryLedger/types'
 import { isBackSweetenRow } from '@/lib/must'
 import { stockLookup } from './batchIngredientRows/stock'
 import { amountBoxes } from './batchIngredientRows/amounts'
@@ -67,7 +67,6 @@ export type {
   HopPlanningRow,
   IngredientAmountSaves,
   MiscPlanningRow,
-  StockItemLite,
 } from './batchIngredientRows/types'
 
 export function useBatchIngredientRows(
@@ -93,9 +92,8 @@ export function useBatchIngredientRows(
     row: { originalAmount: number }
   ) => shownAmount(kind, row.originalAmount * scaleFactor.value)
 
-  const stockItemsSnapshot = ref<StockItemLite[]>([])
-  const { getStockAmountByName, resolveStockAmount, getStockAmountByNameInUnit } =
-    stockLookup(stockItemsSnapshot)
+  const stockLines = ref<BatchStockLine[]>([])
+  const { applyStock } = stockLookup(stockLines)
 
   function recalculateFermentablePercentages(rows: FermentablePlanningRow[]) {
     const total = rows.reduce((sum, f) => sum + (Number(f.amount) || 0), 0)
@@ -123,7 +121,7 @@ export function useBatchIngredientRows(
         percentage: 0,
         type: item.type ? String(item.type) : undefined,
         color: item.color != null ? Number(item.color) : undefined,
-        stockAmount: getStockAmountByName(String(item.name || ''), 'kg'),
+        stockAmount: 0,
         stockUnit: 'kg',
         onOrder: false,
         orderAmount: 0,
@@ -132,6 +130,7 @@ export function useBatchIngredientRows(
       }
     })
 
+    rows.forEach((row) => applyStock('fermentable', row))
     recalculateFermentablePercentages(rows)
     fermentablesData.value = rows
     shoppingListSynced.value = false
@@ -158,7 +157,7 @@ export function useBatchIngredientRows(
         use: String(item.use || 'Boil'),
         time: item.time != null ? Number(item.time) : undefined,
         ibu: item.ibu != null ? Number(item.ibu) : undefined,
-        stockAmount: Math.round(getStockAmountByName(String(item.name || ''), 'g')),
+        stockAmount: 0,
         stockUnit: 'g',
         onOrder: false,
         orderAmount: 0,
@@ -167,6 +166,7 @@ export function useBatchIngredientRows(
       }
     })
 
+    rows.forEach((row) => applyStock('hop', row))
     hopsData.value = rows
     shoppingListSynced.value = false
     void syncShoppingListWithFermentables()
@@ -199,7 +199,7 @@ export function useBatchIngredientRows(
         type: item.type ? String(item.type) : undefined,
         use: item.use ? String(item.use) : undefined,
         time: item.time != null ? Number(item.time) : undefined,
-        stockAmount: getStockAmountByNameInUnit(String(item.name || ''), unit),
+        stockAmount: 0,
         stockUnit: unit,
         onOrder: false,
         orderAmount: 0,
@@ -208,6 +208,7 @@ export function useBatchIngredientRows(
       }
     })
 
+    rows.forEach((row) => applyStock('misc', row))
     miscsData.value = rows
     shoppingListSynced.value = false
     void syncShoppingListWithFermentables()
@@ -236,14 +237,11 @@ export function useBatchIngredientRows(
   })
 
   async function fetchStockSnapshot() {
+    const id = batch.value?.id
     try {
-      // Keep this as a single snapshot fetch; batch planning uses it read-only.
-      stockItemsSnapshot.value = await inventoryLedger.fetchStockItems({
-        active_only: true,
-        limit: 500,
-      })
+      stockLines.value = id == null ? [] : await inventoryLedger.fetchBatchStock(id)
     } catch {
-      stockItemsSnapshot.value = []
+      stockLines.value = []
     }
   }
 
@@ -323,8 +321,8 @@ export function useBatchIngredientRows(
     removeMiscFromShoppingList,
   } = shoppingListButtons(rows)
   const { syncShoppingListWithFermentables } = shoppingListSync(rows, shoppingListSynced)
-  const { applySourcingFromBatch, linkSupplierProduct, unlinkSupplierProduct } =
-    supplierLinks(rows, resolveStockAmount)
+  const { applySourcingFromBatch, refreshStock, linkSupplierProduct, unlinkSupplierProduct } =
+    supplierLinks(rows, applyStock, fetchStockSnapshot)
 
   // Computed alias for template compatibility
   const hops = computed(() => hopsData.value)
@@ -362,6 +360,7 @@ export function useBatchIngredientRows(
     hydrateHopsFromBatch,
     hydrateMiscsFromBatch,
     applySourcingFromBatch,
+    refreshStock,
     linkSupplierProduct,
     unlinkSupplierProduct,
     onFermentableAmountChange,

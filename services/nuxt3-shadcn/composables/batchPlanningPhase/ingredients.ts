@@ -12,6 +12,7 @@ import { useBatchStylePicker } from '@/composables/useBatchStylePicker'
 import { useBatchIngredientRows } from '@/composables/useBatchIngredientRows'
 import { useBatchIngredientOrders } from '@/composables/useBatchIngredientOrders'
 import { useSupplierCatalog } from '@/composables/useSupplierCatalog'
+import { useSupplierProducts } from '@/composables/useSupplierProducts'
 import { storedColourToEbc } from '@/lib/colour'
 import { beverageHasPlanningCard, isWortBased } from '@/lib/beverageTypes'
 import type { PlanningPhaseEmit, PlanningPhaseProps, usePlanningPhaseBasics } from './basics'
@@ -200,6 +201,7 @@ export function usePlanningPhaseIngredients(
     hydrateHopsFromBatch,
     hydrateMiscsFromBatch,
     applySourcingFromBatch,
+    refreshStock,
     linkSupplierProduct,
     unlinkSupplierProduct,
     onFermentableAmountChange,
@@ -224,6 +226,26 @@ export function usePlanningPhaseIngredients(
     toast,
   })
 
+  // The batch took something from stock, or put it back.
+  watch(() => props.stockRevision, () => refreshStock())
+
+  // The product just ordered for an ingredient. The order stands whether or
+  // not the link was saved, so a failure is silent; the pairing dialog and the
+  // list on brew day can still make it.
+  const { setIngredientSourcing } = useSupplierProducts()
+  async function linkOrdered(type: string, name: string, productId: number) {
+    try {
+      await setIngredientSourcing(props.batch.id, {
+        ingredient_type: type,
+        ingredient_name: name,
+        supplier_product_id: productId,
+      })
+      await linkSupplierProduct(type, name, productId)
+    } catch {
+      // As above.
+    }
+  }
+
   // The supplier catalogue and the three "Add to Shopping List" dialogs (#66).
   const supplierCatalog = useSupplierCatalog(buildUrl)
   const orders = useBatchIngredientOrders(
@@ -231,7 +253,8 @@ export function usePlanningPhaseIngredients(
     { fermentablesData, hopsData, miscsData },
     supplierCatalog,
     inventoryLedger,
-    toast
+    toast,
+    linkOrdered
   )
   const { addSingleFermentableToShoppingList, openHopOrderDialog, openMiscOrderDialog } = orders
 

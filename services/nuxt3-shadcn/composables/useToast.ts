@@ -17,6 +17,12 @@ import type { Ref } from 'vue'
 
 export type ToastVariant = 'success' | 'error' | 'info' | 'warning'
 
+/** One thing to press on a toast ("Undo"); pressing it dismisses the toast. */
+export interface ToastAction {
+  label: string
+  run: () => void
+}
+
 export interface Toast {
   id: number
   message: string
@@ -24,12 +30,14 @@ export interface Toast {
   variant: ToastVariant
   /** ms until auto-dismiss; 0 keeps it until dismissed manually. */
   duration: number
+  action?: ToastAction
 }
 
 export interface ToastOptions {
   title?: string
   /** Override the auto-dismiss delay (ms); pass 0 to make it sticky. */
   duration?: number
+  action?: ToastAction
 }
 
 /**
@@ -95,6 +103,7 @@ function show(
     title: options.title,
     variant,
     duration,
+    ...(options.action ? { action: options.action } : {}),
   })
 
   // Drop the oldest if we exceed the cap.

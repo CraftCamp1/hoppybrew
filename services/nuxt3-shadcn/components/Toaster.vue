@@ -5,10 +5,15 @@
  * pointer events fall through everywhere except the toasts themselves, so the
  * rest of the UI stays interactive (UX preference: non-blocking notifications).
  */
-import { useToast, type ToastVariant } from '@/composables/useToast'
+import { useToast, type Toast, type ToastVariant } from '@/composables/useToast'
 import { cn } from '@/lib/utils'
 
 const { toasts, dismiss } = useToast()
+
+function runAction(toast: Toast) {
+  dismiss(toast.id)
+  toast.action?.run()
+}
 
 const icons: Record<ToastVariant, string> = {
   success: 'lucide:circle-check',
@@ -66,6 +71,15 @@ const liveFor = (v: ToastVariant) =>
           <div class="min-w-0 flex-1">
             <p v-if="t.title" class="font-semibold">{{ t.title }}</p>
             <p class="break-words">{{ t.message }}</p>
+            <button
+              v-if="t.action"
+              type="button"
+              class="-mb-2 -ml-2 mt-1 min-h-10 min-w-10 rounded-md px-2 text-left font-medium text-primary underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              data-testid="toast-action"
+              @click="runAction(t)"
+            >
+              {{ t.action.label }}
+            </button>
           </div>
           <button
             type="button"

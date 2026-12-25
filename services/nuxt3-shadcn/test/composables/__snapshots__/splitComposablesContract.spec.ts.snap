@@ -1207,6 +1207,22 @@ exports[`useInventoryLedger > sends the same request from every function 1`] = `
       },
     ],
   },
+  "fetchBatchStock": {
+    "result": {
+      "id": 7,
+      "path": "/api/batches/7/stock",
+      "pending_review_count": 1,
+      "total": 12,
+      "unmatched_count": 3,
+    },
+    "sent": [
+      {
+        "body": null,
+        "method": "GET",
+        "url": "/api/batches/7/stock",
+      },
+    ],
+  },
   "fetchCostAnalysis()": {
     "result": {
       "id": 7,

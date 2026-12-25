@@ -40,6 +40,27 @@ export interface StockItem {
   supplier_name?: string
 }
 
+/** The kinds of ingredient a batch has, as stock names them. */
+export type BatchStockKind = 'hop' | 'fermentable' | 'yeast' | 'misc'
+
+/** One of a batch's ingredients with its stock (`GET /batches/{id}/stock`). */
+export interface BatchStockLine {
+  inventory_item_type: BatchStockKind
+  inventory_item_id: number
+  name?: string | null
+  amount?: number | null
+  /** What `amount` is in; null when the batch does not say. */
+  unit?: string | null
+  /** What is on hand: kg for a fermentable, g for a hop or misc. */
+  on_hand: number
+  /** What it is taken from: the batch's link, the recipe's, or its name. */
+  stock_item?: { id: number; name: string; unit: string; on_hand: number } | null
+  matched_by?: 'product' | 'recipe' | 'name' | null
+  /** `imported`: a Brewfather import took it. */
+  status: 'open' | 'taken' | 'imported'
+  taken?: { quantity: number; unit?: string | null; stock_item_name?: string | null } | null
+}
+
 export interface StockTransaction {
   id: number
   stock_item_id: number

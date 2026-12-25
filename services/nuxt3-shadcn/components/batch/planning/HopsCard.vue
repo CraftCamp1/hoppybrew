@@ -145,7 +145,7 @@ const getHopUseBadgeVariant = (use: string) => {
               <td class="py-2 text-right">
                 <div class="flex flex-col items-end">
                   <span :class="getHopStockClass(hop)">
-                    {{ hop.stockAmount }}g
+                    {{ hop.taken ? 'Taken' : `${hop.stockAmount}g` }}
                   </span>
                   <div v-if="hop.onOrder" class="flex items-center gap-1 mt-1">
                     <span class="text-xs text-neutral">+</span>

@@ -66,15 +66,75 @@ class ConsumeIngredientLine(BatchIngredientBase):
     The batch is the one in the path. ``batch_id`` is optional here and kept
     only so existing clients that send it still validate; a value that differs
     from the path id is refused with 422 (#523) instead of being ignored.
+
+    ``stock_item_id`` is the stock item to take it from, as the person saw or
+    picked it in the list. Left out, it is found by the batch's links and then
+    by name (``inventory_service.StockBook.find``).
     """
 
     batch_id: Optional[int] = None
+    stock_item_id: Optional[int] = None
 
 
 class ConsumeIngredientsRequest(WriteModel):
     """Request schema for consuming ingredients for a batch"""
 
     ingredients: list[ConsumeIngredientLine]
+
+
+class ReturnIngredientLine(WriteModel):
+    """One of the batch's ingredients to put back into stock."""
+
+    inventory_item_type: Literal["hop", "fermentable", "yeast", "misc"]
+    inventory_item_id: int
+
+
+class ReturnIngredientsRequest(WriteModel):
+    """Undo ``consume-ingredients`` for these lines."""
+
+    ingredients: list[ReturnIngredientLine]
+
+
+class BatchStockTaken(BaseModel):
+    """What was taken for one of a batch's ingredients."""
+
+    quantity: float
+    unit: Optional[str] = None
+    # None when the use was recorded with no stock item to take it from.
+    stock_item_name: Optional[str] = None
+
+
+class BatchStockItem(BaseModel):
+    """The stock item an ingredient would be taken from."""
+
+    id: int
+    name: str
+    unit: str
+    on_hand: float  # of this item, in ``unit``
+
+
+class BatchStockLine(BaseModel):
+    """One of a batch's ingredients with its stock.
+
+    ``unit`` is what ``amount`` is in, ``None`` when the row does not say (a
+    misc without its display text, a yeast in BeerXML's kilograms).
+    ``on_hand`` is counted as the recipe counts the ingredient: kilograms for
+    a fermentable, grams for a hop or misc, a yeast as its stock is counted.
+    ``stock_item`` is what a brew takes it from, and ``matched_by`` why: the
+    shop's product linked for the batch, the recipe's link, or the name.
+    """
+
+    inventory_item_type: Literal["hop", "fermentable", "yeast", "misc"]
+    inventory_item_id: int
+    name: Optional[str] = None
+    amount: Optional[float] = None
+    unit: Optional[str] = None
+    on_hand: float
+    stock_item: Optional[BatchStockItem] = None
+    matched_by: Optional[Literal["product", "recipe", "name"]] = None
+    # "imported": the Brewfather import took it.
+    status: Literal["open", "taken", "imported"]
+    taken: Optional[BatchStockTaken] = None
 
 
 class BatchLedgerUse(BaseModel):

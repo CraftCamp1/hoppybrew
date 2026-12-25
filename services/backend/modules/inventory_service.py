@@ -19,9 +19,10 @@ from __future__ import annotations
 
 import re
 from decimal import Decimal
-from typing import List, Optional
+from types import SimpleNamespace
+from typing import List, NamedTuple, Optional
 
-from sqlalchemy import case, func
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 import Database.Models as models
@@ -45,6 +46,10 @@ class RecipeNotFound(InventoryError):
 
 class InventoryItemNotFound(InventoryError):
     """A consumption line names an inventory row that does not exist."""
+
+
+class ChosenStockItemNotFound(InventoryError):
+    """A line names the stock item to take from, and it does not exist."""
 
 
 class InventoryItemNotInBatch(InventoryError):
@@ -187,42 +192,45 @@ def ledger_quantity(
     A stock item's balance is the plain sum of its transactions, so a use has
     to be written in the item's own ``default_unit``: 50 g out of an item
     counted in kg is -0.05. The same unit (any case) is taken as written; two
-    mass units are converted; anything else (pkg against g, ml against g)
-    cannot be, and is ``None``.
+    mass units or two volumes are converted; anything else (pkg against g, ml
+    against g) cannot be, and is ``None``.
     """
     if (unit or "").strip().lower() == (stock_unit or "").strip().lower():
         return quantity
+    millilitres = _MILLILITRES_PER_UNIT.get((unit or "").strip().lower())
+    per_unit = _MILLILITRES_PER_UNIT.get((stock_unit or "").strip().lower())
+    if millilitres is not None and per_unit is not None:
+        return quantity * millilitres / per_unit
     return convert_mass(quantity, unit, stock_unit)
 
 
-def _ledger_target(db: Session, ingredient, name: Optional[str]):
-    """``(stock_item, quantity, None)`` for one line, or ``(None, None, reason)``.
+def _ledger_target(ingredient, name: Optional[str], match):
+    """``(quantity, None)`` for one line, or ``(None, reason)``.
 
-    The stock item is found by ``matching_stock_item``, the match the
-    availability check sums over, and ``quantity`` is the line's use in that
-    item's unit. Nothing is invented: a line with no matching stock item, or
-    a unit the item cannot be counted in, is left off the ledger and the
-    reason is reported.
+    ``match`` is the line's stock (``StockBook.find``) and ``quantity`` is
+    the line's use in the unit of ``match.item``. Nothing is invented: a line
+    with no matching stock item, or a unit the item cannot be counted in, is
+    left off the ledger and the reason is reported.
     """
     item_type = ingredient.inventory_item_type
     if not ingredient.quantity_used:
-        return None, None, "Nothing was used."
-    stock_item = matching_stock_item(db, item_type, name)
-    if stock_item is None:
-        return None, None, (
+        return None, "Nothing was used."
+    if match is None:
+        return None, (
             f"No {item_type} stock item is named {name!r}, so the stock "
             "ledger was not changed for it."
         )
+    stock_item = match.item
     quantity = ledger_quantity(
         ingredient.quantity_used, ingredient.unit, stock_item.default_unit
     )
     if quantity is None:
-        return None, None, (
+        return None, (
             f"Used in {ingredient.unit!r}, but the stock item "
             f"{stock_item.name!r} is counted in {stock_item.default_unit!r}, "
             "so the stock ledger was not changed for it."
         )
-    return stock_item, quantity, None
+    return quantity, None
 
 
 def _ledger_use(batch, ingredient, stock_item, quantity: float):
@@ -447,25 +455,26 @@ def _import_uses(db: Session, batch) -> tuple:
     return uses, links
 
 
-def _covered_by_import(ingredient, name, import_uses, links) -> Optional[dict]:
-    """The response entry for a line the import already used, or ``None``.
+def _import_rows(item_type: str, name, import_uses, links) -> list:
+    """The import's ``use`` rows that are this ingredient of the batch.
 
-    A line is covered when the import wrote a ``use`` for this batch against
-    a stock item that is this ingredient: same category, and the name the
-    availability check matches on (any case), or the stock item the batch's
-    snapshot recipe links the ingredient to.
+    A ``use`` against a stock item of the same category that has the
+    ingredient's name (any case), or that the batch's snapshot recipe links
+    the ingredient to.
     """
-    if not import_uses:
-        return None
-    item_type = ingredient.inventory_item_type
     key = (name or "").strip().lower()
     linked = links.get((item_type, key), set())
-    rows = [
+    return [
         (row, item)
         for row, item in import_uses
         if item.category == item_type
         and ((item.name or "").lower() == key or item.id in linked)
     ]
+
+
+def _covered_by_import(ingredient, name, import_uses, links) -> Optional[dict]:
+    """The response entry for a line the import already used, or ``None``."""
+    rows = _import_rows(ingredient.inventory_item_type, name, import_uses, links)
     if not rows:
         return None
     took = " and ".join(
@@ -509,6 +518,11 @@ def consume_ingredients(
     ``InventoryTransaction`` stays as it was. A line whose
     ingredient has no matching stock item is consumed as before but left off
     the ledger, and listed under ``ledger_skipped`` with the reason.
+
+    **Which stock item.** The one the line names (``stock_item_id``: the
+    person's own choice in the list), else the one ``StockBook.find`` finds:
+    the batch's links before the name. ``ChosenStockItemNotFound`` when the
+    named one does not exist.
 
     **Enough stock is the ledger's question, and it is a warning (#577).**
     The old check read the batch's ``Inventory*`` copy of the recipe's stock
@@ -588,6 +602,15 @@ def consume_ingredients(
         name = getattr(inventory_item, "name", None)
         _belongs_to_batch(inventory_item, ingredient, name, batch_id)
         lines.append((ingredient, inventory_item, name))
+    book = StockBook(db)
+    for ingredient, _, name in lines:
+        if ingredient.stock_item_id is not None and not book.has(
+            ingredient.stock_item_id
+        ):
+            raise ChosenStockItemNotFound(
+                f"Stock item {ingredient.stock_item_id}, chosen for {name!r}, "
+                "was not found. Nothing was taken from stock."
+            )
 
     consumed_before = _consumed_lines(db, batch_id)
     import_uses, import_links = _import_uses(db, batch)
@@ -599,11 +622,7 @@ def consume_ingredients(
     ledger_skipped = []
     ledger_warnings = []
     covered_by_import = []
-    # What the ledger holds for an ingredient, read once per request and
-    # lowered here by each line that takes from it, so two lines of one hop
-    # are checked against what the first left (the session does not
-    # autoflush, so a second read would not see the first line's use).
-    on_hand = {}
+    links = BatchLinks(batch)
 
     for ingredient, inventory_item, name in lines:
         line_key = (ingredient.inventory_item_type, ingredient.inventory_item_id)
@@ -616,29 +635,24 @@ def consume_ingredients(
             continue
         consumed_before.add(line_key)
 
-        # The stock ledger: the use, and whether it had enough (#577).
-        stock_item, quantity, reason = _ledger_target(db, ingredient, name)
-        if stock_item is None:
+        # The stock ledger: the use, and whether it had enough (#577). The
+        # book is lowered by each line that takes from it, so two lines of
+        # one hop are checked against what the first left.
+        if ingredient.stock_item_id is not None:
+            match = book.chosen(ingredient.stock_item_id)
+        else:
+            match = links.find(book, ingredient.inventory_item_type, name)
+        quantity, reason = _ledger_target(ingredient, name, match)
+        if quantity is None:
             ledger_skipped.append({**_line_ref(ingredient, name), "reason": reason})
         else:
-            balance_key = (
-                ingredient.inventory_item_type,
-                name.strip().lower(),
-                stock_item.default_unit,
-            )
-            if balance_key not in on_hand:
-                on_hand[balance_key] = total_on_hand(
-                    db,
-                    ingredient.inventory_item_type,
-                    name,
-                    stock_item.default_unit,
-                )
-            available = on_hand[balance_key]
+            stock_item = match.item
+            available = book.on_hand(match.items, stock_item.default_unit)
             if round(available - quantity, _STOCK_DECIMALS) < 0:
                 ledger_warnings.append(
                     _short_warning(ingredient, name, stock_item, available, quantity)
                 )
-            on_hand[balance_key] = available - quantity
+            book.take(stock_item, quantity)
             ledger_row = _ledger_use(batch, ingredient, stock_item, quantity)
             db.add(ledger_row)
             ledger_rows.append(ledger_row)
@@ -977,12 +991,13 @@ _GRAMS_PER_UNIT = {
 # ``recipe_availability`` compares in and labels its answer with. Hops are
 # grams since #113 (the BeerXML import converts kg to g, and live's ledger
 # writes hops in g); fermentables are kilograms. Yeasts and miscs have no
-# single unit (packages, grams, ml), so they are not converted and keep the
-# "g" label they always had.
+# single unit (packages, grams, ml) and keep the "g" label they always had: a
+# misc's weights are converted into it, what is not a weight is counted as
+# written, and yeasts are not converted at all.
 RECIPE_AMOUNT_UNIT = {"hop": "g", "fermentable": "kg", "yeast": "g", "misc": "g"}
 
-# The types whose ledger balance is converted into the recipe unit.
-_CONVERTED_TYPES = ("hop", "fermentable")
+# Millilitres per unit, for the volumes a stock item can be counted in.
+_MILLILITRES_PER_UNIT = {"ml": 1.0, "l": 1000.0}
 
 
 def convert_mass(
@@ -1000,89 +1015,408 @@ def convert_mass(
     return quantity * src / dst
 
 
-def _stock_item_match(item_type: str, item_name: str) -> tuple:
-    """The stock items an ingredient is: its category, its name in any case.
+# --------------------------------------------------------------------------
+# Which stock item is this ingredient
+# --------------------------------------------------------------------------
+#
+# One rule, for the availability check of a recipe, the planning cards and the
+# list on brew day (``batch_stock``), and what a brew takes
+# (``consume_ingredients``). Until this the name was the only match, so malt
+# bought as a shop's product, and named after it, was "missing" for the
+# ingredient it was bought for.
 
-    The one rule for "which stock item is this ingredient", shared by the
-    availability check (``total_on_hand``) and the ledger rows a consumption
-    writes (``matching_stock_item``), so what a brew takes off is what the
-    check counted (#222).
+
+def name_key(name: Optional[str]) -> str:
+    """A name as it is compared: any case, any spacing."""
+    return " ".join((name or "").split()).casefold()
+
+
+class StockMatch(NamedTuple):
+    """The stock an ingredient is."""
+
+    #: What a use is taken from.
+    item: "models.StockItem"
+    #: Everything that counts as on hand: more than one when two items have
+    #: the name, or are of the product.
+    items: list
+    #: Why: "chosen", "product" (the batch's link to a shop's product),
+    #: "recipe" (the recipe's link to a stock item) or "name".
+    matched_by: str
+
+
+class StockBook:
+    """The stock items and what the ledger holds of each, read once.
+
+    Read on first use, for one request: the callers ask about every
+    ingredient of a batch or recipe.
     """
-    return (
-        models.StockItem.category == item_type,
-        func.lower(models.StockItem.name) == item_name.strip().lower(),
-    )
+
+    def __init__(self, db: Session):
+        self._db = db
+        self._items = None
+        self._held = {}
+
+    def _load(self) -> dict:
+        if self._items is None:
+            self._items = {
+                item.id: item
+                for item in self._db.query(models.StockItem).order_by(
+                    models.StockItem.id
+                )
+            }
+            for item_id, unit, quantity in self._db.query(
+                models.StockTransaction.stock_item_id,
+                models.StockTransaction.unit,
+                func.coalesce(func.sum(models.StockTransaction.quantity), 0.0),
+            ).group_by(
+                models.StockTransaction.stock_item_id, models.StockTransaction.unit
+            ):
+                self._held.setdefault(item_id, []).append((unit, float(quantity)))
+        return self._items
+
+    def has(self, item_id: int) -> bool:
+        return item_id in self._load()
+
+    def on_hand(self, items, unit: Optional[str] = None) -> float:
+        """What the ledger holds of ``items`` together, in ``unit``.
+
+        A quantity that cannot be turned into ``unit`` is counted as written,
+        and without ``unit`` nothing is converted.
+        """
+        self._load()
+        total = 0.0
+        for item in items:
+            for row_unit, quantity in self._held.get(item.id, ()):
+                converted = None
+                if unit is not None:
+                    converted = ledger_quantity(quantity, row_unit, unit)
+                total += quantity if converted is None else converted
+        return total
+
+    def take(self, item, quantity: float) -> None:
+        """Lower what ``on_hand`` answers for ``item`` by a use of it."""
+        self._load()
+        self._held.setdefault(item.id, []).append((item.default_unit, -quantity))
+
+    def _match(self, items, matched_by: str) -> Optional[StockMatch]:
+        """``items`` as a match, the fullest first: an emptied "Citra" from an
+        old order must not be what the next brew takes from while a new one is
+        full. The oldest when they hold the same."""
+        if not items:
+            return None
+        ordered = sorted(items, key=lambda i: (-self.on_hand([i], "g"), i.id))
+        return StockMatch(ordered[0], ordered, matched_by)
+
+    def chosen(self, item_id: int) -> Optional[StockMatch]:
+        """The stock item the person picked for the line, whatever it is."""
+        item = self._load().get(item_id)
+        return self._match([item] if item is not None else [], "chosen")
+
+    def find(
+        self,
+        item_type: str,
+        name: Optional[str],
+        *,
+        product_id: Optional[int] = None,
+        recipe_item_id: Optional[int] = None,
+    ) -> Optional[StockMatch]:
+        """The stock an ingredient is, or ``None``: the link before the name.
+
+        1. the stock item of the shop's product linked to it for this batch;
+        2. the stock item the recipe links it to;
+        3. a stock item of its category with exactly its name.
+
+        A link counts while its stock item is in use: one the brewer retired
+        (``is_active`` false) is passed over, and found by its name only when
+        nothing else has it.
+        """
+        in_use = [i for i in self._load().values() if i.is_active is not False]
+        if product_id is not None:
+            match = self._match(
+                [i for i in in_use if i.product_id == product_id], "product"
+            )
+            if match:
+                return match
+        if recipe_item_id is not None:
+            match = self._match([i for i in in_use if i.id == recipe_item_id], "recipe")
+            if match:
+                return match
+        key = name_key(name)
+        if not key:
+            return None
+        named = [
+            i
+            for i in self._load().values()
+            if i.category == item_type and name_key(i.name) == key
+        ]
+        return self._match(
+            [i for i in named if i.is_active is not False] or named, "name"
+        )
+
+    def balance(self, item_type: str, match: Optional[StockMatch]) -> float:
+        """What is on hand of ``match``, as a recipe counts ``item_type``."""
+        if match is None:
+            return 0.0
+        unit = None if item_type == "yeast" else RECIPE_AMOUNT_UNIT[item_type]
+        return self.on_hand(match.items, unit)
+
+
+class BatchLinks:
+    """What a batch links its ingredients to, by kind and name.
+
+    ``batches.ingredient_sourcing`` has the shop's product (saved by the
+    planning card's link and when an ingredient is put on the shopping list
+    from it), and the batch's copy of the recipe keeps the recipe's own links
+    to stock items. The batch's come first in ``StockBook.find``: they were
+    made for this brew.
+    """
+
+    def __init__(self, batch):
+        self._products = {
+            (item_type, name_key(name)): product_id
+            for item_type, bucket in (batch.ingredient_sourcing or {}).items()
+            for name, product_id in (bucket or {}).items()
+        }
+        self._recipe = {}
+        recipe = batch.recipe
+        for item_type, rows in (
+            (
+                ("hop", recipe.hops),
+                ("fermentable", recipe.fermentables),
+                ("yeast", recipe.yeasts),
+                ("misc", recipe.miscs),
+            )
+            if recipe is not None
+            else ()
+        ):
+            for row in rows:
+                if row.stock_item_id is not None:
+                    self._recipe.setdefault(
+                        (item_type, name_key(row.name)), row.stock_item_id
+                    )
+
+    def find(self, book: StockBook, item_type: str, name) -> Optional[StockMatch]:
+        key = (item_type, name_key(name))
+        return book.find(
+            item_type,
+            name,
+            product_id=self._products.get(key),
+            recipe_item_id=self._recipe.get(key),
+        )
 
 
 def matching_stock_item(
     db: Session, item_type: str, item_name: Optional[str]
 ) -> Optional["models.StockItem"]:
-    """The stock item a consumed ingredient is taken from, or ``None``.
-
-    Matched as ``total_on_hand`` matches. When more than one item matches
-    (two "Cascade" hop items, say), the availability check counts them all,
-    so taking the use off any one of them lowers it the same: an active item
-    is preferred, then the oldest.
-    """
-    if not item_name or not item_name.strip():
-        return None
-    return (
-        db.query(models.StockItem)
-        .filter(*_stock_item_match(item_type, item_name))
-        .order_by(
-            case((models.StockItem.is_active.is_(False), 1), else_=0),
-            models.StockItem.id,
-        )
-        .first()
-    )
+    """The stock item with this name and category, or ``None``."""
+    match = StockBook(db).find(item_type, item_name)
+    return match.item if match else None
 
 
 def total_on_hand(
     db: Session, item_type: str, item_name: str, unit: Optional[str] = None
 ) -> float:
-    """Total on-hand for an ingredient from the stock ledger.
-
-    Sums every stock transaction (signed: purchases +, use/waste -) across stock
-    items in the given category whose name matches case-insensitively. Returns the
-    real balance instead of the old hard-coded 0.
+    """What the ledger holds under a name, over every stock item that has it.
 
     With ``unit``, each transaction's quantity is converted into that unit
     first, so a 0.1 kg purchase and a 50 g purchase of one hop are 150 g, not
-    50.1 (#523). A quantity whose unit is not a known mass unit is counted as
-    written, as every quantity was before. Without ``unit`` nothing is
-    converted.
+    50.1 (#523). A quantity that cannot be is counted as written, as is every
+    quantity without ``unit``.
     """
-    if not item_name:
-        return 0.0
-    rows = (
-        db.query(
-            models.StockTransaction.unit,
-            func.coalesce(func.sum(models.StockTransaction.quantity), 0.0),
-        )
+    book = StockBook(db)
+    match = book.find(item_type, item_name)
+    return book.on_hand(match.items, unit) if match else 0.0
+
+
+# --------------------------------------------------------------------------
+# The batch's ingredients and their stock: planning, brew day, and undo
+# --------------------------------------------------------------------------
+
+_DISPLAY_UNIT = re.compile(r"^\s*(\d+(?:[.,]\d+)?)\s*([A-Za-z]+)\s*$")
+
+
+def _line_unit(item_type: str, row) -> Optional[str]:
+    """The unit a batch row's ``amount`` is in, or ``None`` when nothing says.
+
+    Hops are grams and fermentables kilograms. A yeast is grams or packs by
+    ``amount_is_weight``, as the recipe editor writes it; less than one of
+    either is a BeerXML amount in kilograms or litres, which is neither. A
+    misc's unit is only in its display text ("14 g").
+    """
+    if item_type in ("hop", "fermentable"):
+        return RECIPE_AMOUNT_UNIT[item_type]
+    if item_type == "yeast":
+        if row.amount is not None and row.amount < 1:
+            return None
+        return "g" if row.amount_is_weight else "pkg"
+    shown = _DISPLAY_UNIT.match(row.display_amount or "")
+    if shown and row.amount is not None:
+        if abs(float(shown.group(1).replace(",", ".")) - row.amount) < 0.01:
+            return shown.group(2)
+    return "g" if row.amount_is_weight else None
+
+
+def _consumption_of(db: Session, batch_id: int) -> dict:
+    """``{(type, id): rows}`` of what ``consume_ingredients`` wrote, per line.
+
+    ``rows`` has ``lines`` (``batch_ingredients``), ``uses`` (the ledger's
+    ``use`` rows by their line tag, with the stock item) and ``legacy``
+    (``InventoryTransaction``). The Brewfather import's rows are not here.
+    """
+    lines = (
+        db.query(models.BatchIngredient)
+        .filter(models.BatchIngredient.batch_id == batch_id)
+        .order_by(models.BatchIngredient.id)
+        .all()
+    )
+    import_ids = _import_line_ids(db, batch_id, lines)
+    found = {}
+    for line in lines:
+        if line.id not in import_ids:
+            found.setdefault(
+                (line.inventory_item_type, line.inventory_item_id),
+                SimpleNamespace(lines=[], uses=[], legacy=[]),
+            ).lines.append(line)
+    for use, item in (
+        db.query(models.StockTransaction, models.StockItem)
         .join(
             models.StockItem,
             models.StockTransaction.stock_item_id == models.StockItem.id,
         )
-        .filter(*_stock_item_match(item_type, item_name))
-        .group_by(models.StockTransaction.unit)
-        .all()
+        .filter(
+            models.StockTransaction.batch_id == batch_id,
+            models.StockTransaction.transaction_type == "use",
+            models.StockTransaction.created_by == CONSUMPTION_CREATED_BY,
+        )
+        .order_by(models.StockTransaction.id)
+    ):
+        tag = _LINE_TAG.search(use.notes or "")
+        rows = found.get((tag.group(1), int(tag.group(2)))) if tag else None
+        if rows is not None:
+            rows.uses.append((use, item))
+    for record in db.query(models.InventoryTransaction).filter(
+        models.InventoryTransaction.reference_type == "batch",
+        models.InventoryTransaction.reference_id == batch_id,
+        models.InventoryTransaction.transaction_type == "consumption",
+    ):
+        rows = found.get((record.inventory_item_type, record.inventory_item_id))
+        if rows is not None:
+            rows.legacy.append(record)
+    return found
+
+
+def _stock_item_of(book: StockBook, match) -> Optional["schemas.BatchStockItem"]:
+    """``match``'s stock item as ``batch_stock`` names it."""
+    if match is None:
+        return None
+    item = match.item
+    return schemas.BatchStockItem(
+        id=item.id,
+        name=item.name,
+        unit=item.default_unit,
+        on_hand=round(book.on_hand([item], item.default_unit), _STOCK_DECIMALS),
     )
-    total = 0.0
-    for row_unit, quantity in rows:
-        quantity = float(quantity or 0.0)
-        if unit is not None:
-            converted = convert_mass(quantity, row_unit, unit)
-            if converted is not None:
-                quantity = converted
-        total += quantity
-    return total
 
 
-def _ledger_balance(db: Session, item_type: str, item_name: str) -> float:
-    """``total_on_hand`` in the recipe unit for the types that have one."""
-    if item_type in _CONVERTED_TYPES:
-        return total_on_hand(db, item_type, item_name, RECIPE_AMOUNT_UNIT[item_type])
-    return total_on_hand(db, item_type, item_name)
+def batch_stock(db: Session, batch_id: int) -> List["schemas.BatchStockLine"]:
+    """Each of the batch's ingredients with its stock, and whether it was taken.
+
+    What the planning cards show as on hand and what the list on brew day
+    offers to take. A juice, measured in litres, is not kept in stock and is
+    left out, as is an ingredient whose amount was set to nothing.
+    """
+    batch = get_batch(db, batch_id)
+    book = StockBook(db)
+    links = BatchLinks(batch)
+    consumed = _consumption_of(db, batch_id)
+    import_uses, import_links = _import_uses(db, batch)
+
+    answer = []
+    for item_type, rows in (
+        ("fermentable", batch.inventory_fermentables),
+        ("hop", batch.inventory_hops),
+        ("misc", batch.inventory_miscs),
+        ("yeast", batch.inventory_yeasts),
+    ):
+        for row in sorted(rows, key=lambda r: r.id):
+            if item_type == "fermentable" and row.amount_is_weight is False:
+                continue
+            taken = consumed.get((item_type, row.id))
+            if row.amount == 0 and taken is None:
+                continue
+            match = links.find(book, item_type, row.name)
+            status, taken_info = "open", None
+            if taken is not None:
+                status = "taken"
+                taken_info = schemas.BatchStockTaken(
+                    quantity=sum(line.quantity_used for line in taken.lines),
+                    unit=taken.lines[-1].unit,
+                    stock_item_name=taken.uses[-1][1].name if taken.uses else None,
+                )
+            else:
+                imported = _import_rows(item_type, row.name, import_uses, import_links)
+                if imported:
+                    use, item = imported[0]
+                    status = "imported"
+                    taken_info = schemas.BatchStockTaken(
+                        quantity=-sum(u.quantity or 0.0 for u, _ in imported),
+                        unit=use.unit,
+                        stock_item_name=item.name,
+                    )
+            answer.append(
+                schemas.BatchStockLine(
+                    inventory_item_type=item_type,
+                    inventory_item_id=row.id,
+                    name=row.name,
+                    amount=row.amount,
+                    unit=_line_unit(item_type, row),
+                    on_hand=round(book.balance(item_type, match), _STOCK_DECIMALS),
+                    stock_item=_stock_item_of(book, match),
+                    matched_by=match.matched_by if match else None,
+                    status=status,
+                    taken=taken_info,
+                )
+            )
+    return answer
+
+
+def return_ingredients(
+    db: Session, batch_id: int, request: "schemas.ReturnIngredientsRequest"
+) -> dict:
+    """Undo ``consume_ingredients`` for the lines named; commit.
+
+    The records the consumption wrote are removed, all three kinds together
+    (``batch_ingredients``, the legacy transaction, the ledger ``use``), so
+    the stock is as it was and the line can be taken again. Removed and not
+    written against: the use did not happen, and an opposite row would count
+    it in the cost report and as a use of the batch.
+
+    Only what this batch's consumption wrote. A line that was not taken, or
+    that the Brewfather import took, is listed under ``not_taken``.
+    """
+    batch = get_batch(db, batch_id)
+    db.query(models.Batches.id).filter(
+        models.Batches.id == batch.id
+    ).with_for_update().first()
+    consumed = _consumption_of(db, batch_id)
+    returned, not_taken = [], []
+    for line in request.ingredients:
+        key = (line.inventory_item_type, line.inventory_item_id)
+        rows = consumed.pop(key, None)
+        entry = {"inventory_item_type": key[0], "inventory_item_id": key[1]}
+        if rows is None:
+            not_taken.append(entry)
+            continue
+        for record in (*rows.lines, *(use for use, _ in rows.uses), *rows.legacy):
+            db.delete(record)
+        returned.append(entry)
+    db.commit()
+    return {
+        "batch_id": batch_id,
+        "returned_count": len(returned),
+        "returned": returned,
+        "not_taken": not_taken,
+    }
 
 
 def availability_entry(
@@ -1120,6 +1454,9 @@ def recipe_availability(
     """
     Check inventory availability for a recipe's ingredients.
     Returns availability status for each ingredient.
+
+    An ingredient's stock is found as for a batch (``StockBook.find``): the
+    stock item the recipe links it to, then its name.
     """
     # Get recipe with ingredients
     recipe = (
@@ -1138,6 +1475,7 @@ def recipe_availability(
         raise RecipeNotFound()
 
     availability = []
+    book = StockBook(db)
 
     # Hops first, then fermentables, yeasts, miscs: the order this has always
     # answered in. Hop amounts are grams (#113); this labelled them "kg" until
@@ -1159,7 +1497,12 @@ def recipe_availability(
                     row.id,
                     item_type,
                     row.name,
-                    _ledger_balance(db, item_type, row.name),
+                    book.balance(
+                        item_type,
+                        book.find(
+                            item_type, row.name, recipe_item_id=row.stock_item_id
+                        ),
+                    ),
                     row.amount or 0,
                     RECIPE_AMOUNT_UNIT[item_type],
                 )

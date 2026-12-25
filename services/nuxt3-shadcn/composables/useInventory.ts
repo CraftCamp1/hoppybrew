@@ -9,6 +9,7 @@ import type {
   InventoryYeast,
   InventoryMisc,
 } from '~/types/inventory'
+import type { BatchStockKind } from '~/composables/inventoryLedger/types'
 import { requestApiJson, sendApiRequest } from '~/composables/useApi'
 
 // Domain types live in types/inventory.ts (single source of truth). Re-exported
@@ -18,6 +19,27 @@ export type {
   InventoryFermentable,
   InventoryYeast,
   InventoryMisc,
+}
+
+/** One of a batch's own ingredient rows. */
+export interface BatchLineRef {
+  inventory_item_type: BatchStockKind
+  inventory_item_id: number
+}
+
+/** What to take from stock for one of them. */
+export interface ConsumeLine extends BatchLineRef {
+  quantity_used: number
+  unit: string
+  stock_item_id: number
+}
+
+/** `POST /batches/{id}/consume-ingredients`, the parts the page reads. */
+export interface ConsumeResult {
+  already_consumed: BatchLineRef[]
+  covered_by_import: BatchLineRef[]
+  ledger_skipped: (BatchLineRef & { name?: string | null })[]
+  ledger_warnings: (BatchLineRef & { name?: string | null; stock_item_id: number })[]
 }
 
 export const useInventory = () => {
@@ -318,11 +340,24 @@ export const useInventory = () => {
   }
 
   // Consume ingredients for a batch
-  async function consumeIngredients(batchId: string, ingredients: unknown[]) {
-    const response = await api.post(`/batches/${batchId}/consume-ingredients`, {
-      ingredients,
-    })
-    return response
+  //
+  // `toastOnError: false` on both: the caller says what did and did not happen
+  // (the brew day started, the stock did not change).
+  async function consumeIngredients(batchId: number | string, ingredients: ConsumeLine[]) {
+    return await api.post<ConsumeResult>(
+      `/batches/${batchId}/consume-ingredients`,
+      { ingredients },
+      { toastOnError: false }
+    )
+  }
+
+  // Put ingredients the batch took back into stock
+  async function returnIngredients(batchId: number | string, ingredients: BatchLineRef[]) {
+    return await api.post<{ returned: BatchLineRef[]; not_taken: BatchLineRef[] }>(
+      `/batches/${batchId}/return-ingredients`,
+      { ingredients },
+      { toastOnError: false }
+    )
   }
 
   // Get ingredient tracking for a batch
@@ -440,6 +475,7 @@ export const useInventory = () => {
     hasAnyStockItem,
     checkInventoryAvailability,
     consumeIngredients,
+    returnIngredients,
     getIngredientTracking,
 
     // Rejecting requests (#5)

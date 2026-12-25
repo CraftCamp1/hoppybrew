@@ -44,7 +44,7 @@ const setup = (save: IngredientAmountSaves['save'] = async () => null) => {
     toast: { error: vi.fn() },
   }
   const ledger = {
-    fetchStockItems: vi.fn(async () => []),
+    fetchBatchStock: vi.fn(async () => []),
     fetchWantedItems: vi.fn(async () => []),
   }
   const Page = defineComponent({
@@ -186,5 +186,27 @@ describe('typing in a hop box', () => {
 
     expect(amounts.save).not.toHaveBeenCalled()
     expect(shown(hop(1))).toBe('45')
+  })
+})
+
+describe('an ingredient this batch has taken from stock', () => {
+  it('says "Taken" where the stock was, and is not missing', async () => {
+    const taken = { originalAmount: 5, savedAmount: 5, onOrder: false, orderAmount: 0, taken: true }
+    const malt = mount(FermentablesCard, {
+      global: { stubs: { Icon: true } },
+      props: {
+        rows: [{ ...taken, name: 'Pale Malt', amount: 5, percentage: 100, stockAmount: 5, stockUnit: 'kg' }],
+        weight: '5.00', needShoppingCount: 0, onOrderCount: 0,
+      },
+    })
+    expect(malt.findAll('td').map((cell) => cell.text())).toContain('Taken')
+    const hop = mount(HopsCard, {
+      global: { stubs: { Icon: true } },
+      props: {
+        rows: [{ ...taken, name: 'Fuggle', amount: 5, use: 'Boil', stockAmount: 5, stockUnit: 'g' }],
+        weight: 5, ibu: 10, onOrderCount: 0,
+      },
+    })
+    expect(hop.findAll('td').map((cell) => cell.text())).toContain('Taken')
   })
 })

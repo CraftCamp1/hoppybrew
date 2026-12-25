@@ -1,76 +1,34 @@
 /**
- * What is on hand for a planning row, from the read-only stock snapshot:
- * by the linked supplier product first, then by name. Moved out of
- * `useBatchIngredientRows.ts` (#66); the snapshot is still read at each call.
+ * What is on hand for the planning rows, as the server answers it
+ * (`GET /batches/{id}/stock`).
+ *
+ * The server finds each ingredient's stock item: by the batch's own link, the
+ * recipe's, then the name. The cards used to look it up themselves in a list
+ * of all stock, by another rule than the one a brew is taken from stock by.
  */
 import type { Ref } from 'vue'
-import type { StockItemLite } from './types'
+import type { BatchStockKind, BatchStockLine } from '@/composables/inventoryLedger/types'
+import { convertUnits } from '@/composables/supplierCost'
+import type { FermentablePlanningRow, HopPlanningRow, MiscPlanningRow } from './types'
 
-export function stockLookup(stockItemsSnapshot: Ref<StockItemLite[]>) {
-  function normalizeKey(value: string): string {
-    return value.toLowerCase().replace(/\s+/g, ' ').trim()
-  }
+type StockedRow = FermentablePlanningRow | HopPlanningRow | MiscPlanningRow
 
-  function toGrams(quantity: number, unit: string | undefined): number {
-    const u = String(unit || '').toLowerCase()
-    if (u === 'kg') return quantity * 1000
-    if (u === 'g') return quantity
-    return quantity
-  }
-
-  function toKilograms(quantity: number, unit: string | undefined): number {
-    const u = String(unit || '').toLowerCase()
-    if (u === 'g') return quantity / 1000
-    if (u === 'kg') return quantity
-    return quantity
-  }
-
-  function getStockAmountByName(name: string, desiredUnit: 'kg' | 'g'): number {
-    const key = normalizeKey(name)
-    const match = stockItemsSnapshot.value.find(
-      (item) => normalizeKey(item.name) === key
+export function stockLookup(stockLines: Ref<BatchStockLine[]>) {
+  /**
+   * Write a row's on-hand figure. What this batch has already taken counts as
+   * on hand for its own row: the malt in the mash is not "missing".
+   */
+  function applyStock(kind: BatchStockKind, row: StockedRow) {
+    const line = stockLines.value.find(
+      (l) => l.inventory_item_type === kind && l.inventory_item_id === row.batch_item_id
     )
-    const current = Number(match?.current_stock || 0)
-    const unit = match?.current_stock_unit || match?.category
-    if (desiredUnit === 'kg') return toKilograms(current, unit)
-    return toGrams(current, unit)
+    row.taken = (line != null && line.status !== 'open') || undefined
+    const held = line?.on_hand ?? 0
+    // The answer counts a misc in grams; its row may be shown in another unit.
+    const inRowUnit = kind === 'misc' ? (convertUnits(held, 'g', row.stockUnit) ?? 0) : held
+    const onHand = inRowUnit + (row.taken ? Number(row.amount) || 0 : 0)
+    row.stockAmount = kind === 'hop' ? Math.round(onHand) : onHand
   }
 
-  // On-hand for a stock item linked by supplier product id. Returns null when no
-  // stock item is linked to that product (so the caller can fall back to name).
-  function getStockAmountByProductId(
-    productId: number,
-    desiredUnit: 'kg' | 'g'
-  ): number | null {
-    const match = stockItemsSnapshot.value.find(
-      (item) => Number(item.product_id) === Number(productId)
-    )
-    if (!match) return null
-    const current = Number(match.current_stock || 0)
-    const unit = match.current_stock_unit || match.category
-    return desiredUnit === 'kg' ? toKilograms(current, unit) : toGrams(current, unit)
-  }
-
-  // Prefer the explicitly linked product's stock; fall back to a name match.
-  // A linked product that exists wins even at 0 on-hand (that's the real answer).
-  function resolveStockAmount(
-    name: string,
-    supplierProductId: number | undefined,
-    desiredUnit: 'kg' | 'g'
-  ): number {
-    if (supplierProductId != null) {
-      const byProduct = getStockAmountByProductId(supplierProductId, desiredUnit)
-      if (byProduct != null) return byProduct
-    }
-    return getStockAmountByName(name, desiredUnit)
-  }
-
-  function getStockAmountByNameInUnit(name: string, unit: string): number {
-    const u = String(unit || '').toLowerCase()
-    if (u === 'kg') return getStockAmountByName(name, 'kg')
-    if (u === 'g') return getStockAmountByName(name, 'g')
-    return 0
-  }
-
-  return { getStockAmountByName, resolveStockAmount, getStockAmountByNameInUnit }
+  return { applyStock }
 }

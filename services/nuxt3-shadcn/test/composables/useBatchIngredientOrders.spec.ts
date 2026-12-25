@@ -51,14 +51,16 @@ const setup = (
     { name: 'Irish Moss', amount: 5, stockAmount: 0, originalAmount: 5, unit: 'g', stockUnit: 'g', onOrder: false, orderAmount: 0 },
   ])
   const toast = { error: vi.fn() }
+  const linkOrdered = vi.fn()
   const orders = useBatchIngredientOrders(
     ref({ batch_name: 'Autumn' }),
     { fermentablesData, hopsData, miscsData },
     catalog,
     { addToShoppingList } as any,
-    toast
+    toast,
+    linkOrdered
   )
-  return { orders, addToShoppingList, fermentablesData, hopsData, miscsData, toast }
+  return { linkOrdered, orders, addToShoppingList, fermentablesData, hopsData, miscsData, toast }
 }
 
 describe('the fermentable order dialog state', () => {
@@ -95,6 +97,38 @@ describe('the fermentable order dialog state', () => {
     await nextTick()
     expect(orders.orderDialogAmount.value).toBe(3)
     expect(orders.fermentableEstimatedCost.value?.amount).toBeCloseTo(7.2)
+  })
+})
+
+/**
+ * What arrives is stocked under the shop's name, so the product ordered is
+ * linked to the ingredient it was ordered for: that is how brew day finds it.
+ */
+describe('linking the product that was ordered', () => {
+  const order = async (state: ReturnType<typeof setup>) => {
+    state.orders.addSingleFermentableToShoppingList(0)
+    await flushPromises()
+    await nextTick()
+    await state.orders.confirmAddToShoppingList()
+  }
+
+  it('links it when there is none of the ingredient in stock', async () => {
+    const state = setup()
+    await order(state)
+    expect(state.linkOrdered.mock.calls).toEqual([['fermentable', 'Dextrin', 155]])
+  })
+
+  it('leaves what is in stock found as it was', async () => {
+    const state = setup()
+    state.fermentablesData.value[0].stockAmount = 0.2
+    await order(state)
+    expect(state.linkOrdered).not.toHaveBeenCalled()
+  })
+
+  it('links nothing when the shopping list refused the order', async () => {
+    const state = setup(vi.fn(async (): Promise<{ id: number }> => { throw new Error('No') }))
+    await order(state)
+    expect(state.linkOrdered).not.toHaveBeenCalled()
   })
 })
 

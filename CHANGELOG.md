@@ -12,6 +12,20 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+There are no database changes.
+
+### Added
+
+- **Brewing takes the ingredients out of stock.** Until now nothing did, so the
+  stock never went down. **Start Brew Day** first shows what comes out of your
+  stock: every ingredient ticked, with the full amount and the stock item it is
+  taken from. Untick a line to leave it out, or choose **Change** for another
+  amount or another stock item. The message afterwards has an **Undo**, and
+  nothing is taken twice. If your stock cannot be read, the brew day starts all
+  the same and the app tells you.
+- **Stock for this batch** in the batch's menu shows what was taken, puts it
+  back, and takes the ingredients for a batch that was brewed without it.
+
 ### Changed
 
 - **Livelier colours.** The brown and cream of 2.13.0 looked like a screen with a
@@ -22,6 +36,17 @@ and do not link to issues here.
   colour next to gravity. The icons of the menu are coloured too.
 - Planning has its own colour, a pale blue, instead of the grey of an archived
   batch.
+- Ordering an ingredient from a shop links that product to it for the batch when
+  you have none in stock, so the malt is found on brew day under the shop's name.
+- The planning page says "Taken" once the batch has taken an ingredient from
+  stock.
+
+### Fixed
+
+- **Stock is found by its link before its name.** Malt bought under a shop's name
+  counted as missing. The check of a recipe, the planning page and what a brew
+  takes now follow the same rule: the product linked to the batch, the stock item
+  linked to the recipe, then the exact name.
 
 ## [2.13.0] - 2026-12-25
 

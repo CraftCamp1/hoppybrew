@@ -225,7 +225,7 @@ const getGrainColor = (stored?: number) =>
               <td class="py-2 text-right">
                 <div class="flex flex-col items-end">
                   <span :class="getStockClass(ferm)">
-                    {{ ferm.stockAmount }}kg
+                    {{ ferm.taken ? 'Taken' : `${ferm.stockAmount}kg` }}
                   </span>
                   <div v-if="ferm.onOrder" class="flex items-center gap-1 mt-1">
                     <span class="text-xs text-neutral">+</span>

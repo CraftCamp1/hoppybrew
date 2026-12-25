@@ -41,6 +41,56 @@ Provides complete audit trail for all inventory changes.
 
 ### API Endpoints
 
+#### Which stock item an ingredient is
+
+One rule, on the server (`inventory_service.StockBook.find`), used by the
+availability check of a recipe, the planning cards, the list on brew day and
+what a brew takes:
+
+1. **The batch's link**: the shop's product linked to the ingredient for this
+   batch (`batches.ingredient_sourcing`), and the stock item of that product.
+   The pairing dialog on the planning card makes it, and so does ordering an
+   ingredient there is none of in stock.
+2. **The recipe's link**: the ingredient's `stock_item_id`.
+3. **The name**: a stock item of the same category with exactly that name, in
+   any case and spacing.
+
+An item that is no longer in use (`is_active` false) is passed over, and found
+by its name only when nothing else has it. When several items match, all count
+as on hand and the fullest is taken from.
+
+The person can pick another stock item in the list. That choice is what is
+used, for this time only: it is not saved as a link.
+
+#### GET /batches/{batch_id}/stock
+Each of the batch's ingredients with its stock. A juice, measured in litres,
+and an ingredient set to nothing are left out.
+
+**Response:**
+```json
+[
+  {
+    "inventory_item_type": "hop",
+    "inventory_item_id": 5,
+    "name": "Cascade",
+    "amount": 50,
+    "unit": "g",
+    "on_hand": 100,
+    "stock_item": { "id": 3, "name": "Cascade 100 g", "unit": "g", "on_hand": 100 },
+    "matched_by": "product",
+    "status": "open",
+    "taken": null
+  }
+]
+```
+
+- `unit` is what `amount` is in; `null` when the batch does not say.
+- `on_hand` is in kilograms for a fermentable and grams for a hop or misc;
+  `stock_item.on_hand` is in the item's own unit.
+- `matched_by` is `product`, `recipe` or `name`, in the order above.
+- `status` is `open`, `taken` (by this batch; `taken` says how much, and from
+  what) or `imported` (a Brewfather import took it).
+
 #### POST /batches/{batch_id}/consume-ingredients
 Deducts ingredients from inventory for a batch.
 
@@ -62,23 +112,44 @@ The batch is the one in the path. A line's own `batch_id` is optional; if a
 line sends one that differs from the path id, the request is refused with 422
 and nothing is consumed (#523).
 
-**Response:**
+A line may name the `stock_item_id` to take from; left out, it is found by the
+rule above. An id that does not exist is a 404 and nothing is taken.
+
+**Response** (the lists hold the lines each is about):
 ```json
 {
   "message": "Ingredients consumed successfully",
   "batch_id": 1,
   "consumed_count": 1,
-  "transactions_created": 1
+  "transactions_created": 1,
+  "already_consumed": [],
+  "covered_by_import": [],
+  "ledger_skipped": [],
+  "ledger_warnings": []
 }
 ```
 
-**Validation:**
-- Verifies batch exists
-- Checks inventory item exists
-- Validates sufficient stock is available
-- Creates batch_ingredient records
-- Updates inventory stock levels
-- Creates transaction records for audit trail
+- A line is taken **once**, however often it is sent: the next time it is
+  listed under `already_consumed`.
+- What a Brewfather import already took is not taken again
+  (`covered_by_import`).
+- Too little in stock is a warning, not a refusal (`ledger_warnings`): the
+  ingredient is in the kettle, and it is the count that was wrong.
+- A line with no stock item, or whose unit the item cannot be counted in, is
+  recorded for the batch but changes no stock (`ledger_skipped`).
+- Weights are converted into the stock item's unit, and so are ml and l.
+
+#### POST /batches/{batch_id}/return-ingredients
+Puts what this batch took back into stock, for the lines named. The records the
+consumption wrote are removed, so the stock is as it was and the line can be
+taken again. Uses written on the inventory page and those of an import are left
+alone, and are listed under `not_taken`.
+
+```json
+{
+  "ingredients": [{ "inventory_item_id": 5, "inventory_item_type": "hop" }]
+}
+```
 
 #### GET /batches/{batch_id}/ingredient-tracking
 Retrieves ingredient consumption tracking for a batch.
@@ -120,10 +191,10 @@ Retrieves ingredient consumption tracking for a batch.
 
 #### GET /batches/check-inventory-availability/{recipe_id}
 Checks inventory availability for a recipe's ingredients against the stock
-ledger. Quantities are in the unit the recipe stores: hops in grams (#113),
-fermentables in kilograms. For those two, ledger entries written in another
-mass unit (g, kg, oz, lb) are converted first (#523); yeasts and miscs are
-summed as written.
+ledger, found by the rule above. Quantities are in the unit the recipe stores:
+hops in grams (#113), fermentables in kilograms. For those and for miscs, ledger
+entries written in another mass unit (g, kg, oz, lb) are converted first (#523);
+yeasts are summed as written.
 
 **Response:**
 ```json
@@ -161,18 +232,39 @@ summed as written.
 ### Composables
 
 #### useInventory Extension
-Extended the existing `useInventory` composable with three new functions:
+The calls, in `useInventory`:
 
 ```typescript
 // Check inventory availability for a recipe
 const { data, error } = await checkInventoryAvailability(recipeId)
 
-// Consume ingredients for a batch
-const { data, error } = await consumeIngredients(batchId, ingredients)
+// Take a batch's ingredients from stock, and put them back
+const { data, error } = await consumeIngredients(batchId, lines)
+const { data, error } = await returnIngredients(batchId, lines)
 
 // Get ingredient tracking for a batch
 const { data, error } = await getIngredientTracking(batchId)
 ```
+
+### Taking a batch's ingredients from stock
+
+`BatchStockDialog.vue` is the list, `useBatchStock` its state and
+`batchStockList.ts` what each row proposes and sends. It opens in two places:
+
+- **Start Brew Day** on the planning card. Each ingredient is ticked, with the
+  stock item it comes from and the full amount. A line can be unticked, or
+  changed to another amount or stock item. The button starts the brew day, and
+  then takes what is ticked. The message that says so has an **Undo**.
+- **Stock for this batch** in the batch's menu, at any time. It shows what was
+  taken, to put back, and takes for a batch that was brewed without it.
+
+Stock never stops a brew day. With nothing in stock to take there is no list.
+When the stock cannot be read, or not within six seconds, the brew day starts,
+and a message says that nothing was taken and opens the list. A viewer sees
+neither the button nor the menu item.
+
+The planning cards show **On Hand** from the same `GET /batches/{id}/stock`, and
+"Taken" once this batch has taken the ingredient.
 
 ### Components
 
@@ -193,29 +285,11 @@ Displays real-time inventory availability during batch creation.
 <InventoryAvailabilityCheck :recipe-id="selectedRecipeId" />
 ```
 
-#### IngredientConsumptionTracking
-Shows ingredient consumption history and transaction log for a batch.
-
-**Features:**
-- Lists all consumed ingredients with quantities and timestamps
-- Displays complete transaction history
-- Color-coded transaction types:
-  - Red: Consumption
-  - Green: Addition
-  - Blue: Adjustment
-- Shows before/after stock levels for each transaction
-
-**Usage:**
-```vue
-<IngredientConsumptionTracking :batch-id="batchId" />
-```
-
 ## Testing
 
 ### Backend Tests
 9 comprehensive tests covering:
 - ✅ Successful ingredient consumption
-- ✅ Insufficient stock validation
 - ✅ Invalid batch handling
 - ✅ Ingredient tracking retrieval
 - ✅ Empty batch tracking
@@ -229,7 +303,7 @@ All tests pass with 100% success rate.
 ### Running Tests
 ```bash
 cd services/backend
-python -m pytest tests/test_endpoints/test_inventory_management.py -v
+python -m pytest tests/test_endpoints/test_inventory_management.py tests/test_modules/test_stock_at_brew.py -v
 ```
 
 ## Database Migration
@@ -260,8 +334,7 @@ import Database.Schemas as schemas
 
 consume_request = schemas.ConsumeIngredientsRequest(
     ingredients=[
-        schemas.BatchIngredientCreate(
-            batch_id=1,
+        schemas.ConsumeIngredientLine(
             inventory_item_id=5,
             inventory_item_type="hop",
             quantity_used=0.5,
@@ -292,32 +365,21 @@ consume_request = schemas.ConsumeIngredientsRequest(
 </template>
 ```
 
-### Frontend: Viewing Consumption History
-```vue
-<template>
-  <div>
-    <!-- In batch detail page -->
-    <IngredientConsumptionTracking :batch-id="batchId" />
-  </div>
-</template>
-```
-
 ## Future Enhancements
 
 Potential improvements for future iterations:
 
-1. **Automatic Consumption**: Automatically consume ingredients when batch status changes
-2. **Inventory Forecasting**: Predict when ingredients will run out based on usage patterns
-3. **Substitution Suggestions**: Suggest alternative ingredients when stock is low
-4. **Bulk Operations**: Support consuming ingredients for multiple batches at once
-5. **Export Reports**: Generate inventory usage reports for accounting
-6. **Real-time Notifications**: Alert users when ingredients reach low stock threshold
-7. **Master Inventory System**: Create separate master inventory tables independent of batches
+1. **Inventory Forecasting**: Predict when ingredients will run out based on usage patterns
+2. **Substitution Suggestions**: Suggest alternative ingredients when stock is low
+3. **Bulk Operations**: Support consuming ingredients for multiple batches at once
+4. **Export Reports**: Generate inventory usage reports for accounting
+5. **Real-time Notifications**: Alert users when ingredients reach low stock threshold
+6. **Master Inventory System**: Create separate master inventory tables independent of batches
 
 ## Security Considerations
 
 - All endpoints validate batch and inventory item existence
-- Stock level validation prevents over-consumption
+- Taking more than there is in stock is recorded and reported, not refused
 - Transaction logging provides complete audit trail
 - No security vulnerabilities detected by CodeQL analysis
 

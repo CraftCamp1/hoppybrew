@@ -63,4 +63,21 @@ describe('Toaster', () => {
 
     expect(document.body.querySelector('[data-testid="toast"]')).toBeNull()
   })
+
+  it('runs a toast\'s action once and takes the toast away', async () => {
+    let undone = 0
+    useToast().success('2 ingredients taken from stock.', {
+      duration: 0,
+      action: { label: 'Undo', run: () => undone++ },
+    })
+    wrapper = mount(Toaster)
+    await nextTick()
+
+    const btn = document.body.querySelector('[data-testid="toast-action"]') as HTMLElement
+    expect(btn.textContent?.trim()).toBe('Undo')
+    btn.click()
+    await nextTick()
+    expect(undone).toBe(1)
+    expect(document.body.querySelector('[data-testid="toast"]')).toBeNull()
+  })
 })
