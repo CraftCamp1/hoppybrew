@@ -5,6 +5,7 @@
  * these modules and holds their types. This folder is not auto-imported by
  * Nuxt (only the top level of `composables/` is).
  */
+import { uiLocale, tx } from '@/lib/translate'
 
 export function supplierDisplayHelpers() {
   // =============================================================================
@@ -24,11 +25,11 @@ export function supplierDisplayHelpers() {
   
   const getMatchStatusLabel = (status: string): string => {
     const labels: Record<string, string> = {
-      'pending': 'Pending',
-      'matched': 'Matched',
-      'no_match': 'No Match',
-      'low_confidence': 'Low Confidence',
-      'manually_linked': 'Manually Linked',
+      'pending': tx('Pending'),
+      'matched': tx('Matched'),
+      'no_match': tx('No Match'),
+      'low_confidence': tx('Low Confidence'),
+      'manually_linked': tx('Manually Linked'),
     }
     return labels[status] || status
   }
@@ -36,7 +37,7 @@ export function supplierDisplayHelpers() {
   const formatPrice = (price?: number, currency?: string): string => {
     if (price === undefined || price === null) return '-'
     const curr = currency || 'EUR'
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(uiLocale('en-US'), {
       style: 'currency',
       currency: curr,
     }).format(price)

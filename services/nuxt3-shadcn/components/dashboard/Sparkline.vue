@@ -13,6 +13,7 @@
  * test without one.
  */
 import { computed, ref } from 'vue'
+import { uiLocale } from '@/lib/translate'
 
 export interface SparkPoint {
   time: number
@@ -120,7 +121,7 @@ const readoutSide = computed(() =>
 const fmt = (v: number | null | undefined) =>
   v == null ? '—' : `${v.toFixed(props.decimals)}${props.unit}`
 const fmtTime = (t: number) =>
-  new Date(t).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' })
+  new Date(t).toLocaleString(uiLocale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })
 </script>
 
 <template>

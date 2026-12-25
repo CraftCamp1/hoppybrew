@@ -9,6 +9,7 @@ import type { SupplierProduct } from '~/composables/useSupplierScraper'
 import { PRODUCT_MALT_CATEGORY } from '~/composables/productCatalog'
 import { withIds } from '~/lib/withIds'
 import { currencyOptionLabel } from '~/composables/useCurrency'
+import { tx } from '@/lib/translate'
 
 definePageMeta({
     layout: 'default',
@@ -50,12 +51,12 @@ const saveError = ref<string | null>(null)
 // Categories. Malts are saved as "fermentable", as the scrapers save them, so
 // the Malts card and filter find them (#528).
 const categories = [
-    { value: PRODUCT_MALT_CATEGORY, label: 'Malt' },
-    { value: 'hop', label: 'Hops' },
-    { value: 'yeast', label: 'Yeast' },
-    { value: 'misc', label: 'Miscellaneous' },
-    { value: 'adjunct', label: 'Adjunct' },
-    { value: 'equipment', label: 'Equipment' },
+    { value: PRODUCT_MALT_CATEGORY, label: tx('Malt') },
+    { value: 'hop', label: tx('Hops') },
+    { value: 'yeast', label: tx('Yeast') },
+    { value: 'misc', label: tx('Miscellaneous') },
+    { value: 'adjunct', label: tx('Adjunct') },
+    { value: 'equipment', label: tx('Equipment') },
 ]
 
 // Load suppliers
@@ -70,7 +71,7 @@ onMounted(async () => {
 // Save new product
 const handleSave = async () => {
     if (!product.value.name || !product.value.product_url || !product.value.supplier_id) {
-        saveError.value = 'Please fill in all required fields'
+        saveError.value = tx('Please fill in all required fields')
         return
     }
 
@@ -99,10 +100,10 @@ const handleSave = async () => {
         if (result) {
             router.push(`/products/${result.id}`)
         } else {
-            saveError.value = 'Failed to create product'
+            saveError.value = tx('Failed to create product')
         }
     } catch (err) {
-        saveError.value = errorMessage(err, 'An error occurred')
+        saveError.value = errorMessage(err, tx('An error occurred'))
     } finally {
         saving.value = false
     }

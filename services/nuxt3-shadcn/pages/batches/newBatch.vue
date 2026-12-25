@@ -147,6 +147,7 @@ import { useRecipes } from '@/composables/useRecipes'
 import { beverageTypeDefinition, beverageTypeOf } from '@/lib/beverageTypes'
 
 import type { Recipe } from '~/types/recipe'
+import { tx } from '@/lib/translate'
 
 // Define interface for new batch
 interface NewBatch {
@@ -180,7 +181,7 @@ const beverageFilter = useBeverageTypeFilter<Recipe>('new-batch', () => brewable
 const selectedBeverage = beverageFilter.selected
 const showBeverage = beverageFilter.visible
 const beverageChoices = computed<{ value: BeverageTypeChoice; label: string }[]>(() => [
-  { value: 'all', label: 'All' },
+  { value: 'all', label: tx('All') },
   ...beverageFilter.options.value,
 ])
 const pickableRecipes = computed(() => beverageFilter.apply(brewableRecipes.value))
@@ -276,7 +277,7 @@ watch(selectedBeverage, (choice) => {
 async function fetchRecipes() {
   try {
     loading.value = true
-    recipes.value = await listRecipes().catch(refusedAs('Failed to fetch recipes'))
+    recipes.value = await listRecipes().catch(refusedAs(tx('Failed to fetch recipes')))
     showChosenRecipeType()
   } catch (error) {
     console.error(error)
@@ -289,7 +290,7 @@ async function createBatch() {
   try {
     const createdBatch = await createBatchFromForm(
       pickWriteFields(newBatch.value, 'BatchCreate')
-    ).catch(refusedAs('Failed to create batch'))
+    ).catch(refusedAs(tx('Failed to create batch')))
     // Navigate to the new batch detail page (in planning state)
     router.push(`/batches/${createdBatch.id}`)
   } catch (error) {

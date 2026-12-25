@@ -141,6 +141,7 @@ import {
   type AnnotationPayload,
   type BatchAnnotation,
 } from '@/composables/batchAnnotations'
+import { tx } from '@/lib/translate'
 
 const props = withDefaults(
   defineProps<{
@@ -184,12 +185,12 @@ const localError = ref('')
 const isSystem = computed(() => props.note?.source === 'system')
 
 const heading = computed(() =>
-  props.mode === 'hide' ? 'Hide readings and add a note' : props.note ? 'Edit note' : 'Add note'
+  props.mode === 'hide' ? tx('Hide readings and add a note') : props.note ? tx('Edit note') : tx('Add note')
 )
 const description = computed(() =>
   props.mode === 'hide'
-    ? 'Say why these readings are off the chart.'
-    : props.noteDescription ?? 'A note on the fermentation timeline, shown on the chart.'
+    ? tx('Say why these readings are off the chart.')
+    : props.noteDescription ?? tx('A note on the fermentation timeline, shown on the chart.')
 )
 
 const fill = () => {
@@ -230,11 +231,11 @@ const save = () => {
     return
   }
   if (!form.value.title.trim()) {
-    localError.value = 'Give the note a title.'
+    localError.value = tx('Give the note a title.')
     return
   }
   if (props.mode !== 'hide' && !fromLocalInput(form.value.start)) {
-    localError.value = 'Say when it happened.'
+    localError.value = tx('Say when it happened.')
     return
   }
   localError.value = ''

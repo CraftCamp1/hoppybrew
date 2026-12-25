@@ -11,6 +11,8 @@ import { errorMessage } from '@/lib/errors'
 import type { Ref } from 'vue'
 import { useSupplierProducts } from '~/composables/useSupplierProducts'
 import { refusedAsStatus } from '@/composables/productCatalog'
+import { tx } from '@/lib/translate'
+import { plural } from '@/lib/plural'
 
 export interface CatalogToast {
   success: (message: string) => void
@@ -37,12 +39,12 @@ export function useProductImageRefresh(options: {
       await refreshProducts()
       const remaining = data.remaining ?? 0
       const stored = data.stored ?? 0
-      const msg = `Loaded ${data.updated} image${data.updated === 1 ? '' : 's'}`
-        + (stored > 0 ? ` (${stored} stored in HoppyBrew)` : '')
-        + (remaining > 0 ? ` — ${remaining} still missing, click again to continue.` : '.')
+      const msg = tx('Loaded {0}', [plural(data.updated, 'image')])
+        + (stored > 0 ? ` ${tx('({0} stored in HoppyBrew)', [stored])}` : '')
+        + (remaining > 0 ? ` — ${tx('{0} still missing, click again to continue.', [remaining])}` : '.')
       toast?.success(msg)
     } catch (e) {
-      toast?.error(errorMessage(e, 'Failed to load images'))
+      toast?.error(errorMessage(e, tx('Failed to load images')))
     } finally {
       refreshingImages.value = false
     }

@@ -7,15 +7,17 @@
  * for colour-blind brewers. The parent renders this only when there is
  * something to say -- an empty "all good" box would just push the vessels down.
  */
+import { fromServer } from '@/lib/translateServer'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { AttentionItem, Severity } from '@/composables/useDashboardSummary'
+import { tx } from '@/lib/translate'
 
 defineProps<{ items: AttentionItem[] }>()
 
 const LOOK: Record<Severity, { icon: string; word: string; mark: string }> = {
-  critical: { icon: 'mdi:alert-circle', word: 'Critical', mark: 'text-bad' },
-  warning: { icon: 'mdi:alert', word: 'Warning', mark: 'text-warn' },
-  info: { icon: 'mdi:information-outline', word: 'Note', mark: 'text-water' },
+  critical: { icon: 'mdi:alert-circle', word: tx('Critical'), mark: 'text-bad' },
+  warning: { icon: 'mdi:alert', word: tx('Warning'), mark: 'text-warn' },
+  info: { icon: 'mdi:information-outline', word: tx('Note'), mark: 'text-water' },
 }
 </script>
 
@@ -37,8 +39,8 @@ const LOOK: Record<Severity, { icon: string; word: string; mark: string }> = {
           >
             <Icon :name="LOOK[item.severity].icon" class="mt-0.5 h-4 w-4 shrink-0" :class="LOOK[item.severity].mark" />
             <span class="min-w-0 flex-1">
-              <span class="block text-sm font-medium">{{ item.title }}</span>
-              <span class="block text-xs text-muted-foreground">{{ item.detail }}</span>
+              <span class="block text-sm font-medium">{{ fromServer(item.title) }}</span>
+              <span class="block text-xs text-muted-foreground">{{ fromServer(item.detail) }}</span>
             </span>
             <span class="shrink-0 text-xs font-medium" :class="LOOK[item.severity].mark">
               {{ LOOK[item.severity].word }}

@@ -17,6 +17,7 @@ import { ApiError } from '@/composables/useApi'
 import { useVideoLibrary, type VideoDetail, type VideoState } from '@/composables/useVideoLibrary'
 import { resumePosition } from '@/composables/useYouTubePlayer'
 import { formatDuration, formatPublished, formatViews } from '@/composables/videoText'
+import { tx } from '@/lib/translate'
 
 definePageMeta({
   layout: 'default',
@@ -46,7 +47,7 @@ const load = async () => {
     start.value = resumePosition(detail.state.position_seconds, detail.duration_seconds)
   } catch (e) {
     video.value = null
-    error.value = e instanceof ApiError && e.status === 404 ? 'There is no such video in the library.' : e instanceof Error ? e.message : 'Could not load the video.'
+    error.value = e instanceof ApiError && e.status === 404 ? tx('There is no such video in the library.') : e instanceof Error ? e.message : tx('Could not load the video.')
   } finally {
     loading.value = false
   }

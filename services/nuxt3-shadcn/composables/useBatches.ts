@@ -14,6 +14,7 @@ import type { Batch, BatchCreate, BatchSaveResult, BatchStatus, BatchStatusUpdat
 import { batchPhaseSaves } from './batches/phaseSaves'
 import { batchTaskRequests } from './batches/tasks'
 import { batchDirectWrites } from './batches/directWrites'
+import { tx } from '@/lib/translate'
 
 export type {
   BatchTask,
@@ -144,7 +145,7 @@ export const useBatches = () => {
     const response = await api.put<Batch>(`/batches/${id}`, batchData)
     const saved = response.data.value
     if (response.error.value || !saved) {
-      return { batch: null, error: response.error.value || 'The batch was not saved.' }
+      return { batch: null, error: response.error.value || tx('The batch was not saved.') }
     }
     adoptSaved(id, saved)
     return { batch: saved, error: null }

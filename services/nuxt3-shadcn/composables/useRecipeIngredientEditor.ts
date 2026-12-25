@@ -20,7 +20,6 @@ import { requestApiJson, useApi } from '@/composables/useApi'
 import { useToast } from '@/composables/useToast'
 import { useColourUnit } from '@/composables/useColourUnit'
 import {
-  INGREDIENT_NOUN,
   INGREDIENT_SEGMENT,
   emptyIngredientForm,
   ingredientFormError,
@@ -35,6 +34,7 @@ import {
   type LibraryEntry,
 } from '@/composables/recipeIngredientEditor'
 import { beverageTypeDefinition, suggestedLibraryEntries } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 /** What `ConfirmDialog`'s `ask` takes (the fields this editor uses). */
 export interface IngredientConfirmRequest {
@@ -173,17 +173,17 @@ export function useRecipeIngredientEditor(options: RecipeIngredientEditorOptions
       return
     }
     open.value = false
-    toast.success(row ? `Saved ${String(body.name)}` : `Added ${String(body.name)}`)
+    toast.success(row ? tx('Saved {0}', [String(body.name)]) : tx('Added {0}', [String(body.name)]))
     await options.reload()
   }
 
   async function remove(of: IngredientKind, row: StoredRow) {
     if (!row.id) return
-    const name = row.name || `this ${INGREDIENT_NOUN[of]}`
+    const name = row.name || tx('this ingredient')
     const ok = await options.confirm({
-      title: `Remove ${name}?`,
-      description: 'It is taken out of this recipe. Batches already brewed from it keep it.',
-      confirmLabel: 'Remove',
+      title: tx('Remove {0}?', [name]),
+      description: tx('It is taken out of this recipe. Batches already brewed from it keep it.'),
+      confirmLabel: tx('Remove'),
     })
     if (!ok) return
     const result = await api.delete(
@@ -191,10 +191,10 @@ export function useRecipeIngredientEditor(options: RecipeIngredientEditorOptions
       { toastOnError: false }
     )
     if (result.error.value) {
-      toast.error(`${name} was not removed: ${result.error.value}`)
+      toast.error(tx('{0} was not removed: {1}', [name, result.error.value]))
       return
     }
-    toast.success(`Removed ${name}`)
+    toast.success(tx('Removed {0}', [name]))
     await options.reload()
   }
 

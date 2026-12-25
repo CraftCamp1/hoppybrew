@@ -18,6 +18,8 @@
  * The arithmetic is not repeated here. One definition of a loss, in the
  * backend, so the card, the equipment averages and the API cannot disagree.
  */
+import { tx, uiLocale } from '@/lib/translate'
+import { plural } from '@/lib/plural'
 
 export type VolumeKey =
   | 'water_in_volume_l'
@@ -122,23 +124,23 @@ export const VOLUME_MAX_L = 2000
 export const EDITABLE_VOLUMES: { key: VolumeKey; label: string; hint: string }[] = [
   {
     key: 'water_in_volume_l',
-    label: 'Water in (strike + sparge)',
-    hint: 'All the water that went into the mash.',
+    label: tx('Water in (strike + sparge)'),
+    hint: tx('All the water that went into the mash.'),
   },
   {
     key: 'pre_boil_volume_l',
-    label: 'Pre-boil volume',
-    hint: 'In the kettle before the boil starts.',
+    label: tx('Pre-boil volume'),
+    hint: tx('In the kettle before the boil starts.'),
   },
   {
     key: 'post_boil_volume_l',
-    label: 'Post-boil volume',
-    hint: 'In the kettle when the boil ends.',
+    label: tx('Post-boil volume'),
+    hint: tx('In the kettle when the boil ends.'),
   },
   {
     key: 'fermenter_volume_l',
-    label: 'Into the fermenter',
-    hint: 'What actually went into the fermenter.',
+    label: tx('Into the fermenter'),
+    hint: tx('What actually went into the fermenter.'),
   },
 ]
 
@@ -151,18 +153,18 @@ export const EDITABLE_VOLUMES: { key: VolumeKey; label: string; hint: string }[]
 export const PART_VOLUMES: { key: PartVolumeKey; label: string; hint: string }[] = [
   {
     key: 'spilled_volume_l',
-    label: 'Spilled',
-    hint: 'Only if something spilled, like lifting the mash basket out. Taken out of that step, so it does not count as the gear losing it.',
+    label: tx('Spilled'),
+    hint: tx('Only if something spilled, like lifting the mash basket out. Taken out of that step, so it does not count as the gear losing it.'),
   },
   {
     key: 'kettle_left_volume_l',
-    label: 'Left in the kettle',
-    hint: 'Trub and hops left behind once the transfer is done. Splits the kettle loss from the chiller and hoses.',
+    label: tx('Left in the kettle'),
+    hint: tx('Trub and hops left behind once the transfer is done. Splits the kettle loss from the chiller and hoses.'),
   },
   {
     key: 'fermenter_left_volume_l',
-    label: 'Left in the fermenter',
-    hint: 'The yeast and sludge left behind after packaging.',
+    label: tx('Left in the fermenter'),
+    hint: tx('The yeast and sludge left behind after packaging.'),
   },
 ]
 
@@ -170,22 +172,22 @@ export const PART_VOLUMES: { key: PartVolumeKey; label: string; hint: string }[]
 export const GRAVITY_FIELDS: { key: GravityKey; label: string; hint: string }[] = [
   {
     key: 'pre_boil_gravity',
-    label: 'Pre-boil gravity',
-    hint: 'A sample from the kettle before the boil: the mash efficiency, measured where it happens.',
+    label: tx('Pre-boil gravity'),
+    hint: tx('A sample from the kettle before the boil: the mash efficiency, measured where it happens.'),
   },
   {
     key: 'measured_og',
-    label: 'Original gravity (OG)',
-    hint: 'Into the fermenter, after chilling. The same OG the packaging form asks for.',
+    label: tx('Original gravity (OG)'),
+    hint: tx('Into the fermenter, after chilling. The same OG the packaging form asks for.'),
   },
 ]
 
 /** The steps a spill can be at, as the sheet's picker names them. */
 export const SPILL_STEPS: { value: SpillStep; label: string }[] = [
-  { value: 'mash', label: 'Mash (lifting the basket)' },
-  { value: 'boil', label: 'Boil (boil-over)' },
-  { value: 'kettle', label: 'Transfer to the fermenter' },
-  { value: 'ferment', label: 'Packaging' },
+  { value: 'mash', label: tx('Mash (lifting the basket)') },
+  { value: 'boil', label: tx('Boil (boil-over)') },
+  { value: 'kettle', label: tx('Transfer to the fermenter') },
+  { value: 'ferment', label: tx('Packaging') },
 ]
 
 /** One brew-day field, whichever list it is in. */
@@ -208,22 +210,22 @@ export function brewDayField(key: BrewDayFieldKey): BrewDayField {
 
 /** Short names for the five points of the chain, as the steps are labelled. */
 const POINT_NAMES: Record<string, string> = {
-  water_in: 'Water in',
-  pre_boil: 'Pre-boil',
-  post_boil: 'Post-boil',
-  fermenter: 'Fermenter',
-  packaged: 'Packaged',
+  water_in: tx('Water in'),
+  pre_boil: tx('Pre-boil'),
+  post_boil: tx('Post-boil'),
+  fermenter: tx('Fermenter'),
+  packaged: tx('Packaged'),
 }
 
 /** What a missing input is called in a "needs ..." sentence. */
 const MISSING_NAMES: Record<string, string> = {
-  water_in_volume_l: 'the water in',
-  pre_boil_volume_l: 'the pre-boil volume',
-  post_boil_volume_l: 'the post-boil volume',
-  fermenter_volume_l: 'the volume into the fermenter',
-  packaged_volume_l: 'the packaged volume (recorded when you package)',
-  measured_og: 'the measured OG (on the Chilling card, or when you package)',
-  grain_bill: 'a grain bill with amounts',
+  water_in_volume_l: tx('the water in'),
+  pre_boil_volume_l: tx('the pre-boil volume'),
+  post_boil_volume_l: tx('the post-boil volume'),
+  fermenter_volume_l: tx('the volume into the fermenter'),
+  packaged_volume_l: tx('the packaged volume (recorded when you package)'),
+  measured_og: tx('the measured OG (on the Chilling card, or when you package)'),
+  grain_bill: tx('a grain bill with amounts'),
 }
 
 // ---------------------------------------------------------------------------
@@ -247,23 +249,23 @@ export function parseVolumeInput(raw: string | number | null | undefined): Parse
   const text = String(raw).replace(/[\s\u00A0\u202F]/g, '')
   if (text === '') return { state: 'empty' }
   if (/^[-\u2212]/.test(text)) {
-    return { state: 'invalid', reason: 'A volume cannot be below zero.' }
+    return { state: 'invalid', reason: tx('A volume cannot be below zero.') }
   }
   if (!/^(\d+[.,]?\d*|[.,]\d+)$/.test(text)) {
-    return { state: 'invalid', reason: 'Type litres as a plain number, like 23.5 or 23,5.' }
+    return { state: 'invalid', reason: tx('Type litres as a plain number, like 23.5 or 23,5.') }
   }
   const value = Number(text.replace(',', '.'))
   if (!Number.isFinite(value)) {
-    return { state: 'invalid', reason: 'Type litres as a plain number, like 23.5 or 23,5.' }
+    return { state: 'invalid', reason: tx('Type litres as a plain number, like 23.5 or 23,5.') }
   }
   if (value <= 0) {
     return {
       state: 'invalid',
-      reason: 'No step of a brew day has 0 L in it. Leave the box empty if you did not measure it.',
+      reason: tx('No step of a brew day has 0 L in it. Leave the box empty if you did not measure it.'),
     }
   }
   if (value > VOLUME_MAX_L) {
-    return { state: 'invalid', reason: `That is more than ${VOLUME_MAX_L} L.` }
+    return { state: 'invalid', reason: tx('That is more than {0} L.', [VOLUME_MAX_L]) }
   }
   return { state: 'valid', value: Math.round(value * 100) / 100 }
 }
@@ -287,7 +289,7 @@ export function parseGravityInput(raw: string | number | null | undefined): Pars
   if (!Number.isFinite(value) || value < GRAVITY_MIN || value > GRAVITY_MAX) {
     return {
       state: 'invalid',
-      reason: 'Type the gravity as a specific gravity, like 1.046 or 1,046.',
+      reason: tx('Type the gravity as a specific gravity, like 1.046 or 1,046.'),
     }
   }
   return { state: 'valid', value: Math.round(value * 1000) / 1000 }
@@ -379,7 +381,7 @@ function formatPct(value: number | null | undefined): string | null {
 export function describeMissing(missing: string[]): string {
   const names = missing.map((m) => MISSING_NAMES[m] ?? m.replace(/_/g, ' '))
   if (names.length <= 1) return names[0] ?? ''
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+  return tx('{0} and {1}', [names.slice(0, -1).join(', '), names[names.length - 1]])
 }
 
 export interface LossRow {
@@ -419,10 +421,10 @@ export interface LossPartRow {
 
 /** What a split step's own line is called once its parts are listed under it. */
 const SPLIT_STEP_NAMES: Record<BrewLossStep['key'], string> = {
-  mash: 'Lost in the mash',
-  boil: 'Lost in the boil',
-  kettle: 'Lost between the kettle and the fermenter',
-  ferment: 'Lost between the fermenter and the keg',
+  mash: tx('Lost in the mash'),
+  boil: tx('Lost in the boil'),
+  kettle: tx('Lost between the kettle and the fermenter'),
+  ferment: tx('Lost between the fermenter and the keg'),
 }
 
 function partRows(step: BrewLossStep): LossPartRow[] {
@@ -430,11 +432,11 @@ function partRows(step: BrewLossStep): LossPartRow[] {
   if (parts.length < 2) return []
   return parts.map((p) => ({
     key: p.key,
-    label: p.label,
+    label: tx(p.label),
     amount: p.status === 'recorded' ? formatLitres(p.loss_l) : null,
     note:
       p.status === 'inconsistent'
-        ? `The parts above add up to ${formatLitres(p.excess_l)} more than was lost here. Check them.`
+        ? tx('The parts above add up to {0} more than was lost here. Check them.', [formatLitres(p.excess_l)])
         : null,
   }))
 }
@@ -448,7 +450,7 @@ export function lossRows(losses: BrewLosses | null | undefined): LossRow[] {
     const row: LossRow = {
       key: step.key,
       span: `${from} \u2192 ${to}`,
-      what: step.label,
+      what: tx(step.label),
       status: step.status,
       amount: null,
       share: null,
@@ -456,27 +458,26 @@ export function lossRows(losses: BrewLosses | null | undefined): LossRow[] {
       note: null,
       parts: partRows(step),
     }
-    if (row.parts.length) row.what = SPLIT_STEP_NAMES[step.key] ?? step.label
+    if (row.parts.length) row.what = SPLIT_STEP_NAMES[step.key] ?? tx(step.label)
     if (step.status === 'not_recorded') {
-      row.note = `Needs ${describeMissing(step.missing)}.`
+      row.note = tx('Needs {0}.', [describeMissing(step.missing)])
       return row
     }
     if (step.status === 'inconsistent') {
       // Never "-2 L". Say what is odd and the two likely reasons.
       row.note =
-        `${to} is ${formatLitres(step.gain_l)} more than ${from.toLowerCase()}. ` +
-        'One of the two measurements is off, or water was added and not recorded.'
+        tx('{0} is {1} more than {2}. One of the two measurements is off, or water was added and not recorded.', [to, formatLitres(step.gain_l), from.toLowerCase()])
       return row
     }
     row.amount = formatLitres(step.loss_l)
-    row.share = step.loss_pct != null ? `${formatPct(step.loss_pct)} of ${from.toLowerCase()}` : null
+    row.share = step.loss_pct != null ? tx('{0} of {1}', [formatPct(step.loss_pct), from.toLowerCase()]) : null
     if (step.key === 'boil') {
       if (step.rate_l_per_h != null && step.rate_pct_per_h != null) {
         row.rate =
           `${Number(step.rate_l_per_h.toFixed(2))} L/h, ${formatPct(step.rate_pct_per_h)}/h` +
-          (losses.boil_minutes ? ` over ${losses.boil_minutes} min` : '')
+          (losses.boil_minutes ? tx(' over {0} min', [losses.boil_minutes]) : '')
       } else {
-        row.note = 'The recipe has no boil length, so there is no rate per hour.'
+        row.note = tx('The recipe has no boil length, so there is no rate per hour.')
       }
     }
     return row
@@ -496,16 +497,16 @@ export interface EfficiencyRow {
 }
 
 const BASIS_NAMES: Record<EfficiencyBasis, string> = {
-  pre_boil_gravity: 'From the pre-boil gravity and volume',
-  og_post_boil: 'From the OG and the post-boil volume',
-  og_fermenter: 'From the OG and the volume into the fermenter',
+  pre_boil_gravity: tx('From the pre-boil gravity and volume'),
+  og_post_boil: tx('From the OG and the post-boil volume'),
+  og_fermenter: tx('From the OG and the volume into the fermenter'),
 }
 
 export function efficiencyRows(losses: BrewLosses | null | undefined): EfficiencyRow[] {
   if (!losses) return []
   const candidates: [EfficiencyRow['key'], string, EfficiencyFigure | null | undefined][] = [
-    ['mash', 'Mash efficiency (into the kettle)', losses.mash_efficiency],
-    ['brewhouse', 'Brewhouse efficiency (into the fermenter)', losses.brewhouse_efficiency],
+    ['mash', tx('Mash efficiency (into the kettle)'), losses.mash_efficiency],
+    ['brewhouse', tx('Brewhouse efficiency (into the fermenter)'), losses.brewhouse_efficiency],
   ]
   // A drink with no mash has no efficiency: no row, not a row that says nothing.
   const rows = candidates.filter(
@@ -522,16 +523,15 @@ export function efficiencyRows(losses: BrewLosses | null | undefined): Efficienc
       basis: figure.basis && figure.status === 'recorded' ? BASIS_NAMES[figure.basis] : null,
     }
     if (key === 'brewhouse' && losses.planned_efficiency_pct != null) {
-      row.planned = `planned ${formatPct(losses.planned_efficiency_pct)}`
+      row.planned = tx('planned {0}', [formatPct(losses.planned_efficiency_pct)])
     }
     if (figure.status === 'recorded') {
       row.value = formatPct(figure.pct)
     } else if (figure.status === 'not_recorded') {
-      row.note = `Needs ${describeMissing(figure.missing)}.`
+      row.note = tx('Needs {0}.', [describeMissing(figure.missing)])
     } else {
       row.note =
-        `Works out at ${formatPct(figure.implausible_pct) ?? 'an impossible figure'}, ` +
-        'which no mash can do. Check the OG and the volumes.'
+        tx('Works out at {0}, which no mash can do. Check the OG and the volumes.', [formatPct(figure.implausible_pct) ?? tx('an impossible figure')])
     }
     return row
   })
@@ -545,7 +545,7 @@ export function volumeChain(batch: BatchVolumes | null | undefined) {
   const b: BatchVolumes = batch ?? {}
   return [
     ...EDITABLE_VOLUMES.map((v) => ({ key: v.key, label: v.label, value: formatLitres(b[v.key]) })),
-    { key: 'packaged_volume_l', label: 'Packaged', value: formatLitres(b.packaged_volume_l) },
+    { key: 'packaged_volume_l', label: tx('Packaged'), value: formatLitres(b.packaged_volume_l) },
   ]
 }
 
@@ -555,26 +555,26 @@ export function volumeChain(batch: BatchVolumes | null | undefined) {
 
 /** What the first recorded volume is, after its litres: "36 L of water in". */
 const START_NAMES: Record<ChainPoint, string> = {
-  water_in: 'of water in',
-  pre_boil: 'in the kettle before the boil',
-  post_boil: 'in the kettle after the boil',
-  fermenter: 'into the fermenter',
-  packaged: 'packaged',
+  water_in: tx('of water in'),
+  pre_boil: tx('in the kettle before the boil'),
+  post_boil: tx('in the kettle after the boil'),
+  fermenter: tx('into the fermenter'),
+  packaged: tx('packaged'),
 }
 
 /** What the last recorded volume is, as the breakdown's final row. */
 const END_NAMES: Record<ChainPoint, string> = {
-  water_in: 'Water in',
-  pre_boil: 'In the kettle before the boil',
-  post_boil: 'In the kettle after the boil',
-  fermenter: 'Into the fermenter',
-  packaged: 'Packaged',
+  water_in: tx('Water in'),
+  pre_boil: tx('In the kettle before the boil'),
+  post_boil: tx('In the kettle after the boil'),
+  fermenter: tx('Into the fermenter'),
+  packaged: tx('Packaged'),
 }
 
 const MISSING_POINT_NAMES: Record<string, string> = {
-  pre_boil_volume_l: 'pre-boil volume',
-  post_boil_volume_l: 'post-boil volume',
-  fermenter_volume_l: 'volume into the fermenter',
+  pre_boil_volume_l: tx('pre-boil volume'),
+  post_boil_volume_l: tx('post-boil volume'),
+  fermenter_volume_l: tx('volume into the fermenter'),
 }
 
 export interface WhereItWentDisplayRow {
@@ -599,6 +599,17 @@ export interface WhereItWentDisplay {
   note: string | null
 }
 
+/** The server joins the steps of a span: "Evaporation + trub, chiller and hoses". */
+const lossLabel = (label: string) =>
+  label
+    .split(' + ')
+    .map((part, i) => {
+      if (!i) return tx(part)
+      const word = tx(part.charAt(0).toUpperCase() + part.slice(1))
+      return word.charAt(0).toLowerCase() + word.slice(1)
+    })
+    .join(' + ')
+
 /**
  * The batch page's "where it went" list: each loss as litres and a share of
  * the first recorded volume, and what reached the last one. Null until two
@@ -612,18 +623,17 @@ export function whereItWentRows(losses: BrewLosses | null | undefined): WhereItW
     let note: string | null = null
     if (r.status === 'inconsistent' && r.gain_l != null) {
       note =
-        `${formatLitres(r.gain_l)} more came out than went in. ` +
-        'One of the two measurements is off, or water was added and not recorded.'
+        tx('{0} more came out than went in. One of the two measurements is off, or water was added and not recorded.', [formatLitres(r.gain_l)])
     } else if (r.status === 'inconsistent') {
-      note = `The parts measured inside add up to ${formatLitres(r.excess_l)} more than was lost here.`
+      note = tx('The parts measured inside add up to {0} more than was lost here.', [formatLitres(r.excess_l)])
     } else if (r.merged_over.length) {
       const names = r.merged_over.map((m) => MISSING_POINT_NAMES[m] ?? m.replace(/_/g, ' '))
-      note = `Together, because the ${names.join(' and the ')} was not recorded.`
+      note = tx('Together, because the {0} was not recorded.', [names.join(' and the ')])
     }
     const ok = r.status === 'recorded'
     return {
       key: r.key,
-      label: r.label,
+      label: lossLabel(r.label),
       status: r.status,
       amount: ok ? formatLitres(r.litres) : null,
       pct: ok ? r.pct : null,
@@ -642,7 +652,7 @@ export function whereItWentRows(losses: BrewLosses | null | undefined): WhereItW
     rows,
     note:
       went.status === 'inconsistent'
-        ? 'Some numbers do not add up, so the shares do not make 100 %. The rows marked say which.'
+        ? tx('Some numbers do not add up, so the shares do not make 100 %. The rows marked say which.')
         : null,
   }
 }
@@ -680,12 +690,14 @@ export function recordedTimes(batch: BatchWithTimes | null | undefined, timeZone
     const stamp = stamps?.[key]
     if (value == null || typeof stamp !== 'string') continue
     const clock = formatClock(stamp, timeZone)
-    if (clock) out[key] = `at ${clock}`
+    if (clock) out[key] = tx('at {0}', [clock])
   }
   if (batch?.packaged_volume_l != null && batch?.packaging_date) {
     const day = new Date(`${batch.packaging_date}T12:00:00Z`)
     if (!Number.isNaN(day.getTime())) {
-      out.packaged_volume_l = `on ${day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}`
+      out.packaged_volume_l = tx('on {0}', [
+        day.toLocaleDateString(uiLocale('en-GB'), { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+      ])
     }
   }
   return out
@@ -709,19 +721,19 @@ type FigureUnit = 'L' | 'L/h' | 'L/kg' | '%' | '%/h'
 const EQUIPMENT_FIGURES: { key: string; label: string; unit: FigureUnit; also?: [string, FigureUnit] }[] = [
   {
     key: 'evaporation_pct_per_h',
-    label: 'Evaporation',
+    label: tx('Evaporation'),
     unit: '%/h',
     also: ['evaporation_l_per_h', 'L/h'],
   },
   // The mash loss per kg of grain (#457): what the batch planner uses as its
   // grain absorption.
-  { key: 'grain_absorption_l_per_kg', label: 'Mash loss per kg of grain', unit: 'L/kg' },
-  { key: 'trub_chiller_loss_l', label: 'Trub, chiller and hoses', unit: 'L' },
-  { key: 'kettle_left_l', label: 'Left in the kettle', unit: 'L' },
-  { key: 'fermenter_loss_l', label: 'Fermenter sludge and transfer', unit: 'L' },
-  { key: 'fermenter_left_l', label: 'Left in the fermenter', unit: 'L' },
-  { key: 'mash_efficiency_pct', label: 'Mash efficiency', unit: '%' },
-  { key: 'brewhouse_efficiency_pct', label: 'Brewhouse efficiency', unit: '%' },
+  { key: 'grain_absorption_l_per_kg', label: tx('Mash loss per kg of grain'), unit: 'L/kg' },
+  { key: 'trub_chiller_loss_l', label: tx('Trub, chiller and hoses'), unit: 'L' },
+  { key: 'kettle_left_l', label: tx('Left in the kettle'), unit: 'L' },
+  { key: 'fermenter_loss_l', label: tx('Fermenter sludge and transfer'), unit: 'L' },
+  { key: 'fermenter_left_l', label: tx('Left in the fermenter'), unit: 'L' },
+  { key: 'mash_efficiency_pct', label: tx('Mash efficiency'), unit: '%' },
+  { key: 'brewhouse_efficiency_pct', label: tx('Brewhouse efficiency'), unit: '%' },
 ]
 
 export interface EquipmentMeasuredRow {
@@ -767,7 +779,7 @@ export function equipmentMeasuredRows(
       key,
       label,
       value,
-      basis: value ? `over ${brews} brew${brews === 1 ? '' : 's'}` : 'not measured yet',
+      basis: value ? tx('over {0}', [plural(brews, 'brew')]) : tx('not measured yet'),
     }
   })
 }
@@ -803,10 +815,10 @@ export interface MeasuredSuggestion {
 }
 
 const SUGGESTIONS: { field: SuggestibleField; figure: string; label: string; unit: '%/h' | 'L' | '%' }[] = [
-  { field: 'evap_rate', figure: 'evaporation_pct_per_h', label: 'Evaporation', unit: '%/h' },
-  { field: 'trub_chiller_loss', figure: 'trub_chiller_loss_l', label: 'Trub/chiller loss', unit: 'L' },
-  { field: 'brewhouse_efficiency', figure: 'brewhouse_efficiency_pct', label: 'Brewhouse efficiency', unit: '%' },
-  { field: 'mash_efficiency', figure: 'mash_efficiency_pct', label: 'Mash efficiency', unit: '%' },
+  { field: 'evap_rate', figure: 'evaporation_pct_per_h', label: tx('Evaporation'), unit: '%/h' },
+  { field: 'trub_chiller_loss', figure: 'trub_chiller_loss_l', label: tx('Trub/chiller loss'), unit: 'L' },
+  { field: 'brewhouse_efficiency', figure: 'brewhouse_efficiency_pct', label: tx('Brewhouse efficiency'), unit: '%' },
+  { field: 'mash_efficiency', figure: 'mash_efficiency_pct', label: tx('Mash efficiency'), unit: '%' },
 ]
 
 /** The profile fields `measuredSuggestions` reads. */
@@ -846,8 +858,8 @@ export function measuredSuggestions(profile: SuggestionProfile | null | undefine
       label,
       value: Number(mean),
       measured: shown,
-      current: hasTyped ? show(Number(typed)) : 'not set',
-      basis: `over ${found.brews} brew${found.brews === 1 ? '' : 's'}`,
+      current: hasTyped ? show(Number(typed)) : tx('not set'),
+      basis: tx('over {0}', [plural(found.brews, 'brew')]),
     })
   }
   return out

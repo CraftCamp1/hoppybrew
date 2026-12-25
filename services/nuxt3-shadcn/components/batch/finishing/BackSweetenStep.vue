@@ -39,6 +39,7 @@ import {
   type SweetenerKind,
 } from '@/lib/finishing'
 import { isLitres, isNonFermentableSweetener, mustAmount, type BatchMustRow } from '@/lib/must'
+import { tx } from '@/lib/translate'
 
 /** What the record's button sends: the measurements around the sweetening. */
 export interface BackSweetenMeasurements {
@@ -166,7 +167,7 @@ async function add() {
       )
     )
   } catch (error) {
-    toast.error(`${nameText.value.trim()} was not added to the batch${failureReason(error)}`)
+    toast.error(tx('{0} was not added to the batch{1}', [nameText.value.trim(), failureReason(error)]))
     return
   } finally {
     adding.value = false
@@ -181,7 +182,7 @@ async function remove(row: BatchMustRow) {
   try {
     await removeBatchFermentable(row.id)
   } catch (error) {
-    toast.error(`${row.name || 'The sweetener'} was not removed${failureReason(error)}`)
+    toast.error(tx('{0} was not removed{1}', [row.name || tx('The sweetener'), failureReason(error)]))
     return
   } finally {
     removing.value = null

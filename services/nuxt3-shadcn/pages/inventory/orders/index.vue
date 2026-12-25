@@ -15,6 +15,7 @@ import { formatShoppingListCurrency, linkedProductImageMap } from '@/composables
 import ListPage from '@/components/list/ListPage.vue'
 import ListTotalCard from '@/components/list/ListTotalCard.vue'
 import OrderListCard from '@/components/inventory/order/OrderListCard.vue'
+import { tx } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
 
@@ -30,7 +31,7 @@ onMounted(async () => {
     try {
         await loadItems()
     } catch (e) {
-        error.value = errorMessage(e, 'Failed to load orders')
+        error.value = errorMessage(e, tx('Failed to load orders'))
     } finally {
         loading.value = false
     }
@@ -51,7 +52,7 @@ const getItemImage = (item: WantedItem) =>
     item.product_id ? (productImageById.value.get(item.product_id) ?? null) : null
 
 const getItemName = (item: WantedItem) =>
-    item.custom_name || item.product_name || item.stock_item_name || 'Unknown Item'
+    item.custom_name || item.product_name || item.stock_item_name || tx('Unknown Item')
 
 // Orders by (supplier, reference) (#701); a cancelled order is listed apart
 // and in no total.
@@ -64,18 +65,18 @@ const showCancelled = ref(false)
 const orderTotals = computed(() => orderListTotals(orders.value))
 
 const statusConfig = {
-    ordered:            { label: 'Ordered',            color: 'bg-malt text-malt-foreground', textColor: 'text-malt', icon: 'lucide:clock' },
-    partially_shipped:  { label: 'Partially Shipped',  color: 'bg-water text-water-foreground', textColor: 'text-water', icon: 'lucide:truck' },
-    shipped:            { label: 'Shipped',             color: 'bg-water text-water-foreground', textColor: 'text-water', icon: 'lucide:truck' },
-    received:           { label: 'Received',            color: 'bg-good text-good-foreground',  textColor: 'text-good',  icon: 'lucide:circle-check' },
-    cancelled:          { label: 'Cancelled',           color: 'bg-neutral text-neutral-foreground',   textColor: 'text-muted-foreground',   icon: 'lucide:circle-x' },
+    ordered:            { label: tx('Ordered'),            color: 'bg-malt text-malt-foreground', textColor: 'text-malt', icon: 'lucide:clock' },
+    partially_shipped:  { label: tx('Partially Shipped'),  color: 'bg-water text-water-foreground', textColor: 'text-water', icon: 'lucide:truck' },
+    shipped:            { label: tx('Shipped'),             color: 'bg-water text-water-foreground', textColor: 'text-water', icon: 'lucide:truck' },
+    received:           { label: tx('Received'),            color: 'bg-good text-good-foreground',  textColor: 'text-good',  icon: 'lucide:circle-check' },
+    cancelled:          { label: tx('Cancelled'),           color: 'bg-neutral text-neutral-foreground',   textColor: 'text-muted-foreground',   icon: 'lucide:circle-x' },
 } satisfies Record<VirtualOrder['status'], unknown>
 
 // The shopping list's: euros, "–" for nothing.
 const formatCurrency = formatShoppingListCurrency
 
 const vatLines = (incVat: number, exVat: number, label: string) => [
-    `excl. VAT: ${formatCurrency(exVat)}`,
+    tx('excl. VAT: {0}', [formatCurrency(exVat)]),
     `${label}: ${formatCurrency(incVat - exVat)}`,
 ]
 

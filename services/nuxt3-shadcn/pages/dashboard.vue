@@ -48,6 +48,7 @@ import {
   useDashboardSummary,
   type DashboardSummary,
 } from '~/composables/useDashboardSummary'
+import { tx } from '@/lib/translate'
 
 const REFRESH_MS = 5 * 60 * 1000
 
@@ -112,7 +113,7 @@ function hideGettingStarted() {
 }
 
 const welcome = computed(() =>
-  newInstall.value ? 'Welcome to HoppyBrew!' : 'Welcome back to HoppyBrew!'
+  newInstall.value ? tx('Welcome to HoppyBrew!') : tx('Welcome back to HoppyBrew!')
 )
 
 // The app's one time format, in the browser's locale (lib/dates).
@@ -142,7 +143,7 @@ async function load(initial = false) {
         ? null
         : e instanceof Error
           ? e.message
-          : 'Failed to load dashboard data'
+          : tx('Failed to load dashboard data')
     }
     console.error('Dashboard load error:', e)
   } finally {

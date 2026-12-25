@@ -38,6 +38,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { onRefused } from '@/composables/useApi'
 import { useHealth } from '@/composables/useHealth'
+import { tx } from '@/lib/translate'
 
 defineProps({
   /** Dot only, for the folded sidebar rail. */
@@ -73,9 +74,9 @@ const checkDatabaseConnection = async () => {
 
     retryCount.value++
     if (retryCount.value >= MAX_RETRIES) {
-      errorMessage.value = 'Connection failed after multiple retries'
+      errorMessage.value = tx('Connection failed after multiple retries')
     } else {
-      errorMessage.value = `Connection error (retry ${retryCount.value}/${MAX_RETRIES})`
+      errorMessage.value = tx('Connection error (retry {0}/{1})', [retryCount.value, MAX_RETRIES])
     }
   }
 }

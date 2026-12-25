@@ -12,6 +12,7 @@ import { beverageHasFigure } from '@/lib/beverageTypes'
 import StyleChartTrack from './StyleChartTrack.vue'
 import StyleRecipeList from './StyleRecipeList.vue'
 import { CHART_COLUMNS } from './chartColumns'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   row: StyleChartRowData
@@ -27,13 +28,13 @@ const detailsId = computed(() => `style-chart-details-${props.row.style.id}`)
 const hasIbu = computed(() => beverageHasFigure(props.row.style.beverage_type, 'ibu'))
 
 const facts = computed(() => {
-  const list = [{ label: 'Alcohol', value: props.row.abv ? `${props.row.abv.text} %` : 'no range given' }]
-  if (hasIbu.value) list.push({ label: 'Bitterness', value: props.row.ibu ? `${props.row.ibu.text} IBU` : 'no range given' })
+  const list = [{ label: tx('Alcohol'), value: props.row.abv ? `${props.row.abv.text} %` : tx('no range given') }]
+  if (hasIbu.value) list.push({ label: tx('Bitterness'), value: props.row.ibu ? tx('{0} IBU', [props.row.ibu.text]) : tx('no range given') })
   if (beverageHasFigure(props.row.style.beverage_type, 'colour')) {
     const colour = formatStyleColourRange(props.row.style, props.colorUnit)
-    list.push({ label: 'Colour', value: colour === 'N/A' ? 'no range given' : colour })
+    list.push({ label: tx('Colour'), value: colour === 'N/A' ? tx('no range given') : colour })
   }
-  return [...list, { label: 'Guideline', value: props.source }]
+  return [...list, { label: tx('Guideline'), value: props.source }]
 })
 
 /** A click on a link or a button inside the row is that link's or button's. */

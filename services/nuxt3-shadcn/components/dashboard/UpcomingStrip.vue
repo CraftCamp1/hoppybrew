@@ -8,14 +8,15 @@
  */
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import type { UpcomingItem } from '@/composables/useDashboardSummary'
+import { tx, uiLocale } from '@/lib/translate'
 
 defineProps<{ items: UpcomingItem[] }>()
 
 const countdown = (days: number) =>
-  days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`
+  days === 0 ? 'today' : days === 1 ? 'tomorrow' : tx('in {0} days', [days])
 
 const dayLabel = (iso: string) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, {
+  new Date(`${iso}T12:00:00`).toLocaleDateString(uiLocale(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

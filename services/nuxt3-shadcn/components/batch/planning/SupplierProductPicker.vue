@@ -26,6 +26,7 @@ import {
   type SupplierMatch,
   type SupplierProductLite,
 } from '@/composables/useSupplierCatalog'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   loading: boolean
@@ -43,8 +44,8 @@ const preselectedReason = computed(() => {
   const first = props.matches[0]
   if (!first || productId.value !== String(first.id)) return ''
   const others = props.matches.length - 1
-  const of = others > 0 ? ` — best of ${props.matches.length} matches` : ' — the only match'
-  return `Pre-selected: ${first.match.reason}${of}`
+  const of = others > 0 ? tx(' — best of {0} matches', [props.matches.length]) : tx(' — the only match')
+  return tx('Pre-selected: {0}{1}', [first.match.reason, of])
 })
 </script>
 

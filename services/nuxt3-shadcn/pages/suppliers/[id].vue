@@ -24,6 +24,7 @@ import { useSupplierScraper, type ScrapingSupplier } from '@/composables/useSupp
 import { errorMessage } from '~/lib/errors'
 import { deliveryLines } from '~/lib/makeItMine/delivery'
 import { plural } from '~/lib/plural'
+import { tx } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
 
@@ -70,7 +71,7 @@ async function save() {
     supplier.value = await updateSupplier(edited.value.id, edited.value)
     editOpen.value = false
   } catch (e) {
-    toast.error(errorMessage(e, 'Failed to save the supplier'))
+    toast.error(errorMessage(e, tx('Failed to save the supplier')))
   }
 }
 
@@ -170,7 +171,7 @@ const statusWord = (status: string) => status.charAt(0).toUpperCase() + status.s
                   </span>
                 </template>
                 <span v-else-if="vatUnknownRows" class="text-muted-foreground" data-testid="supplier-vat-unknown">
-                  Unknown: {{ vatUnknownRows === 1 ? 'your order row has' : 'your order rows have' }} no VAT rate
+                  Unknown: {{ plural(vatUnknownRows, 'row') }} with no VAT rate
                 </span>
                 <span v-else class="text-muted-foreground">No orders yet</span>
               </dd>

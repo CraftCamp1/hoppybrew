@@ -15,6 +15,7 @@
 import { chartMarkers, onScale, recipeFigures, type ChartScale, type StyleRange, type StyleRecipe } from '@/composables/styleChart'
 import StyleChartMark from './StyleChartMark.vue'
 import { CHART_CELL, CHART_VALUE, scaleLines } from './chartColumns'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   figure: 'abv' | 'ibu'
@@ -25,9 +26,9 @@ const props = defineProps<{
   recipes: StyleRecipe[]
 }>()
 
-const name = computed(() => (props.figure === 'abv' ? 'Alcohol' : 'Bitterness'))
+const name = computed(() => (props.figure === 'abv' ? tx('Alcohol') : tx('Bitterness')))
 const unit = computed(() => (props.figure === 'abv' ? '%' : 'IBU'))
-const rangeText = computed(() => (props.range ? `${props.range.text} ${unit.value}` : 'no range given'))
+const rangeText = computed(() => (props.range ? `${props.range.text} ${unit.value}` : tx('no range given')))
 
 const bar = computed(() => {
   if (!props.range) return null

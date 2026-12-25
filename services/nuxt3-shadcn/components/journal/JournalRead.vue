@@ -17,6 +17,7 @@ import type { JournalFields, JournalPhoto } from '@/lib/journal/entries'
 import type { JournalForm } from '@/lib/journal/form'
 import { readingLine, suggestionsFor, uploadedPhotos, type Suggestion } from '@/lib/journal/reading'
 import { plural } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   photos: readonly JournalPhoto[]
@@ -42,12 +43,12 @@ const reading = computed(() => (current.value ? readings.value[current.value] ??
 const working = computed(() => busy.value !== null && busy.value === current.value)
 const number = (id: string) => props.photos.findIndex((photo) => photo.id === id) + 1
 const label = computed(() => {
-  if (target.value && readings.value[target.value.id]) return 'Show what was read'
-  return props.photos.length > 1 && target.value ? `Read photo ${number(target.value.id)}` : 'Read the photo'
+  if (target.value && readings.value[target.value.id]) return tx('Show what was read')
+  return props.photos.length > 1 && target.value ? tx('Read photo {0}', [number(target.value.id)]) : tx('Read the photo')
 })
 const wait = computed(() => {
-  if (!connected.value) return 'Reading a photo needs a connection.'
-  return target.value ? '' : 'You can have it read once it is uploaded.'
+  if (!connected.value) return tx('Reading a photo needs a connection.')
+  return target.value ? '' : tx('You can have it read once it is uploaded.')
 })
 const offered = computed(() => !working.value && !asking.value && !reading.value && (target.value !== null || uploaded.value.length < props.photos.length))
 
@@ -116,7 +117,7 @@ async function add() {
       added.value[photoId] = [...(added.value[photoId] ?? []), index]
     }
   } catch {
-    failure.value = 'This phone could not keep them all. It may be full.'
+    failure.value = tx('This phone could not keep them all. It may be full.')
   } finally {
     adding.value = false
   }
@@ -126,7 +127,7 @@ async function dontSend() {
   try {
     await withdraw()
   } catch (error) {
-    failure.value = errorMessage(error, 'That did not work. Try again.')
+    failure.value = errorMessage(error, tx('That did not work. Try again.'))
   }
 }
 </script>

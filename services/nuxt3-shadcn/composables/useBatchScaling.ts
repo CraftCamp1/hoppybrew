@@ -20,6 +20,7 @@
  * rules and can be tested without a page.
  */
 import { computed, ref, watch, type Ref } from 'vue'
+import { tx } from '@/lib/translate'
 
 export interface BatchScalingSaves {
   /** Scale the batch to `size` litres. Resolves the refusal, or null. */
@@ -108,7 +109,7 @@ export function useBatchScaling(
         resetScaling()
       } else {
         saves.toast.success(
-          `Scaled to ${typed} L. The malt, hop and misc amounts are saved.`
+          tx('Scaled to {0} L. The malt, hop and misc amounts are saved.', [typed])
         )
       }
     } finally {

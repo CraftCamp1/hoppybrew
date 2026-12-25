@@ -6,6 +6,7 @@
  * `composables/` is). Moved out of stockCount.ts unchanged (#66).
  */
 import { isCountedRow, type StockCountRow } from './rows'
+import { tx } from '@/lib/translate'
 
 // ---------------------------------------------------------------------------
 // Filtering and grouping
@@ -13,19 +14,19 @@ import { isCountedRow, type StockCountRow } from './rows'
 
 /** The order the groups are listed in: the order of a brew day, then the rest. */
 export const STOCK_COUNT_CATEGORIES: { value: string; label: string }[] = [
-  { value: 'fermentable', label: 'Fermentables' },
-  { value: 'hop', label: 'Hops' },
-  { value: 'yeast', label: 'Yeast' },
-  { value: 'misc', label: 'Misc' },
-  { value: 'equipment', label: 'Equipment' },
-  { value: 'consumable', label: 'Consumables' },
-  { value: 'other', label: 'Other' },
+  { value: 'fermentable', label: tx('Fermentables') },
+  { value: 'hop', label: tx('Hops') },
+  { value: 'yeast', label: tx('Yeast') },
+  { value: 'misc', label: tx('Misc') },
+  { value: 'equipment', label: tx('Equipment') },
+  { value: 'consumable', label: tx('Consumables') },
+  { value: 'other', label: tx('Other') },
 ]
 
 export function stockCountCategoryLabel(category: string): string {
   const known = STOCK_COUNT_CATEGORIES.find((entry) => entry.value === category)
   if (known) return known.label
-  return category ? category.charAt(0).toUpperCase() + category.slice(1) : 'Other'
+  return category ? category.charAt(0).toUpperCase() + category.slice(1) : tx('Other')
 }
 
 /** Lower case, accents folded: "zatec" finds "Žatec". */

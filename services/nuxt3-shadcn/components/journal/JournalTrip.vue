@@ -8,6 +8,7 @@ import { formatDate, formatShortDate } from '@/lib/dates'
 import { flavourName } from '@/lib/flavours'
 import { DISLIKED_TO, LIKED_FROM, summarise, type JournalEntry } from '@/lib/journal/entries'
 import { plural } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   entries: readonly JournalEntry[]
@@ -25,12 +26,12 @@ const line = computed(() => {
   return [
     plural(drinks, 'drink'),
     breweries ? plural(breweries, 'brewery', 'breweries') : null,
-    from && to ? (from === to ? formatDate(from) : `${formatShortDate(from)} to ${formatDate(to)}`) : null,
+    from && to ? (from === to ? formatDate(from) : tx('{0} to {1}', [formatShortDate(from), formatDate(to)])) : null,
   ].filter(Boolean).join(' · ')
 })
 const flavours = computed(() => [
-  { title: 'In the ones you liked', drinks: trip.value.liked, counts: trip.value.likedFlavours },
-  { title: 'In the ones you did not like', drinks: trip.value.disliked, counts: trip.value.dislikedFlavours },
+  { title: tx('In the ones you liked'), drinks: trip.value.liked, counts: trip.value.likedFlavours },
+  { title: tx('In the ones you did not like'), drinks: trip.value.disliked, counts: trip.value.dislikedFlavours },
 ].filter(({ counts }) => counts.length))
 </script>
 

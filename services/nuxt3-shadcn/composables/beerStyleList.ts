@@ -12,6 +12,7 @@ import { parseCsv, toCsv } from '@/lib/csv'
 import { plural } from '~/lib/plural'
 import { isBeverageType } from '@/lib/beverageTypes'
 import { formatShortDate, formatShortDateTime } from '~/lib/dates'
+import { tx } from '@/lib/translate'
 
 export type BeerStyleSortKey = 'name' | 'abv' | 'ibu' | 'color'
 export type BeerStyleSortOrder = 'asc' | 'desc'
@@ -171,7 +172,7 @@ export const formatStyleGravityRange = (
   const high = max == null ? null : Number(max).toFixed(3)
   if (low !== null && high !== null) return `${low}${dash}${high}`
   if (low !== null) return `${low}+`
-  return high !== null ? `up to ${high}` : 'N/A'
+  return high !== null ? tx('up to {0}', [high]) : 'N/A'
 }
 
 /** What the page (and so the CSV export's Source column) says for a style with no source. */
@@ -386,7 +387,7 @@ const IMPORT_COLUMNS: Record<string, [string, (value: string | null) => unknown]
 export function parseBeerStylesCsv(csv: string): ParsedBeerStyle[] {
   const [header, ...records] = parseCsv(csv)
   if (!header || records.length === 0) {
-    throw new Error('CSV file must have at least a header and one data row')
+    throw new Error(tx('CSV file must have at least a header and one data row'))
   }
 
   const columns = header.map((h) => IMPORT_COLUMNS[h.trim().toLowerCase().replace(/\s+/g, '_')])
@@ -406,7 +407,7 @@ export function parseBeerStylesCsv(csv: string): ParsedBeerStyle[] {
   }
 
   if (styles.length === 0) {
-    throw new Error('No valid styles found in CSV')
+    throw new Error(tx('No valid styles found in CSV'))
   }
   return styles
 }
@@ -462,11 +463,11 @@ export interface BeerStyleRefreshRun {
 export function beerStyleRefreshSummary(run: BeerStyleRefreshRun | null): string {
   if (!run) return ''
   const parts: string[] = []
-  if (run.imported_count) parts.push(`${run.imported_count} added`)
-  if (run.updated_count) parts.push(`${run.updated_count} updated`)
-  if (run.unchanged_count) parts.push(`${run.unchanged_count} already up to date`)
-  if (parts.length === 0) parts.push('nothing changed')
-  if (run.total_count != null) parts.push(`${plural(run.total_count, 'style')} in total`)
+  if (run.imported_count) parts.push(tx('{0} added', [run.imported_count]))
+  if (run.updated_count) parts.push(tx('{0} updated', [run.updated_count]))
+  if (run.unchanged_count) parts.push(tx('{0} already up to date', [run.unchanged_count]))
+  if (parts.length === 0) parts.push(tx('nothing changed'))
+  if (run.total_count != null) parts.push(tx('{0} in total', [plural(run.total_count, 'style')]))
   return parts.join(' · ')
 }
 
@@ -480,7 +481,7 @@ const OFFLINE_ERROR =
 
 /** The message for an offline server, in words a brewer can act on. */
 export const BEER_STYLE_OFFLINE_MESSAGE =
-  'HoppyBrew could not download the beer styles. The server needs internet access to reach worldbeercup.org; check its connection and try again.'
+  tx('HoppyBrew could not download the beer styles. The server needs internet access to reach worldbeercup.org; check its connection and try again.')
 
 /**
  * What to tell the brewer when loading the styles failed, or null when the
@@ -490,9 +491,9 @@ export const BEER_STYLE_OFFLINE_MESSAGE =
 export function beerStyleLoadError(run: BeerStyleRefreshRun | null): string | null {
   if (!run || run.status !== 'failed') return null
   const detail = (run.error_message || '').trim()
-  if (!detail) return 'Loading the styles failed. Try again.'
+  if (!detail) return tx('Loading the styles failed. Try again.')
   if (OFFLINE_ERROR.test(detail)) return BEER_STYLE_OFFLINE_MESSAGE
-  return `Loading the styles failed: ${detail}`
+  return tx('Loading the styles failed: {0}', [detail])
 }
 
 /** "10 Dec, 09:05" (en-GB) for a refresh run's times; '' when missing. */
@@ -509,12 +510,12 @@ export function beerStyleRefreshSentence(run: BeerStyleRefreshRun | null): strin
   if (run.status === 'success') {
     const when = formatShortDate(run.finished_at, { empty: '' })
     const total = run.total_count != null ? `, ${plural(run.total_count, 'style')}` : ''
-    return `Styles updated${when ? ` ${when}` : ''}${total}`
+    return `${when ? tx('Styles updated {0}', [when]) : tx('Styles updated')}${total}`
   }
   if (run.status === 'failed') {
     const when = formatBeerStyleRefreshTime(run.finished_at)
     return `${beerStyleLoadError(run)}${when ? ` (${when})` : ''}`
   }
   const started = formatBeerStyleRefreshTime(run.started_at)
-  return `Updating the styles${started ? `, started ${started}` : ''}…`
+  return started ? tx('Updating the styles, started {0}…', [started]) : tx('Updating the styles…')
 }

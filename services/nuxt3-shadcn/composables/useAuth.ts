@@ -10,9 +10,11 @@
  * `/auth/me`, cached by `useCurrentUser`; route protection is
  * `middleware/auth.global.ts`.
  */
+import { fromServer } from '@/lib/translateServer'
 import { CSRF_HEADER } from '~/lib/authFetch'
 import { markSignedOut, useCurrentUser } from '~/composables/useCurrentUser'
 import { forgetJournalOwner, journalOwner } from '~/lib/journal/waiting'
+import { tx } from '@/lib/translate'
 
 /**
  * Where the token used to live. Read by nothing any more: it is only removed,
@@ -29,7 +31,7 @@ export const LEGACY_TOKEN_KEY = 'hoppybrew_token'
  * would just bounce back to itself.
  */
 export const COOKIE_REFUSED_MESSAGE =
-  'Signed in, but this browser did not keep the session. Check that cookies are allowed for this site, and if you use a plain http:// address, that AUTH_COOKIE_SECURE is not set to true.'
+  tx('Signed in, but this browser did not keep the session. Check that cookies are allowed for this site, and if you use a plain http:// address, that AUTH_COOKIE_SECURE is not set to true.')
 
 /**
  * What to put on the login form when `/auth/token` refuses.
@@ -50,15 +52,15 @@ export const loginErrorFrom = async (res: {
   status: number
   json?: () => Promise<unknown>
 }): Promise<string> => {
-  if (res.status === 401) return 'Invalid username or password'
+  if (res.status === 401) return tx('Invalid username or password')
   let detail: unknown
   try {
     detail = ((await res.json?.()) as { detail?: unknown } | null)?.detail
   } catch {
     detail = undefined
   }
-  if (typeof detail === 'string' && detail) return detail
-  return `Login failed (${res.status})`
+  if (typeof detail === 'string' && detail) return fromServer(detail)
+  return tx('Login failed ({0})', [res.status])
 }
 
 export const useAuth = () => {

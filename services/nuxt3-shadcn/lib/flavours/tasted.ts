@@ -2,6 +2,7 @@
  * A flavour as somebody tasted it: its key on the wheel, and how strong.
  * No Vue, no network.
  */
+import { tx } from '@/lib/translate'
 import { flavourName } from './index'
 
 /** 1 a hint, 2 clear, 3 strong. */
@@ -15,9 +16,9 @@ export interface TastedFlavour {
 }
 
 export const FLAVOUR_STRENGTHS: readonly { value: FlavourStrength; label: string }[] = [
-  { value: 1, label: 'Hint' },
-  { value: 2, label: 'Clear' },
-  { value: 3, label: 'Strong' },
+  { value: 1, label: tx('Hint') },
+  { value: 2, label: tx('Clear##strength') },
+  { value: 3, label: tx('Strong') },
 ]
 
 /** "strong", or null when it was not said. */

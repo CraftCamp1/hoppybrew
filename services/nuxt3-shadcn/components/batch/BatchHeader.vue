@@ -173,6 +173,7 @@ import { nextCompact } from '@/composables/useSidebar'
 import type { Batch, BatchStatus } from '@/composables/useBatches'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 import { DEFAULT_BEVERAGE_TYPE, beverageTypeOf } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   batch: Batch
@@ -180,7 +181,7 @@ const props = defineProps<{
 }>()
 
 /** See `useBatchLabel`: the brewer's name, else the recipe, else "Batch #N". */
-const title = computed(() => batchDisplayName(props.batch) ?? 'Batch')
+const title = computed(() => batchDisplayName(props.batch) ?? tx('Batch'))
 const showBeverageType = computed(
   () => beverageTypeOf(props.batch.beverage_type) !== DEFAULT_BEVERAGE_TYPE
 )
@@ -249,7 +250,7 @@ async function assignOwner(ownerId: number | null) {
 
 const formatStatus = (status: string) => {
   if (!status) return 'N/A'
-  return status.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
+  return tx(status.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()))
 }
 
 const printBrewSheet = () => {

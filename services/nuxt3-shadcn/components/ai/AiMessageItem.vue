@@ -42,6 +42,7 @@ import { computed } from 'vue'
 import AiText from '@/components/ai/AiText'
 import AiProposalCard from '@/components/ai/AiProposalCard.vue'
 import type { AiMessage } from '@/types/aiChat'
+import { uiLocale, tx } from '@/lib/translate'
 
 const props = defineProps<{
   message: AiMessage
@@ -50,12 +51,12 @@ const props = defineProps<{
   activity?: string
 }>()
 
-const count = new Intl.NumberFormat('en')
+const count = new Intl.NumberFormat(uiLocale('en'))
 const usage = computed(() => {
   const { input_tokens: read, output_tokens: wrote, model } = props.message
   if (read == null && wrote == null) return ''
   return [
-    `${count.format(read ?? 0)} tokens read, ${count.format(wrote ?? 0)} written`,
+    tx('{0} tokens read, {1} written', [count.format(read ?? 0), count.format(wrote ?? 0)]),
     model,
   ].filter(Boolean).join(' · ')
 })

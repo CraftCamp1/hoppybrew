@@ -32,6 +32,7 @@ import { formatDateTime } from '@/lib/dates'
 import { errorMessage } from '@/lib/errors'
 import { sharedMashProfile, sharedWaterProfiles } from '@/lib/sharedRecipe'
 import type { SharedRecipeDetail } from '@/types/sharedRecipe'
+import { tx } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
 
@@ -67,7 +68,7 @@ async function load() {
   try {
     shared.value = await getOne(String(route.params.slug))
   } catch (e) {
-    error.value = errorMessage(e, 'The recipe could not be loaded.')
+    error.value = errorMessage(e, tx('The recipe could not be loaded.'))
   }
   loading.value = false
 }
@@ -77,15 +78,15 @@ async function copyToMine() {
   copying.value = true
   try {
     const mine = await copy(String(route.params.slug))
-    toast.success(`"${mine.name}" is now in your recipes`)
+    toast.success(tx('"{0}" is now in your recipes', [mine.name]))
     await router.push(`/recipes/${mine.id}`)
   } catch (e) {
-    toast.error(e instanceof ApiError ? e.message : 'The recipe could not be copied. Try again.')
+    toast.error(e instanceof ApiError ? e.message : tx('The recipe could not be copied. Try again.'))
   }
   copying.value = false
 }
 
-useHead({ title: computed(() => (file.value ? `${file.value.name} - Shared Recipe` : 'Shared Recipe')) })
+useHead({ title: computed(() => (file.value ? tx('{0} - Shared Recipe', [file.value.name]) : tx('Shared Recipe'))) })
 onMounted(() => Promise.all([load(), loadCurrentUser()]))
 </script>
 

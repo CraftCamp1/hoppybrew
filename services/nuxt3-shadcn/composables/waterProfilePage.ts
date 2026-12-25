@@ -5,6 +5,7 @@
  * the page (#66).
  */
 import { blankNumbersToNull } from '@/lib/blankNumbers'
+import { tx } from '@/lib/translate'
 
 export interface WaterProfileRow {
   id: number
@@ -114,7 +115,7 @@ export const waterProfileFormFrom = (
 
 /** What a Cl:SO4 ratio means for the beer. */
 export const waterProfileCharacter = (ratio: number) => {
-  if (ratio < 0.5) return 'Hoppy/Bitter (High Sulfate)'
-  if (ratio < 1.5) return 'Balanced'
-  return 'Malty/Sweet (High Chloride)'
+  if (ratio < 0.5) return tx('Hoppy/Bitter (High Sulfate)')
+  if (ratio < 1.5) return tx('Balanced')
+  return tx('Malty/Sweet (High Chloride)')
 }

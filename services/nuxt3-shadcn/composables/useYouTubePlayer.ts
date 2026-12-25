@@ -19,6 +19,7 @@
  * the end); the player only reports where it is.
  */
 import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
+import { tx } from '@/lib/translate'
 
 export const IFRAME_API_SRC = 'https://www.youtube.com/iframe_api'
 export const NOCOOKIE_HOST = 'https://www.youtube-nocookie.com'
@@ -66,7 +67,7 @@ export const loadIframeApi = (win: Window & { YT?: Partial<YTApi>; onYouTubeIfra
     script.async = true
     script.onerror = () => {
       apiPromise = null
-      reject(new Error('The YouTube player could not be loaded.'))
+      reject(new Error(tx('The YouTube player could not be loaded.')))
     }
     win.document.head.appendChild(script)
   })
@@ -228,7 +229,7 @@ export const useYouTubePlayer = (target: Ref<HTMLElement | null>, options: Attac
       })
       ready.value = true
     } catch (error) {
-      failed.value = error instanceof Error ? error.message : 'The YouTube player could not be loaded.'
+      failed.value = error instanceof Error ? error.message : tx('The YouTube player could not be loaded.')
     }
   })
 

@@ -17,16 +17,17 @@ import type {
   StockItem,
   UsageTransactionInput,
 } from '~/composables/useInventoryLedger'
+import { uiLocale, tx } from '@/lib/translate'
 
 // Categories
 export const INVENTORY_CATEGORIES = [
-  { value: 'fermentable', label: 'Fermentables', icon: 'lucide:wheat' },
-  { value: 'hop', label: 'Hops', icon: 'lucide:leaf' },
-  { value: 'yeast', label: 'Yeast', icon: 'lucide:circle-dot' },
-  { value: 'misc', label: 'Misc', icon: 'lucide:flask-conical' },
-  { value: 'equipment', label: 'Equipment', icon: 'lucide:wrench' },
-  { value: 'consumable', label: 'Consumables', icon: 'lucide:package' },
-  { value: 'other', label: 'Other', icon: 'lucide:box' },
+  { value: 'fermentable', label: tx('Fermentables'), icon: 'lucide:wheat' },
+  { value: 'hop', label: tx('Hops'), icon: 'lucide:leaf' },
+  { value: 'yeast', label: tx('Yeast'), icon: 'lucide:circle-dot' },
+  { value: 'misc', label: tx('Misc'), icon: 'lucide:flask-conical' },
+  { value: 'equipment', label: tx('Equipment'), icon: 'lucide:wrench' },
+  { value: 'consumable', label: tx('Consumables'), icon: 'lucide:package' },
+  { value: 'other', label: tx('Other'), icon: 'lucide:box' },
 ]
 
 /** The units every unit picker on the page offers, in this order. */
@@ -34,17 +35,17 @@ export const INVENTORY_UNITS = ['g', 'kg', 'oz', 'lb', 'ml', 'L', 'pcs', 'pkg']
 
 // Transaction type display
 export const TRANSACTION_TYPES: Record<string, { label: string; color: string; icon: string }> = {
-  purchase: { label: 'Purchase', color: 'text-good', icon: 'lucide:plus' },
-  use: { label: 'Used', color: 'text-neutral', icon: 'lucide:minus' },
-  sample: { label: 'Sample', color: 'text-neutral', icon: 'lucide:minus' },
-  waste: { label: 'Waste', color: 'text-destructive', icon: 'lucide:minus' },
-  adjust_up: { label: 'Adjustment +', color: 'text-good', icon: 'lucide:trending-up' },
-  adjust_down: { label: 'Adjustment -', color: 'text-warn', icon: 'lucide:trending-down' },
-  transfer_in: { label: 'Transfer In', color: 'text-neutral', icon: 'lucide:plus' },
-  transfer_out: { label: 'Transfer Out', color: 'text-neutral', icon: 'lucide:minus' },
-  return: { label: 'Return', color: 'text-neutral', icon: 'lucide:refresh-cw' },
-  gift_in: { label: 'Gift In', color: 'text-neutral', icon: 'lucide:plus' },
-  gift_out: { label: 'Gift Out', color: 'text-neutral', icon: 'lucide:minus' },
+  purchase: { label: tx('Purchase'), color: 'text-good', icon: 'lucide:plus' },
+  use: { label: tx('Used'), color: 'text-neutral', icon: 'lucide:minus' },
+  sample: { label: tx('Sample'), color: 'text-neutral', icon: 'lucide:minus' },
+  waste: { label: tx('Waste'), color: 'text-destructive', icon: 'lucide:minus' },
+  adjust_up: { label: tx('Adjustment +'), color: 'text-good', icon: 'lucide:trending-up' },
+  adjust_down: { label: tx('Adjustment -'), color: 'text-warn', icon: 'lucide:trending-down' },
+  transfer_in: { label: tx('Transfer In'), color: 'text-neutral', icon: 'lucide:plus' },
+  transfer_out: { label: tx('Transfer Out'), color: 'text-neutral', icon: 'lucide:minus' },
+  return: { label: tx('Return'), color: 'text-neutral', icon: 'lucide:refresh-cw' },
+  gift_in: { label: tx('Gift In'), color: 'text-neutral', icon: 'lucide:plus' },
+  gift_out: { label: tx('Gift Out'), color: 'text-neutral', icon: 'lucide:minus' },
 }
 
 /** `?category=` as the old per-ingredient pages and links spell it. */
@@ -99,7 +100,7 @@ export type StockPriceFormatter = (price?: number | null, currency?: string) => 
 
 /** A price in `currency` as it is, unconverted: the default when no formatter is given. */
 const formatInOwnCurrency: StockPriceFormatter = (price, currency = 'EUR') =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(price ?? 0)
+  new Intl.NumberFormat(uiLocale('en-US'), { style: 'currency', currency }).format(price ?? 0)
 
 /**
  * A cost or a value. 0 is a price ("€0.00"); only a missing one is "–" (#538:

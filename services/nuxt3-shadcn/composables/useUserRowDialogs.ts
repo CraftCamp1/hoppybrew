@@ -10,6 +10,7 @@ import { ref, type Ref } from 'vue'
 import { resetPasswordProblem, useUsers, type ManagedUser } from '@/composables/useUsers'
 import { useOwner } from '@/composables/useOwner'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 /** Reset someone else's password. No current password: an admin does not have it. */
 export const useUserPasswordReset = (saving: Ref<boolean>) => {
@@ -128,7 +129,7 @@ export const useUserAdopt = (saving: Ref<boolean>) => {
     try {
       adoptResult.value = await adoptUnowned(adopting.value.id)
     } catch (e) {
-      adoptError.value = errorMessage(e, 'Could not assign the unowned data.')
+      adoptError.value = errorMessage(e, tx('Could not assign the unowned data.'))
     } finally {
       saving.value = false
     }

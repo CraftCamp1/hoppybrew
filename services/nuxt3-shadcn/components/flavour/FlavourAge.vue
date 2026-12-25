@@ -15,6 +15,7 @@ import { formatKegTemp } from '@/lib/carbonationGuide'
 import { flavourName } from '@/lib/flavours'
 import { LAST_DAY, type AgeForecast, type AgedFlavours, type BatchAge, type ComparedTasting } from '@/lib/flavours/expected'
 import { bestText, byReason, firstWeeksText, momentText, tastingPlace, tastingText } from '@/lib/flavours/expected/ageWords'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   age: BatchAge
@@ -33,7 +34,7 @@ const { preferences } = useUserPreferences()
 
 /** Null when the batch is older than the slider. */
 const today = computed(() => (props.age.today <= LAST_DAY ? props.age.today : null))
-const marks = computed<AgeMark[]>(() => (today.value === null ? [] : [{ day: today.value, label: 'Today' }]))
+const marks = computed<AgeMark[]>(() => (today.value === null ? [] : [{ day: today.value, label: tx('Today') }]))
 const when = computed(() => momentText(day.value, today.value))
 
 /** Only days that are known and on the slider get a dot. */
@@ -45,23 +46,23 @@ const nameOf = (key: string) => flavourName(key).toLowerCase()
 /** Commas only: many names have an "and" of their own. */
 function listed(keys: readonly string[]): string {
   const names = keys.map(nameOf)
-  return names.length > MOST_NAMES ? `${names.slice(0, MOST_NAMES - 1).join(', ')} and ${names.length - MOST_NAMES + 1} more` : names.join(', ')
+  return names.length > MOST_NAMES ? tx('{0} and {1} more', [names.slice(0, MOST_NAMES - 1).join(', '), names.length - MOST_NAMES + 1]) : names.join(', ')
 }
 
 const changes = computed(() => [
-  ...byReason(props.moment.faded).map((note) => ({ ...note, title: 'Faded' })),
-  ...byReason(props.moment.grown).map((note) => ({ ...note, title: 'Grown' })),
+  ...byReason(props.moment.faded).map((note) => ({ ...note, title: tx('Faded') })),
+  ...byReason(props.moment.grown).map((note) => ({ ...note, title: tx('Grown') })),
 ])
 const watchFor = computed(() => [
-  ...byReason(props.moment.young).map((note) => ({ ...note, title: 'May still be there for a while' })),
-  ...byReason(props.moment.risks).map((note) => ({ ...note, title: 'May appear' })),
+  ...byReason(props.moment.young).map((note) => ({ ...note, title: tx('May still be there for a while') })),
+  ...byReason(props.moment.risks).map((note) => ({ ...note, title: tx('May appear') })),
 ])
 
 const keptAt = computed(() => {
   const degrees = formatKegTemp(props.age.celsius, preferences.value?.temperatureUnit === 'fahrenheit' ? 'fahrenheit' : 'celsius')
-  if (props.age.source === 'reading') return `Counted at ${degrees}, the latest reading.`
-  if (props.age.source === 'batch') return `Counted at ${degrees}, the storage temperature of this batch.`
-  return `This batch has no storage temperature, so ${degrees} is assumed: ${props.age.bottles ? 'bottles in a room' : 'a keg in a fridge'}.`
+  if (props.age.source === 'reading') return tx('Counted at {0}, the latest reading.', [degrees])
+  if (props.age.source === 'batch') return tx('Counted at {0}, the storage temperature of this batch.', [degrees])
+  return tx('This batch has no storage temperature, so {0} is assumed: {1}.', [degrees, props.age.bottles ? tx('bottles in a room') : tx('a keg in a fridge')])
 })
 </script>
 

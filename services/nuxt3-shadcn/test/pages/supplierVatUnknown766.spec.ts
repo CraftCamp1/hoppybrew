@@ -140,7 +140,7 @@ describe('the supplier page VAT line (#766)', () => {
 
   it('says the VAT is unknown when no row has a rate', async () => {
     rows = [row({ id: 2, status: 'ordered', vat_rate: null })]
-    expect(await vatLine()).toBe('Unknown: your order row has no VAT rate')
+    expect(await vatLine()).toBe('Unknown: 1 row with no VAT rate')
   })
 
   it('reads as before when every row has its rate', async () => {

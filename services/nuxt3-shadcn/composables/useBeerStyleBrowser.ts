@@ -25,6 +25,7 @@ import {
   type BeerStyleSortKey,
   type BeerStyleSortOrder,
 } from '@/composables/beerStyleList'
+import { tx } from '@/lib/translate'
 
 export function useBeerStyleBrowser() {
   const { fetchAllStyles, fetchGuidelineSources: requestGuidelineSources } = useBeerStyles()
@@ -42,9 +43,9 @@ export function useBeerStyleBrowser() {
   async function fetchBeerStyles() {
     try {
       loading.value = true
-      beerStyles.value = await fetchAllStyles().catch(refusedAs('Failed to fetch styles'))
+      beerStyles.value = await fetchAllStyles().catch(refusedAs(tx('Failed to fetch styles')))
     } catch (e) {
-      error.value = errorMessage(e, 'Failed to load styles')
+      error.value = errorMessage(e, tx('Failed to load styles'))
     } finally {
       loading.value = false
     }

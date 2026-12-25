@@ -27,6 +27,7 @@ import { palette, PALETTE, withOpacity } from '@/lib/palette'
 import { bandsToMarkArea, linesToMarkLine, type ChartBand, type ChartLine } from '@/lib/chartParts'
 import type { ChartApi, ChartClickEvent, ChartItem } from '@/lib/echarts'
 import { refusedAs, requestApiJson, sendApiRequest } from '@/composables/useApi'
+import { tx, uiLocale } from '@/lib/translate'
 
 export type AnnotationKind = 'setup' | 'action' | 'observation' | 'problem' | 'auto'
 export type UserAnnotationKind = Exclude<AnnotationKind, 'auto'>
@@ -48,10 +49,10 @@ export interface BatchAnnotation {
 }
 
 export const ANNOTATION_KINDS: { key: AnnotationKind; label: string }[] = [
-  { key: 'setup', label: 'Setup' },
-  { key: 'action', label: 'Action' },
-  { key: 'observation', label: 'Observation' },
-  { key: 'problem', label: 'Problem' },
+  { key: 'setup', label: tx('Setup') },
+  { key: 'action', label: tx('Action') },
+  { key: 'observation', label: tx('Observation') },
+  { key: 'problem', label: tx('Problem') },
   { key: 'auto', label: 'HoppyBrew' },
 ]
 
@@ -206,7 +207,7 @@ export function noteTooltipHtml(marker: Record<string, any>): string {
   const o = marker ?? {}
   const x = Number(Array.isArray(o.value) ? o.value[0] : o.x)
   const when = (t: number) =>
-    new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    new Date(t).toLocaleString(uiLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
   const time = o.ends ? `${when(x)} – ${when(o.ends)}` : when(x)
   const meta = [kindLabel(o.kind), o.device].filter(Boolean).join(' · ')
   const body = o.body ? `<br/>${escapeHtml(String(o.body)).replace(/\n/g, '<br/>')}` : ''
@@ -258,7 +259,7 @@ export function withAnnotations(
     const notes = {
       type: 'scatter',
       id: NOTES_SERIES_ID,
-      name: 'Notes',
+      name: tx('Notes'),
       // By id, not index: an axis is only there with data.
       yAxisId: NOTES_AXIS.id,
       data: markers,
@@ -454,7 +455,7 @@ export function useBatchAnnotationsApi(batchId: () => number | string) {
   }
   return {
     list: async (): Promise<BatchAnnotation[]> => {
-      const body = await requestApiJson(buildUrl(base())).catch(refusedAs('Failed to fetch notes'))
+      const body = await requestApiJson(buildUrl(base())).catch(refusedAs(tx('Failed to fetch notes')))
       return Array.isArray(body) ? body : []
     },
     create: (payload: AnnotationPayload): Promise<BatchAnnotation> => send(base(), 'POST', payload),

@@ -34,6 +34,7 @@ import {
   type StockCountRow,
 } from '@/composables/stockCount'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 const PAGE_SIZE = 500 // the most `/inventory/items` returns at once
 
@@ -200,7 +201,7 @@ export function useStockCount(ledger: ReturnType<typeof useInventoryLedger>) {
       }
       loadError.value = null
     } catch (e) {
-      loadError.value = errorMessage(e, 'Failed to load the stock list')
+      loadError.value = errorMessage(e, tx('Failed to load the stock list'))
     }
   }
 
@@ -209,7 +210,7 @@ export function useStockCount(ledger: ReturnType<typeof useInventoryLedger>) {
     try {
       items.value = await fetchAllItems()
     } catch (e) {
-      loadError.value = errorMessage(e, 'Failed to load the stock list')
+      loadError.value = errorMessage(e, tx('Failed to load the stock list'))
     } finally {
       loading.value = false
     }

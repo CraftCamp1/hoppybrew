@@ -38,6 +38,7 @@ import {
 } from '@/composables/shoppingList'
 import { errorMessage } from '@/lib/errors'
 import { isNonStockLine } from '@/composables/orderDetail'
+import { tx } from '@/lib/translate'
 
 export type ShoppingListToast = {
   success: (message: string) => void
@@ -82,9 +83,9 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
       showAddDialog.value = false
       newItem.value = emptyNewWantedItem()
       await o.loadItems()
-      o.toast?.success('Item added to shopping list')
+      o.toast?.success(tx('Item added to shopping list'))
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to add item'))
+      o.toast?.error(errorMessage(e, tx('Failed to add item')))
     }
   }
 
@@ -100,9 +101,9 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
       await inventoryLedger.markAsOrdered(selectedItem.value.id, orderForm.value)
       showOrderDialog.value = false
       await o.loadItems()
-      o.toast?.success('Marked as ordered')
+      o.toast?.success(tx('Marked as ordered'))
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to mark as ordered'))
+      o.toast?.error(errorMessage(e, tx('Failed to mark as ordered')))
     }
   }
 
@@ -118,9 +119,9 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
       await inventoryLedger.markAsShipped(selectedItem.value.id, shipForm.value)
       showShipDialog.value = false
       await o.loadItems()
-      o.toast?.success('Marked as shipped')
+      o.toast?.success(tx('Marked as shipped'))
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to mark as shipped'))
+      o.toast?.error(errorMessage(e, tx('Failed to mark as shipped')))
     }
   }
 
@@ -132,9 +133,9 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
       try {
         await inventoryLedger.receiveWithoutStock(item.id)
         await o.loadItems()
-        o.toast?.success(`${wantedItemName(item)} marked received`)
+        o.toast?.success(tx('{0} marked received', [wantedItemName(item)]))
       } catch (e) {
-        o.toast?.error(errorMessage(e, 'Failed to receive order'))
+        o.toast?.error(errorMessage(e, tx('Failed to receive order')))
       }
       return
     }
@@ -149,20 +150,20 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
       await inventoryLedger.receiveOrder(selectedItem.value.id, receiveForm.value)
       showReceiveDialog.value = false
       await o.loadItems()
-      o.toast?.success('Order received and inventory updated')
+      o.toast?.success(tx('Order received and inventory updated'))
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to receive order'))
+      o.toast?.error(errorMessage(e, tx('Failed to receive order')))
     }
   }
 
   const handleDelete = async (item: WantedItem) => {
-    if (!o.confirm(`Remove "${wantedItemName(item)}" from shopping list?`)) return
+    if (!o.confirm(tx('Remove "{0}" from shopping list?', [wantedItemName(item)]))) return
     try {
       await inventoryLedger.deleteWantedItem(item.id)
       await o.loadItems()
-      o.toast?.success('Item removed')
+      o.toast?.success(tx('Item removed'))
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to delete item'))
+      o.toast?.error(errorMessage(e, tx('Failed to delete item')))
     }
   }
 
@@ -193,7 +194,7 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
     try {
       await o.loadItems()
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to reload the shopping list'))
+      o.toast?.error(errorMessage(e, tx('Failed to reload the shopping list')))
     }
 
     if (failures.length === 0) {
@@ -204,7 +205,7 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
     }
     if (doneIds.length > 0) o.toast?.success(itemsMarkedOrdered(doneIds.length))
     const reasons = failures.map((f) => `${f.name}: ${f.reason}`).join('; ')
-    o.toast?.error(`${failures.length} of ${items.length} not ordered. ${reasons}`)
+    o.toast?.error(tx('{0} of {1} not ordered. {2}', [failures.length, items.length, reasons]))
   }
 
   return {

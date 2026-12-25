@@ -5,6 +5,7 @@
 import { calendarDay } from '@/composables/calendarDay'
 import { flavourName } from '@/lib/flavours'
 import { readTastedFlavours, type TastedFlavour } from '@/lib/flavours/tasted'
+import { tx } from '@/lib/translate'
 
 export type DrinkAgain = 'yes' | 'maybe' | 'no'
 export type PhotoKind = 'bottle' | 'label' | 'tap_list' | 'other'
@@ -59,16 +60,16 @@ export interface JournalEntry extends JournalFields {
 }
 
 export const DRINK_AGAIN: readonly { value: DrinkAgain; label: string; icon: string }[] = [
-  { value: 'yes', label: 'Yes', icon: 'lucide:thumbs-up' },
-  { value: 'maybe', label: 'Maybe', icon: 'lucide:circle-help' },
-  { value: 'no', label: 'No', icon: 'lucide:thumbs-down' },
+  { value: 'yes', label: tx('Yes'), icon: 'lucide:thumbs-up' },
+  { value: 'maybe', label: tx('Maybe'), icon: 'lucide:circle-help' },
+  { value: 'no', label: tx('No'), icon: 'lucide:thumbs-down' },
 ]
 
 export const PHOTO_KINDS: readonly { value: PhotoKind; label: string }[] = [
-  { value: 'bottle', label: 'Bottle' },
-  { value: 'label', label: 'Label' },
-  { value: 'tap_list', label: 'Tap list' },
-  { value: 'other', label: 'Other' },
+  { value: 'bottle', label: tx('Bottle') },
+  { value: 'label', label: tx('Label') },
+  { value: 'tap_list', label: tx('Tap list') },
+  { value: 'other', label: tx('Other') },
 ]
 
 export const noFields = (): JournalFields => ({

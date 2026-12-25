@@ -29,6 +29,7 @@ import {
   type FermentationProfile,
   type FermentationStep,
 } from '@/composables/useFermentationProfiles'
+import { tx } from '@/lib/translate'
 
 const router = useRouter()
 const { createProfile } = useFermentationProfiles()
@@ -112,7 +113,7 @@ const totalDays = computed(() => {
 
 async function handleSave() {
   if (!profile.value.name.trim()) {
-    error.value = 'Profile name is required'
+    error.value = tx('Profile name is required')
     return
   }
 
@@ -128,7 +129,7 @@ async function handleSave() {
       router.push('/profiles/fermentation')
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to create profile'
+    error.value = e instanceof Error ? e.message : tx('Failed to create profile')
   } finally {
     saving.value = false
   }

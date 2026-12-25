@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card'
 import StyleFamilyGlass from '@/components/beer-styles/chart/StyleFamilyGlass.vue'
 import StyleRecipeList from '@/components/beer-styles/chart/StyleRecipeList.vue'
 import type { StyleChartGroupData } from '@/composables/styleChart'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{ groups: StyleChartGroupData[] }>()
 
@@ -13,7 +14,7 @@ const families = computed(() =>
     // Here a style without numbers is an answer like any other.
     found: [...group.rows, ...group.withoutNumbers.map((style) => ({ style, abv: null, ibu: null, recipes: [] }))].map((row) => ({
       ...row,
-      figures: [row.abv && `${row.abv.text} % alcohol`, row.ibu && `${row.ibu.text} IBU`].filter(Boolean).join(', '),
+      figures: [row.abv && tx('{0} % alcohol', [row.abv.text]), row.ibu && tx('{0} IBU', [row.ibu.text])].filter(Boolean).join(', '),
     })),
   }))
 )

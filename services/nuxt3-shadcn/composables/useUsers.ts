@@ -11,6 +11,7 @@
  * again for anyone who gets past the screen.
  */
 import type { CurrentUser, UserRoleName } from '@/composables/useCurrentUser'
+import { tx } from '@/lib/translate'
 
 /** A user row as `GET /users/` returns it. */
 export type ManagedUser = CurrentUser
@@ -66,12 +67,10 @@ export interface RowGuards {
 }
 
 export const LAST_ADMIN_REASON =
-  'This is the only active administrator, so HoppyBrew would be left with ' +
-  'nobody who can sign in. Make another account an administrator first.'
+  tx('This is the only active administrator, so HoppyBrew would be left with nobody who can sign in. Make another account an administrator first.')
 
 export const SELF_DELETE_REASON =
-  'This is the account you are signed in with. Another administrator has to ' +
-  'delete it.'
+  tx('This is the account you are signed in with. Another administrator has to delete it.')
 
 export const rowGuards = (
   user: Pick<ManagedUser, 'id' | 'role' | 'is_active'>,
@@ -99,7 +98,7 @@ export const canDelete = (
 /** The label of the activate/deactivate button for a row. */
 export const activationLabel = (
   user: Pick<ManagedUser, 'is_active'>
-): string => (user.is_active ? 'Deactivate' : 'Reactivate')
+): string => (user.is_active ? tx('Deactivate') : tx('Reactivate'))
 
 /**
  * What is wrong with a new-user form, or `null` when nothing is.
@@ -108,14 +107,14 @@ export const activationLabel = (
  * question has one answer and a test can ask it without mounting anything.
  */
 export const newUserProblem = (form: Partial<NewUser>): string | null => {
-  if (!form.username?.trim()) return 'Enter a username.'
-  if (!form.email?.trim()) return 'Enter an email address.'
-  if (!form.email.includes('@')) return 'Enter a valid email address.'
-  if (!form.password) return 'Enter an initial password.'
+  if (!form.username?.trim()) return tx('Enter a username.')
+  if (!form.email?.trim()) return tx('Enter an email address.')
+  if (!form.email.includes('@')) return tx('Enter a valid email address.')
+  if (!form.password) return tx('Enter an initial password.')
   if (form.password.length < MIN_PASSWORD_LENGTH) {
-    return `The password needs at least ${MIN_PASSWORD_LENGTH} characters.`
+    return tx('The password needs at least {0} characters.', [MIN_PASSWORD_LENGTH])
   }
-  if (!form.role) return 'Choose a role.'
+  if (!form.role) return tx('Choose a role.')
   return null
 }
 
@@ -125,14 +124,14 @@ export const passwordChangeProblem = (form: {
   password?: string
   confirm?: string
 }): string | null => {
-  if (!form.current_password) return 'Enter your current password.'
-  if (!form.password) return 'Enter a new password.'
+  if (!form.current_password) return tx('Enter your current password.')
+  if (!form.password) return tx('Enter a new password.')
   if (form.password.length < MIN_PASSWORD_LENGTH) {
-    return `The new password needs at least ${MIN_PASSWORD_LENGTH} characters.`
+    return tx('The new password needs at least {0} characters.', [MIN_PASSWORD_LENGTH])
   }
-  if (form.password !== form.confirm) return 'The two new passwords differ.'
+  if (form.password !== form.confirm) return tx('The two new passwords differ.')
   if (form.password === form.current_password) {
-    return 'The new password is the same as the current one.'
+    return tx('The new password is the same as the current one.')
   }
   return null
 }
@@ -142,11 +141,11 @@ export const resetPasswordProblem = (form: {
   password?: string
   confirm?: string
 }): string | null => {
-  if (!form.password) return 'Enter a new password.'
+  if (!form.password) return tx('Enter a new password.')
   if (form.password.length < MIN_PASSWORD_LENGTH) {
-    return `The password needs at least ${MIN_PASSWORD_LENGTH} characters.`
+    return tx('The password needs at least {0} characters.', [MIN_PASSWORD_LENGTH])
   }
-  if (form.password !== form.confirm) return 'The two passwords differ.'
+  if (form.password !== form.confirm) return tx('The two passwords differ.')
   return null
 }
 

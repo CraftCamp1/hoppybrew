@@ -18,6 +18,7 @@ import type { GroupedProduct } from '~/composables/useSupplierProducts'
 import { refusedAsStatus } from '@/composables/productCatalog'
 import { productQueryParams, type ProductListQuery } from '~/composables/useProductFilters'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 export function useGroupedProducts() {
   const { getGroupedProducts } = useSupplierProducts()
@@ -45,7 +46,7 @@ export function useGroupedProducts() {
       groupedTotal.value = typeof data.total === 'number' ? data.total : groupedProducts.value.length
     } catch (e) {
       if (request !== latest) return
-      groupedError.value = errorMessage(e, 'Failed to load grouped products')
+      groupedError.value = errorMessage(e, tx('Failed to load grouped products'))
       groupedProducts.value = []
       groupedTotal.value = 0
     } finally {

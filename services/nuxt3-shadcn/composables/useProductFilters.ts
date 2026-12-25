@@ -22,6 +22,7 @@
  * `group`, `sub` and `tags` (comma-separated).
  */
 import { ref } from 'vue'
+import { tx } from '@/lib/translate'
 
 export type ProductSortField = 'name' | 'price' | 'supplier' | 'category'
 export type ProductSortOrder = 'asc' | 'desc'
@@ -31,10 +32,10 @@ export const PRODUCT_AVAILABILITIES = ['in_stock', 'out_of_stock', 'listed', 'go
 export type ProductAvailability = (typeof PRODUCT_AVAILABILITIES)[number]
 
 export const PRODUCT_AVAILABILITY_LABELS: Record<ProductAvailability, string> = {
-  in_stock: 'In stock',
-  out_of_stock: 'Out of stock',
-  listed: 'Still listed',
-  gone: 'No longer listed',
+  in_stock: tx('In stock'),
+  out_of_stock: tx('Out of stock'),
+  listed: tx('Still listed'),
+  gone: tx('No longer listed'),
 }
 
 /** Products per page in the table and grid. Small enough for a phone. */

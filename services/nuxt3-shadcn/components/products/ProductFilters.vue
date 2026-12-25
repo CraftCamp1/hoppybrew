@@ -33,6 +33,7 @@ import {
 } from '~/composables/useProductFilters'
 import { withIds } from '~/lib/withIds'
 import { currencyOptionLabel } from '@/composables/useCurrency'
+import { tx } from '@/lib/translate'
 
 defineProps<{
   suppliers: ScrapingSupplier[]
@@ -56,12 +57,12 @@ const sortBy = defineModel<ProductSortField>('sortBy', { default: 'name' })
 const sortOrder = defineModel<ProductSortOrder>('sortOrder', { default: 'asc' })
 
 const SORT_OPTIONS: { value: string; label: string }[] = [
-  { value: 'name:asc', label: 'Name A–Z' },
-  { value: 'name:desc', label: 'Name Z–A' },
-  { value: 'price:asc', label: 'Price: low to high' },
-  { value: 'price:desc', label: 'Price: high to low' },
-  { value: 'supplier:asc', label: 'Supplier' },
-  { value: 'category:asc', label: 'Category' },
+  { value: 'name:asc', label: tx('Name A–Z') },
+  { value: 'name:desc', label: tx('Name Z–A') },
+  { value: 'price:asc', label: tx('Price: low to high') },
+  { value: 'price:desc', label: tx('Price: high to low') },
+  { value: 'supplier:asc', label: tx('Supplier') },
+  { value: 'category:asc', label: tx('Category') },
 ]
 const sortValue = computed({
   get: () => `${sortBy.value}:${sortOrder.value}`,
@@ -78,9 +79,9 @@ const emit = defineEmits<{
 }>()
 
 const VIEW_OPTIONS: ListViewOption<'grid' | 'table' | 'grouped'>[] = [
-  { value: 'table', icon: 'lucide:list', label: 'Table view' },
-  { value: 'grid', icon: 'lucide:grid-3x3', label: 'Grid view' },
-  { value: 'grouped', icon: 'lucide:layers', label: 'Grouped by product' },
+  { value: 'table', icon: 'lucide:list', label: tx('Table view') },
+  { value: 'grid', icon: 'lucide:grid-3x3', label: tx('Grid view') },
+  { value: 'grouped', icon: 'lucide:layers', label: tx('Grouped by product') },
 ]
 </script>
 

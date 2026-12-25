@@ -113,6 +113,7 @@ import { ApiError, errorMessageFrom, onRefused } from '@/composables/useApi'
 import { useSupplierProducts } from '@/composables/useSupplierProducts'
 import type { SupplierProduct } from '@/composables/useSupplierScraper'
 import { useToast } from '@/composables/useToast'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   open: boolean
@@ -183,7 +184,7 @@ function getAliases(product: SupplierProduct): string[] {
  */
 function failureText(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
-    return errorMessageFrom(error.body, `${fallback} (HTTP ${error.status})`)
+    return errorMessageFrom(error.body, tx('{0} (HTTP {1})', [fallback, error.status]))
   }
   return error instanceof Error && error.message ? error.message : fallback
 }
@@ -201,7 +202,7 @@ async function confirmLink() {
         supplier_product_id: productId,
       })
     } catch (error) {
-      toast.error(failureText(error, 'Could not link the product'))
+      toast.error(failureText(error, tx('Could not link the product')))
       return
     }
 
@@ -218,7 +219,7 @@ async function confirmLink() {
       } catch (error) {
         emit('linked', productId, product?.name ?? '')
         toast.error(
-          `Linked, but the alias was not added: ${failureText(error, 'Could not add the alias')}`
+          tx('Linked, but the alias was not added: {0}', [failureText(error, 'Could not add the alias')])
         )
         return
       }
@@ -243,7 +244,7 @@ async function confirmUnlink() {
     emit('update:open', false)
   } catch (error) {
     // Still linked: stay open, say why.
-    toast.error(failureText(error, 'Could not unlink the product'))
+    toast.error(failureText(error, tx('Could not unlink the product')))
   } finally {
     saving.value = false
   }

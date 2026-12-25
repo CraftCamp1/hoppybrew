@@ -1,9 +1,11 @@
 <script>
+import { tx } from '@/lib/translate'
+
 export default {
   props: {
     title: {
       type: String,
-      default: 'Loading',
+      default: tx('Loading'),
     },
   },
 }

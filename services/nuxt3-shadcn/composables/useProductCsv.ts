@@ -13,6 +13,7 @@ import type { Ref } from 'vue'
 import type { SupplierProduct } from '~/composables/useSupplierScraper'
 import { downloadCsv, productsToCsv } from '@/composables/productCatalog'
 import { useUploadLimits } from '@/composables/useUploadLimits'
+import { tx } from '@/lib/translate'
 
 // The brewer's day, not the UTC one: in the evening west of Greenwich the
 // UTC day is already tomorrow (#628).
@@ -42,7 +43,7 @@ export function useProductCsvExport(options: {
       const csvContent = productsToCsv(products, supplierName)
       downloadCsv(csvContent, `product_catalog_${today()}.csv`)
     } catch (e) {
-      onError?.(errorMessage(e, 'Failed to export the products'))
+      onError?.(errorMessage(e, tx('Failed to export the products')))
     } finally {
       exporting.value = false
     }
@@ -98,11 +99,11 @@ export function useProductCsvImport(options: {
 
   const handleImportConfirm = async () => {
     if (!importSupplierId.value) {
-      importError.value = 'Please select a supplier'
+      importError.value = tx('Please select a supplier')
       return
     }
     if (!importFile.value) {
-      importError.value = 'Please select a CSV file'
+      importError.value = tx('Please select a CSV file')
       return
     }
 
@@ -120,7 +121,7 @@ export function useProductCsvImport(options: {
       showImportDialog.value = false
       await reloadProducts()
     } catch (e) {
-      importError.value = errorMessage(e, 'Failed to import products')
+      importError.value = errorMessage(e, tx('Failed to import products'))
     } finally {
       importing.value = false
     }

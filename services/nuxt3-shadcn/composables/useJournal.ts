@@ -21,6 +21,7 @@ import { mergeEntries, type EntryWork } from '@/lib/journal/queue'
 import { isFull, openJournalStore } from '@/lib/journal/store'
 import { syncJournal, type SyncEnd } from '@/lib/journal/sync'
 import { forgetJournalOwner, journalOwner, rememberJournalOwner, rememberWaiting } from '@/lib/journal/waiting'
+import { tx } from '@/lib/translate'
 
 /** A photo this phone had no room for. It is lost when the page closes. */
 export interface UnsavedPhoto {
@@ -160,7 +161,7 @@ export function useJournal() {
   // -- changing -----------------------------------------------------------------
 
   async function change(id: string, how: (work: EntryWork) => void) {
-    if (owner.value === null) throw new Error('Sign in once with a connection first.')
+    if (owner.value === null) throw new Error(tx('Sign in once with a connection first.'))
     await (await openJournalStore()).change(owner.value, id, how)
     await show()
     syncSoon()

@@ -11,6 +11,7 @@ import type { useInventoryLedger } from '~/composables/useInventoryLedger'
 import type { StockCountState } from '@/composables/useStockCount'
 import { newStockCountItem, stockCountUnitFor, type NewStockCountItem } from '@/composables/stockCountView'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 export interface StockCountAddItemOptions {
   ledger: ReturnType<typeof useInventoryLedger>
@@ -53,10 +54,10 @@ export function useStockCountAddItem(o: StockCountAddItemOptions) {
       count.items.value = [...count.items.value, { ...created, current_stock: 0 }]
       showAddItem.value = false
       count.resetFilters()
-      o.toast?.success(`${created.name} added. Type how much there is.`)
+      o.toast?.success(tx('{0} added. Type how much there is.', [created.name]))
       o.scrollToRow(created.id, true)
     } catch (e) {
-      addItemError.value = errorMessage(e, 'Failed to add the item')
+      addItemError.value = errorMessage(e, tx('Failed to add the item'))
     } finally {
       addingItem.value = false
     }

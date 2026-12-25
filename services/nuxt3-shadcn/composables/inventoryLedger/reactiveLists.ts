@@ -10,6 +10,7 @@
 import type { Ref } from 'vue'
 import { errorMessage } from '@/lib/errors'
 import type { StockItem, WantedItem, WantedItemStatus } from './types'
+import { tx } from '@/lib/translate'
 
 type FetchStockItems = (params?: {
   category?: string
@@ -48,7 +49,7 @@ export function reactiveLedgerLists(
           low_stock_only: params?.lowStockOnly,
         })
       } catch (e) {
-        error.value = errorMessage(e, 'Failed to load inventory items')
+        error.value = errorMessage(e, tx('Failed to load inventory items'))
       } finally {
         loading.value = false
       }
@@ -87,7 +88,7 @@ export function reactiveLedgerLists(
           status: params?.status,
         })
       } catch (e) {
-        error.value = errorMessage(e, 'Failed to load shopping list')
+        error.value = errorMessage(e, tx('Failed to load shopping list'))
       } finally {
         loading.value = false
       }

@@ -11,6 +11,7 @@ import type { StockCountResult, useInventoryLedger } from '~/composables/useInve
 import { buildStockCountPayload, localDateInput } from '@/composables/stockCount'
 import type { StockCountState } from '@/composables/useStockCount'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 export interface StockCountStepsOptions {
   ledger: ReturnType<typeof useInventoryLedger>
@@ -41,7 +42,7 @@ export function useStockCountSteps(o: StockCountStepsOptions) {
   }
 
   const startOver = () => {
-    if (!o.confirm('Discard this count? Nothing has been saved yet, and what you typed will be lost.')) return
+    if (!o.confirm(tx('Discard this count? Nothing has been saved yet, and what you typed will be lost.'))) return
     count.clearCount()
     step.value = 'count'
   }
@@ -79,7 +80,7 @@ export function useStockCountSteps(o: StockCountStepsOptions) {
       o.toTop()
       count.refreshItems()
     } catch (e) {
-      saveError.value = errorMessage(e, 'The count could not be saved. Nothing was changed.')
+      saveError.value = errorMessage(e, tx('The count could not be saved. Nothing was changed.'))
     } finally {
       saving.value = false
     }

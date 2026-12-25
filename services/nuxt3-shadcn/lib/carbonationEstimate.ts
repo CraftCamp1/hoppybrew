@@ -12,6 +12,8 @@ import type {
   CarbonationKeg,
 } from '@/composables/fermentationSeries/conditioning'
 import { formatVolumes } from '@/lib/carbonationGuide'
+import { plural } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 /** How the caller writes a date, a temperature and a pressure. */
 export interface EstimateFormat {
@@ -43,7 +45,7 @@ function conditionsText(estimate: CarbonationEstimate, format: EstimateFormat): 
     estimate.method === 'keg' && conditions.pressure_psi != null
       ? format.pressure(conditions.pressure_psi)
       : null
-  return pressure ? `at ${pressure} and ${temperature}` : `at ${temperature}`
+  return pressure ? tx('at {0} and {1}', [pressure, temperature]) : tx('at {0}', [temperature])
 }
 
 export interface CarbonationHeadline {
@@ -64,7 +66,7 @@ export function carbonationHeadline(
 ): CarbonationHeadline | null {
   if (!estimate?.available || estimate.current_volumes == null || !estimate.target) return null
   const target = estimate.target.volumes
-  const amount = `≈ ${vol(estimate.current_volumes)} of ${formatVolumes(target)} vol`
+  const amount = tx('≈ {0} of {1} vol', [vol(estimate.current_volumes), formatVolumes(target)])
   const percent = estimate.percent == null ? null : `${Math.round(estimate.percent)} %`
   const settles = estimate.settles_at_volumes
   const where = conditionsText(estimate, format)
@@ -74,8 +76,8 @@ export function carbonationHeadline(
         amount,
         percent,
         outlook: estimate.ready_at
-          ? `carbonated since ~${format.date(estimate.ready_at)}`
-          : 'carbonated',
+          ? tx('carbonated since ~{0}', [format.date(estimate.ready_at)])
+          : tx('carbonated'),
         tone: 'ready',
       }
     case 'short':
@@ -84,8 +86,8 @@ export function carbonationHeadline(
         percent,
         outlook:
           settles == null
-            ? 'will not reach the target as it is kept now'
-            : `${where} it settles at ${vol(settles)} vol, short of the target`,
+            ? tx('will not reach the target as it is kept now')
+            : tx('{0} it settles at {1} vol, short of the target', [where, vol(settles)]),
         tone: 'warn',
       }
     case 'over':
@@ -94,22 +96,22 @@ export function carbonationHeadline(
         percent,
         outlook:
           settles == null
-            ? 'heading above the target'
-            : `${where} it settles at ${vol(settles)} vol, above the target`,
+            ? tx('heading above the target')
+            : tx('{0} it settles at {1} vol, above the target', [where, vol(settles)]),
         tone: 'warn',
       }
     case 'too_cold':
       return {
         amount,
         percent,
-        outlook: `${where} the bottles are too cold to carbonate`,
+        outlook: tx('{0} the bottles are too cold to carbonate', [where]),
         tone: 'warn',
       }
     default:
       return {
         amount,
         percent,
-        outlook: estimate.ready_at ? `ready ~${format.date(estimate.ready_at)}` : 'carbonating',
+        outlook: estimate.ready_at ? tx('ready ~{0}', [format.date(estimate.ready_at)]) : 'carbonating',
         tone: 'progress',
       }
   }
@@ -187,7 +189,7 @@ export function carbonationKegGroups(
       kegs,
       litres: kegLitresText(kegs),
       fill: carbonationFill(own),
-      amount: `≈ ${vol(kegs[0]!.current_volumes)} vol`,
+      amount: tx('≈ {0} vol', [vol(kegs[0]!.current_volumes)]),
       headline,
     })
   }
@@ -206,15 +208,15 @@ export function sharedKegOutlook(groups: CarbonationKegGroup[]): string | null {
 }
 
 const START_TEMPERATURE: Record<string, string> = {
-  readings: 'the warmest fermentation reading of its last days',
-  plan: "the fermentation plan's warmest step",
-  bottling: 'the temperature at bottling',
-  default: 'an assumed 20 °C',
+  readings: tx('the warmest fermentation reading of its last days'),
+  plan: tx('the fermentation plan\'s warmest step'),
+  bottling: tx('the temperature at bottling'),
+  default: tx('an assumed 20 °C'),
 }
 const START_PRESSURE: Record<string, string> = {
-  reading: 'the fermenter gauge read then',
-  plan: "the plan's pressure for that step",
-  none: 'no pressure on the fermenter',
+  reading: tx('the fermenter gauge read then'),
+  plan: tx('the plan\'s pressure for that step'),
+  none: tx('no pressure on the fermenter'),
 }
 
 /** The popover's sentences: what the estimate is made from. */
@@ -228,57 +230,61 @@ export function carbonationBasis(
   const lines: string[] = []
   const start = estimate.start
   if (start.source === 'override') {
-    lines.push(`Starts from ${vol(start.volumes)} vol at packaging, as entered in Setup.`)
+    lines.push(tx('Starts from {0} vol at packaging, as entered in Setup.', [vol(start.volumes)]))
   } else {
     const pressure =
       start.pressure_source === 'none'
         ? START_PRESSURE.none
         : `${format.pressure(start.pressure_psi) ?? ''} (${START_PRESSURE[start.pressure_source]})`
     lines.push(
-      `Starts from ${vol(start.volumes)} vol at packaging: what the ${noun} held at ` +
-        `${format.temperature(start.temperature_c)} (${START_TEMPERATURE[start.temperature_source]}) ` +
-        `with ${pressure}. Change it in Setup if you know better.`
+      tx('Starts from {0} vol at packaging: what the {1} held at {2} ({3}) with {4}. Change it in Setup if you know better.', [vol(start.volumes), noun, format.temperature(start.temperature_c), START_TEMPERATURE[start.temperature_source], pressure])
     )
   }
   const where = conditionsText(estimate, format)
   const from = {
-    reading: 'your latest reading',
-    record: 'the packaging record',
-    target: 'the target pressure, until a reading says otherwise',
-    default: 'an assumed temperature',
+    reading: tx('your latest reading'),
+    record: tx('the packaging record'),
+    target: tx('the target pressure, until a reading says otherwise'),
+    default: tx('an assumed temperature'),
   }[estimate.conditions?.source ?? 'record']
   const days = estimate.time_constant_days
   if (estimate.method === 'bottles') {
     lines.push(
-      `Kept ${where} (${from}), priming sugar takes the bottles to ` +
-        `${formatVolumes(estimate.target.volumes)} vol` +
+      tx('Kept {0} ({1}), priming sugar takes the bottles to {2} vol', [
+        where,
+        from,
+        formatVolumes(estimate.target.volumes),
+      ]) +
         (days == null
-          ? ', but not below 12 °C.'
-          : `: about two thirds of what is left every ${trim(days)} days, slower when colder.`)
+          ? tx(', but not below 12 °C.')
+          : tx(': about two thirds of what is left every {0} days, slower when colder.', [trim(days)]))
     )
   } else {
     const settles = estimate.settles_at_volumes
     const paces = kegPaces(estimate)
     lines.push(
-      `Kept ${where} (${from}), the ${noun} settles at ` +
-        `${settles == null ? 'its equilibrium' : `${vol(settles)} vol`}` +
+      tx('Kept {0} ({1}), the {2} settles at {3}', [
+        where,
+        from,
+        noun,
+        settles == null ? tx('its equilibrium') : `${vol(settles)} vol`,
+      ]) +
         (paces
-          ? `, closing about two thirds of the gap ${paces} (left on gas, not shaken).`
+          ? tx(', closing about two thirds of the gap {0} (left on gas, not shaken).', [paces])
           : days == null
             ? '.'
-            : `, closing about two thirds of the gap every ${trim(days)} days ` +
-              '(a full keg left on gas, not shaken).')
+            : tx(', closing about two thirds of the gap every {0} days (a full keg left on gas, not shaken).', [
+                trim(days),
+              ]))
     )
     if (paces && (estimate.curves?.length ?? 0) > 1) {
       lines.push(
-        `The less ${noun} in a keg, the sooner the gas is through it, so each keg has ` +
-          'its own date. That scaling is a rule of thumb.'
+        tx('The less {0} in a keg, the sooner the gas is through it, so each keg has its own date. That scaling is a rule of thumb.', [noun])
       )
     }
   }
   lines.push(
-    'Ready is within 0.1 vol of the target. This is an estimate, not a measurement: ' +
-      'taste it.'
+    tx('Ready is within 0.1 vol of the target. This is an estimate, not a measurement: taste it.')
   )
   return lines
 }
@@ -295,20 +301,20 @@ function kegPaces(estimate: CarbonationEstimate): string | null {
   const seen = new Map<number, CarbonationKeg[]>()
   for (const keg of kegs) seen.set(keg.curve, [...(seen.get(keg.curve) ?? []), keg])
   const parts = [...seen.values()].map((group, index) => {
-    const volumes = [...new Set(group.map((keg) => litres(keg.volume_l)))].join(' or ')
-    return `every ${trim(group[0]!.time_constant_days)} days with ${volumes}${index === 0 ? ' in the keg' : ''}`
+    const volumes = [...new Set(group.map((keg) => litres(keg.volume_l)))].join(tx(' or '))
+    return tx('every {0} days with {1}{2}', [trim(group[0]!.time_constant_days), volumes, index === 0 ? tx(' in the keg') : ''])
   })
-  return parts.join(' and ')
+  return parts.join(tx(' and '))
 }
 
 /** "just now", "25 min ago", "2 h ago", "3 days ago". Empty for a future time. */
 export function timeAgo(then: number, now: number = Date.now()): string {
   const minutes = Math.round((now - then) / 60000)
   if (!Number.isFinite(minutes) || minutes < 0) return ''
-  if (minutes < 2) return 'just now'
-  if (minutes < 60) return `${minutes} min ago`
+  if (minutes < 2) return tx('just now')
+  if (minutes < 60) return tx('{0} min ago', [minutes])
   const hours = Math.round(minutes / 60)
-  if (hours < 24) return `${hours} h ago`
+  if (hours < 24) return tx('{0} h ago', [hours])
   const days = Math.round(hours / 24)
-  return `${days} ${days === 1 ? 'day' : 'days'} ago`
+  return plural(days, 'day ago', 'days ago')
 }

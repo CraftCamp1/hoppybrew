@@ -81,6 +81,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Badge, type BadgeVariants } from '@/components/ui/badge'
+import { tx } from '@/lib/translate'
 
 interface InventoryAvailability {
   inventory_item_id: number
@@ -149,10 +150,10 @@ function getWarningLabel(
   warningLevel?: string | null,
   isAvailable?: boolean
 ): string {
-  if (warningLevel === 'out_of_stock') return 'Out of Inventory'
-  if (warningLevel === 'low_stock') return 'Low Inventory'
-  if (isAvailable) return 'In Inventory'
-  return 'Unknown'
+  if (warningLevel === 'out_of_stock') return tx('Out of Inventory')
+  if (warningLevel === 'low_stock') return tx('Low Inventory')
+  if (isAvailable) return tx('In Inventory')
+  return tx('Unknown')
 }
 
 // Watch for recipe changes

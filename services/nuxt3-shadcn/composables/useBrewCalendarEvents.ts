@@ -29,6 +29,7 @@
  */
 import type { BatchTask } from '~/composables/useBatches'
 import { calendarDay, localDate } from '~/composables/calendarDay'
+import { tx } from '@/lib/translate'
 
 export type EventType =
   | 'brew-day'
@@ -60,12 +61,12 @@ export interface BrewStep {
 }
 
 export const BREW_STEPS: BrewStep[] = [
-  { type: 'brew-day', days: 0, label: 'Brew Day', bgClass: 'bg-stage-brewing', dotClass: 'bg-stage-brewing' },
-  { type: 'dry-hop', days: 5, label: 'Dry Hop', bgClass: 'bg-hop', dotClass: 'bg-hop' },
-  { type: 'cold-crash', days: 14, label: 'Cold Crash', bgClass: 'bg-stage-conditioning', dotClass: 'bg-stage-conditioning' },
-  { type: 'package', days: null, label: 'Package / Keg', bgClass: 'bg-stage-packaging', dotClass: 'bg-stage-packaging' },
+  { type: 'brew-day', days: 0, label: tx('Brew Day'), bgClass: 'bg-stage-brewing', dotClass: 'bg-stage-brewing' },
+  { type: 'dry-hop', days: 5, label: tx('Dry Hop'), bgClass: 'bg-hop', dotClass: 'bg-hop' },
+  { type: 'cold-crash', days: 14, label: tx('Cold Crash'), bgClass: 'bg-stage-conditioning', dotClass: 'bg-stage-conditioning' },
+  { type: 'package', days: null, label: tx('Package / Keg'), bgClass: 'bg-stage-packaging', dotClass: 'bg-stage-packaging' },
   // Gold, a beer in the glass: the green of a finished batch is the dry hop's.
-  { type: 'ready', days: null, label: 'Ready to Drink', bgClass: 'bg-malt', dotClass: 'bg-malt' },
+  { type: 'ready', days: null, label: tx('Ready to Drink'), bgClass: 'bg-malt', dotClass: 'bg-malt' },
 ]
 
 /** Step type -> `batch_tasks.milestone_type`. */
@@ -152,7 +153,7 @@ export function buildBatchEvents(
     // as, is midnight UTC -- the day before west of Greenwich, which moved
     // every offset event a day early there.
     const brewDate = localDate(batch.brew_date)
-    const name = batch.batch_name || `Batch #${batch.batch_number ?? batch.id}`
+    const name = batch.batch_name || tx('Batch #{0}', [batch.batch_number ?? batch.id])
     const batchTasks = taskMap[String(batch.id)] ?? []
 
     // Which task IDs are already represented by a brew-cycle event.

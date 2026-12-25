@@ -27,6 +27,7 @@ import { escapeHtml } from './tooltip'
 import { PHONE_AXIS_FONT_SIZE } from './chartOptions'
 import { AXIS_IDS, METRIC_COLORS, METRIC_COLORS_DARK, nowColours } from './palette'
 import { kegLitresText } from '~/lib/carbonationEstimate'
+import { tx } from '@/lib/translate'
 
 // ---------------------------------------------------------------------------
 // The estimate (GET /batches/{id}/conditioning/carbonation)
@@ -262,7 +263,7 @@ export function carbonationLines(
       color: nowColour.line,
       width: 1,
       dash: 'dash',
-      label: { text: 'now', color: nowColour.text, fontSize: 10 },
+      label: { text: tx('now'), color: nowColour.text, fontSize: 10 },
     })
   }
   const colour = options.dark ? READY_COLOUR.dark : READY_COLOUR.light
@@ -337,7 +338,7 @@ export const CONDITIONING_MIN_SPAN = { [AXIS_IDS.temperature]: 2 }
 export const CO2_AXIS_ID = 'co2-axis'
 export const CO2_SERIES_ID = 'carbonation'
 export const CO2_AHEAD_SERIES_ID = 'carbonation-ahead'
-export const CO2_SERIES_NAME = 'Carbonation (estimate)'
+export const CO2_SERIES_NAME = tx('Carbonation (estimate)')
 
 /**
  * Shades of the curve's colour for kegs that are not equally full: one hue,
@@ -376,7 +377,7 @@ export function carbonationCurveKey(
 
 /** A curve's name in the legend: "Carbonation, 9.5 L (estimate)". */
 export const carbonationSeriesName = (litres: string | null) =>
-  litres ? `Carbonation, ${litres} (estimate)` : CO2_SERIES_NAME
+  litres ? tx('Carbonation, {0} (estimate)', [litres]) : CO2_SERIES_NAME
 
 /** The estimate at `x` (ms), a straight line between its points; null outside it. */
 export function carbonationAt(points: [number, number][], x: number): number | null {
@@ -482,7 +483,7 @@ export function withCarbonation(
     id: CO2_AXIS_ID,
     show: true,
     position: 'left',
-    name: compact ? '' : 'CO2 (volumes, estimate)',
+    name: compact ? '' : tx('CO2 (volumes, estimate)'),
     nameLocation: 'middle',
     nameRotate: 90,
     nameGap: 36,
@@ -490,7 +491,7 @@ export function withCarbonation(
     axisLabel: {
       ...(label.color ? { color: label.color } : {}),
       ...(compact ? { fontSize: PHONE_AXIS_FONT_SIZE, margin: 4 } : {}),
-      formatter: (v: number) => (compact ? `${v} vol` : String(v)),
+      formatter: (v: number) => (compact ? tx('{0} vol', [v]) : String(v)),
     },
     axisLine: { show: false },
     axisTick: { show: false },
@@ -553,13 +554,13 @@ export function withCarbonation(
       data: [
         {
           id: 'target-co2',
-          name: 'Target carbonation',
+          name: tx('Target carbonation'),
           yAxis: target,
           lineStyle: { color: colour, width: 1, type: dashType('longDash', 1), opacity: 0.8 },
           label: {
             show: true,
             position: 'insideStartTop',
-            formatter: `Target ${target} vol`,
+            formatter: tx('Target {0} vol', [target]),
             color: colour,
             fontSize: 10,
           },
@@ -589,10 +590,10 @@ export function withCarbonation(
           const at = carbonationAt(one.points, Number(first?.axisValue))
           if (at == null) return null
           const shade = carbonationColour(dark, one.index)
-          const name = one.litres ? `Carbonation, ${escapeHtml(one.litres)}` : 'Carbonation'
+          const name = one.litres ? tx('Carbonation, {0}', [escapeHtml(one.litres)]) : tx('Carbonation')
           return (
             `<span style="color:${escapeHtml(shade)}">●</span> ` +
-            `${name}: <b>≈ ${at.toFixed(2)} vol</b> of ${target} (estimate)`
+            tx('{0}: <b>≈ {1} vol</b> of {2} (estimate)', [name, at.toFixed(2), target])
           )
         })
         .filter((row): row is string => row != null)

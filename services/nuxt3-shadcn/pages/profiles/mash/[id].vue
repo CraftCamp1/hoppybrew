@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label'
 import ProfileTemperatureChart from '~/components/batch/ProfileTemperatureChart.vue'
 import { refusedAs } from '~/composables/useApi'
 import { useMashProfiles } from '~/composables/useMashProfiles'
+import { tx } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
 
@@ -63,15 +64,15 @@ async function fetchProfile() {
   error.value = null
   try {
     profile.value = await getMashProfile<MashProfile>(profileId).catch(
-      refusedAs('Failed to load mash profile')
+      refusedAs(tx('Failed to load mash profile'))
     )
 
     const stepsData = await getMashSteps(profileId).catch(
-      refusedAs('Failed to load mash steps')
+      refusedAs(tx('Failed to load mash steps'))
     )
     steps.value = Array.isArray(stepsData) ? stepsData : []
   } catch (e: any) {
-    error.value = e?.message || 'Failed to load mash profile'
+    error.value = e?.message || tx('Failed to load mash profile')
     profile.value = null
     steps.value = []
   } finally {
@@ -97,13 +98,13 @@ async function saveStep() {
       step_temp: Number(stepTemperature.value) || undefined,
       step_time: Number(stepTime.value) || undefined,
       description: stepDescription.value || undefined,
-    }).catch(refusedAs('Failed to save mash step'))
+    }).catch(refusedAs(tx('Failed to save mash step')))
 
     stepFormOpen.value = false
     resetStepForm()
     await fetchProfile()
   } catch (e: any) {
-    error.value = e?.message || 'Failed to save mash step'
+    error.value = e?.message || tx('Failed to save mash step')
   }
 }
 

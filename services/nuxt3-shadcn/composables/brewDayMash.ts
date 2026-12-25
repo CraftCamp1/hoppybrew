@@ -12,6 +12,7 @@ import {
   RAMP_TO_BOIL_TEMP,
   type BrewDayState,
 } from '@/composables/brewDay'
+import { tx } from '@/lib/translate'
 
 export interface MashPhReadout {
   measured: number
@@ -31,11 +32,11 @@ export function mashPhReadout(measured: number | null, predicted: number | null)
   if (measured > MASH_PH_MAX) {
     tone = 'high'
     const mlPer10L = Math.max(0.1, Math.round(((measured - MASH_PH_TARGET) / 0.1) * 10) / 10)
-    dose = `Add acid to lower it — roughly ${mlPer10L} mL of 88% lactic acid per 10 L of mash, stir, then re-measure.`
+    dose = tx('Add acid to lower it — roughly {0} mL of 88% lactic acid per 10 L of mash, stir, then re-measure.', [mlPer10L])
   } else if (measured < MASH_PH_MIN) {
     tone = 'low'
     const gPer10L = Math.max(0.5, Math.round(((MASH_PH_TARGET - measured) / 0.1) * 10) / 10)
-    dose = `Raise it — roughly ${gPer10L} g of baking soda per 10 L of mash, stir, then re-measure.`
+    dose = tx('Raise it — roughly {0} g of baking soda per 10 L of mash, stir, then re-measure.', [gPer10L])
   }
   return { measured, inRange, offset, tone, dose }
 }

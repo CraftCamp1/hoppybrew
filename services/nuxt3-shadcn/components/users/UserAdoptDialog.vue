@@ -16,10 +16,7 @@
       <Alert v-if="adoptResult">
         <AlertTitle>Done</AlertTitle>
         <AlertDescription data-testid="adopt-result">
-          {{ adoptResult.recipes }}
-          {{ adoptResult.recipes === 1 ? 'recipe' : 'recipes' }} and
-          {{ adoptResult.batches }}
-          {{ adoptResult.batches === 1 ? 'batch' : 'batches' }} assigned.
+          {{ plural(adoptResult.recipes, 'recipe') }} and {{ plural(adoptResult.batches, 'batch', 'batches') }} assigned.
         </AlertDescription>
       </Alert>
       <Alert v-if="adoptError" variant="destructive">
@@ -60,6 +57,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import type { ManagedUser } from '@/composables/useUsers'
+import { plural } from '@/lib/plural'
 
 defineProps<{
   /** The account receiving the data; the dialog is open while it is set. */

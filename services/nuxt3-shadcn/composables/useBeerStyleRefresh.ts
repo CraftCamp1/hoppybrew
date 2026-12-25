@@ -10,6 +10,7 @@ import { refusedAs } from '@/composables/useApi'
 import { useBeerStyles } from '@/composables/useBeerStyles'
 import { useToast } from '@/composables/useToast'
 import { beerStyleRefreshSummary, type BeerStyleRefreshRun } from '@/composables/beerStyleList'
+import { tx } from '@/lib/translate'
 
 export const BEER_STYLE_REFRESH_POLL_MS = 3000
 
@@ -67,13 +68,13 @@ export function useBeerStyleRefresh(onFinished: () => Promise<void>) {
     if (refreshInProgress.value) return
     refreshing.value = true
     try {
-      await refreshBeerStyles().catch(refusedAs('Failed to queue refresh'))
+      await refreshBeerStyles().catch(refusedAs(tx('Failed to queue refresh')))
       await fetchRefreshStatus()
       startRefreshPoll()
     } catch (e) {
       refreshing.value = false
       console.error('Beer style refresh failed to start:', e)
-      toast.error('Failed to start the style refresh')
+      toast.error(tx('Failed to start the style refresh'))
     }
   }
 

@@ -4,6 +4,7 @@
  * which still exports every name it did.
  */
 import type { PressureUnit } from '@/lib/pressure'
+import { tx } from '@/lib/translate'
 
 export type UnitSystem = 'metric' | 'imperial'
 export type GravityUnit = 'sg' | 'plato'
@@ -83,55 +84,55 @@ export const CURRENCY_SYMBOLS: Record<Currency, string> = {
 // joined the list in 2.1.1.
 export const CURRENCY_OPTIONS: { value: Currency; label: string }[] = [
   { value: 'EUR', label: '€ EUR (Euro)' },
-  { value: 'USD', label: '$ USD (US Dollar)' },
-  { value: 'GBP', label: '£ GBP (British Pound)' },
-  { value: 'CHF', label: 'CHF (Swiss Franc)' },
-  { value: 'CZK', label: 'Kč CZK (Czech Koruna)' },
-  { value: 'PLN', label: 'zł PLN (Polish Złoty)' },
-  { value: 'SEK', label: 'kr SEK (Swedish Krona)' },
-  { value: 'NOK', label: 'kr NOK (Norwegian Krone)' },
-  { value: 'DKK', label: 'kr DKK (Danish Krone)' },
+  { value: 'USD', label: tx('$ USD (US Dollar)') },
+  { value: 'GBP', label: tx('£ GBP (British Pound)') },
+  { value: 'CHF', label: tx('CHF (Swiss Franc)') },
+  { value: 'CZK', label: tx('Kč CZK (Czech Koruna)') },
+  { value: 'PLN', label: tx('zł PLN (Polish Złoty)') },
+  { value: 'SEK', label: tx('kr SEK (Swedish Krona)') },
+  { value: 'NOK', label: tx('kr NOK (Norwegian Krone)') },
+  { value: 'DKK', label: tx('kr DKK (Danish Krone)') },
 ]
 
 // Gravity unit labels
 export const GRAVITY_OPTIONS: { value: GravityUnit; label: string }[] = [
-  { value: 'sg', label: 'Specific Gravity (SG)' },
-  { value: 'plato', label: 'Degrees Plato (°P)' },
+  { value: 'sg', label: tx('Specific Gravity (SG)') },
+  { value: 'plato', label: tx('Degrees Plato (°P)') },
 ]
 
 // Temperature unit labels
 export const TEMPERATURE_OPTIONS: { value: TemperatureUnit; label: string }[] = [
-  { value: 'celsius', label: 'Celsius (°C)' },
-  { value: 'fahrenheit', label: 'Fahrenheit (°F)' },
+  { value: 'celsius', label: tx('Celsius (°C)') },
+  { value: 'fahrenheit', label: tx('Fahrenheit (°F)') },
 ]
 
 // Volume unit labels
 export const VOLUME_OPTIONS: { value: VolumeUnit; label: string }[] = [
-  { value: 'liters', label: 'Liters (L)' },
-  { value: 'gallons', label: 'Gallons (gal)' },
+  { value: 'liters', label: tx('Liters (L)') },
+  { value: 'gallons', label: tx('Gallons (gal)') },
 ]
 
 // Weight unit labels
 export const WEIGHT_OPTIONS: { value: WeightUnit; label: string }[] = [
-  { value: 'kg', label: 'Kilograms (kg)' },
-  { value: 'lb', label: 'Pounds (lb)' },
+  { value: 'kg', label: tx('Kilograms (kg)') },
+  { value: 'lb', label: tx('Pounds (lb)') },
 ]
 
 // Beer colour unit labels (EBC = European standard, SRM = US standard)
 export const COLOR_UNIT_OPTIONS: { value: ColorUnit; label: string }[] = [
-  { value: 'ebc', label: 'EBC (European)' },
-  { value: 'srm', label: 'SRM (US)' },
+  { value: 'ebc', label: tx('EBC (European)') },
+  { value: 'srm', label: tx('SRM (US)') },
 ]
 
 // Which pressure unit is said first. Both are always shown ("10 psi (0.69
 // bar)"), so the metric/imperial preset leaves this alone.
 export const PRESSURE_OPTIONS: { value: PressureUnit; label: string }[] = [
-  { value: 'psi', label: 'psi first: 10 psi (0.69 bar)' },
-  { value: 'bar', label: 'bar first: 0.69 bar (10 psi)' },
+  { value: 'psi', label: tx('psi first: 10 psi (0.69 bar)') },
+  { value: 'bar', label: tx('bar first: 0.69 bar (10 psi)') },
 ]
 
 // Unit system presets
 export const UNIT_SYSTEM_OPTIONS: { value: UnitSystem; label: string }[] = [
-  { value: 'metric', label: 'Metric (kg, L, °C)' },
-  { value: 'imperial', label: 'Imperial (lb, gal, °F)' },
+  { value: 'metric', label: tx('Metric (kg, L, °C)') },
+  { value: 'imperial', label: tx('Imperial (lb, gal, °F)') },
 ]

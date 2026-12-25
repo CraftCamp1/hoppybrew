@@ -12,6 +12,19 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Added
+
+- **HoppyBrew in Slovak and Czech.** Choose your language in **Settings → Language**.
+  The whole app is translated, with the flavour wheel and its cards, and you can
+  search the wheel in your language too. Recipes, notes, product names and the notifications on your phone stay in
+  the language they were written in. How to help or add a language is in
+  [docs/translating.md](docs/translating.md).
+- **A yearly record to print.** **Batches → Yearly record** lists what you brewed in a
+  year, with the date and the litres of every batch and the total. It uses the litres
+  you packaged, else those in the fermenter, else the planned size, which it marks.
+  Some countries ask home brewers for such a list; ask your customs office what yours
+  has to show.
+
 ### Fixed
 
 - **The temperature charts are back on Planning.** The mash and fermentation cards

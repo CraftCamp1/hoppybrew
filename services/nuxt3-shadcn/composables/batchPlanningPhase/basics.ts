@@ -17,6 +17,7 @@ import { planningStorageKey } from '@/composables/batchPlanningStorage'
 import { useBatchMashProfile } from '@/composables/useBatchMashProfile'
 import { useBatchFermentationProfile } from '@/composables/useBatchFermentationProfile'
 import { useEquipment } from '@/composables/useEquipment'
+import { tx } from '@/lib/translate'
 
 /**
  * The batch, and three older spellings the card still falls back to. The
@@ -82,7 +83,7 @@ export function usePlanningPhaseBasics(props: PlanningPhaseProps, emit: Planning
           const batchId = props.batch.id
           return saveInOrder(async () => {
             const { error } = await scaleBatch(batchId, size)
-            return error ? `The batch was not scaled: ${error}` : null
+            return error ? tx('The batch was not scaled: {0}', [error]) : null
           })
         },
         // A batch with no size has nothing to scale from: the size alone.

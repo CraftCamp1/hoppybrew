@@ -159,6 +159,7 @@
 
 <script setup lang="ts">
 import { fullSrmGradient } from '@/composables/beerStyleColour'
+import { tx } from '@/lib/translate'
 interface StyleProfile {
   name?: string
   category?: string
@@ -242,7 +243,7 @@ const formatRange = (
   max?: number,
   type: 'gravity' | 'number' | 'percent' = 'number'
 ) => {
-  if (!min && !max) return 'Not specified'
+  if (!min && !max) return tx('Not specified')
 
   if (min && max) {
     switch (type) {
@@ -264,9 +265,9 @@ const formatRange = (
       type === 'percent'
         ? `${max.toFixed(1)}%`
         : max.toFixed(type === 'gravity' ? 3 : 0)
-    return `Up to ${suffix}`
+    return tx('Up to {0}', [suffix])
   }
 
-  return 'Not specified'
+  return tx('Not specified')
 }
 </script>

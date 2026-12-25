@@ -30,6 +30,7 @@
  * Nothing here touches Vue or the network.
  */
 import { BREW_DAY_CLEANING_TASKS, BREW_DAY_PHASES } from '@/composables/brewDay'
+import { tx } from '@/lib/translate'
 
 /**
  * The choices the recipe editor's selects offer for a beer: the BeerXML
@@ -257,7 +258,7 @@ const step = (
 export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinition> = {
   beer: {
     key: 'beer',
-    label: 'Beer',
+    label: tx('Beer'),
     icon: 'mdi:beer',
     badgeClass:
       'border-malt/40 bg-malt/10 text-foreground',
@@ -269,36 +270,36 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     noun: 'beer',
     phases: {
       planning: {
-        label: 'Planning',
+        label: tx('Planning'),
         description:
-          'Recipe planning and preparation phase. Review ingredients and prepare for brew day.',
+          tx('Recipe planning and preparation phase. Review ingredients and prepare for brew day.'),
       },
       brewing: {
-        label: 'Brewing',
-        description: 'Active brewing process. Mashing, boiling, and wort preparation.',
+        label: tx('Brewing'),
+        description: tx('Active brewing process. Mashing, boiling, and wort preparation.'),
       },
       fermenting: {
-        label: 'Fermentation',
-        description: 'Primary fermentation phase. Yeast converts sugars to alcohol and CO2.',
+        label: tx('Fermentation'),
+        description: tx('Primary fermentation phase. Yeast converts sugars to alcohol and CO2.'),
       },
       conditioning: {
-        label: 'Conditioning',
+        label: tx('Conditioning'),
         description:
-          'Kegged or bottled. The beer conditions and carbonates in the keg or the bottle.',
+          tx('Kegged or bottled. The beer conditions and carbonates in the keg or the bottle.'),
       },
       complete: {
-        label: 'Complete',
-        description: 'Brewing process completed. Ready for consumption.',
+        label: tx('Complete'),
+        description: tx('Brewing process completed. Ready for consumption.'),
       },
     },
     brewDay: {
-      name: 'Brew Day',
-      inProgress: 'in Brew Day',
-      startLabel: 'Start Brew Day',
+      name: tx('Brew Day'),
+      inProgress: tx('in Brew Day'),
+      startLabel: tx('Start Brew Day'),
       planningHint:
-        'Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.',
-      sessionText: 'Active brewing session for',
-      notePlaceholder: 'Add brew day notes...',
+        tx('Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.'),
+      sessionText: tx('Active brewing session for'),
+      notePlaceholder: tx('Add brew day notes...'),
     },
     pitching: { calculator: true, note: null },
     // The guided brew day's own cards, so there is one list of them.
@@ -330,11 +331,11 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
       yeastTypes: YEAST_TYPES,
       // A juice is measured in litres, which a grain bill cannot hold.
       library: { fermentable: { except: ['Juice'] } },
-      fermentablesLabel: 'Fermentables',
-      miscsLabel: 'Miscellaneous',
+      fermentablesLabel: tx('Fermentables'),
+      miscsLabel: tx('Miscellaneous'),
       batchMisc: {
-        title: 'Miscellaneous',
-        emptyText: 'No miscellaneous additions',
+        title: tx('Miscellaneous'),
+        emptyText: tx('No miscellaneous additions'),
         types: BATCH_MISC_TYPES,
         uses: BATCH_MISC_USES,
         defaultType: 'Other',
@@ -345,7 +346,7 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
   },
   cider: {
     key: 'cider',
-    label: 'Cider',
+    label: tx('Cider'),
     icon: 'mdi:food-apple',
     badgeClass:
       'border-hop/40 bg-hop/10 text-foreground',
@@ -357,60 +358,58 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     noun: 'cider',
     phases: {
       planning: {
-        label: 'Planning',
+        label: tx('Planning'),
         description:
-          'Recipe planning and preparation phase. Review the juice, the additives and the yeast.',
+          tx('Recipe planning and preparation phase. Review the juice, the additives and the yeast.'),
       },
       brewing: {
-        label: 'Must',
-        description: 'Prepare the must, treat it if needed, and pitch the yeast.',
+        label: tx('Must'),
+        description: tx('Prepare the must, treat it if needed, and pitch the yeast.'),
       },
       fermenting: {
-        label: 'Fermentation',
-        description: 'Primary fermentation phase. Yeast converts sugars to alcohol and CO2.',
+        label: tx('Fermentation'),
+        description: tx('Primary fermentation phase. Yeast converts sugars to alcohol and CO2.'),
       },
       conditioning: {
-        label: 'Conditioning',
+        label: tx('Conditioning'),
         description:
-          'Kegged or bottled. The cider conditions and carbonates in the keg or the bottle.',
+          tx('Kegged or bottled. The cider conditions and carbonates in the keg or the bottle.'),
       },
       complete: {
-        label: 'Complete',
-        description: 'The cider is finished. Ready for consumption.',
+        label: tx('Complete'),
+        description: tx('The cider is finished. Ready for consumption.'),
       },
     },
     brewDay: {
-      name: 'Must day',
-      inProgress: 'on its must day',
-      startLabel: 'Start must day',
+      name: tx('Must day'),
+      inProgress: tx('on its must day'),
+      startLabel: tx('Start must day'),
       planningHint:
-        'Finalise the juice, additives, yeast and schedule — then start must day to advance the batch.',
-      sessionText: 'Preparing the must for',
-      notePlaceholder: 'Add must day notes...',
+        tx('Finalise the juice, additives, yeast and schedule — then start must day to advance the batch.'),
+      sessionText: tx('Preparing the must for'),
+      notePlaceholder: tx('Add must day notes...'),
     },
     pitching: {
       calculator: false,
       note:
-        'One sachet of cider or wine yeast is made for up to about 23 L of juice: sprinkle it ' +
-        'on, no starter needed. Use two for more than that, or for a must above 1.080. Juice ' +
-        'is low in nutrients, so yeast nutrient helps it finish clean.',
+        tx('One sachet of cider or wine yeast is made for up to about 23 L of juice: sprinkle it on, no starter needed. Use two for more than that, or for a must above 1.080. Juice is low in nutrients, so yeast nutrient helps it finish clean.'),
     },
     steps: [
-      step('prepare_must', 'Prepare must', 'mdi:cup-water', 'brewing'),
-      step('treat_must', 'Treat must', 'mdi:pill', 'brewing', { optional: true, waitHours: 24 }),
-      step('pitch', 'Pitch yeast', 'mdi:flask', 'brewing'),
-      step('cleaning', 'Cleaning', 'mdi:broom', 'brewing'),
-      step('stabilise', 'Stabilise', 'mdi:shield-check', 'fermenting', {
+      step('prepare_must', tx('Prepare must'), 'mdi:cup-water', 'brewing'),
+      step('treat_must', tx('Treat must'), 'mdi:pill', 'brewing', { optional: true, waitHours: 24 }),
+      step('pitch', tx('Pitch yeast'), 'mdi:flask', 'brewing'),
+      step('cleaning', tx('Cleaning'), 'mdi:broom', 'brewing'),
+      step('stabilise', tx('Stabilise'), 'mdi:shield-check', 'fermenting', {
         optional: true,
         waitHours: 24,
       }),
-      step('back_sweeten', 'Back-sweeten', 'mdi:spoon-sugar', 'fermenting', { optional: true }),
+      step('back_sweeten', tx('Back-sweeten'), 'mdi:spoon-sugar', 'fermenting', { optional: true }),
     ],
     cleaningTasks: [
-      { key: 'press', label: 'Rinse the press, juicer or buckets before the juice dries on' },
-      { key: 'tools', label: 'Rinse the funnel, spoon, jug and hydrometer' },
-      { key: 'spills', label: 'Wipe up spilled juice (it turns sticky, and it draws fruit flies)' },
-      { key: 'tomorrow', label: 'Leave the deep clean for tomorrow' },
+      { key: 'press', label: tx('Rinse the press, juicer or buckets before the juice dries on') },
+      { key: 'tools', label: tx('Rinse the funnel, spoon, jug and hydrometer') },
+      { key: 'spills', label: tx('Wipe up spilled juice (it turns sticky, and it draws fruit flies)') },
+      { key: 'tomorrow', label: tx('Leave the deep clean for tomorrow') },
     ],
     // No water to collect, and the brew day is this drink's must day.
     schedule: { skip: ['Water Collection'], rename: { 'Brew Day': 'Must Day' } },
@@ -431,13 +430,13 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
         fermentable: { only: ['Juice', 'Sugar'] },
         misc: { only: CIDER_MISC_TYPES },
       },
-      fermentablesLabel: 'Juice and sugars',
-      miscsLabel: 'Additives',
+      fermentablesLabel: tx('Juice and sugars'),
+      miscsLabel: tx('Additives'),
       // The same words as the recipe: an additive added on the batch reads
       // like one that came with the recipe.
       batchMisc: {
-        title: 'Additives',
-        emptyText: 'No additives',
+        title: tx('Additives'),
+        emptyText: tx('No additives'),
         types: CIDER_MISC_TYPES,
         uses: CIDER_MISC_USES,
         defaultType: 'Other',

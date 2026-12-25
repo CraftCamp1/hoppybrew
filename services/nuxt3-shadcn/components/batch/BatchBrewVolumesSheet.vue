@@ -160,6 +160,7 @@ import {
   type BrewDayInputs,
   type SpillStep,
 } from '@/composables/brewVolumes'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   open: boolean
@@ -175,8 +176,8 @@ const byKey = (keys: BrewDayFieldKey[]): BrewDayField[] =>
 
 const SECTIONS: { title: string | null; fields: BrewDayField[] }[] = [
   { title: null, fields: byKey(EDITABLE_VOLUMES.map((f) => f.key)) },
-  { title: 'Inside the steps (optional)', fields: byKey(PART_VOLUMES.map((f) => f.key)) },
-  { title: 'Gravities', fields: byKey(GRAVITY_FIELDS.map((f) => f.key)) },
+  { title: tx('Inside the steps (optional)'), fields: byKey(PART_VOLUMES.map((f) => f.key)) },
+  { title: tx('Gravities'), fields: byKey(GRAVITY_FIELDS.map((f) => f.key)) },
 ]
 
 const emit = defineEmits<{
@@ -239,7 +240,7 @@ async function save() {
   }
   if (!data.value) return
 
-  toast.success('Volumes saved.')
+  toast.success(tx('Volumes saved.'))
   emit('update:open', false)
   emit('saved')
 }

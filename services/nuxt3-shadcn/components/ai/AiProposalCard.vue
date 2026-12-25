@@ -157,6 +157,7 @@ import { useColourUnit, colourUnitLabel } from '@/composables/useColourUnit'
 import { ebcToSrm } from '@/lib/colour'
 import { errorMessage } from '@/lib/errors'
 import type { AiFigures, AiProposal } from '@/types/aiChat'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{ proposal: AiProposal }>()
 
@@ -173,8 +174,8 @@ const onItsPage = computed(
   () => page.value?.kind === 'batch' && page.value.id === props.proposal.batch_id
 )
 const title = computed(() =>
-  forBatch.value ? 'Suggested profiles' :
-  props.proposal.kind === 'change' ? 'Suggested change' : `Suggested ${drink.value} recipe`
+  forBatch.value ? tx('Suggested profiles') :
+  props.proposal.kind === 'change' ? tx('Suggested change') : tx('Suggested {0} recipe', [drink.value])
 )
 const beingEdited = computed(
   () =>
@@ -195,7 +196,7 @@ const written = (key: Key, value: number | null | undefined): string => {
 }
 const figures = computed(() => {
   const { before, after } = props.proposal.figures
-  const rows: [Key, string][] = [['og', 'OG'], ['fg', 'FG'], ['abv', 'ABV'], ['ibu', 'IBU'], ['colour_ebc', 'Colour']]
+  const rows: [Key, string][] = [['og', 'OG'], ['fg', 'FG'], ['abv', 'ABV'], ['ibu', 'IBU'], ['colour_ebc', tx('Colour')]]
   return rows
     .map(([key, label]) => {
       const now = written(key, after[key])
@@ -212,7 +213,7 @@ async function decide(what: 'update' | 'new' | 'dismiss') {
     if (what === 'dismiss') await dismiss(props.proposal)
     else await accept(props.proposal, what)
   } catch (e) {
-    error.value = errorMessage(e, 'That did not work. Try again.')
+    error.value = errorMessage(e, tx('That did not work. Try again.'))
   } finally {
     busy.value = false
   }

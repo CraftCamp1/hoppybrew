@@ -29,6 +29,7 @@ import {
 import { readingSummaryRows } from '@/composables/fermentationTracker'
 import { conditioningChartData } from '@/composables/fermentationSeries/conditioning'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 export interface TrackerDataOptions {
   /**
@@ -68,7 +69,7 @@ export function useFermentationTrackerData(
         conditioning
           ? listReadings(batchId(), { source: 'manual', since: conditioning.since })
           : listReadings(batchId())
-      ).catch(refusedAs('Failed to fetch readings'))
+      ).catch(refusedAs(tx('Failed to fetch readings')))
       if (conditioning) {
         chartData.value = conditioningChartData(readings.value, {
           pressure: conditioning.pressure,

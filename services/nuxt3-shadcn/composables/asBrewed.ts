@@ -12,6 +12,7 @@
  */
 
 import { efficiencyRows, type BrewLosses } from '@/composables/brewVolumes'
+import { tx } from '@/lib/translate'
 
 export type AsBrewedStatus = 'measured' | 'expected' | 'not_recorded'
 
@@ -87,12 +88,12 @@ function toRow(f: RowFigure): AsBrewedRow {
   }
   return {
     key: f.key,
-    label: f.label,
+    label: tx(f.label),
     status: f.status,
     value: formatFigure(f.key, f.value, f.unit),
     planned: formatFigure(f.key, f.planned, f.unit),
     change,
-    note: f.note,
+    note: f.note && tx(f.note),
   }
 }
 
@@ -118,7 +119,7 @@ export function brewhouseEfficiencyRow(losses: BrewLosses | null | undefined): A
   const note = efficiencyRows(losses).find((r) => r.key === 'brewhouse')?.note ?? null
   return toRow({
     key: 'brewhouse_efficiency',
-    label: 'Brewhouse efficiency',
+    label: tx('Brewhouse efficiency'),
     unit: '%',
     value: recorded ? figure.pct : null,
     planned: losses.planned_efficiency_pct ?? null,
@@ -154,7 +155,7 @@ export interface AsBrewedKpi {
 const KPI_LABELS: Partial<Record<AsBrewedFigure['key'], string>> = {
   og: 'OG',
   fg: 'FG',
-  abv_fermented: 'Fermented ABV',
+  abv_fermented: tx('Fermented ABV'),
   abv: 'ABV',
   ibu: '',
   colour: '',
@@ -174,15 +175,15 @@ export function asBrewedKpis(asBrewed: AsBrewed | null | undefined): AsBrewedKpi
     const planned = formatFigure(f.key, f.planned, f.unit)
     const how =
       f.status === 'measured'
-        ? 'Measured'
-        : 'Expected from what was measured on brew day'
+        ? tx('Measured')
+        : tx('Expected from what was measured on brew day')
     out.push({
       key: f.key,
       // A back-sweetened cider has two ABVs: the plain one is then the final.
-      label: f.key === 'abv' && f.label === 'Final ABV' ? f.label : KPI_LABELS[f.key] ?? '',
+      label: f.key === 'abv' && f.label === 'Final ABV' ? tx(f.label) : KPI_LABELS[f.key] ?? '',
       value,
       status: f.status,
-      title: `${f.label}: ${how}${planned ? `; the recipe planned ${planned}` : ''}.${f.note ? ` ${f.note}` : ''}`,
+      title: `${tx(f.label)}: ${how}${planned ? tx('; the recipe planned {0}', [planned]) : ''}.${f.note ? ` ${tx(f.note)}` : ''}`,
     })
   }
   return out

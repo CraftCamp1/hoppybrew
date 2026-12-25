@@ -175,7 +175,7 @@ describe('useBeerStyleImport', () => {
     expect(sent[0].body).toEqual({ styles: [{ name: 'Agent Lager', abv_min: 4.5 }], source_name: 'CSV Import' })
     expect(i.showImportDialog.value).toBe(false)
     expect(reloaded).toHaveBeenCalledOnce()
-    expect(useToast().toasts.value.map((t) => t.message)).toEqual(['Imported 1 style'])
+    expect(useToast().toasts.value.map((t) => t.message)).toEqual(['Imported 1 style.'])
     expect(i.importing.value).toBe(false)
   })
 

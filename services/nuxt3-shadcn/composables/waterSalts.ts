@@ -6,6 +6,8 @@
  * can be tested on its own.
  */
 
+import { tx } from '@/lib/translate'
+
 /** The six ions the tab asks for, in ppm. */
 export interface WaterIonProfile {
   calcium: number
@@ -18,12 +20,12 @@ export interface WaterIonProfile {
 
 /** The ions in the order the boxes appear, with the name the brewer reads. */
 export const ION_LABELS = {
-  calcium: 'Calcium',
-  magnesium: 'Magnesium',
-  sodium: 'Sodium',
-  chloride: 'Chloride',
-  sulfate: 'Sulfate',
-  bicarbonate: 'Bicarbonate',
+  calcium: tx('Calcium'),
+  magnesium: tx('Magnesium'),
+  sodium: tx('Sodium'),
+  chloride: tx('Chloride'),
+  sulfate: tx('Sulfate'),
+  bicarbonate: tx('Bicarbonate'),
 } as const
 
 // Brewing salts molecular weights and ion contributions

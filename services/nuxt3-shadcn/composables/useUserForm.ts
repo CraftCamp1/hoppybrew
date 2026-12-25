@@ -14,6 +14,7 @@ import {
   roleDescriptionOf,
   userFormFor,
 } from '@/composables/userAdmin'
+import { tx } from '@/lib/translate'
 
 export interface UserFormDeps {
   /** The list the page holds, for the last-administrator lock. */
@@ -76,7 +77,7 @@ export const useUserForm = (deps: UserFormDeps) => {
       const { data, error: failure } = await updateUser(editing.value.id, changes)
       saving.value = false
       if (failure.value || !data.value) {
-        formError.value = failure.value || 'The account was not saved.'
+        formError.value = failure.value || tx('The account was not saved.')
         return
       }
       // Editing yourself changes the name in the sidebar too.
@@ -95,7 +96,7 @@ export const useUserForm = (deps: UserFormDeps) => {
     const { data, error: failure } = await createUser(newUserPayload(form.value))
     saving.value = false
     if (failure.value || !data.value) {
-      formError.value = failure.value || 'The account was not created.'
+      formError.value = failure.value || tx('The account was not created.')
       return
     }
     closeForm(false)

@@ -58,7 +58,7 @@
                 {{ fermentable.name || 'Unnamed Fermentable' }}
               </span>
               <Badge v-if="fermentable.type" variant="secondary" class="text-xs">
-                {{ fermentable.type }}
+                {{ tx(fermentable.type || '') }}
               </Badge>
               <!-- A must (cider): what the juice's label says, and a
                    sweetener the yeast leaves alone. -->
@@ -167,6 +167,7 @@ import { storedColourIn, storedColourToEbc as maltEbc } from '@/lib/colour'
 import { maltSwatch } from '@/lib/beerColor'
 import { colourUnitLabel, useColourUnit } from '@/composables/useColourUnit'
 import { PRESERVATIVE_WARNING, isLitres, mustAmount, mustTotals } from '@/lib/must'
+import { tx } from '@/lib/translate'
 
 interface Props {
   fermentables: Fermentable[]
@@ -190,7 +191,7 @@ const props = withDefaults(defineProps<Props>(), {
   editable: false,
   hasStock: true,
   must: false,
-  title: 'Fermentables',
+  title: tx('Fermentables'),
   linkedItems: () => new Map()
 })
 

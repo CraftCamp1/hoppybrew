@@ -8,6 +8,7 @@ import { formatPressure } from '~/lib/pressure'
 import type { Batch } from '@/composables/useBatches'
 import { useBeverageNoun } from '@/composables/useBeverageNoun'
 import { isWortBased } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 // What the batch on screen makes, for the sentences below: "beer", "cider".
 const { noun, Noun } = useBeverageNoun()
@@ -93,33 +94,33 @@ const tiles = computed(() =>
       m: fmtPct(props.batch?.measured_abv ?? measured.value.measuredAbv),
       e: fmtPct(estimated.value.abv),
     },
-    { label: 'Attenuation', m: fmtPct(measured.value.measuredAttenuation), e: null },
-    { label: 'Efficiency', m: fmtPct(measured.value.measuredEfficiency), e: null },
-    { label: 'Mash pH', m: fmtNum(measured.value.measuredMashPh), e: null },
-    { label: 'Pre-boil SG', m: fmtGravity(measured.value.measuredPreBoilGravity), e: null },
-    { label: 'Batch size', m: fmtNum(measured.value.measuredBatchSize, ' L'), e: null },
+    { label: tx('Attenuation'), m: fmtPct(measured.value.measuredAttenuation), e: null },
+    { label: tx('Efficiency'), m: fmtPct(measured.value.measuredEfficiency), e: null },
+    { label: tx('Mash pH'), m: fmtNum(measured.value.measuredMashPh), e: null },
+    { label: tx('Pre-boil SG'), m: fmtGravity(measured.value.measuredPreBoilGravity), e: null },
+    { label: tx('Batch size'), m: fmtNum(measured.value.measuredBatchSize, ' L'), e: null },
   ].filter((t) => t.m != null)
 )
 
 // ── The packaging record ────────────────────────────────────────────────────
 
 const PACKAGE_TYPE_LABELS: Record<string, string> = {
-  keg: 'Keg',
-  bottles: 'Bottles',
-  both: 'Keg and bottles',
+  keg: tx('Keg'),
+  bottles: tx('Bottles'),
+  both: tx('Keg and bottles'),
 }
 
 const CARBONATION_LABELS: Record<string, string> = {
-  priming: 'Priming sugar',
-  forced: 'Forced CO2',
-  none: 'Not carbonated',
+  priming: tx('Priming sugar'),
+  forced: tx('Forced CO2'),
+  none: tx('Not carbonated'),
 }
 
 const SUGAR_LABELS: Record<string, string> = {
-  table: 'Table sugar (sucrose)',
-  corn: 'Corn sugar (dextrose)',
-  dme: 'Dry malt extract',
-  honey: 'Honey',
+  table: tx('Table sugar (sucrose)'),
+  corn: tx('Corn sugar (dextrose)'),
+  dme: tx('Dry malt extract'),
+  honey: tx('Honey'),
 }
 
 /** A date column as a brewer reads it, or null when the column is empty. */
@@ -164,49 +165,49 @@ const hasPackagingRecord = computed(() =>
 const packagingRows = computed(() => {
   const b: Partial<Batch> = props.batch ?? {}
   const rows: { label: string; value: string | null }[] = [
-    { label: 'Packaged on', value: fmtDate(b.packaging_date) },
+    { label: tx('Packaged on'), value: fmtDate(b.packaging_date) },
     {
-      label: 'Packaged into',
+      label: tx('Packaged into'),
       value: b.package_type ? PACKAGE_TYPE_LABELS[b.package_type] ?? b.package_type : null,
     },
-    { label: 'Packaged volume', value: fmtNum(b.packaged_volume_l, ' L') },
-    { label: 'Measured OG', value: fmtGravity(b.measured_og) },
-    { label: 'Measured FG', value: fmtGravity(b.measured_fg) },
-    { label: 'Final ABV', value: fmtPct(b.measured_abv) },
+    { label: tx('Packaged volume'), value: fmtNum(b.packaged_volume_l, ' L') },
+    { label: tx('Measured OG'), value: fmtGravity(b.measured_og) },
+    { label: tx('Measured FG'), value: fmtGravity(b.measured_fg) },
+    { label: tx('Final ABV'), value: fmtPct(b.measured_abv) },
     {
-      label: 'Carbonation',
+      label: tx('Carbonation'),
       value: method.value ? CARBONATION_LABELS[method.value] ?? method.value : null,
     },
   ]
 
   if (method.value !== 'none') {
     rows.push({
-      label: 'Target carbonation',
-      value: fmtNum(b.target_co2_volumes, ' volumes'),
+      label: tx('Target carbonation'),
+      value: fmtNum(b.target_co2_volumes, tx(' volumes')),
     })
   }
 
   if (method.value === 'priming') {
     rows.push(
       {
-        label: 'Priming sugar',
+        label: tx('Priming sugar'),
         value: b.priming_sugar_type
           ? SUGAR_LABELS[b.priming_sugar_type] ?? b.priming_sugar_type
           : null,
       },
-      { label: 'Priming sugar amount', value: fmtNum(b.priming_sugar_g, ' g') },
-      { label: `${Noun.value} temperature when primed`, value: fmtNum(b.priming_temp_c, ' C') }
+      { label: tx('Priming sugar amount'), value: fmtNum(b.priming_sugar_g, ' g') },
+      { label: tx('{0} temperature when primed', [Noun.value]), value: fmtNum(b.priming_temp_c, ' C') }
     )
   }
 
   if (method.value === 'forced') {
     rows.push(
-      { label: 'Keg pressure', value: formatPressure(b.carb_pressure_psi, pressureFirst.value) },
-      { label: 'Keg temperature', value: fmtNum(b.carb_temp_c, ' C') }
+      { label: tx('Keg pressure'), value: formatPressure(b.carb_pressure_psi, pressureFirst.value) },
+      { label: tx('Keg temperature'), value: fmtNum(b.carb_temp_c, ' C') }
     )
   }
 
-  rows.push({ label: 'Ready to drink', value: fmtDate(b.ready_to_drink_date) })
+  rows.push({ label: tx('Ready to drink'), value: fmtDate(b.ready_to_drink_date) })
   return rows
 })
 

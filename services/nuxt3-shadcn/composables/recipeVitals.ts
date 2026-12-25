@@ -12,6 +12,7 @@
  */
 import { recipeDisplayAbv } from '@/composables/recipeAbv'
 import type { Recipe } from '@/types/recipe'
+import { tx } from '@/lib/translate'
 
 export interface RecipeFigure {
   value: number | null
@@ -48,7 +49,7 @@ export function recipeVitals(recipe: VitalsRecipe | null | undefined): {
 
 /** The tooltip of an "est." label. */
 export const RECIPE_ESTIMATE_NOTE =
-  'An estimate from the ingredients; the recipe states no figure of its own. Set one with Edit.'
+  tx('An estimate from the ingredients; the recipe states no figure of its own. Set one with Edit.')
 
 /**
  * The text of an edit-form gravity box for the PATCH: `null` when empty (an

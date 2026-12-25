@@ -9,6 +9,7 @@
 import type { WantedItem, WantedItemStatus } from '~/composables/useInventoryLedger'
 import { plural } from '~/lib/plural'
 import { formatDate } from '~/lib/dates'
+import { tx, uiLocale } from '@/lib/translate'
 
 export interface OrderAttachment {
     id: number; order_reference: string; filename: string
@@ -37,14 +38,14 @@ export function orderStatusOf(rows: WantedItem[]): OrderStatus {
 }
 
 export const orderItemName = (item: WantedItem) =>
-    item.custom_name || item.product_name || item.stock_item_name || 'Unknown Item'
+    item.custom_name || item.product_name || item.stock_item_name || tx('Unknown Item')
 
 export const ORDER_STATUS_CONFIG = {
-    ordered:           { label: 'Ordered',           color: 'bg-malt text-malt-foreground', icon: 'lucide:clock' },
-    partially_shipped: { label: 'Partially Shipped', color: 'bg-water text-water-foreground', icon: 'lucide:truck' },
-    shipped:           { label: 'Shipped',            color: 'bg-water text-water-foreground', icon: 'lucide:truck' },
-    received:          { label: 'Received',           color: 'bg-good text-good-foreground',  icon: 'lucide:circle-check' },
-    cancelled:         { label: 'Cancelled',          color: 'bg-neutral text-neutral-foreground',   icon: 'lucide:circle-x' },
+    ordered:           { label: tx('Ordered'),           color: 'bg-malt text-malt-foreground', icon: 'lucide:clock' },
+    partially_shipped: { label: tx('Partially Shipped'), color: 'bg-water text-water-foreground', icon: 'lucide:truck' },
+    shipped:           { label: tx('Shipped'),            color: 'bg-water text-water-foreground', icon: 'lucide:truck' },
+    received:          { label: tx('Received'),           color: 'bg-good text-good-foreground',  icon: 'lucide:circle-check' },
+    cancelled:         { label: tx('Cancelled'),          color: 'bg-neutral text-neutral-foreground',   icon: 'lucide:circle-x' },
 }
 
 /**
@@ -66,20 +67,20 @@ export const orderRowDeletable = (item: WantedItem) =>
     item.status === 'received' ? item.on_stock_ledger === false : item.status === 'cancelled'
 
 export const ORDER_ITEM_STATUS_CONFIG = {
-    wanted:    { label: 'Wanted',    color: 'bg-neutral text-neutral-foreground',   icon: 'lucide:package' },
-    ordered:   { label: 'Ordered',   color: 'bg-malt text-malt-foreground', icon: 'lucide:clock' },
-    shipped:   { label: 'Shipped',   color: 'bg-water text-water-foreground', icon: 'lucide:truck' },
-    received:  { label: 'Received',  color: 'bg-good text-good-foreground',  icon: 'lucide:circle-check' },
-    cancelled: { label: 'Cancelled', color: 'bg-neutral text-neutral-foreground',   icon: 'lucide:triangle-alert' },
+    wanted:    { label: tx('Wanted'),    color: 'bg-neutral text-neutral-foreground',   icon: 'lucide:package' },
+    ordered:   { label: tx('Ordered'),   color: 'bg-malt text-malt-foreground', icon: 'lucide:clock' },
+    shipped:   { label: tx('Shipped'),   color: 'bg-water text-water-foreground', icon: 'lucide:truck' },
+    received:  { label: tx('Received'),  color: 'bg-good text-good-foreground',  icon: 'lucide:circle-check' },
+    cancelled: { label: tx('Cancelled'), color: 'bg-neutral text-neutral-foreground',   icon: 'lucide:triangle-alert' },
 }
 
 // "all 2 items", "the 1 item" (#600: "all 1 items").
-export const orderAllOf = (count: number, noun: string) => `${count === 1 ? 'the' : 'all'} ${plural(count, noun)}`
+export const orderAllOf = (count: number, noun: string) => tx(count === 1 ? 'the {0}' : 'all {0}', [plural(count, noun)])
 
 /** The Mark Order as Shipped dialog's description. */
 export function orderShipDialogText(count: number) {
     const what = orderAllOf(count, 'ordered item')
-    return `${what.charAt(0).toUpperCase()}${what.slice(1)} will be marked as shipped`
+    return tx('{0}{1} will be marked as shipped', [what.charAt(0).toUpperCase(), what.slice(1)])
 }
 
 // ── Revert status ─────────────────────────────────────────────────────────────
@@ -101,13 +102,13 @@ export const orderFileIcon = (mime?: string) => {
 export const formatOrderBytes = (bytes?: number) => {
     if (!bytes) return ''
     if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    if (bytes < 1024 * 1024) return tx('{0} KB', [(bytes / 1024).toFixed(1)])
+    return tx('{0} MB', [(bytes / (1024 * 1024)).toFixed(1)])
 }
 
 export const formatOrderCurrency = (amount?: number | null) => {
     if (!amount || isNaN(amount)) return '–'
-    return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(amount)
+    return new Intl.NumberFormat(uiLocale('de-DE'), { style: 'currency', currency: 'EUR' }).format(amount)
 }
 
 /** The app's one date format, in the browser's locale (lib/dates). */

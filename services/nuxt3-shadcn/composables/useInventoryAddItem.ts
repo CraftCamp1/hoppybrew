@@ -18,6 +18,7 @@ import { refusedAs } from '@/composables/useApi'
 import { emptyNewItemForm } from '@/composables/inventoryManage'
 import type { InventoryToast } from '@/composables/useInventoryItemActions'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 export interface InventoryAddItemOptions {
   inventoryLedger: ReturnType<typeof useInventoryLedger>
@@ -69,9 +70,9 @@ export function useInventoryAddItem(o: InventoryAddItemOptions) {
       resetNewItemForm()
       await o.loadItems()
       await o.loadDashboard()
-      toast?.success('Inventory item created')
+      toast?.success(tx('Inventory item created'))
     } catch (e) {
-      toast?.error(errorMessage(e, 'Failed to create item'))
+      toast?.error(errorMessage(e, tx('Failed to create item')))
     }
   }
 
@@ -95,10 +96,10 @@ export function useInventoryAddItem(o: InventoryAddItemOptions) {
 
       const data = (await o
         .searchSupplierProducts(params)
-        .catch(refusedAs('Failed to search products'))) as { products?: SupplierProduct[] } | null
+        .catch(refusedAs(tx('Failed to search products')))) as { products?: SupplierProduct[] } | null
       productSearchResults.value = data?.products || []
     } catch (e) {
-      productSearchError.value = errorMessage(e, 'Failed to search products')
+      productSearchError.value = errorMessage(e, tx('Failed to search products'))
       productSearchResults.value = []
     } finally {
       productSearchLoading.value = false
@@ -132,13 +133,13 @@ export function useInventoryAddItem(o: InventoryAddItemOptions) {
         }
       }
 
-      if (!created) throw new Error('Could not create inventory item')
+      if (!created) throw new Error(tx('Could not create inventory item'))
 
       showAddItemDialog.value = false
       await Promise.all([o.loadDashboard(), o.loadItems()])
       o.openPurchaseDialogForItem(created)
     } catch (e) {
-      toast?.error(errorMessage(e, 'Failed to create item from product'))
+      toast?.error(errorMessage(e, tx('Failed to create item from product')))
     } finally {
       creatingFromProduct.value = false
     }

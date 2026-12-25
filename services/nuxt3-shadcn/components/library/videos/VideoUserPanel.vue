@@ -9,6 +9,7 @@ import { Icon } from '#components'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useVideoLibrary, type VideoState, type VideoStateChange } from '@/composables/useVideoLibrary'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{ videoId: number; state: VideoState }>()
 const emit = defineEmits<{ state: [state: VideoState] }>()
@@ -35,7 +36,7 @@ const change = async (patch: VideoStateChange) => {
     emit('state', await library.updateVideoState(props.videoId, patch))
     return true
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Could not save.'
+    error.value = e instanceof Error ? e.message : tx('Could not save.')
     return false
   } finally {
     busy.value = false

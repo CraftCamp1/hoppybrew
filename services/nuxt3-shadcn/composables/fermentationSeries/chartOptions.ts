@@ -25,6 +25,7 @@ import {
 import type { ChartApi, ChartClickEvent, ChartWindow } from '~/lib/echarts'
 import { CHART_TOOLTIP_FONT_SIZE, DARK_SURFACE, LIGHT_MUTED } from '~/composables/chartSurface'
 import { palette } from '~/lib/palette'
+import { currentLanguage, tx } from '@/lib/translate'
 
 /**
  * Axis labels on a phone: no smaller than this (#695: they were 10 px). The
@@ -43,12 +44,12 @@ export function pressureTickLabel(value: number | string): string {
 }
 
 const METRICS = [
-  { key: 'gravity', label: 'Gravity', axis: AXIS_IDS.gravity },
-  { key: 'temperature', label: 'Temperature', axis: AXIS_IDS.temperature },
+  { key: 'gravity', label: tx('Gravity'), axis: AXIS_IDS.gravity },
+  { key: 'temperature', label: tx('Temperature'), axis: AXIS_IDS.temperature },
   { key: 'ph', label: 'pH', axis: AXIS_IDS.ph },
   // Spunding gauge readings, typed in by hand (0074). Only drawn -- and the
   // pressure axis only exists -- when a batch has pressure to show.
-  { key: 'pressure', label: 'Pressure', axis: AXIS_IDS.pressure },
+  { key: 'pressure', label: tx('Pressure'), axis: AXIS_IDS.pressure },
 ] as const
 
 /** ECharts' names for the marker shapes. */
@@ -86,8 +87,9 @@ const pointOf = (item: unknown): [number, number] | null => {
 /** The time axis's labels at each zoom level. */
 export const TIME_LABELS = {
   year: '{yyyy}',
-  month: "{MMM} '{yy}",
-  day: '{d} {MMM}',
+  // ECharts knows the English month names; another language gets numbers.
+  month: currentLanguage() === 'en' ? "{MMM} '{yy}" : '{M}/{yyyy}',
+  day: currentLanguage() === 'en' ? '{d} {MMM}' : '{d}. {M}.',
   hour: '{HH}:{mm}',
   minute: '{HH}:{mm}',
   second: '{HH}:{mm}:{ss}',
@@ -289,10 +291,10 @@ export function buildFermentationChartOptions(
     })
   }
   if (axes.gravity) {
-    axis(AXIS_IDS.gravity, 'Gravity (SG)', (v) => v.toFixed(3), (v) => v.toFixed(3), 'left')
+    axis(AXIS_IDS.gravity, tx('Gravity (SG)'), (v) => v.toFixed(3), (v) => v.toFixed(3), 'left')
   }
   if (axes.temperature) {
-    axis(AXIS_IDS.temperature, 'Temperature (°C)', undefined, (v) => `${v}°`, 'right')
+    axis(AXIS_IDS.temperature, tx('Temperature (°C)'), undefined, (v) => `${v}°`, 'right')
   }
   if (axes.ph) {
     axis(AXIS_IDS.ph, 'pH', undefined, (v) => `pH ${v}`, 'right')
@@ -300,7 +302,7 @@ export function buildFermentationChartOptions(
   if (axes.pressure) {
     // Stored and drawn in bar; each tick also says psi (owner, 12 Dec 2026:
     // both units everywhere). On a phone, bar only: the tooltip says both.
-    axis(AXIS_IDS.pressure, 'Pressure (bar / psi)', pressureTickLabel, (v) => `${v} bar`, 'right')
+    axis(AXIS_IDS.pressure, tx('Pressure (bar / psi)'), pressureTickLabel, (v) => tx('{0} bar', [v]), 'right')
   }
 
   // Each value axis fitted to the visible window (fitValueAxes).

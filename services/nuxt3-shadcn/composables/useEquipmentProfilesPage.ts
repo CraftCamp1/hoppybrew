@@ -22,6 +22,7 @@ import {
 } from '@/composables/equipmentProfilePage'
 import { useEquipment } from '@/composables/useEquipment'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 export function useEquipmentProfilesPage() {
   const {
@@ -61,7 +62,7 @@ export function useEquipmentProfilesPage() {
     try {
       equipment.value = await listEquipmentProfiles()
     } catch (err) {
-      error.value = 'Failed to load equipment profiles'
+      error.value = tx('Failed to load equipment profiles')
       console.error('Error fetching equipment:', err)
     } finally {
       loading.value = false
@@ -86,7 +87,7 @@ export function useEquipmentProfilesPage() {
     try {
       await postEquipment(equipmentWriteBody(newEquipment.value))
     } catch (err) {
-      refused(err, 'Failed to create equipment profile')
+      refused(err, tx('Failed to create equipment profile'))
       return
     }
     newEquipmentDialog.value = false
@@ -107,7 +108,7 @@ export function useEquipmentProfilesPage() {
         equipmentWriteBody(selectedEquipment.value)
       )
     } catch (err) {
-      refused(err, 'Failed to update equipment profile')
+      refused(err, tx('Failed to update equipment profile'))
       return
     }
     editDialogOpen.value = false
@@ -122,7 +123,7 @@ export function useEquipmentProfilesPage() {
     try {
       await removeEquipment(selectedEquipment.value.id)
     } catch (err) {
-      refused(err, 'Failed to delete equipment profile')
+      refused(err, tx('Failed to delete equipment profile'))
       return
     }
     deleteDialogOpen.value = false
@@ -144,7 +145,7 @@ export function useEquipmentProfilesPage() {
     } catch (err) {
       actionError.value = errorMessage(
         err,
-        'Failed to duplicate equipment profile'
+        tx('Failed to duplicate equipment profile')
       )
       console.error('Error duplicating equipment:', err)
       return
@@ -162,7 +163,7 @@ export function useEquipmentProfilesPage() {
     try {
       await putEquipment(item.id, { [suggestion.field]: suggestion.value })
     } catch (err) {
-      actionError.value = errorMessage(err, 'Failed to update equipment profile')
+      actionError.value = errorMessage(err, tx('Failed to update equipment profile'))
       console.error('Error applying a measured figure:', err)
       return
     }

@@ -7,10 +7,11 @@
  * The smoke sweep knows a crashed page by `data-testid="error-page"`.
  */
 import type { NuxtError } from '#app'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{ error: NuxtError }>()
 
-useHead({ title: 'Something went wrong' })
+useHead({ title: tx('Something went wrong') })
 
 const reload = () => window.location.reload()
 // A full page load, so nothing of the failed state is kept.

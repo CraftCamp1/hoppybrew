@@ -6,10 +6,12 @@
  * Nuxt (only the top level of `composables/` is).
  */
 
+import { fromServer } from '@/lib/translateServer'
 import type { Ref } from 'vue'
 import { pickWriteFields } from '../writePayload'
 import { readErrorBody, requestApiJson, sendApiRequest, uploadRefusalMessage } from '../useApi'
 import type { ScraperConfiguration, ScraperLog, ScrapingSupplier, SupplierDeleteImpact } from '../useSupplierScraper'
+import { tx } from '@/lib/translate'
 
 export interface SupplierRequestsContext {
   buildUrl: (path: string) => string
@@ -40,7 +42,7 @@ export function supplierRequests({
         ? buildUrl('/api/suppliers?is_active=true')
         : buildUrl('/api/suppliers')
       const response = await fetch(url)
-      if (!response.ok) throw new Error('Failed to fetch suppliers')
+      if (!response.ok) throw new Error(tx('Failed to fetch suppliers'))
       const data = await response.json()
       suppliers.value = data.suppliers || []
       return suppliers.value
@@ -58,7 +60,7 @@ export function supplierRequests({
     error.value = null
     try {
       const response = await fetch(buildUrl(`/api/suppliers/${id}`))
-      if (!response.ok) throw new Error('Failed to fetch supplier')
+      if (!response.ok) throw new Error(tx('Failed to fetch supplier'))
       const supplier = await response.json()
       selectedSupplier.value = supplier
       return supplier
@@ -134,7 +136,7 @@ export function supplierRequests({
     try {
       const response = await fetch(buildUrl(`/api/suppliers/${supplierId}/scraper-config`))
       if (response.status === 404) return null
-      if (!response.ok) throw new Error('Failed to fetch scraper config')
+      if (!response.ok) throw new Error(tx('Failed to fetch scraper config'))
       return await response.json()
     } catch (err) {
       console.error('Error fetching scraper config:', err)
@@ -155,7 +157,7 @@ export function supplierRequests({
       })
       if (!response.ok) {
         const errorData = await response.json()
-        throw new Error(errorData.detail || 'Failed to create scraper config')
+        throw new Error(fromServer(errorData.detail || '') || tx('Failed to create scraper config'))
       }
       return await response.json()
     } catch (err) {
@@ -178,7 +180,7 @@ export function supplierRequests({
         // send only what the update takes, or it is a 422 (#430).
         body: JSON.stringify(pickWriteFields(config, 'ScraperConfigUpdate')),
       })
-      if (!response.ok) throw new Error('Failed to save scraper config')
+      if (!response.ok) throw new Error(tx('Failed to save scraper config'))
       return await response.json()
     } catch (err) {
       error.value = (err as Error).message
@@ -231,7 +233,7 @@ export function supplierRequests({
   const fetchScraperLogs = async (supplierId: number, limit = 10): Promise<ScraperLog[]> => {
     try {
       const response = await fetch(buildUrl(`/api/suppliers/${supplierId}/logs?limit=${limit}`))
-      if (!response.ok) throw new Error('Failed to fetch logs')
+      if (!response.ok) throw new Error(tx('Failed to fetch logs'))
       const logs = await response.json()
       scraperLogs.value = logs
       return logs
@@ -264,7 +266,7 @@ export function supplierRequests({
           uploadRefusalMessage(
             response.status,
             await readErrorBody(response),
-            'Failed to import CSV'
+            tx('Failed to import CSV')
           )
         )
       }

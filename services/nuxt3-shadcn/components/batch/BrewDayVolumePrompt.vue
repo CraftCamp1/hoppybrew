@@ -129,6 +129,7 @@ import {
   type SpillStep,
 } from '@/composables/brewVolumes'
 import type { BrewDayState } from '@/composables/brewDay'
+import { tx } from '@/lib/translate'
 
 /** The fields a prompt can read off the batch. */
 type PromptBatch = BatchVolumes &
@@ -177,7 +178,7 @@ const recorded = computed(() => {
 const recordedAt = computed(() => {
   const stamp = props.state?.volumesRecordedAt?.[props.volumeKey]
   const clock = stored.value != null ? formatClock(stamp) : null
-  return clock ? `at ${clock}` : null
+  return clock ? tx('at {0}', [clock]) : null
 })
 
 // A value saved somewhere else (the sheet on the same page) shows up here.

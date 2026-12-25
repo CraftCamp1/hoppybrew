@@ -40,8 +40,9 @@ const today = () => localDateInput(new Date())
     <div>
       <h2 class="text-lg font-semibold">Review before saving</h2>
       <p class="mt-1 text-sm text-muted-foreground" data-testid="count-review-summary">
-        <span class="font-medium text-foreground">{{ changedRows.length }}</span> {{ changedRows.length === 1 ? 'item changes' : 'items change' }}. <span class="font-medium text-foreground">{{ progress.same }}</span> counted and already right. <span class="font-medium text-foreground">{{ progress.uncounted }}</span> not counted, left as
-        {{ progress.uncounted === 1 ? 'it is' : 'they are' }}.
+        <span class="font-medium text-foreground">{{ changedRows.length === 1 ? '1 item changes.' : `${changedRows.length} items change.` }}</span>
+        {{ progress.same }} counted and already right.
+        {{ progress.uncounted === 1 ? '1 not counted, left as it is.' : `${progress.uncounted} not counted, left as they are.` }}
       </p>
     </div>
 

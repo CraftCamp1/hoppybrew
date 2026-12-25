@@ -62,7 +62,7 @@ id="ntfy-clear-token" v-model="clearToken" type="checkbox" class="rounded pointe
               <input
 :id="`ntfy-event-${event.key}`" v-model="form.events[event.key]" type="checkbox"
                 class="rounded pointer-coarse:h-5 pointer-coarse:w-5" :data-testid="`ntfy-event-${event.key}`" />
-              <Label :for="`ntfy-event-${event.key}`" class="pointer-coarse:py-3.5">{{ event.label }}</Label>
+              <Label :for="`ntfy-event-${event.key}`" class="pointer-coarse:py-3.5">{{ fromServer(event.label) }}</Label>
             </div>
           </div>
         </div>
@@ -93,6 +93,7 @@ variant="outline" class="h-11 sm:h-10" :disabled="busy || !canTest"
  * Per-user ntfy settings. Everything optional: with nothing saved, HoppyBrew
  * sends nothing and behaves exactly as before.
  */
+import { fromServer } from '@/lib/translateServer'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -101,6 +102,7 @@ import { Label } from '@/components/ui/label'
 import { onRefused, refusalText } from '@/composables/useApi'
 import { useNotifications } from '@/composables/useNotifications'
 import { formatDateTime } from '@/lib/dates'
+import { tx } from '@/lib/translate'
 
 interface NotificationEvent {
   key: string
@@ -149,8 +151,8 @@ const lastLine = computed(() => {
   if (!last.value.at) return ''
   const when = formatDateTime(last.value.at)
   return last.value.status === 'ok'
-    ? `Last sent ${when}.`
-    : `Last attempt ${when} failed: ${last.value.detail ?? 'unknown error'}.`
+    ? tx('Last sent {0}.', [when])
+    : tx('Last attempt {0} failed: {1}.', [when, last.value.detail ?? tx('unknown error')])
 })
 
 function apply(data: NotificationSettings) {
@@ -177,7 +179,7 @@ async function load() {
     const settings = await getNotificationSettings<NotificationSettings>().catch(showRefusal)
     if (settings) apply(settings)
   } catch {
-    error.value = 'Could not load the notification settings.'
+    error.value = tx('Could not load the notification settings.')
   } finally {
     loading.value = false
   }
@@ -207,9 +209,9 @@ async function save() {
   busy.value = true
   message.value = ''
   try {
-    if (await persist()) message.value = 'Saved.'
+    if (await persist()) message.value = tx('Saved.')
   } catch {
-    error.value = 'Could not save the notification settings.'
+    error.value = tx('Could not save the notification settings.')
   } finally {
     busy.value = false
   }
@@ -223,15 +225,15 @@ async function sendTest() {
     if (!(await persist())) return
     const result = await sendTestNotification().catch(showRefusal)
     if (!result) return
-    if (result.sent) message.value = 'Test notification sent. Check your phone.'
-    else error.value = `The test did not go through: ${result.detail}`
+    if (result.sent) message.value = tx('Test notification sent. Check your phone.')
+    else error.value = tx('The test did not go through: {0}', [result.detail])
     last.value = {
       at: new Date().toISOString(),
       status: result.sent ? 'ok' : 'error',
       detail: result.detail,
     }
   } catch {
-    error.value = 'Could not send the test notification.'
+    error.value = tx('Could not send the test notification.')
   } finally {
     busy.value = false
   }

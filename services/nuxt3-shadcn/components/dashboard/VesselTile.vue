@@ -13,6 +13,7 @@ import type { DashboardVessel } from '@/composables/useDashboardSummary'
 import { usePressureUnit } from '@/composables/usePressureUnit'
 import { formatPressureFromBar } from '~/lib/pressure'
 import { formatShortDate } from '@/lib/dates'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{ vessel: DashboardVessel; now?: number; colorIndex?: number }>()
 
@@ -38,13 +39,13 @@ const nowMs = computed(() => props.now ?? Date.now())
 const stepLine = computed(() => {
   const step = v.value.step
   if (step) {
-    const day = step.day && step.days ? ` · day ${step.day} of ${step.days}` : ''
+    const day = step.day && step.days ? tx(' · day {0} of {1}', [step.day, step.days]) : ''
     const ramp = step.phase === 'ramp' ? ' (ramping)' : ''
-    return `${step.name ?? 'Step'}${day}${ramp}`
+    return `${tx(step.name ?? 'Step')}${day}${ramp}`
   }
-  if (v.value.plan_status === 'not_started') return 'Plan not started — set the pitch time'
-  if (v.value.plan_status === 'complete') return 'Plan complete'
-  return 'No fermentation plan'
+  if (v.value.plan_status === 'not_started') return tx('Plan not started — set the pitch time')
+  if (v.value.plan_status === 'complete') return tx('Plan complete')
+  return tx('No fermentation plan')
 })
 
 const deltaClass = computed(() => {
@@ -59,8 +60,8 @@ const deltaClass = computed(() => {
 const deltaText = computed(() => {
   const d = v.value.temperature_delta_c
   if (d == null) return null
-  if (Math.abs(d) <= 1) return 'on plan'
-  return `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} °C vs plan`
+  if (Math.abs(d) <= 1) return tx('on plan')
+  return tx('{0}{1} °C vs plan', [d > 0 ? '+' : '−', Math.abs(d).toFixed(1)])
 })
 
 const gravityPoints = computed(() =>
@@ -77,9 +78,9 @@ const temperaturePoints = computed(() =>
 function ago(iso: string | null): string {
   if (!iso) return 'never'
   const minutes = Math.max(0, Math.round((nowMs.value - Date.parse(iso)) / 60000))
-  if (minutes < 120) return `${minutes} min ago`
+  if (minutes < 120) return tx('{0} min ago', [minutes])
   const hours = Math.round(minutes / 60)
-  return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} days ago`
+  return hours < 48 ? tx('{0} h ago', [hours]) : tx('{0} days ago', [Math.round(hours / 24)])
 }
 
 const fmt = (value: number | null, digits: number, unit = '') =>
@@ -94,16 +95,16 @@ const attenuationText = computed(() => {
   const pct = v.value.attenuation_pct
   if (pct == null) return null
   const whole = Math.round(pct)
-  return whole <= 0 ? 'No drop yet' : `${whole}% of the sugar gone`
+  return whole <= 0 ? tx('No drop yet') : tx('{0}% of the sugar gone', [whole])
 })
 
 /** "Next: Free rise / clean-up · 11 Dec". */
 const nextStepText = computed(() => {
   const step = v.value.next_step
   if (!step?.name) return null
-  if (!step.starts_at) return `Next: ${step.name}`
+  if (!step.starts_at) return tx('Next: {0}', [tx(step.name)])
   const day = formatShortDate(step.starts_at)
-  return `Next: ${step.name} · ${day}`
+  return tx('Next: {0} · {1}', [tx(step.name), day])
 })
 </script>
 

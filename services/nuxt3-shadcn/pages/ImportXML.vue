@@ -74,6 +74,8 @@ import { parseBeerXmlPreview, recipeElements } from '~/components/BeerXML/beerxm
 import { ApiError, uploadRefusalMessage } from '~/composables/useApi'
 import { useImports } from '~/composables/useImports'
 import { useUploadLimits } from '~/composables/useUploadLimits'
+import { tx } from '@/lib/translate'
+import { plural } from '@/lib/plural'
 
 const { importBeerXmlFile } = useImports()
 const { checkUploadSize } = useUploadLimits()
@@ -135,7 +137,7 @@ export default {
       if (!this.selectedRecipe.length) {
         this.importStatus = {
           ok: false,
-          message: 'Tick at least one recipe to import.',
+          message: tx('Tick at least one recipe to import.'),
           errors: [],
         }
         return
@@ -169,7 +171,7 @@ export default {
               error.status,
               error.body,
               (typeof message === 'string' && message) ||
-                `Import failed (HTTP ${error.status}).`
+                tx('Import failed (HTTP {0}).', [error.status])
             ),
             errors: [],
           }
@@ -182,9 +184,10 @@ export default {
           ok: imported > 0,
           message:
             imported > 0
-              ? `Imported ${imported} ${imported === 1 ? 'recipe' : 'recipes'}` +
-                (skipped ? `, skipped ${skipped}.` : '.')
-              : 'Nothing was imported.',
+              ? skipped
+                ? tx('Imported {0}, skipped {1}.', [plural(imported, 'recipe'), skipped])
+                : tx('Imported {0}.', [plural(imported, 'recipe')])
+              : tx('Nothing was imported.'),
           errors: payload?.errors || [],
         }
         if (imported > 0) {
@@ -194,7 +197,7 @@ export default {
         console.error(error)
         this.importStatus = {
           ok: false,
-          message: 'Could not reach the server. The import did not happen.',
+          message: tx('Could not reach the server. The import did not happen.'),
           errors: [],
         }
       } finally {

@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ApiError } from '@/composables/useApi'
 import { useVideoLibrary, type VideoAdminSettings } from '@/composables/useVideoLibrary'
+import { tx } from '@/lib/translate'
 
 const POLL_MS = 2000
 const POLL_LIMIT = 90
@@ -51,7 +52,7 @@ const load = async () => {
   try {
     settings.value = await library.getAdminSettings()
   } catch (error) {
-    failure(error, 'Could not load the video library settings.')
+    failure(error, tx('Could not load the video library settings.'))
   }
 }
 
@@ -66,8 +67,8 @@ const watchSync = () => {
       return
     }
     poll = null
-    if (settings.value?.sync.status === 'ok') say('ok', settings.value.sync.detail || 'Sync finished.')
-    else if (settings.value?.sync.status === 'failed') say('error', settings.value.sync.detail || 'The sync failed.')
+    if (settings.value?.sync.status === 'ok') say('ok', settings.value.sync.detail || tx('Sync finished.'))
+    else if (settings.value?.sync.status === 'failed') say('error', settings.value.sync.detail || tx('The sync failed.'))
     emit('synced')
   }
   poll = setTimeout(tick, POLL_MS)
@@ -97,9 +98,9 @@ const saveKey = async (clear = false) => {
   try {
     settings.value = await library.saveAdminSettings({ api_key: clear ? '' : keyInput.value.trim() })
     keyInput.value = ''
-    say('ok', clear ? 'The API key was removed.' : 'The API key was saved. Press "Sync now" to fetch the videos.')
+    say('ok', clear ? tx('The API key was removed.') : tx('The API key was saved. Press "Sync now" to fetch the videos.'))
   } catch (error) {
-    failure(error, 'Could not save the API key.')
+    failure(error, tx('Could not save the API key.'))
   } finally {
     busy.value = false
   }
@@ -110,7 +111,7 @@ const setNightly = async (event: Event) => {
   try {
     settings.value = await library.saveAdminSettings({ nightly_sync: nightly })
   } catch (error) {
-    failure(error, 'Could not change the nightly sync.')
+    failure(error, tx('Could not change the nightly sync.'))
   }
 }
 
@@ -118,11 +119,11 @@ const syncNow = async () => {
   busy.value = true
   try {
     await library.startSync()
-    say('ok', 'Syncing with YouTube...')
+    say('ok', tx('Syncing with YouTube...'))
     await load()
     watchSync()
   } catch (error) {
-    failure(error, 'Could not start a sync.')
+    failure(error, tx('Could not start a sync.'))
   } finally {
     busy.value = false
   }
@@ -135,9 +136,9 @@ const addChannel = async () => {
     await library.addChannel(handleInput.value.trim())
     handleInput.value = ''
     await load()
-    say('ok', 'Channel added. The next sync fetches its videos.')
+    say('ok', tx('Channel added. The next sync fetches its videos.'))
   } catch (error) {
-    failure(error, 'Could not add the channel.')
+    failure(error, tx('Could not add the channel.'))
   } finally {
     busy.value = false
   }

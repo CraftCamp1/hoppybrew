@@ -24,6 +24,7 @@ import { LAST_DAY, ageForecast, compareTasting, expectedFlavours, type BatchAge,
 import { tastingPlace } from '@/lib/flavours/expected/ageWords'
 import { STRENGTH_LABEL } from '@/lib/flavours/expected/strength'
 import { beverageNoun } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 const props = withDefaults(
   defineProps<{
@@ -71,19 +72,19 @@ const groups = computed(() => {
   const word = (strength: FlavourStrength) => STRENGTH_LABEL[strength].toLowerCase()
   const foundRows = rowsOf(found).map((row) => {
     const said = tasted.value.find(({ key }) => key === row.key)?.strength
-    return said && row.strength ? { ...row, said: `Expected ${word(row.strength)}, you said ${word(said)}` } : row
+    return said && row.strength ? { ...row, said: tx('Expected {0}, you said {1}', [word(row.strength), word(said)]) } : row
   })
   return [
-    { key: 'found', title: 'Expected and found', rows: foundRows },
-    { key: 'missed', title: 'Expected, not found', rows: rowsOf(missed) },
-    { key: 'surprises', title: 'Found, not expected', rows: rowsOf(surprises) },
+    { key: 'found', title: tx('Expected and found'), rows: foundRows },
+    { key: 'missed', title: tx('Expected, not found'), rows: rowsOf(missed) },
+    { key: 'surprises', title: tx('Found, not expected'), rows: rowsOf(surprises) },
   ].filter((group) => group.rows.length)
 })
 
 /** "banana and clove": names inside a sentence. */
-const listed = (names: readonly string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
+const listed = (names: readonly string[]) => (names.length < 2 ? names.join('') : tx('{0} and {1}', [names.slice(0, -1).join(', '), names.at(-1)]))
 const surprising = computed(() => listed(result.value.notExpected.map((key) => flavourName(key).toLowerCase())))
-const unknown = computed(() => (result.value.unknown.length ? `Not known to HoppyBrew, so not counted: ${result.value.unknown.join(', ')}.` : ''))
+const unknown = computed(() => (result.value.unknown.length ? tx('Not known to HoppyBrew, so not counted: {0}.', [result.value.unknown.join(', ')]) : ''))
 
 const opened = ref<string | null>(null)
 const zoom = ref<string | null>(null)
@@ -94,11 +95,11 @@ function ofAge(key: string): string | null {
   if (!now) return null
   const find = (notes: readonly { key: string; reason: string }[]) => notes.find((note) => note.key === key)?.reason
   const faded = find(now.faded)
-  if (faded) return `${expectedHere(key) ? 'Weaker than when it was fresh' : 'Expected when it was fresh, and faded by now'}. ${faded}.`
+  if (faded) return `${expectedHere(key) ? tx('Weaker than when it was fresh') : tx('Expected when it was fresh, and faded by now')}. ${faded}.`
   const young = find(now.young)
-  if (young) return `May still be there in a young ${noun.value}, and usually goes by itself. ${young}.`
+  if (young) return tx('May still be there in a young {0}, and usually goes by itself. {1}.', [noun.value, young])
   const risk = find(now.risks)
-  return risk ? `May appear at this age. ${risk}.` : null
+  return risk ? tx('May appear at this age. {0}.', [risk]) : null
 }
 </script>
 

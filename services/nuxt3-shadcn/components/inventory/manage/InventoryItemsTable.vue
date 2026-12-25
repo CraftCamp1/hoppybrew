@@ -7,6 +7,7 @@
  *
  * Extracted from pages/inventory/manage.vue (#66); every button is an event.
  */
+import { tx } from '@/lib/translate'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -83,7 +84,7 @@ const emit = defineEmits<{
             </div>
           </TableCell>
           <TableCell>
-            <Badge variant="outline">{{ item.category }}</Badge>
+            <Badge variant="outline">{{ tx(item.category) }}</Badge>
           </TableCell>
           <TableCell class="text-right">
             <span :class="{ 'text-destructive font-bold': item.is_low_stock }">

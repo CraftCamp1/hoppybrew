@@ -8,6 +8,7 @@ import { AXIS_IDS, nowColours, TARGET_COLORS, TARGET_COLORS_DARK } from './palet
 import { PSI_PER_BAR } from '~/lib/pressure'
 import { dashType, type ChartBand, type ChartLine } from '~/lib/chartParts'
 import { palette, withOpacity } from '~/lib/palette'
+import { tx } from '@/lib/translate'
 
 // ---------------------------------------------------------------------------
 // The fermentation plan (GET /batches/{id}/fermentation/plan)
@@ -131,20 +132,20 @@ export function planOverlay(
   const series: ChartRecord[] = [
     temperatureLine(
       'target-temperature',
-      hasRange ? 'Target temperature, lowest' : 'Target temperature',
+      hasRange ? tx('Target temperature, lowest') : tx('Target temperature'),
       temperature
     ),
   ]
   if (hasRange) {
     series.push(
-      temperatureLine('target-temperature-max', 'Target temperature, highest', temperatureMax)
+      temperatureLine('target-temperature-max', tx('Target temperature, highest'), temperatureMax)
     )
   }
   if (hasPressure) {
     series.push({
       type: 'line',
       id: 'target-pressure',
-      name: 'Target pressure',
+      name: tx('Target pressure'),
       data: pressure,
       yAxisId: AXIS_IDS.pressure,
       itemStyle: { color: targetPressureColor },
@@ -181,7 +182,7 @@ export function planOverlay(
             color: nowColour.line,
             width: 1,
             dash: 'dash',
-            label: { text: 'now', color: nowColour.text, fontSize: 10 },
+            label: { text: tx('now'), color: nowColour.text, fontSize: 10 },
           },
         ]
       : []

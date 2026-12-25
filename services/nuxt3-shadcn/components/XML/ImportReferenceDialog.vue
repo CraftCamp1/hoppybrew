@@ -74,6 +74,7 @@ import { Button } from '@/components/ui/button'
 import { onRefused, uploadRefusalMessage } from '@/composables/useApi'
 import { useReferences } from '@/composables/useReferences'
 import { useUploadLimits } from '@/composables/useUploadLimits'
+import { tx } from '@/lib/translate'
 
 const emit = defineEmits(['imported'])
 
@@ -135,7 +136,7 @@ function parseXML(XMLContent) {
 
 async function importReferences() {
   if (!selectedFile.value) {
-    importResult.value = { ok: false, message: 'No file selected for import' }
+    importResult.value = { ok: false, message: tx('No file selected for import') }
     console.error('No file selected for import')
     return
   }
@@ -155,7 +156,7 @@ async function importReferences() {
           uploadRefusalMessage(
             error.status,
             error.body,
-            `Failed to import references (HTTP ${error.status}).`
+            tx('Failed to import references (HTTP {0}).', [error.status])
           )
         )
       })

@@ -5,6 +5,7 @@
  * chevron folds the order's items away; the rest of the row opens the order.
  * Extracted from pages/inventory/shopping-list/index.vue (#66).
  */
+import { plural } from '~/lib/plural'
 import { TableCell, TableRow } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { formatShoppingListCurrency as formatCurrency, orderTotalIncVat } from '@/composables/shoppingList'
@@ -42,7 +43,7 @@ const emit = defineEmits<{ open: []; toggle: [event: Event] }>()
                     {{ info.supplier_name }}
                 </span>
                 <Badge variant="secondary" class="text-xs ml-1">
-                    {{ info.count }} {{ info.count === 1 ? 'item' : 'items' }}
+                    {{ plural(info.count, 'item') }}
                 </Badge>
                 <!-- No cost on the order (a bulk order sends none): no "– incl. VAT" (#581) -->
                 <span v-if="orderTotalIncVat(info) != null" class="ml-auto text-sm font-medium">

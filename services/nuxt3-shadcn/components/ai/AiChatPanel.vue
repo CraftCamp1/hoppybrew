@@ -127,6 +127,7 @@ import AiMessageItem from '@/components/ai/AiMessageItem.vue'
 import { aiSuggestions, type AiSuggestion } from '@/composables/aiSuggestions'
 import { useAiChat } from '@/composables/useAiChat'
 import { useDialogFocusReturn } from '@/composables/useDialogFocusReturn'
+import { tx } from '@/lib/translate'
 
 const {
   enabled, open, status, messages, busy, stopping, activity, error, loadingChat, draft, page, includePage,
@@ -142,11 +143,11 @@ const scroller = ref<HTMLElement | null>(null)
 const suggestions = computed(() => aiSuggestions(page.value))
 
 const spoken = computed(() => {
-  if (busy.value) return activity.value || 'Writing the answer'
+  if (busy.value) return activity.value || tx('Writing the answer')
   const last = messages.value[messages.value.length - 1]
   if (last?.role !== 'assistant') return ''
   // An error is announced where it is shown.
-  return { complete: 'The answer is complete', stopped: 'The answer was stopped', error: '' }[last.status]
+  return { complete: tx('The answer is complete'), stopped: tx('The answer was stopped'), error: '' }[last.status]
 })
 
 // -- opening and closing ----------------------------------------------------

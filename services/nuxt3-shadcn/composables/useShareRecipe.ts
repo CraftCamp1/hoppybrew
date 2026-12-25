@@ -15,6 +15,7 @@ import { useLatestRequest } from '@/composables/useLatestRequest'
 import { useSharedRecipesApi } from '@/composables/useSharedRecipes'
 import { errorMessage } from '@/lib/errors'
 import type { SharePreview } from '@/types/sharedRecipe'
+import { tx } from '@/lib/translate'
 
 export function useShareRecipe(recipeId: () => string | number | undefined) {
   const { previewShare } = useSharedRecipesApi()
@@ -42,7 +43,7 @@ export function useShareRecipe(recipeId: () => string | number | undefined) {
         (answer) => ({ answer, failure: null }),
         (e: unknown) => ({
           answer: null,
-          failure: errorMessage(e, 'The recipe could not be prepared.'),
+          failure: errorMessage(e, tx('The recipe could not be prepared.')),
         })
       )
     )

@@ -25,6 +25,7 @@ import { planningStorageKey } from '@/composables/batchPlanningStorage'
 import type { Batch } from '@/composables/useBatches'
 import { onRefused } from '@/composables/useApi'
 import { useWaterProfiles } from '@/composables/useWaterProfiles'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   batch: Batch
@@ -120,7 +121,7 @@ function waterProfileDescription(p: WaterProfileSummary | null): string {
   const hco3 = Number(p.bicarbonate) || 0
 
   if (ca < 10 && so4 < 10 && cl < 10) {
-    return 'Near-zero mineral content (RO/distilled) — a clean blank canvas to build any target profile from. Best used as the source you add brewing salts to.'
+    return tx('Near-zero mineral content (RO/distilled) — a clean blank canvas to build any target profile from. Best used as the source you add brewing salts to.')
   }
 
   const parts: string[] = []
@@ -128,27 +129,27 @@ function waterProfileDescription(p: WaterProfileSummary | null): string {
     const ratio = so4 / cl
     if (ratio >= 1.5) {
       parts.push(
-        `Sulfate-forward (SO₄:Cl ≈ ${ratio.toFixed(1)}): accentuates hop bitterness and a crisp, dry finish — suits IPAs, pale ales and bitters.`
+        tx('Sulfate-forward (SO₄:Cl ≈ {0}): accentuates hop bitterness and a crisp, dry finish — suits IPAs, pale ales and bitters.', [ratio.toFixed(1)])
       )
     } else if (ratio <= 0.6) {
       parts.push(
-        `Chloride-forward (SO₄:Cl ≈ ${ratio.toFixed(1)}): rounder, fuller, maltier mouthfeel — suits NEIPAs, stouts and malty lagers.`
+        tx('Chloride-forward (SO₄:Cl ≈ {0}): rounder, fuller, maltier mouthfeel — suits NEIPAs, stouts and malty lagers.', [ratio.toFixed(1)])
       )
     } else {
       parts.push(
-        `Balanced sulfate-to-chloride (≈ ${ratio.toFixed(1)}): even malt/hop expression — suits amber and balanced ales.`
+        tx('Balanced sulfate-to-chloride (≈ {0}): even malt/hop expression — suits amber and balanced ales.', [ratio.toFixed(1)])
       )
     }
   } else if (so4 > 0) {
-    parts.push('Sulfate-forward, emphasising hop character.')
+    parts.push(tx('Sulfate-forward, emphasising hop character.'))
   }
 
   if (hco3 >= 100) {
     parts.push(
-      'High alkalinity buffers dark, roasty malts — good for stouts and porters.'
+      tx('High alkalinity buffers dark, roasty malts — good for stouts and porters.')
     )
   } else if (hco3 <= 25 && ca < 50) {
-    parts.push('Soft, low-alkalinity water — flatters delicate pale lagers and pilsners.')
+    parts.push(tx('Soft, low-alkalinity water — flatters delicate pale lagers and pilsners.'))
   }
   return parts.join(' ')
 }

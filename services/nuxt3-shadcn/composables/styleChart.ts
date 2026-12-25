@@ -18,6 +18,7 @@ import { STYLE_FAMILIES, styleFamilyOf, styleKey, widerStyleKeys, type StyleFami
 import type { BeerStyle } from '@/types/beer-style'
 import type { Recipe } from '@/types/recipe'
 import type { SharedRecipeSummary } from '@/types/sharedRecipe'
+import { tx } from '@/lib/translate'
 
 /** A style as the API lists it: it always has an id. */
 export type ListedStyle = BeerStyle & { id: number }
@@ -37,8 +38,8 @@ export interface StyleRange {
 /** The range to draw, or null when the style has none or its numbers are the wrong way round. */
 export function styleRange(min: Bound, max: Bound): StyleRange | null {
   if (min == null && max == null) return null
-  if (min == null) return { from: 0, to: max as number, text: `up to ${max}` }
-  if (max == null) return { from: min, to: null, text: `${min} and up` }
+  if (min == null) return { from: 0, to: max as number, text: tx('up to {0}', [max]) }
+  if (max == null) return { from: min, to: null, text: tx('{0} and up', [min]) }
   if (min > max) return null
   return { from: min, to: max, text: min === max ? `${min}` : `${min}–${max}` }
 }

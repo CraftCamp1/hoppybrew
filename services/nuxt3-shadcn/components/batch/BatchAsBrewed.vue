@@ -24,6 +24,7 @@ import { hasAsBrewed, resultRows, type AsBrewed } from '@/composables/asBrewed'
 import type { BrewLosses } from '@/composables/brewVolumes'
 import { formatStepMoment } from '@/lib/batchSteps'
 import type { BatchFinishing } from '@/lib/finishing'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   asBrewed: AsBrewed | null | undefined
@@ -41,7 +42,7 @@ const stabilisedText = computed(() => {
   const given = props.finishing
   if (!given?.stabilised) return 'no'
   const when = formatStepMoment(given.stabilised_at) ?? 'yes'
-  return given.sorbate === false ? `${when}, without sorbate` : when
+  return given.sorbate === false ? tx('{0}, without sorbate', [when]) : when
 })
 const sweetenedWith = computed(() =>
   (props.finishing?.sweeteners ?? [])
@@ -74,7 +75,7 @@ const visible = computed(() => hasAsBrewed(props.asBrewed))
               <th class="py-2 pr-3 font-medium"></th>
               <th class="py-2 pr-3 text-right font-medium">Recipe</th>
               <th class="py-2 pr-3 text-right font-medium">As brewed</th>
-              <th class="py-2 text-right font-medium">Change</th>
+              <th class="py-2 text-right font-medium">{{ tx('Change##difference') }}</th>
             </tr>
           </thead>
           <tbody>

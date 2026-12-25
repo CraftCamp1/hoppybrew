@@ -62,30 +62,30 @@ const emit = defineEmits<{
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="tx in transactions" :key="tx.id">
-            <TableCell>{{ formatStockDateTime(tx.transaction_date) }}</TableCell>
+          <TableRow v-for="mv in transactions" :key="mv.id">
+            <TableCell>{{ formatStockDateTime(mv.transaction_date) }}</TableCell>
             <TableCell>
               <div class="flex items-center gap-2">
-                <Icon :name="TRANSACTION_TYPES[tx.transaction_type]?.icon || 'lucide:rotate-ccw-clock'"
-                  :class="['h-4 w-4', TRANSACTION_TYPES[tx.transaction_type]?.color]" />
-                <span :class="TRANSACTION_TYPES[tx.transaction_type]?.color">
-                  {{ TRANSACTION_TYPES[tx.transaction_type]?.label ||
-                  tx.transaction_type }}
+                <Icon :name="TRANSACTION_TYPES[mv.transaction_type]?.icon || 'lucide:rotate-ccw-clock'"
+                  :class="['h-4 w-4', TRANSACTION_TYPES[mv.transaction_type]?.color]" />
+                <span :class="TRANSACTION_TYPES[mv.transaction_type]?.color">
+                  {{ TRANSACTION_TYPES[mv.transaction_type]?.label ||
+                  mv.transaction_type }}
                 </span>
               </div>
             </TableCell>
-            <TableCell class="font-medium">{{ tx.stock_item_name }}</TableCell>
+            <TableCell class="font-medium">{{ mv.stock_item_name }}</TableCell>
             <TableCell class="text-right">
-              {{ formatStockQuantity(tx.quantity, tx.unit) }}
+              {{ formatStockQuantity(mv.quantity, mv.unit) }}
             </TableCell>
             <TableCell class="text-right">
-              {{ formatCost(tx.total_cost, tx.currency) }}
+              {{ formatCost(mv.total_cost, mv.currency) }}
             </TableCell>
             <TableCell>
               <div class="text-sm text-muted-foreground">
-                <span v-if="tx.supplier_name">{{ tx.supplier_name }}</span>
-                <span v-if="tx.batch_name">Batch: {{ tx.batch_name }}</span>
-                <span v-if="tx.lot_number">Lot: {{ tx.lot_number }}</span>
+                <span v-if="mv.supplier_name">{{ mv.supplier_name }}</span>
+                <span v-if="mv.batch_name">Batch: {{ mv.batch_name }}</span>
+                <span v-if="mv.lot_number">Lot: {{ mv.lot_number }}</span>
               </div>
             </TableCell>
           </TableRow>

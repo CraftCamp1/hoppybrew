@@ -25,6 +25,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import ListEmptyState from './ListEmptyState.vue'
 import ListPageHeader from './ListPageHeader.vue'
+import { tx } from '@/lib/translate'
 
 withDefaults(
   defineProps<{
@@ -53,15 +54,15 @@ withDefaults(
     description: undefined,
     count: undefined,
     loading: false,
-    loadingLabel: 'Loading…',
+    loadingLabel: tx('Loading…'),
     error: null,
     empty: false,
     noMatches: false,
     emptyIcon: 'lucide:inbox',
-    emptyTitle: 'Nothing here yet',
+    emptyTitle: tx('Nothing here yet'),
     emptyDescription: undefined,
-    noMatchesTitle: 'Nothing matches',
-    noMatchesDescription: 'Try a different search or clear the filters.',
+    noMatchesTitle: tx('Nothing matches'),
+    noMatchesDescription: tx('Try a different search or clear the filters.'),
   }
 )
 const emit = defineEmits<{ 'clear-filters': [] }>()

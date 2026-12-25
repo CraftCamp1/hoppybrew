@@ -5,6 +5,7 @@ import { calendarDay } from '@/composables/calendarDay'
 import type { TastedFlavour } from '@/lib/flavours/tasted'
 import { tastedAt } from '@/lib/tastings'
 import { FIELD_NAMES, type DrinkAgain, type JournalFields } from './entries'
+import { tx } from '@/lib/translate'
 
 export interface JournalForm {
   day: string
@@ -44,9 +45,9 @@ export const formOf = (entry: JournalFields): JournalForm => ({
 
 /** The number boxes, with what may be in them. As the server checks it. */
 const NUMBERS = {
-  rating: { min: 1, max: 100, whole: true, says: 'A whole number from 1 to 100.' },
-  abv: { min: 0, max: 100, whole: false, says: 'A number from 0 to 100.' },
-  ibu: { min: 0, max: 1000, whole: false, says: 'A number from 0 to 1000.' },
+  rating: { min: 1, max: 100, whole: true, says: tx('A whole number from 1 to 100.') },
+  abv: { min: 0, max: 100, whole: false, says: tx('A number from 0 to 100.') },
+  ibu: { min: 0, max: 1000, whole: false, says: tx('A number from 0 to 1000.') },
 } as const
 
 export type NumberBox = keyof typeof NUMBERS

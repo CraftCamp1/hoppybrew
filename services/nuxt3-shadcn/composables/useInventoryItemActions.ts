@@ -28,6 +28,7 @@ import {
   usageFormFor,
 } from '@/composables/inventoryManage'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 export type InventoryToast = {
   success: (message: string) => void
@@ -80,9 +81,9 @@ export function useInventoryItemActions(o: InventoryItemActionsOptions) {
       showPurchaseDialog.value = false
       await o.loadItems()
       await o.loadDashboard()
-      toast?.success('Purchase recorded')
+      toast?.success(tx('Purchase recorded'))
     } catch (e) {
-      toast?.error(errorMessage(e, 'Failed to record purchase'))
+      toast?.error(errorMessage(e, tx('Failed to record purchase')))
     }
   }
 
@@ -99,9 +100,9 @@ export function useInventoryItemActions(o: InventoryItemActionsOptions) {
       showUsageDialog.value = false
       await o.loadItems()
       await o.loadDashboard()
-      toast?.success('Usage recorded')
+      toast?.success(tx('Usage recorded'))
     } catch (e) {
-      toast?.error(errorMessage(e, 'Failed to record usage'))
+      toast?.error(errorMessage(e, tx('Failed to record usage')))
     }
   }
 
@@ -118,9 +119,9 @@ export function useInventoryItemActions(o: InventoryItemActionsOptions) {
       showAdjustDialog.value = false
       await o.loadItems()
       await o.loadDashboard()
-      toast?.success('Inventory adjusted')
+      toast?.success(tx('Inventory adjusted'))
     } catch (e) {
-      toast?.error(errorMessage(e, 'Failed to adjust inventory'))
+      toast?.error(errorMessage(e, tx('Failed to adjust inventory')))
     }
   }
 
@@ -133,7 +134,7 @@ export function useInventoryItemActions(o: InventoryItemActionsOptions) {
         limit: 50,
       })
     } catch (e) {
-      toast?.error(errorMessage(e, 'Failed to load the history'))
+      toast?.error(errorMessage(e, tx('Failed to load the history')))
       return
     }
     showTransactionsDialog.value = true
@@ -141,14 +142,14 @@ export function useInventoryItemActions(o: InventoryItemActionsOptions) {
 
   // Delete item
   const handleDeleteItem = async (item: StockItem) => {
-    if (!confirm(`Delete "${item.name}"? This will also delete all transaction history.`)) return
+    if (!confirm(tx('Delete "{0}"? This will also delete all transaction history.', [item.name]))) return
     try {
       await inventoryLedger.deleteStockItem(item.id)
       await o.loadItems()
       await o.loadDashboard()
-      toast?.success('Item deleted')
+      toast?.success(tx('Item deleted'))
     } catch (e) {
-      toast?.error(errorMessage(e, 'Failed to delete item'))
+      toast?.error(errorMessage(e, tx('Failed to delete item')))
     }
   }
 

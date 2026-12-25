@@ -21,6 +21,7 @@
  * Nothing here touches Vue or the network.
  */
 import { beverageTypeOf } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 /** What the groupings read of a style, or of a recipe's style. */
 export interface NamedStyle {
@@ -204,24 +205,24 @@ export interface StyleFamily {
 
 /** In the order the chart shows them: pale to dark, then strong, then the odd ones. */
 export const STYLE_FAMILIES: readonly StyleFamily[] = [
-  { key: 'pilsner', label: 'Pilsner', glass: 'pilsner' },
-  { key: 'pale-lager', label: 'Pale lager', glass: 'mug' },
-  { key: 'dark-lager', label: 'Amber and dark lager', glass: 'mug' },
-  { key: 'bock', label: 'Bock', glass: 'mug' },
-  { key: 'hybrid', label: 'Kölsch, altbier and cream ale', glass: 'stange' },
-  { key: 'wheat', label: 'Wheat and rye beer', glass: 'weizen' },
-  { key: 'pale-ale', label: 'Pale and blonde ale', glass: 'pint' },
+  { key: 'pilsner', label: tx('Pilsner'), glass: 'pilsner' },
+  { key: 'pale-lager', label: tx('Pale lager'), glass: 'mug' },
+  { key: 'dark-lager', label: tx('Amber and dark lager'), glass: 'mug' },
+  { key: 'bock', label: tx('Bock'), glass: 'mug' },
+  { key: 'hybrid', label: tx('Kölsch, altbier and cream ale'), glass: 'stange' },
+  { key: 'wheat', label: tx('Wheat and rye beer'), glass: 'weizen' },
+  { key: 'pale-ale', label: tx('Pale and blonde ale'), glass: 'pint' },
   { key: 'ipa', label: 'IPA', glass: 'ipa' },
-  { key: 'amber', label: 'Amber and red ale', glass: 'pint' },
-  { key: 'bitter', label: 'Bitter, mild and brown ale', glass: 'pint' },
-  { key: 'porter', label: 'Porter', glass: 'pint' },
-  { key: 'stout', label: 'Stout', glass: 'stout' },
-  { key: 'strong', label: 'Barleywine and strong ale', glass: 'snifter' },
-  { key: 'belgian', label: 'Belgian and French ale', glass: 'goblet' },
-  { key: 'sour', label: 'Sour and wild', glass: 'tulip' },
-  { key: 'flavoured', label: 'Fruit, spice, smoke and wood', glass: 'tulip' },
-  { key: 'other', label: 'Other', glass: 'pint' },
-  { key: 'cider', label: 'Cider and perry', glass: 'tulip' },
+  { key: 'amber', label: tx('Amber and red ale'), glass: 'pint' },
+  { key: 'bitter', label: tx('Bitter, mild and brown ale'), glass: 'pint' },
+  { key: 'porter', label: tx('Porter'), glass: 'pint' },
+  { key: 'stout', label: tx('Stout'), glass: 'stout' },
+  { key: 'strong', label: tx('Barleywine and strong ale'), glass: 'snifter' },
+  { key: 'belgian', label: tx('Belgian and French ale'), glass: 'goblet' },
+  { key: 'sour', label: tx('Sour and wild'), glass: 'tulip' },
+  { key: 'flavoured', label: tx('Fruit, spice, smoke and wood'), glass: 'tulip' },
+  { key: 'other', label: tx('Other'), glass: 'pint' },
+  { key: 'cider', label: tx('Cider and perry'), glass: 'tulip' },
 ]
 
 /**
@@ -286,19 +287,19 @@ export interface Taste {
 export const TASTES: readonly Taste[] = [
   {
     key: 'hoppy',
-    label: 'Hoppy',
+    label: tx('Hoppy'),
     icon: 'lucide:hop',
     choices: [
       {
         key: 'crisp',
-        label: 'Crisp, clean, bitter',
-        hint: 'Pale lagers where the hops do the talking.',
+        label: tx('Crisp, clean, bitter'),
+        hint: tx('Pale lagers where the hops do the talking.'),
         rules: [{ families: ['pilsner'] }, { families: ['pale-lager'], name: /hoppy|india pale/ }],
       },
       {
         key: 'light',
-        label: 'Light, easy, floral',
-        hint: 'Pale ales for more than one glass.',
+        label: tx('Light, easy, floral'),
+        hint: tx('Pale ales for more than one glass.'),
         rules: [
           { families: ['pale-ale'], not: /hazy|strong|belgian/ },
           { families: ['ipa'], name: /session/ },
@@ -307,8 +308,8 @@ export const TASTES: readonly Taste[] = [
       },
       {
         key: 'dry',
-        label: 'Citrus and pine, dry',
-        hint: 'Clear and firmly bitter.',
+        label: tx('Citrus and pine, dry'),
+        hint: tx('Clear and firmly bitter.'),
         rules: [
           { families: ['ipa'], not: /hazy|double|imperial|session|belgian|english|white|experimental/ },
           { families: ['pale-ale'], name: /american (strong )?pale/ },
@@ -316,14 +317,14 @@ export const TASTES: readonly Taste[] = [
       },
       {
         key: 'juicy',
-        label: 'Juicy, soft, hazy',
-        hint: 'Tropical fruit from the hops, little bite.',
+        label: tx('Juicy, soft, hazy'),
+        hint: tx('Tropical fruit from the hops, little bite.'),
         rules: [{ families: ['ipa', 'pale-ale'], name: /hazy/ }],
       },
       {
         key: 'earthy',
-        label: 'Earthy, biscuity',
-        hint: 'The British way: hops with a malt base.',
+        label: tx('Earthy, biscuity'),
+        hint: tx('The British way: hops with a malt base.'),
         rules: [
           { families: ['bitter'], name: /bitter/ },
           { families: ['ipa', 'pale-ale'], name: /english|british/ },
@@ -331,8 +332,8 @@ export const TASTES: readonly Taste[] = [
       },
       {
         key: 'big',
-        label: 'Big, strong, bitter',
-        hint: 'A lot of hops and a lot of alcohol.',
+        label: tx('Big, strong, bitter'),
+        hint: tx('A lot of hops and a lot of alcohol.'),
         rules: [
           { families: ['ipa'], name: /double|imperial/ },
           { families: ['amber'], name: /double|imperial|strong/ },
@@ -343,13 +344,13 @@ export const TASTES: readonly Taste[] = [
   },
   {
     key: 'malty',
-    label: 'Sweet and malty',
+    label: tx('Sweet and malty'),
     icon: 'lucide:wheat',
     choices: [
       {
         key: 'bready',
-        label: 'Bready, light, soft',
-        hint: 'Fresh bread and a gentle finish.',
+        label: tx('Bready, light, soft'),
+        hint: tx('Fresh bread and a gentle finish.'),
         rules: [
           { families: ['pale-lager'], not: /hoppy|india pale|liquor/ },
           { families: ['hybrid'], name: /cream ale/ },
@@ -358,8 +359,8 @@ export const TASTES: readonly Taste[] = [
       },
       {
         key: 'toasty',
-        label: 'Toasted, nutty',
-        hint: 'Bread crust and nuts, not too sweet.',
+        label: tx('Toasted, nutty'),
+        hint: tx('Bread crust and nuts, not too sweet.'),
         rules: [
           { families: ['dark-lager'], name: /amber|vienna|marzen|rotbier|munich dunkel/ },
           { families: ['hybrid'], name: /altbier|common/ },
@@ -368,33 +369,33 @@ export const TASTES: readonly Taste[] = [
       },
       {
         key: 'caramel',
-        label: 'Caramel, toffee',
-        hint: 'Rounder and sweeter, still easy to drink.',
+        label: tx('Caramel, toffee'),
+        hint: tx('Rounder and sweeter, still easy to drink.'),
         rules: [{ families: ['amber'], not: /double|imperial|strong/ }, { families: ['bitter'], name: /scottish/ }],
       },
       {
         key: 'rich',
-        label: 'Rich, warming',
-        hint: 'Strong malt with raisins and plums. To sip.',
+        label: tx('Rich, warming'),
+        hint: tx('Strong malt with raisins and plums. To sip.'),
         rules: [{ families: ['bock'] }, { families: ['strong'] }],
       },
       {
         key: 'oak',
-        label: 'Vanilla, oak',
-        hint: 'Aged on wood or in a barrel.',
+        label: tx('Vanilla, oak'),
+        hint: tx('Aged on wood or in a barrel.'),
         rules: [{ families: ['flavoured', 'stout'], name: /wood|barrel/ }],
       },
     ],
   },
   {
     key: 'roasty',
-    label: 'Roasty',
+    label: tx('Roasty'),
     icon: 'lucide:coffee',
     choices: [
       {
         key: 'smooth',
-        label: 'Smooth, light body',
-        hint: 'Dark to look at, easy to drink.',
+        label: tx('Smooth, light body'),
+        hint: tx('Dark to look at, easy to drink.'),
         rules: [
           { families: ['dark-lager'], name: /dark|dunkel|schwarzbier/ },
           { families: ['bitter'], name: /dark mild/ },
@@ -402,8 +403,8 @@ export const TASTES: readonly Taste[] = [
       },
       {
         key: 'chocolate',
-        label: 'Chocolate, mild coffee',
-        hint: 'Softer roast, medium body.',
+        label: tx('Chocolate, mild coffee'),
+        hint: tx('Softer roast, medium body.'),
         rules: [
           { families: ['porter'], not: /baltic|imperial|strong/ },
           { families: ['flavoured'], name: /chocolate|coffee/ },
@@ -412,8 +413,8 @@ export const TASTES: readonly Taste[] = [
       },
       {
         key: 'dry',
-        label: 'Dry, bitter',
-        hint: 'Black coffee without the sugar.',
+        label: tx('Dry, bitter'),
+        hint: tx('Black coffee without the sugar.'),
         rules: [
           { families: ['stout'], name: /irish|foreign|american stout/, not: /imperial/ },
           { families: ['ipa'], name: /black ale/ },
@@ -421,8 +422,8 @@ export const TASTES: readonly Taste[] = [
       },
       {
         key: 'creamy',
-        label: 'Creamy, sweet',
-        hint: 'Coffee with milk, or dessert in a glass.',
+        label: tx('Creamy, sweet'),
+        hint: tx('Coffee with milk, or dessert in a glass.'),
         rules: [
           { families: ['stout'], name: /sweet|oatmeal|tropical/ },
           { families: ['flavoured'], name: /dessert|pastry/ },
@@ -430,8 +431,8 @@ export const TASTES: readonly Taste[] = [
       },
       {
         key: 'intense',
-        label: 'Intense, strong',
-        hint: 'Thick, dark and high in alcohol.',
+        label: tx('Intense, strong'),
+        hint: tx('Thick, dark and high in alcohol.'),
         rules: [
           { families: ['stout'], name: /imperial|strong/ },
           { families: ['porter'], name: /baltic|imperial|strong/ },
@@ -441,62 +442,62 @@ export const TASTES: readonly Taste[] = [
   },
   {
     key: 'fruity',
-    label: 'Fruity',
+    label: tx('Fruity'),
     icon: 'lucide:cherry',
     choices: [
       {
         key: 'banana',
-        label: 'Banana and clove',
-        hint: 'Wheat beers whose yeast makes the fruit.',
+        label: tx('Banana and clove'),
+        hint: tx('Wheat beers whose yeast makes the fruit.'),
         rules: [{ families: ['wheat'], name: /weissbier|weizen|weisse/ }],
       },
       {
         key: 'golden',
-        label: 'Pear and orange, golden',
-        hint: 'Belgian yeast in a pale beer, often strong.',
+        label: tx('Pear and orange, golden'),
+        hint: tx('Belgian yeast in a pale beer, often strong.'),
         rules: [{ families: ['belgian'], name: /blonde|golden|tripel|single|pale ale|table|session|belgo|specialty ale/ }, { families: ['ipa'], name: /belgian/ }],
       },
       {
         key: 'dried',
-        label: 'Plum and raisin, dark',
-        hint: 'Belgian yeast in a dark, strong beer.',
+        label: tx('Plum and raisin, dark'),
+        hint: tx('Belgian yeast in a dark, strong beer.'),
         rules: [{ families: ['belgian'], name: /dubbel|quadrupel|dark strong/ }],
       },
       {
         key: 'real',
-        label: 'Made with fruit',
-        hint: 'Fruit goes into the fermenter.',
+        label: tx('Made with fruit'),
+        hint: tx('Fruit goes into the fermenter.'),
         rules: [{ families: ['flavoured'], name: /fruit|grape|field/ }],
       },
       {
         key: 'sour',
-        label: 'Fruit and sour',
-        hint: 'Sharp, like berries.',
+        label: tx('Fruit and sour'),
+        hint: tx('Sharp, like berries.'),
         rules: [{ families: ['sour'], name: /fruit/ }],
       },
       {
         key: 'cider',
-        label: 'Fruit in a cider',
-        hint: 'Apples with another fruit.',
+        label: tx('Fruit in a cider'),
+        hint: tx('Apples with another fruit.'),
         rules: [{ families: ['cider'], name: /fruit/ }],
       },
     ],
   },
   {
     key: 'spicy',
-    label: 'Spicy',
+    label: tx('Spicy'),
     icon: 'lucide:flame',
     choices: [
       {
         key: 'peppery',
-        label: 'Peppery, dry',
-        hint: 'The spice comes from the yeast.',
+        label: tx('Peppery, dry'),
+        hint: tx('The spice comes from the yeast.'),
         rules: [{ families: ['belgian'], name: /saison|tripel|golden strong|biere de garde/ }],
       },
       {
         key: 'citrus',
-        label: 'Coriander and orange peel',
-        hint: 'Light, cloudy and fresh.',
+        label: tx('Coriander and orange peel'),
+        hint: tx('Light, cloudy and fresh.'),
         rules: [
           { families: ['wheat'], name: /witbier/ },
           { families: ['ipa'], name: /white/ },
@@ -505,100 +506,100 @@ export const TASTES: readonly Taste[] = [
       },
       {
         key: 'rye',
-        label: 'Rye bread',
-        hint: 'A dry, grainy bite.',
+        label: tx('Rye bread'),
+        hint: tx('A dry, grainy bite.'),
         rules: [{ families: ['wheat'], name: /rye/ }],
       },
       {
         key: 'added',
-        label: 'Spices, herbs, chili',
-        hint: 'The brewer adds them.',
+        label: tx('Spices, herbs, chili'),
+        hint: tx('The brewer adds them.'),
         rules: [{ families: ['flavoured'], name: /spice|herb|chili|pumpkin|squash|tea|seasonal/ }],
       },
       {
         key: 'smoky',
-        label: 'Smoky',
-        hint: 'Campfire and smoked meat.',
+        label: tx('Smoky'),
+        hint: tx('Campfire and smoked meat.'),
         rules: [{ families: ['flavoured', 'porter'], name: /smoke|rauchbier|grodziskie/ }],
       },
       {
         key: 'cider',
-        label: 'Spices in a cider',
-        hint: 'Apples with ginger, cinnamon or hops.',
+        label: tx('Spices in a cider'),
+        hint: tx('Apples with ginger, cinnamon or hops.'),
         rules: [{ families: ['cider'], name: /spiced/ }],
       },
     ],
   },
   {
     key: 'tart',
-    label: 'Tart',
+    label: tx('Tart'),
     icon: 'lucide:citrus',
     choices: [
       {
         key: 'light',
-        label: 'Light, lemony',
-        hint: 'Low in alcohol and very fresh.',
+        label: tx('Light, lemony'),
+        hint: tx('Low in alcohol and very fresh.'),
         rules: [{ families: ['sour'], name: /berliner|gose|straight sour|sour ale/, not: /fruit|flanders|spontaneous/ }],
       },
       {
         key: 'fruit',
-        label: 'With fruit',
-        hint: 'Sharp, like berries.',
+        label: tx('With fruit'),
+        hint: tx('Sharp, like berries.'),
         rules: [{ families: ['sour'], name: /fruit/ }],
       },
       {
         key: 'funky',
-        label: 'Funky, dry',
-        hint: 'Wild yeast: hay, leather, old barrels.',
+        label: tx('Funky, dry'),
+        hint: tx('Wild yeast: hay, leather, old barrels.'),
         rules: [{ families: ['sour'], name: /lambic|gueuze|brett|wild|spontaneous|mixed|barrel/, not: /fruit/ }],
       },
       {
         key: 'vinous',
-        label: 'Sour cherry, malty',
-        hint: 'Red-brown, close to red wine.',
+        label: tx('Sour cherry, malty'),
+        hint: tx('Red-brown, close to red wine.'),
         rules: [{ families: ['sour'], name: /flanders|bruin/ }],
       },
     ],
   },
   {
     key: 'apple',
-    label: 'Apple and pear',
+    label: tx('Apple and pear'),
     icon: 'lucide:apple',
     choices: [
       {
         key: 'fresh',
-        label: 'Fresh, crisp apple',
-        hint: 'Clean and light, dry to medium.',
+        label: tx('Fresh, crisp apple'),
+        hint: tx('Clean and light, dry to medium.'),
         rules: [{ families: ['cider'], name: /common cider|low tannin|varietal|apple cider/ }],
       },
       {
         key: 'tannic',
-        label: 'Dry, tannic',
-        hint: 'Cider apples that grip like red wine or strong tea.',
+        label: tx('Dry, tannic'),
+        hint: tx('Cider apples that grip like red wine or strong tea.'),
         rules: [{ families: ['cider'], name: /heirloom cider|english|french|^tannic/ }],
       },
       {
         key: 'sharp',
-        label: 'Sharp, sour',
-        hint: 'Farmhouse ciders with a vinegar edge.',
+        label: tx('Sharp, sour'),
+        hint: tx('Farmhouse ciders with a vinegar edge.'),
         rules: [{ families: ['cider'], name: /spanish/ }],
       },
       {
         key: 'strong',
-        label: 'Sweet or strong',
-        hint: 'More alcohol, for a small glass.',
+        label: tx('Sweet or strong'),
+        hint: tx('More alcohol, for a small glass.'),
         rules: [{ families: ['cider'], name: /ice|fire|applewine|new england/, not: /spiced/ }],
       },
       {
         key: 'flavoured',
-        label: 'With fruit, spice or oak',
-        hint: 'Apples and something more.',
+        label: tx('With fruit, spice or oak'),
+        hint: tx('Apples and something more.'),
         rules: [{ families: ['cider'], name: /fruit|spiced|experimental/, not: /perry/ }],
       },
       {
         key: 'pear',
-        label: 'Pear',
-        hint: 'Perry: made from pears, softer than cider.',
+        label: tx('Pear'),
+        hint: tx('Perry: made from pears, softer than cider.'),
         rules: [{ families: ['cider'], name: /perry/ }],
       },
     ],

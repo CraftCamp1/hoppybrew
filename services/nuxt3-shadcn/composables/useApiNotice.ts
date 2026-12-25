@@ -42,6 +42,7 @@
 // an import error until these two lines existed.)
 import { computed, ref } from 'vue'
 import { safeReturnPath } from './returnPath'
+import { tx } from '@/lib/translate'
 
 export type ApiFailure = 'access-expired' | 'unreachable' | 'transient'
 
@@ -50,8 +51,8 @@ export type ApiNoticeState = 'ok' | 'access-expired' | 'unreachable'
 /** What the user reads. Plain English, and never the browser's own wording. */
 // Detection is by Cloudflare Access's own header (below), so the message can
 // name it without naming any one install's domain.
-export const ACCESS_EXPIRED_MESSAGE = 'Your Cloudflare Access sign-in has expired'
-export const UNREACHABLE_MESSAGE = "Can't reach HoppyBrew"
+export const ACCESS_EXPIRED_MESSAGE = tx('Your Cloudflare Access sign-in has expired')
+export const UNREACHABLE_MESSAGE = tx("Can't reach HoppyBrew")
 
 /**
  * The header that gives Access away.

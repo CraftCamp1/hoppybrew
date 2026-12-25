@@ -12,6 +12,7 @@ import TreatAndWaitStep, { type TreatAndWaitTexts } from '@/components/batch/ste
 import type { BrewDayMiscLine } from '@/composables/brewDay'
 import type { BatchStepRecord } from '@/lib/batchSteps'
 import { MUST_TREATMENTS, MUST_USE } from '@/lib/must'
+import { tx } from '@/lib/translate'
 
 defineProps<{
   batchId?: number | string | null
@@ -38,15 +39,15 @@ defineEmits<{
 }>()
 
 const TEXTS: TreatAndWaitTexts = {
-  listTitle: 'Into the must',
-  listEmpty: 'Nothing planned for the must yet.',
-  waitLabel: 'Wait before pitching',
-  waitUntilLead: 'Pitch the yeast from',
-  waitOver: 'The wait is over: pitch the yeast.',
-  doneLabel: 'Treated',
-  recordWithWait: 'Must treated: start the wait',
-  recordWithoutWait: 'Must treated',
-  notDone: 'The must was not treated.',
+  listTitle: tx('Into the must'),
+  listEmpty: tx('Nothing planned for the must yet.'),
+  waitLabel: tx('Wait before pitching'),
+  waitUntilLead: tx('Pitch the yeast from'),
+  waitOver: tx('The wait is over: pitch the yeast.'),
+  doneLabel: tx('Treated'),
+  recordWithWait: tx('Must treated: start the wait'),
+  recordWithoutWait: tx('Must treated'),
+  notDone: tx('The must was not treated.'),
 }
 </script>
 

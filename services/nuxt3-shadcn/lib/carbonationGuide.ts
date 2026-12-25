@@ -27,6 +27,7 @@
  */
 import type { Batch } from '@/composables/useBatches'
 import { isWortBased } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 /** A family of beer styles with the carbonation range brewers usually use. */
 export interface StyleCo2Family {
@@ -56,7 +57,7 @@ export interface StyleCo2Family {
 export const STYLE_CO2_FAMILIES: StyleCo2Family[] = [
   {
     key: 'wheat',
-    label: 'Wheat beers',
+    label: tx('Wheat beers'),
     min: 3.0,
     max: 4.0,
     typical: 3.5,
@@ -65,7 +66,7 @@ export const STYLE_CO2_FAMILIES: StyleCo2Family[] = [
   },
   {
     key: 'belgian',
-    label: 'Belgian ales',
+    label: tx('Belgian ales'),
     min: 2.5,
     max: 3.5,
     typical: 3.0,
@@ -87,7 +88,7 @@ export const STYLE_CO2_FAMILIES: StyleCo2Family[] = [
   },
   {
     key: 'stout',
-    label: 'Stouts and porters',
+    label: tx('Stouts and porters'),
     min: 1.8,
     max: 2.3,
     typical: 2.1,
@@ -95,7 +96,7 @@ export const STYLE_CO2_FAMILIES: StyleCo2Family[] = [
   },
   {
     key: 'british',
-    label: 'British and Irish ales',
+    label: tx('British and Irish ales'),
     min: 1.8,
     max: 2.2,
     typical: 2.0,
@@ -114,7 +115,7 @@ export const STYLE_CO2_FAMILIES: StyleCo2Family[] = [
   },
   {
     key: 'lager',
-    label: 'Lagers, pilsners and German ales',
+    label: tx('Lagers, pilsners and German ales'),
     min: 2.4,
     max: 2.7,
     typical: 2.5,
@@ -138,7 +139,7 @@ export const STYLE_CO2_FAMILIES: StyleCo2Family[] = [
   },
   {
     key: 'american',
-    label: 'American ales and IPAs',
+    label: tx('American ales and IPAs'),
     min: 2.3,
     max: 2.7,
     typical: 2.5,
@@ -269,14 +270,11 @@ export function guideSentence(
   if (psi === null || pressureText === null) return null
   if (psi <= 0) {
     return (
-      `At ${tempText} the ${noun} already holds that much CO2 without any ` +
-      'pressure. Pick a colder temperature or a higher target.'
+      tx('At {0} the {1} already holds that much CO2 without any pressure. Pick a colder temperature or a higher target.', [tempText, noun])
     )
   }
   return (
-    `Set the regulator to ${pressureText} and keep the kegs at ${tempText}; ` +
-    `at that setting it takes about ${CARBONATION_DAYS.min}–${CARBONATION_DAYS.max} ` +
-    'days to carbonate.'
+    tx('Set the regulator to {0} and keep the kegs at {1}; at that setting it takes about {2}–{3} days to carbonate.', [pressureText, tempText, CARBONATION_DAYS.min, CARBONATION_DAYS.max])
   )
 }
 

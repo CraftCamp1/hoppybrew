@@ -3,9 +3,11 @@
  * Provides consistent error handling, loading states, and request management
  */
 
+import { fromServer } from '@/lib/translateServer'
 import { ref, shallowRef } from 'vue'
 import type { Ref } from 'vue'
 import { useToast } from '@/composables/useToast'
+import { tx } from '@/lib/translate'
 
 interface ApiResponse<T> {
   data: Ref<T | null>
@@ -93,7 +95,7 @@ export const errorMessageFrom = (
   fallback: string
 ): string => {
   const detail = (body as { detail?: unknown } | null)?.detail
-  if (typeof detail === 'string' && detail) return detail
+  if (typeof detail === 'string' && detail) return fromServer(detail)
   if (Array.isArray(detail)) {
     const parts = detail
       .map((item) => {
@@ -103,7 +105,7 @@ export const errorMessageFrom = (
         if (!msg) return ''
         // Pydantic prefixes a value error with "Value error, "; that is for a
         // developer reading a stack trace, not for someone filling in a form.
-        const text = msg.replace(/^Value error,\s*/, '')
+        const text = fromServer(msg.replace(/^Value error,\s*/, ''))
         const field = fieldFromLoc(entry.loc)
         if (!field) return text
         // A validator that already names its field -- #399's `status cannot be
@@ -125,7 +127,7 @@ export const errorMessageFrom = (
  * and that would otherwise fall back to a generic "import failed".
  */
 export const TOO_LARGE_MESSAGE =
-  'The file is too large for the server to accept. Try a smaller file.'
+  tx('The file is too large for the server to accept. Try a smaller file.')
 
 /**
  * The message for a refused file upload: the server's own sentence where
@@ -240,7 +242,7 @@ export const onRefused =
  */
 export const refusalText = (error: ApiError): string => {
   const body = error.body as { detail?: unknown } | null
-  if (typeof body?.detail === 'string') return body.detail
+  if (typeof body?.detail === 'string') return fromServer(body.detail)
   if (Array.isArray(body?.detail) && body.detail[0]?.msg) return body.detail[0].msg
   return `Request failed (${error.status})`
 }
@@ -295,7 +297,7 @@ export const useApi = () => {
 
       data.value = await response.json()
     } catch (e) {
-      error.value = e instanceof Error ? e.message : 'Unknown error occurred'
+      error.value = e instanceof Error ? e.message : tx('Unknown error occurred')
       console.error(`API GET ${endpoint} failed:`, e)
     } finally {
       loading.value = false
@@ -338,7 +340,7 @@ export const useApi = () => {
 
       data.value = await response.json()
     } catch (e) {
-      const message = e instanceof Error ? e.message : 'Unknown error occurred'
+      const message = e instanceof Error ? e.message : tx('Unknown error occurred')
       error.value = message
       console.error(`API POST ${endpoint} failed:`, e)
       if (options.toastOnError !== false) toast.error(message)
@@ -383,7 +385,7 @@ export const useApi = () => {
 
       data.value = await response.json()
     } catch (e) {
-      const message = e instanceof Error ? e.message : 'Unknown error occurred'
+      const message = e instanceof Error ? e.message : tx('Unknown error occurred')
       error.value = message
       console.error(`API PUT ${endpoint} failed:`, e)
       if (options.toastOnError !== false) toast.error(message)
@@ -428,7 +430,7 @@ export const useApi = () => {
 
       data.value = await response.json()
     } catch (e) {
-      const message = e instanceof Error ? e.message : 'Unknown error occurred'
+      const message = e instanceof Error ? e.message : tx('Unknown error occurred')
       error.value = message
       console.error(`API PATCH ${endpoint} failed:`, e)
       if (options.toastOnError !== false) toast.error(message)
@@ -477,7 +479,7 @@ export const useApi = () => {
         data.value = await response.json()
       }
     } catch (e) {
-      const message = e instanceof Error ? e.message : 'Unknown error occurred'
+      const message = e instanceof Error ? e.message : tx('Unknown error occurred')
       error.value = message
       console.error(`API DELETE ${endpoint} failed:`, e)
       if (options.toastOnError !== false) toast.error(message)

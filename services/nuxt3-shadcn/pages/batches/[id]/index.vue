@@ -266,6 +266,7 @@ import { BREW_SCHEDULE_ID, useBatchDetail } from '@/composables/useBatchDetail'
 import { useAiPage } from '@/composables/useAiChat'
 import { provideBeverageType } from '@/composables/useBeverageNoun'
 import { beverageTypeDefinition, isWortBased } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 // Each phase, the Brew Schedule and the dialogs in chunks of their own
 // (#647); see `components/batch/phaseChunks.ts`.
@@ -368,8 +369,8 @@ useAiPage(() =>
 useHead({
   title: computed(() =>
     currentBatch.value
-      ? `${currentBatch.value.batch_name} - HoppyBrew`
-      : 'Batch Details - HoppyBrew'
+      ? tx('{0} - HoppyBrew', [currentBatch.value.batch_name])
+      : tx('Batch Details - HoppyBrew')
   ),
 })
 </script>

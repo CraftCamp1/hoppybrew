@@ -25,6 +25,7 @@ import { useToast } from '@/composables/useToast'
 import { errorMessage } from '@/lib/errors'
 import { tooMuch } from '@/lib/makeItMine/words'
 import { plural } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 const FlavourComparison = defineAsyncComponent(() => import('@/components/flavour/FlavourComparison.vue'))
 
@@ -58,7 +59,7 @@ const ai = useAiChat()
 /** Written, not sent: the brewer adds what matters to them first. */
 function askAi() {
   ai.newChat()
-  ai.draft.value = `Convert this recipe to ${choices.litres} litres with what I can buy. Keep the taste as close as you can.`
+  ai.draft.value = tx('Convert this recipe to {0} litres with what I can buy. Keep the taste as close as you can.', [choices.litres])
   ai.open.value = true
 }
 
@@ -88,12 +89,12 @@ async function planBrew() {
     const batch = await startBatch(recipeStartBatchBody(own, String(own.id), calendarDay(new Date())!))
     await router.push(`/batches/${batch.id}`)
   } catch (e) {
-    toast.error(errorMessage(e, 'The brew could not be planned.'))
+    toast.error(errorMessage(e, tx('The brew could not be planned.')))
   }
   planning.value = false
 }
 
-useHead({ title: computed(() => (recipe.value ? `Make it mine: ${recipe.value.name}` : 'Make it mine')) })
+useHead({ title: computed(() => (recipe.value ? tx('Make it mine: {0}', [recipe.value.name]) : tx('Make it mine'))) })
 onMounted(() =>
   Promise.all([
     load(),

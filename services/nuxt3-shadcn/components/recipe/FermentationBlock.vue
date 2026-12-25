@@ -185,6 +185,7 @@
 <script setup lang="ts">
 import { plural } from '~/lib/plural'
 import type { Recipe } from '~/types/recipe'
+import { tx } from '@/lib/translate'
 
 interface Props {
   recipe: Recipe
@@ -229,11 +230,11 @@ const primingSugarAmount = computed(() => {
 
 // Get carbonation style description
 const getCarbonationStyle = (carbonation: number): string => {
-  if (carbonation < 1.5) return 'Low (British Ales, Stouts)'
-  if (carbonation < 2.2) return 'Low-Medium (Porters, Scottish Ales)'
-  if (carbonation < 2.6) return 'Medium (American Ales, Lagers)'
-  if (carbonation < 3.0) return 'Medium-High (Belgian Ales, Wheat Beers)'
-  if (carbonation < 4.0) return 'High (German Wheat, Belgian Strong)'
-  return 'Very High (Lambics, Gueuze)'
+  if (carbonation < 1.5) return tx('Low (British Ales, Stouts)')
+  if (carbonation < 2.2) return tx('Low-Medium (Porters, Scottish Ales)')
+  if (carbonation < 2.6) return tx('Medium (American Ales, Lagers)')
+  if (carbonation < 3.0) return tx('Medium-High (Belgian Ales, Wheat Beers)')
+  if (carbonation < 4.0) return tx('High (German Wheat, Belgian Strong)')
+  return tx('Very High (Lambics, Gueuze)')
 }
 </script>

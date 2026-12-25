@@ -16,6 +16,7 @@ import { draftOf, resolve, saveBody, shoppingOf } from '@/lib/makeItMine/version
 import type { Choices, Figures, MakeItMinePlan, NeedChoice, PlanNeed } from '@/lib/makeItMine/types'
 import { errorMessage } from '@/lib/errors'
 import type { Recipe } from '@/types/recipe'
+import { tx } from '@/lib/translate'
 
 const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' }
 /** Long enough to type "25", short enough to feel immediate. */
@@ -44,7 +45,7 @@ export function useMakeItMine(recipeId: string) {
       })
       plan.value = found
     } catch (e) {
-      error.value = errorMessage(e, 'The recipe could not be read.')
+      error.value = errorMessage(e, tx('The recipe could not be read.'))
     }
     loading.value = false
   }
@@ -159,7 +160,7 @@ export function useMakeItMine(recipeId: string) {
         body: JSON.stringify(saveBody(plan.value, choices, draft.value, shopping.value, name, equipmentId)),
       })
     } catch (e) {
-      saveError.value = errorMessage(e, 'Your version could not be saved.')
+      saveError.value = errorMessage(e, tx('Your version could not be saved.'))
     }
     saving.value = false
   }

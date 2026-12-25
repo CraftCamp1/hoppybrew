@@ -30,13 +30,14 @@ import ListViewToggle from '@/components/list/ListViewToggle.vue'
 import type { ListViewOption } from '@/components/list/listViewOptions'
 import { useViewMode } from '@/composables/useViewMode'
 import { FLAVOURS, flavourByKey } from '@/lib/flavours'
+import { tx } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
 
 type View = 'wheel' | 'list'
 const VIEWS: ListViewOption<View>[] = [
-  { value: 'wheel', icon: 'lucide:chart-pie', label: 'Wheel' },
-  { value: 'list', icon: 'lucide:list', label: 'List' },
+  { value: 'wheel', icon: 'lucide:chart-pie', label: tx('Wheel') },
+  { value: 'list', icon: 'lucide:list', label: tx('List') },
 ]
 
 const roomy = useMediaQuery('(min-width: 640px)')

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { safeReturnPath } from '~/composables/returnPath'
+import { tx } from '@/lib/translate'
 
 definePageMeta({ layout: false })
 
@@ -20,7 +21,7 @@ async function submit() {
     const redirect = safeReturnPath(route.query.redirect)
     await navigateTo(redirect)
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Login failed'
+    error.value = e instanceof Error ? e.message : tx('Login failed')
   } finally {
     loading.value = false
   }

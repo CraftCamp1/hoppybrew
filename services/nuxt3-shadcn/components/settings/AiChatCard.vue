@@ -204,6 +204,7 @@ import { useAiChat } from '@/composables/useAiChat'
 import { useAiSettings, type AiSettingsUpdate } from '@/composables/useAiSettings'
 import { errorMessage } from '@/lib/errors'
 import type { AiModel, AiSettings } from '@/types/aiChat'
+import { tx } from '@/lib/translate'
 
 const { getSettings, saveSettings, listModels, testSettings } = useAiSettings()
 const { loadStatus } = useAiChat()
@@ -231,8 +232,8 @@ const moved = computed(
     (form.provider === 'compatible' && form.base_url.trim() !== (saved.value?.base_url ?? ''))
 )
 const keyPlaceholder = computed(() => {
-  if (saved.value?.has_key && !moved.value) return 'Saved'
-  return form.provider === 'compatible' ? 'Only if the server asks for one' : 'Paste the key'
+  if (saved.value?.has_key && !moved.value) return tx('Saved')
+  return form.provider === 'compatible' ? tx('Only if the server asks for one') : tx('Paste the key')
 })
 const pickModel = computed(() => models.value.length > 0 && !typeModel.value)
 const notOffered = computed(() => {
@@ -245,12 +246,12 @@ const modelChoices = computed<AiModel[]>(() => {
   const chosen = form.model.trim()
   return !chosen || models.value.some((m) => m.id === chosen)
     ? models.value
-    : [{ id: chosen, name: notOffered.value ? `${chosen} (not in the list)` : chosen }, ...models.value]
+    : [{ id: chosen, name: notOffered.value ? tx('{0} (not in the list)', [chosen]) : chosen }, ...models.value]
 })
 const destination = computed(() => {
-  if (form.provider === 'compatible') return form.base_url.trim() || 'the address above'
+  if (form.provider === 'compatible') return form.base_url.trim() || tx('the address above')
   const choice = saved.value?.providers.find((p) => p.key === form.provider)
-  return choice?.label ?? 'the provider you choose'
+  return choice?.label ?? tx('the provider you choose')
 })
 
 function apply(settings: AiSettings) {
@@ -292,7 +293,7 @@ async function run(what: 'save' | 'models' | 'test', work: () => Promise<void>) 
   try {
     await work()
   } catch (e) {
-    error.value = errorMessage(e, 'That did not work. Try again.')
+    error.value = errorMessage(e, tx('That did not work. Try again.'))
   } finally {
     busy.value = ''
   }
@@ -302,8 +303,8 @@ const save = () =>
   run('save', async () => {
     await persist()
     message.value = form.enabled
-      ? 'Saved. The AI chat is on.'
-      : 'Saved. The AI chat is off: tick "Switch the AI chat on" and save to use it.'
+      ? tx('Saved. The AI chat is on.')
+      : tx('Saved. The AI chat is off: tick "Switch the AI chat on" and save to use it.')
   })
 
 /** The provider is asked with what is saved, so what is on screen is saved first. */
@@ -318,25 +319,25 @@ const loadModels = () =>
     // Another name of a model in the list: the same model, so show it as that one.
     const same = models.value.find((m) => m.aliases?.includes(form.model.trim()))
     if (same) form.model = same.id
-    if (!models.value.length) error.value = 'The provider lists no models. Type the name of one.'
+    if (!models.value.length) error.value = tx('The provider lists no models. Type the name of one.')
   })
 
 const test = () =>
   run('test', async () => {
     await persist()
     const result = await testSettings()
-    if (result.ok) message.value = `${result.message} (${result.seconds < 1 ? 'under 1' : result.seconds} s)`
-    else error.value = result.detail ? `${result.message} It said: ${result.detail}` : result.message
+    if (result.ok) message.value = `${result.message} (${result.seconds < 1 ? tx('under 1') : result.seconds} s)`
+    else error.value = result.detail ? tx('{0} It said: {1}', [result.message, result.detail]) : result.message
   })
 
 onMounted(async () => {
   try {
     const settings = await getSettings()
     // A server that is older than this page, say.
-    if (!Array.isArray(settings?.providers)) throw new Error('The AI settings could not be read.')
+    if (!Array.isArray(settings?.providers)) throw new Error(tx('The AI settings could not be read.'))
     apply(settings)
   } catch (e) {
-    error.value = errorMessage(e, 'The AI settings could not be loaded.')
+    error.value = errorMessage(e, tx('The AI settings could not be loaded.'))
   } finally {
     loading.value = false
   }

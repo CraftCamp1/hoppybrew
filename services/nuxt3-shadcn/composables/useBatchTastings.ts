@@ -12,6 +12,7 @@ import { computed, ref } from 'vue'
 import { requestApiJson, sendApiRequest } from '@/composables/useApi'
 import { errorMessage } from '@/lib/errors'
 import { readTastings, type Tasting, type TastingPayload } from '@/lib/tastings'
+import { tx } from '@/lib/translate'
 
 // The number of the last request for each batch: an older answer that arrives
 // late must not undo a newer one, whichever view asked for it.
@@ -41,7 +42,7 @@ export function useBatchTastings(batchId: () => number | string | null | undefin
       loadError.value = null
     } catch (err) {
       if (newest.get(batch) === request) {
-        loadError.value = errorMessage(err, 'The tastings could not be loaded.')
+        loadError.value = errorMessage(err, tx('The tastings could not be loaded.'))
       }
     }
   }
@@ -60,7 +61,7 @@ export function useBatchTastings(batchId: () => number | string | null | undefin
         await sendApiRequest(buildUrl(`/batches/${batch}/tastings/${tastingId}`), { ...request, method: 'PUT' })
       }
     } catch (err) {
-      return errorMessage(err, 'The tasting was not saved.')
+      return errorMessage(err, tx('The tasting was not saved.'))
     }
     await load()
     return null
@@ -71,7 +72,7 @@ export function useBatchTastings(batchId: () => number | string | null | undefin
     try {
       await sendApiRequest(buildUrl(`/batches/${id.value}/tastings/${tastingId}`), { method: 'DELETE' })
     } catch (err) {
-      return errorMessage(err, 'The tasting was not deleted.')
+      return errorMessage(err, tx('The tasting was not deleted.'))
     }
     await load()
     return null

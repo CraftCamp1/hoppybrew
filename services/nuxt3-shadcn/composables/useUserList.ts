@@ -13,6 +13,7 @@ import {
   type ManagedUser,
 } from '@/composables/useUsers'
 import { userGuardNote } from '@/composables/userAdmin'
+import { tx } from '@/lib/translate'
 
 export const useUserList = (currentUserId: Ref<number | null | undefined>) => {
   const { listUsers, setActive } = useUsers()
@@ -52,8 +53,9 @@ export const useUserList = (currentUserId: Ref<number | null | undefined>) => {
     actionError.value = null
     const { error: failure } = await setActive(row.id, !row.is_active)
     if (failure.value) {
-      const what = row.is_active ? 'deactivated' : 'reactivated'
-      actionError.value = `${row.username} was not ${what}: ${failure.value}`
+      actionError.value = row.is_active
+        ? tx('{0} was not deactivated: {1}', [row.username, failure.value])
+        : tx('{0} was not reactivated: {1}', [row.username, failure.value])
       return
     }
     await fetchUsers()

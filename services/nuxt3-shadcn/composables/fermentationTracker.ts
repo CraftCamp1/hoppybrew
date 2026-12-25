@@ -20,6 +20,7 @@ import type { Device } from '@/composables/useDevices'
 import { chartAxisColours, CHART_BACKGROUND, chartSliderTheme, chartTooltipTheme } from '@/composables/chartSurface'
 import type { FermentationReading } from '@/composables/useFermentationReadings'
 import { formatDateTime } from '@/lib/dates'
+import { tx } from '@/lib/translate'
 
 // ---------------------------------------------------------------------------
 // Devices feeding the batch
@@ -61,19 +62,19 @@ export const deviceIsLate = (device: DeviceReportFields, now = Date.now()) => {
 }
 
 export const deviceStatusLabel = (device: DeviceReportFields, now = Date.now()) => {
-  if (!device.last_seen_at) return 'has not reported yet'
+  if (!device.last_seen_at) return tx('has not reported yet')
   const seen = new Date(device.last_seen_at)
-  if (Number.isNaN(seen.getTime())) return 'has not reported yet'
+  if (Number.isNaN(seen.getTime())) return tx('has not reported yet')
   const minutes = Math.round((now - seen.getTime()) / 60000)
   const when =
     minutes < 1
-      ? 'just now'
+      ? tx('just now')
       : minutes < 60
-        ? `${minutes} min ago`
+        ? tx('{0} min ago', [minutes])
         : formatDateTime(seen)
   return deviceIsLate(device, now)
-    ? `last reported ${when} -- longer ago than expected`
-    : `last reported ${when}`
+    ? tx('last reported {0} -- longer ago than expected', [when])
+    : tx('last reported {0}', [when])
 }
 
 // ---------------------------------------------------------------------------
@@ -115,13 +116,13 @@ export const chartTheme = (isDark: boolean) => {
 }
 
 export const METRIC_TOGGLES: { key: ChartToggleKey; label: string }[] = [
-  { key: 'gravity', label: 'Gravity' },
-  { key: 'temperature', label: 'Temperature' },
+  { key: 'gravity', label: tx('Gravity') },
+  { key: 'temperature', label: tx('Temperature') },
   { key: 'ph', label: 'pH' },
-  { key: 'pressure', label: 'Pressure' },
-  { key: 'target', label: 'Target' },
+  { key: 'pressure', label: tx('Pressure') },
+  { key: 'target', label: tx('Target') },
   // Timeline notes (0076): markers, lines and windows on the chart.
-  { key: 'notes', label: 'Notes' },
+  { key: 'notes', label: tx('Notes') },
 ]
 
 /**
@@ -132,11 +133,11 @@ export const METRIC_TOGGLES: { key: ChartToggleKey; label: string }[] = [
 export const conditioningMetricToggles = (
   pressure: boolean
 ): { key: ChartToggleKey; label: string }[] => [
-  { key: 'temperature', label: 'Temperature' },
-  ...(pressure ? [{ key: 'pressure' as const, label: 'Pressure' }] : []),
-  { key: 'carbonation', label: 'Carbonation' },
-  { key: 'target', label: 'Target' },
-  { key: 'notes', label: 'Notes' },
+  { key: 'temperature', label: tx('Temperature') },
+  ...(pressure ? [{ key: 'pressure' as const, label: tx('Pressure') }] : []),
+  { key: 'carbonation', label: tx('Carbonation') },
+  { key: 'target', label: tx('Target') },
+  { key: 'notes', label: tx('Notes') },
 ]
 
 /** A toggle's swatch: the metric's colour with one fermenter, else neutral. */
@@ -168,7 +169,7 @@ export const formatReadingTime = (date: string | number) => formatDateTime(date)
 export const sourceNameOf = (key: string, deviceNames: Record<string, string>) => {
   if (key === 'manual') return MANUAL_SOURCE_NAME
   const id = key.slice('device-'.length)
-  return deviceNames[id] || `Device ${id}`
+  return deviceNames[id] || tx('Device {0}', [id])
 }
 
 export interface ReadingSummaryRow {

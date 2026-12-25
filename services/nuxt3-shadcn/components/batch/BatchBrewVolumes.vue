@@ -43,6 +43,8 @@ import {
   type BrewLosses,
   type SpillStep,
 } from '@/composables/brewVolumes'
+import { plural } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   /** The fields this card reads; the batch page passes the whole batch. */
@@ -99,13 +101,13 @@ const gravityAt = (key: string): string | null => {
 const summary = computed(() => {
   const parts: string[] = []
   const into = points.value.find((p) => p.key === 'fermenter_volume_l')?.value
-  if (into) parts.push(`${into} into the fermenter`)
+  if (into) parts.push(tx('{0} into the fermenter', [into]))
   const brewhouse = efficiency.value.find((r) => r.key === 'brewhouse')?.value
-  if (brewhouse) parts.push(`brewhouse efficiency ${brewhouse}`)
+  if (brewhouse) parts.push(tx('brewhouse efficiency {0}', [brewhouse]))
   const odd = losses.value.filter((l) => l.status === 'inconsistent').length
-  if (odd) parts.push(odd === 1 ? '1 volume to check' : `${odd} volumes to check`)
+  if (odd) parts.push(plural(odd, 'volume to check', 'volumes to check'))
   if (parts.length) return parts.join(' · ')
-  return anyVolume.value ? 'Some volumes recorded' : 'No volumes recorded yet'
+  return anyVolume.value ? tx('Some volumes recorded') : tx('No volumes recorded yet')
 })
 
 const visible = computed(

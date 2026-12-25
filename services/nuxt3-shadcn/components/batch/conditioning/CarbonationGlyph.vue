@@ -8,6 +8,7 @@
  * lives here and `CarbonationBattery` only says how full each one is.
  */
 import { computed, useId } from 'vue'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   /** The estimate as a share of the target, 0 to 1. */
@@ -29,7 +30,7 @@ const level = computed(() => INSIDE.height * Math.max(0, Math.min(1, props.fill)
     class="h-7 w-5 shrink-0"
     viewBox="0 0 20 30"
     role="img"
-    :aria-label="label ?? `${Math.round(fill * 100)} % of the target`"
+    :aria-label="label ?? tx('{0} % of the target', [Math.round(fill * 100)])"
     data-testid="carbonation-glyph"
     :data-fill="fill.toFixed(2)"
   >

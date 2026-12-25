@@ -19,6 +19,7 @@ import {
   useFermentationProfiles,
   type FermentationProfile,
 } from '@/composables/useFermentationProfiles'
+import { tx } from '@/lib/translate'
 
 const { getAllProfiles, deleteProfile } = useFermentationProfiles()
 
@@ -52,7 +53,7 @@ async function fetchProfiles() {
       profiles.value = response.data.value || []
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to fetch profiles'
+    error.value = e instanceof Error ? e.message : tx('Failed to fetch profiles')
   } finally {
     loading.value = false
   }
@@ -60,8 +61,8 @@ async function fetchProfiles() {
 
 async function handleDelete(id: number, name: string) {
   const ok = await confirmDialog.value?.ask({
-    title: 'Delete this fermentation profile?',
-    description: `"${name}" is deleted, with its steps. This cannot be undone.`,
+    title: tx('Delete this fermentation profile?'),
+    description: tx('"{0}" is deleted, with its steps. This cannot be undone.', [name]),
   })
   if (!ok) return
   actionError.value = null
@@ -77,7 +78,7 @@ async function handleDelete(id: number, name: string) {
     // Remove from local list
     profiles.value = profiles.value.filter((p) => p.id !== id)
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Failed to delete profile'
+    actionError.value = e instanceof Error ? e.message : tx('Failed to delete profile')
   }
 }
 

@@ -7,6 +7,7 @@
  * run without the library (it is loaded by `lib/echarts.ts`, only on the
  * pages that draw a chart).
  */
+import { currentLanguage, uiLocale } from '@/lib/translate'
 
 /** How a line is dashed: by name, scaled to its width as before (#695). */
 export type LineDash = 'solid' | 'shortDash' | 'dash' | 'longDash' | 'dot' | 'shortDot'
@@ -122,7 +123,9 @@ export function formatChartTime(format: string, time: number): string {
       case 'e':
         return String(d.getDate())
       case 'b':
-        return MONTHS[d.getMonth()]
+        return currentLanguage() === 'en'
+          ? MONTHS[d.getMonth()]
+          : d.toLocaleDateString(uiLocale(), { month: 'short' })
       case 'Y':
         return String(d.getFullYear())
       case 'H':

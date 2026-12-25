@@ -24,6 +24,7 @@ import {
 } from '@/composables/useFermentationSeries'
 import type { ConditioningView } from '@/composables/fermentationSeries/preferences'
 import { deviceIcon, deviceIsLate, deviceStatusLabel } from '@/composables/fermentationTracker'
+import { tx } from '@/lib/translate'
 
 withDefaults(
   defineProps<{
@@ -39,7 +40,7 @@ withDefaults(
     asBrewed: AsBrewed | null
     feedingDevices: Device[]
   }>(),
-  { views: () => FERMENTATION_VIEWS, viewsLabel: 'Fermentation views' }
+  { views: () => FERMENTATION_VIEWS, viewsLabel: tx('Fermentation views') }
 )
 
 const emit = defineEmits<{

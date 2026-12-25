@@ -13,6 +13,7 @@ import { ApiError, sendApiRequest } from '@/composables/useApi'
 import { useJournal } from '@/composables/useJournal'
 import { errorMessage } from '@/lib/errors'
 import { readReading, type PhotoReading } from '@/lib/journal/reading'
+import { tx } from '@/lib/translate'
 
 type ReadEvent =
   | { type: 'start' }
@@ -31,7 +32,7 @@ export class ReadingFailed extends Error {
   }
 }
 
-const LOST = 'The connection was lost before the photo was read. Try again.'
+const LOST = tx('The connection was lost before the photo was read. Try again.')
 
 const state = reactive({
   /** By photo. */

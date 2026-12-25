@@ -23,6 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   /**
@@ -44,7 +45,7 @@ const props = defineProps<{
 const count = computed(() =>
   props.grouped
     ? `${plural(props.shownCount, 'product group')} · ${plural(props.totalCount, 'product')}`
-    : `${props.shownCount} of ${plural(props.totalCount, 'product')}`
+    : tx('{0} of {1}', [props.shownCount, plural(props.totalCount, 'product')])
 )
 
 const emit = defineEmits<{

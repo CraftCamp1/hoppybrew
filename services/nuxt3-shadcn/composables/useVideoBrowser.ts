@@ -19,6 +19,7 @@ import {
   type VideoFilters,
 } from '@/composables/videoLibraryQuery'
 import { emptyOverview, useVideoLibrary, type VideoCard, type VideoOverview } from '@/composables/useVideoLibrary'
+import { tx } from '@/lib/translate'
 
 export const useVideoBrowser = () => {
   const route = useRoute()
@@ -42,7 +43,7 @@ export const useVideoBrowser = () => {
       overview.value = await library.getOverview()
       error.value = null
     } catch (e) {
-      error.value = e instanceof Error ? e.message : 'Could not load the video library.'
+      error.value = e instanceof Error ? e.message : tx('Could not load the video library.')
     } finally {
       loadingOverview.value = false
     }
@@ -60,7 +61,7 @@ export const useVideoBrowser = () => {
       }
       if (newest) loadingList.value = false
     } catch (e) {
-      error.value = e instanceof Error ? e.message : 'Could not load the videos.'
+      error.value = e instanceof Error ? e.message : tx('Could not load the videos.')
       loadingList.value = false
     }
   }

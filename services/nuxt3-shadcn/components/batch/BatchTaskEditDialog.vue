@@ -162,20 +162,23 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Icon } from '#components'
 import type { BatchTask, BatchTaskUpdate } from '@/composables/useBatches'
+import { tx, uiLocale } from '@/lib/translate'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 const MILESTONE_TYPES = [
-  { key: 'brew_day',   icon: 'mdi:fire',             label: 'Brew Day',   color: 'text-stage-brewing',  dot: 'bg-stage-brewing'  },
-  { key: 'dry_hop',    icon: 'mdi:leaf',              label: 'Dry Hop',    color: 'text-hop',  dot: 'bg-hop'  },
-  { key: 'cold_crash', icon: 'mdi:snowflake',         label: 'Cold Crash', color: 'text-stage-conditioning',   dot: 'bg-stage-conditioning'   },
-  { key: 'keg_day',    icon: 'mdi:keg',               label: 'Keg Day',    color: 'text-stage-packaging', dot: 'bg-stage-packaging' },
-  { key: 'ready',      icon: 'mdi:glass-mug-variant', label: 'Ready',      color: 'text-stage-complete', dot: 'bg-stage-complete' },
+  { key: 'brew_day',   icon: 'mdi:fire',             label: tx('Brew Day'),   color: 'text-stage-brewing',  dot: 'bg-stage-brewing'  },
+  { key: 'dry_hop',    icon: 'mdi:leaf',              label: tx('Dry Hop'),    color: 'text-hop',  dot: 'bg-hop'  },
+  { key: 'cold_crash', icon: 'mdi:snowflake',         label: tx('Cold Crash'), color: 'text-stage-conditioning',   dot: 'bg-stage-conditioning'   },
+  { key: 'keg_day',    icon: 'mdi:keg',               label: tx('Keg Day'),    color: 'text-stage-packaging', dot: 'bg-stage-packaging' },
+  { key: 'ready',      icon: 'mdi:glass-mug-variant', label: tx('Ready'),      color: 'text-stage-complete', dot: 'bg-stage-complete' },
 ]
 
-const MONTHS = ['January','February','March','April','May','June',
-                'July','August','September','October','November','December']
-const DAYS   = ['Mo','Tu','We','Th','Fr','Sa','Su']
+const named = (date: Date, options: Intl.DateTimeFormatOptions) =>
+  date.toLocaleDateString(uiLocale('en-GB'), options)
+const MONTHS = Array.from({ length: 12 }, (_, i) => named(new Date(2024, i, 1), { month: 'long' }))
+// 1 January 2024 was a Monday.
+const DAYS = Array.from({ length: 7 }, (_, i) => named(new Date(2024, 0, 1 + i), { weekday: 'short' }).slice(0, 2))
 
 // ── Props / emits ──────────────────────────────────────────────────────────────
 
@@ -324,7 +327,7 @@ const selectedDayEvents = computed(() => {
 function formatSelectedDate() {
   if (!form.value.scheduled_date) return ''
   return new Date(form.value.scheduled_date + 'T12:00:00')
-    .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' })
+    .toLocaleDateString(uiLocale('en-GB'), { weekday: 'short', day: 'numeric', month: 'long' })
 }
 
 // ── Save ───────────────────────────────────────────────────────────────────────

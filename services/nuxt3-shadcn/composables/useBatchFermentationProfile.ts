@@ -9,6 +9,7 @@
  * before.
  */
 import { computed, ref, watch, type Ref } from 'vue'
+import { tx } from '@/lib/translate'
 
 /** The field of the batch this reads (#239); the card passes the whole batch. */
 export interface FermentationProfileBatch {
@@ -52,14 +53,14 @@ type FermentationStepView = {
 function stepTypeLabel(stepType: string): string {
   const normalized = String(stepType || '').toLowerCase()
   const labels: Record<string, string> = {
-    primary: 'Primary fermentation',
-    secondary: 'Secondary fermentation',
-    conditioning: 'Conditioning',
-    cold_crash: 'Cold crash',
-    diacetyl_rest: 'Diacetyl rest',
-    lagering: 'Lagering',
+    primary: tx('Primary fermentation'),
+    secondary: tx('Secondary fermentation'),
+    conditioning: tx('Conditioning'),
+    cold_crash: tx('Cold crash'),
+    diacetyl_rest: tx('Diacetyl rest'),
+    lagering: tx('Lagering'),
   }
-  return labels[normalized] || 'Fermentation'
+  return labels[normalized] || tx('Fermentation')
 }
 
 export function useBatchFermentationProfile(
@@ -149,7 +150,7 @@ export function useBatchFermentationProfile(
           | null = await response.json()
         fermentationProfiles.value = (profiles || []).map((p) => ({
           id: Number(p.id),
-          name: String(p.name || 'Unnamed fermentation profile'),
+          name: String(p.name || tx('Unnamed fermentation profile')),
           description: p.description ?? null,
           is_pressurized: Boolean(p.is_pressurized),
           is_template: Boolean(p.is_template),

@@ -11,6 +11,7 @@ import {
   type IngredientRowsContext,
   type OrderableRow,
 } from './types'
+import { tx } from '@/lib/translate'
 
 export function shoppingListButtons({
   batch,
@@ -40,7 +41,7 @@ export function shoppingListButtons({
         await inventoryLedger.deleteWantedItem(row.wantedItemId)
       } catch (error) {
         amounts.toast.error(
-          `${row.name} was not removed from the shopping list${failureReason(error)}`
+          tx('{0} was not removed from the shopping list{1}', [row.name, failureReason(error)])
         )
         return
       }
@@ -85,7 +86,7 @@ export function shoppingListButtons({
       })
     } catch (error) {
       amounts.toast.error(
-        `${ferm.name} was not added to the shopping list${failureReason(error)}`
+        tx('{0} was not added to the shopping list{1}', [ferm.name, failureReason(error)])
       )
       return
     }
@@ -132,8 +133,8 @@ export function shoppingListButtons({
       putBack()
       amounts.toast.error(
         row.wantedItemId == null
-          ? `${row.name} is not on the shopping list yet, so the amount on order could not be saved.`
-          : `${others} kg of ${row.name} is on other shopping-list rows. Change those on the Shopping List.`
+          ? tx('{0} is not on the shopping list yet, so the amount on order could not be saved.', [row.name])
+          : tx('{0} kg of {1} is on other shopping-list rows. Change those on the Shopping List.', [others, row.name])
       )
       return
     }
@@ -144,7 +145,7 @@ export function shoppingListButtons({
       })
     } catch (error) {
       putBack()
-      amounts.toast.error(`The amount on order was not saved${failureReason(error)}`)
+      amounts.toast.error(tx('The amount on order was not saved{0}', [failureReason(error)]))
       return
     }
     const now = fermentablesData.value.find((r) => r.batch_item_id === row.batch_item_id)

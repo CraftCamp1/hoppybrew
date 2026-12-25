@@ -54,10 +54,11 @@
  */
 
 import { computed, ref, type Ref } from 'vue'
+import { tx } from '@/lib/translate'
 
 /** One amount, before and after, as the preview table renders it. */
 export interface ScaledAmountRow {
-  kind: 'Fermentables' | 'Hops' | 'Miscellaneous' | 'Yeast'
+  kind: string
   name: string
   unit: string
   before: number | null
@@ -95,11 +96,11 @@ const AMOUNT_UNITS = {
 } as const
 
 const COLLECTION_LABELS = {
-  fermentables: 'Fermentables',
-  hops: 'Hops',
-  miscs: 'Miscellaneous',
-  yeasts: 'Yeast',
-} as const
+  fermentables: tx('Fermentables'),
+  hops: tx('Hops'),
+  miscs: tx('Miscellaneous'),
+  yeasts: tx('Yeast'),
+}
 
 type CollectionKey = keyof typeof AMOUNT_UNITS
 
@@ -215,18 +216,15 @@ export function useRecipeScaling(recipe: Ref<ScalableRecipe | null>) {
    * sheet explains itself instead of showing a disabled button.
    */
   const blockedReason = computed(() => {
-    if (!recipe.value) return 'No recipe loaded.'
+    if (!recipe.value) return tx('No recipe loaded.')
     if (currentBatchSize.value === null || currentBatchSize.value <= 0) {
       return (
-        'This recipe does not say what batch size it is written for, so there ' +
-        'is nothing to scale from. Set its batch size first.'
+        tx('This recipe does not say what batch size it is written for, so there is nothing to scale from. Set its batch size first.')
       )
     }
     if (recipe.value.is_batch) {
       return (
-        'This is the recipe a batch was brewed from. Its amounts are a record ' +
-        'of that brew, so they cannot be changed -- scale the recipe it came ' +
-        'from instead.'
+        tx('This is the recipe a batch was brewed from. Its amounts are a record of that brew, so they cannot be changed -- scale the recipe it came from instead.')
       )
     }
     return null
@@ -267,13 +265,13 @@ export function useRecipeScaling(recipe: Ref<ScalableRecipe | null>) {
     const after = preview.value
     return [
       {
-        label: 'Original gravity',
+        label: tx('Original gravity'),
         before: finiteOrNull(now?.scaled_recipe?.og),
         after: finiteOrNull(after?.scaled_recipe?.og),
         digits: 3,
       },
       {
-        label: 'Final gravity',
+        label: tx('Final gravity'),
         before: finiteOrNull(now?.scaled_recipe?.fg),
         after: finiteOrNull(after?.scaled_recipe?.fg),
         digits: 3,
@@ -291,7 +289,7 @@ export function useRecipeScaling(recipe: Ref<ScalableRecipe | null>) {
         digits: 0,
       },
       {
-        label: 'Colour (SRM)',
+        label: tx('Colour (SRM)'),
         before: finiteOrNull(now?.metrics?.srm),
         after: finiteOrNull(after?.metrics?.srm),
         digits: 1,

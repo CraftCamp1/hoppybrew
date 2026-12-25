@@ -16,6 +16,7 @@ import { useSupplierProducts } from '@/composables/useSupplierProducts'
 import { storedColourToEbc } from '@/lib/colour'
 import { beverageHasPlanningCard, isWortBased } from '@/lib/beverageTypes'
 import type { PlanningPhaseEmit, PlanningPhaseProps, usePlanningPhaseBasics } from './basics'
+import { tx } from '@/lib/translate'
 
 const rounded = (value: number | null | undefined, digits: number) => Number((value ?? 0).toFixed(digits))
 
@@ -222,7 +223,7 @@ export function usePlanningPhaseIngredients(
       const batchId = props.batch.id
       return saveInOrder(async () => {
         const { error } = await saveIngredientAmount(batchId, kind, ingredientId, amount)
-        return error ? `The amount was not saved: ${error}` : null
+        return error ? tx('The amount was not saved: {0}', [error]) : null
       })
     },
     canEdit,

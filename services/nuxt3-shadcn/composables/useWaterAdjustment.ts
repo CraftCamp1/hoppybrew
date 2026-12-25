@@ -17,6 +17,7 @@ import {
   computeWaterAdjustments,
   type WaterIonProfile,
 } from '@/composables/waterSalts'
+import { tx } from '@/lib/translate'
 
 // The grain bill for the mash pH estimate (#429). One number -- the weight --
 // used to stand in for it, which cannot tell a pilsner from a stout; mash pH
@@ -78,15 +79,15 @@ export function useWaterAdjustment(path: string) {
     const fields: Record<string, unknown> = {}
     const ions = Object.keys(ION_LABELS) as (keyof typeof ION_LABELS)[]
     for (const ion of ions) {
-      fields[`Source ${ION_LABELS[ion]}`] = sourceWater.value[ion]
+      fields[tx('Source {0}', [ION_LABELS[ion]])] = sourceWater.value[ion]
     }
     for (const ion of ions) {
-      fields[`Target ${ION_LABELS[ion]}`] = targetWater.value[ion]
+      fields[tx('Target {0}', [ION_LABELS[ion]])] = targetWater.value[ion]
     }
-    fields['Water Volume'] = waterVolume.value
+    fields[tx('Water Volume')] = waterVolume.value
     mashGrist.value.forEach((malt, index) => {
-      fields[`Malt ${index + 1} Weight`] = malt.weight_kg
-      fields[`Malt ${index + 1} Colour`] = malt.color
+      fields[tx('Malt {0} Weight', [index + 1])] = malt.weight_kg
+      fields[tx('Malt {0} Colour', [index + 1])] = malt.color
     })
     return missingInput(fields)
   })
@@ -131,10 +132,10 @@ export function useWaterAdjustment(path: string) {
   const mashPH = computed(() => formatResult(mashPhResult.value?.estimated_ph, 2))
   const mashPhVerdict = computed(() => {
     const r = mashPhResult.value
-    if (!r) return mashGrist.value.length === 0 ? 'Add a malt' : ''
+    if (!r) return mashGrist.value.length === 0 ? tx('Add a malt') : ''
     return r.estimated_ph >= 5.2 && r.estimated_ph <= 5.6
-      ? 'In the 5.2-5.6 range'
-      : 'Outside 5.2-5.6'
+      ? tx('In the 5.2-5.6 range')
+      : tx('Outside 5.2-5.6')
   })
 
   return {

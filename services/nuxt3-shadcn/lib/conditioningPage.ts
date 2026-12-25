@@ -9,8 +9,10 @@
  * how it was packaged. Those live in the page's Setup view; its header
  * counts the days and says kegs or bottles.
  */
+import { plural } from '@/lib/plural'
 import type { Batch } from '@/composables/useBatches'
 import { showsCarbonationGuide } from '@/lib/carbonationGuide'
+import { tx } from '@/lib/translate'
 
 /** What the Setup view shows for the beer's carbonation. */
 export type ConditioningGuide = 'prompt' | 'keg' | 'bottles' | null
@@ -54,9 +56,9 @@ export function conditioningGuide(batch: PackagingFacts | null | undefined): Con
 }
 
 const PACKAGE_TYPE_TEXT: Record<string, string> = {
-  keg: 'Kegs',
-  bottles: 'Bottles',
-  both: 'Kegs and bottles',
+  keg: tx('Kegs'),
+  bottles: tx('Bottles'),
+  both: tx('Kegs and bottles'),
 }
 
 const roundLitres = (value: number) => Math.round(value * 100) / 100
@@ -71,11 +73,11 @@ export function packagedIntoText(
   const type = batch?.package_type
   if (!type) return null
   const count = type === 'bottles' ? 0 : batch?.kegs?.length ?? 0
-  const kegs = `${count} ${count === 1 ? 'keg' : 'kegs'}`
+  const kegs = plural(count, 'keg')
   const label = !count
     ? PACKAGE_TYPE_TEXT[type] ?? type
     : type === 'both'
-      ? `${kegs} and bottles`
+      ? tx('{0} and bottles', [kegs])
       : kegs
   const volume = Number(batch?.packaged_volume_l)
   if (batch?.packaged_volume_l == null || !Number.isFinite(volume)) return label
@@ -94,7 +96,7 @@ export function kegsText(batch: Pick<Batch, 'package_type' | 'kegs'> | null | un
   for (const keg of kegs) {
     const volume = roundLitres(Number(keg.volume_l))
     const size = roundLitres(Number(keg.size_l))
-    const held = volume < size ? `${volume} L in a ${size} L keg` : `${volume} L`
+    const held = volume < size ? tx('{0} L in a {1} L keg', [volume, size]) : `${volume} L`
     const text = keg.label ? `${keg.label}: ${held}` : held
     counts.set(text, (counts.get(text) ?? 0) + 1)
   }
@@ -102,10 +104,10 @@ export function kegsText(batch: Pick<Batch, 'package_type' | 'kegs'> | null | un
 }
 
 export const SUGAR_TEXT: Record<string, string> = {
-  table: 'Table sugar (sucrose)',
-  corn: 'Corn sugar (dextrose)',
-  dme: 'Dry malt extract',
-  honey: 'Honey',
+  table: tx('Table sugar (sucrose)'),
+  corn: tx('Corn sugar (dextrose)'),
+  dme: tx('Dry malt extract'),
+  honey: tx('Honey'),
 }
 
 /** How long bottles usually need warm before the first test, in days. */

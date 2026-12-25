@@ -302,6 +302,7 @@ import {
   type ScalePreview,
 } from '@/composables/useRecipeScaling'
 import type { Recipe } from '~/types/recipe'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   open: boolean
@@ -332,11 +333,11 @@ const hasYeast = computed(
 )
 
 const applyLabel = computed(() => {
-  if (scaling.applying.value) return 'Scaling...'
+  if (scaling.applying.value) return tx('Scaling...')
   const target = scaling.targetBatchSize.value
   return target === null
-    ? 'Scale recipe'
-    : `Scale to ${formatQuantity(target, 'L')}`
+    ? tx('Scale recipe')
+    : tx('Scale to {0}', [formatQuantity(target, 'L')])
 })
 
 /** Debounce handle for the preview, so each keystroke is not a request. */
@@ -438,9 +439,8 @@ async function apply() {
     return
   }
   toast.success(
-    `Every amount is now for ${formatQuantity(target, 'L')}. The previous ` +
-      'version is in the recipe history.',
-    { title: 'Recipe scaled' }
+    tx('Every amount is now for {0}. The previous version is in the recipe history.', [formatQuantity(target, 'L')]),
+    { title: tx('Recipe scaled') }
   )
   emit('scaled')
   emit('update:open', false)

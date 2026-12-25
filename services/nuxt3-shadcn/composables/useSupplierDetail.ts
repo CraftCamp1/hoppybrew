@@ -27,6 +27,7 @@ import type { WantedItem } from '@/composables/useInventoryLedger'
 import { groupOrders, type VirtualOrder } from '@/composables/orderList'
 import { orderCostTotals, rowCost, vatLabel, type OrderCostRow } from '@/composables/orderTotals'
 import { errorMessage } from '~/lib/errors'
+import { tx } from '@/lib/translate'
 
 /** The `id` route parameter as a supplier id, or null when it is not one. */
 export const parseSupplierId = (param: unknown): number | null => {
@@ -143,7 +144,7 @@ export function useSupplierDetail(supplierId: Ref<number | null>) {
       supplier.value = await requestApiJson<ScrapingSupplier>(buildUrl(`/api/suppliers/${id}`))
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) notFound.value = true
-      else error.value = errorMessage(e, 'Failed to load the supplier')
+      else error.value = errorMessage(e, tx('Failed to load the supplier'))
       loading.value = false
       return
     }
@@ -152,17 +153,17 @@ export function useSupplierDetail(supplierId: Ref<number | null>) {
       part(async () => {
         const logs = await requestApiJson<ScraperLog[]>(buildUrl(`/api/suppliers/${id}/logs?limit=1`))
         lastScrape.value = logs[0] ?? null
-      }, scrapeError, 'Failed to load the scrape log'),
+      }, scrapeError, tx('Failed to load the scrape log')),
       part(async () => {
         const [products, inStock] = await Promise.all([productTotal(id), inStockTotal(id)])
         catalogue.value = { products, inStock }
-      }, catalogueError, 'Failed to count the products'),
+      }, catalogueError, tx('Failed to count the products')),
       part(async () => {
         spending.value = supplierSpendingEntry(await fetchSpending(), id)
-      }, spendingError, 'Failed to load the spending'),
+      }, spendingError, tx('Failed to load the spending')),
       part(async () => {
         orders.value = supplierOrders(await inventoryLedger.fetchOrderItems(), id)
-      }, ordersError, 'Failed to load the orders'),
+      }, ordersError, tx('Failed to load the orders')),
     ])
     loading.value = false
   }

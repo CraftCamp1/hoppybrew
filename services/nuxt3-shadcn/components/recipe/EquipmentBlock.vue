@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import { tx } from '@/lib/translate'
 /**
  * The brewhouse a recipe is written for (#451).
  *
@@ -76,6 +77,6 @@ defineProps<Props>()
 /** Litres at one decimal, or "Not set" -- never 0 for a missing value. */
 const litres = (value: number | null | undefined) =>
   value === null || value === undefined
-    ? 'Not set'
+    ? tx('Not set')
     : `${Math.round(value * 10) / 10} L`
 </script>

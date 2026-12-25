@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { fromServer } from '@/lib/translateServer'
+import { plural } from '~/lib/plural'
 import { errorMessage } from '~/lib/errors'
 import { formatMoney } from '~/composables/orderTotals'
 import {
@@ -10,6 +12,7 @@ import {
     type SpendingFigures,
     type SpendingSummary,
 } from '~/composables/useSpending'
+import { tx } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
 
@@ -25,14 +28,14 @@ onMounted(async () => {
     try {
         summary.value = await fetchSpending()
     } catch (e) {
-        error.value = errorMessage(e, 'Failed to load spending')
+        error.value = errorMessage(e, tx('Failed to load spending'))
     } finally {
         loading.value = false
     }
 })
 
 const amount = (entry: SpendingFigures) => spendingAmount(entry, basis.value)
-const basisLabel = computed(() => (basis.value === 'gross' ? 'incl. VAT' : 'excl. VAT'))
+const basisLabel = computed(() => (basis.value === 'gross' ? tx('incl. VAT') : tx('excl. VAT')))
 
 const sinceYear = computed(() => summary.value?.first_ordered_at?.slice(0, 4) ?? null)
 const latestYear = computed(() => {
@@ -51,9 +54,9 @@ const sections = computed((): Section[] => {
     const s = summary.value
     if (!s) return []
     return [
-        { title: 'Per year', icon: 'lucide:calendar', entries: s.by_year },
-        { title: 'Per category', icon: 'lucide:layers', entries: s.by_group },
-        { title: 'Per country', icon: 'lucide:globe', entries: s.by_country },
+        { title: tx('Per year'), icon: 'lucide:calendar', entries: s.by_year },
+        { title: tx('Per category'), icon: 'lucide:layers', entries: s.by_group },
+        { title: tx('Per country'), icon: 'lucide:globe', entries: s.by_country },
     ]
 })
 
@@ -149,7 +152,7 @@ const supplierEntries = computed(() => summary.value?.by_supplier ?? [])
 
             <p v-if="summary.uncosted_lines > 0" class="text-sm text-muted-foreground" data-test="uncosted">
                 <Icon name="lucide:info" class="w-4 h-4 inline mr-1" />
-                {{ summary.uncosted_lines }} ordered {{ summary.uncosted_lines === 1 ? 'item has' : 'items have' }} no cost and {{ summary.uncosted_lines === 1 ? 'is' : 'are' }} not in these totals.
+                {{ summary.uncosted_lines === 1 ? '1 ordered item has no cost and is not in these totals.' : `${summary.uncosted_lines} ordered items have no cost and are not in these totals.` }}
             </p>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -163,7 +166,7 @@ const supplierEntries = computed(() => summary.value?.by_supplier ?? [])
                     <CardContent class="space-y-3">
                         <div v-for="(entry, i) in section.entries" :key="entry.key" :data-test="`row-${entry.key}`">
                             <div class="flex items-baseline justify-between gap-3 text-sm">
-                                <span class="font-medium truncate">{{ entry.label }}</span>
+                                <span class="font-medium truncate">{{ fromServer(entry.label) }}</span>
                                 <span class="tabular-nums whitespace-nowrap">{{ formatMoney(amount(entry)) }}</span>
                             </div>
                             <div class="h-2 mt-1 rounded bg-muted overflow-hidden">
@@ -189,7 +192,7 @@ const supplierEntries = computed(() => summary.value?.by_supplier ?? [])
                                         class="font-medium hover:text-primary hover:underline">{{ entry.label }}</NuxtLink>
                                     <span v-else class="font-medium">{{ entry.label }}</span>
                                     <Badge v-if="entry.country" variant="outline" class="ml-2 text-xs py-0">{{ entry.country }}</Badge>
-                                    <span class="ml-2 text-xs text-muted-foreground whitespace-nowrap">{{ entry.orders }} {{ entry.orders === 1 ? 'order' : 'orders' }}</span>
+                                    <span class="ml-2 text-xs text-muted-foreground whitespace-nowrap">{{ plural(entry.orders, 'order') }}</span>
                                 </span>
                                 <span class="tabular-nums whitespace-nowrap">{{ formatMoney(amount(entry)) }}</span>
                             </div>

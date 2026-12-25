@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { tx } from '@/lib/translate'
 
 interface WaterMisc {
   _idx: number
@@ -54,7 +55,7 @@ defineEmits<{
         >
           <div>
             <p class="font-medium text-sm">{{ misc.name }}</p>
-            <p class="text-xs text-muted-foreground">{{ misc.use }}</p>
+            <p class="text-xs text-muted-foreground">{{ tx(misc.use || '') }}</p>
           </div>
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium">{{ misc.amount }}{{ misc.unit }}</span>
@@ -78,7 +79,7 @@ defineEmits<{
               variant="ghost"
               size="sm"
               class="h-6 w-6 p-0"
-              :title="'Add ' + misc.name + ' to shopping list'"
+              :title="tx('Add {0} to shopping list', [misc.name])"
               @click="$emit('order', misc._idx)"
             >
               <Icon name="mdi:cart-plus" class="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
@@ -88,7 +89,7 @@ defineEmits<{
               variant="ghost"
               size="sm"
               class="h-6 w-6 p-0"
-              :title="'Remove ' + misc.name + ' from shopping list'"
+              :title="tx('Remove {0} from shopping list', [misc.name])"
               @click="$emit('removeOrder', misc._idx)"
             >
               <Icon name="mdi:cart-remove" class="h-3.5 w-3.5 text-neutral hover:text-destructive" />

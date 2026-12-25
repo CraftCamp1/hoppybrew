@@ -53,6 +53,8 @@
 
 import { computed, ref, watch, type Ref } from 'vue'
 import type { EquipmentMeasured } from '@/composables/brewVolumes'
+import { plural } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 /** An equipment profile as the planning card uses it, with a normalised id. */
 export interface EquipmentProfileSummary {
@@ -181,9 +183,9 @@ export function planningLosses(equipment: PlanningLossProfile | null | undefined
 /** "measured over 3 brews", "from profile" or "default". */
 export function lossSourceLabel(figure: Pick<PlanningFigure, 'source' | 'brews'>): string {
   if (figure.source === 'measured') {
-    return `measured over ${figure.brews} brew${figure.brews === 1 ? '' : 's'}`
+    return tx('measured over {0}', [plural(figure.brews, 'brew')])
   }
-  return figure.source === 'profile' ? 'from profile' : 'default'
+  return figure.source === 'profile' ? tx('from profile') : tx('default')
 }
 
 // ---------------------------------------------------------------------------

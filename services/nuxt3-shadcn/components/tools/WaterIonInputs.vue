@@ -11,6 +11,7 @@
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import type { WaterIonProfile } from '@/composables/waterSalts'
+import { tx } from '@/lib/translate'
 
 defineProps<{
   /** The heading, e.g. "Source Water Profile (ppm)". */
@@ -23,12 +24,12 @@ const profile = defineModel<WaterIonProfile>('profile', { required: true })
 
 /** The boxes in the order they appear: ion, id suffix, label. */
 const IONS: { ion: keyof WaterIonProfile; suffix: string; label: string }[] = [
-  { ion: 'calcium', suffix: 'Ca', label: 'Calcium (Ca²⁺)' },
-  { ion: 'magnesium', suffix: 'Mg', label: 'Magnesium (Mg²⁺)' },
-  { ion: 'sodium', suffix: 'Na', label: 'Sodium (Na⁺)' },
-  { ion: 'chloride', suffix: 'Cl', label: 'Chloride (Cl⁻)' },
-  { ion: 'sulfate', suffix: 'SO4', label: 'Sulfate (SO₄²⁻)' },
-  { ion: 'bicarbonate', suffix: 'HCO3', label: 'Bicarbonate (HCO₃⁻)' },
+  { ion: 'calcium', suffix: 'Ca', label: tx('Calcium (Ca²⁺)') },
+  { ion: 'magnesium', suffix: 'Mg', label: tx('Magnesium (Mg²⁺)') },
+  { ion: 'sodium', suffix: 'Na', label: tx('Sodium (Na⁺)') },
+  { ion: 'chloride', suffix: 'Cl', label: tx('Chloride (Cl⁻)') },
+  { ion: 'sulfate', suffix: 'SO4', label: tx('Sulfate (SO₄²⁻)') },
+  { ion: 'bicarbonate', suffix: 'HCO3', label: tx('Bicarbonate (HCO₃⁻)') },
 ]
 </script>
 

@@ -38,6 +38,7 @@ import {
   type LossSource,
   type PlanningLossProfile,
 } from '@/composables/useBatchEquipmentSelection'
+import { tx } from '@/lib/translate'
 
 /** The part of an equipment profile the loss parameters start from. */
 export type WaterVolumesEquipment = PlanningLossProfile
@@ -175,7 +176,7 @@ export function useBatchWaterVolumes(inputs: WaterVolumesInputs) {
   function sourceOf(key: 'evapRate' | 'trubLoss' | 'grainAbsorption'): LossSourceInfo {
     const figure = resolvedLosses.value[key]
     if (Number(waterLossParams.value[key]) !== figure.value) {
-      return { source: 'edited', brews: 0, label: 'edited here' }
+      return { source: 'edited', brews: 0, label: tx('edited here') }
     }
     return { source: figure.source, brews: figure.brews, label: lossSourceLabel(figure) }
   }

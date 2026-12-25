@@ -24,6 +24,7 @@ import ListToolbar from '@/components/list/ListToolbar.vue'
 import ListViewToggle from '@/components/list/ListViewToggle.vue'
 import { plural } from '~/lib/plural'
 import { safeExternalUrl } from '~/lib/safeUrl'
+import { tx } from '@/lib/translate'
 
 interface Reference {
   id: number
@@ -98,7 +99,7 @@ async function fetchReferences() {
       references.value = response.data.value || []
     }
   } catch (err) {
-    error.value = 'Failed to fetch references'
+    error.value = tx('Failed to fetch references')
     console.error(err)
   } finally {
     loading.value = false
@@ -106,7 +107,7 @@ async function fetchReferences() {
 }
 
 async function deleteReference(id: number) {
-  if (!confirm('Are you sure you want to delete this reference?')) {
+  if (!confirm(tx('Are you sure you want to delete this reference?'))) {
     return
   }
 
@@ -115,11 +116,11 @@ async function deleteReference(id: number) {
     if (!response.error.value) {
       references.value = references.value.filter((ref) => ref.id !== id)
     } else {
-      alert(`Failed to delete reference: ${response.error.value}`)
+      alert(tx('Failed to delete reference: {0}', [response.error.value]))
     }
   } catch (err) {
     console.error(err)
-    alert('Failed to delete reference')
+    alert(tx('Failed to delete reference'))
   }
 }
 

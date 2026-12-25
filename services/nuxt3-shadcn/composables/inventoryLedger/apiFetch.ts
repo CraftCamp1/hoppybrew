@@ -7,6 +7,8 @@
  * auto-imported by Nuxt (only the top level of `composables/` is).
  */
 
+import { fromServer } from '@/lib/translateServer'
+
 /** `apiFetch(endpoint, options)`: `endpoint` is the path after `/api`. */
 export type LedgerFetch = <T>(endpoint: string, options?: RequestInit) => Promise<T>
 
@@ -34,7 +36,7 @@ export function ledgerFetch(buildUrl: (path: string) => string): LedgerFetch {
       }
 
       if (typeof detail === 'string' && detail.trim()) {
-        fail(detail)
+        fail(fromServer(detail))
       }
       if (Array.isArray(detail) && detail.length > 0) {
         const first = detail[0] as { msg?: unknown } | null | undefined

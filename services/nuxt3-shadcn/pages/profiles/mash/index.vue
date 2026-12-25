@@ -16,6 +16,7 @@ import ListPage from '@/components/list/ListPage.vue'
 import ListToolbar from '@/components/list/ListToolbar.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { plural } from '~/lib/plural'
+import { tx } from '@/lib/translate'
 
 // Define interface for mash profile
 interface MashProfile {
@@ -62,7 +63,7 @@ async function fetchMashProfiles() {
 
     mashProfiles.value = response.data.value || []
   } catch (err: any) {
-    error.value = err.message || 'Failed to fetch mash profiles'
+    error.value = err.message || tx('Failed to fetch mash profiles')
     console.error('Error fetching mash profiles:', err)
   } finally {
     loading.value = false
@@ -71,8 +72,8 @@ async function fetchMashProfiles() {
 
 async function deleteMashProfile(id: string, name: string) {
   const ok = await confirmDialog.value?.ask({
-    title: 'Delete this mash profile?',
-    description: `"${name}" is deleted. This cannot be undone.`,
+    title: tx('Delete this mash profile?'),
+    description: tx('"{0}" is deleted. This cannot be undone.', [name]),
   })
   if (!ok) return
   actionError.value = ''
@@ -89,7 +90,7 @@ async function deleteMashProfile(id: string, name: string) {
       (profile) => profile.id !== id
     )
   } catch (err: any) {
-    actionError.value = err.message || 'Failed to delete mash profile'
+    actionError.value = err.message || tx('Failed to delete mash profile')
     console.error('Error deleting mash profile:', err)
   }
 }

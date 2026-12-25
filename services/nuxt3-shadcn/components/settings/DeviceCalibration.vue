@@ -143,6 +143,8 @@ import { Label } from '@/components/ui/label'
 import { onRefused, refusalText } from '@/composables/useApi'
 import { useDevices } from '@/composables/useDevices'
 import type { CalibrationState } from '@/composables/useDevices'
+import { tx } from '@/lib/translate'
+import { plural } from '@/lib/plural'
 
 const props = defineProps<{
   deviceId: number
@@ -162,27 +164,24 @@ const message = ref('')
 const error = ref('')
 
 const METHOD_LABELS: Record<string, string> = {
-  offset: 'device polynomial, shifted through 1 point',
-  linear: 'straight line through 2 points',
-  quadratic: 'curve fitted to',
+  offset: tx('device polynomial, shifted through 1 point'),
+  linear: tx('straight line through 2 points'),
 }
 
 const summary = computed(() => {
   const fit = state.value?.fit
-  if (!fit) return 'Off: gravity is stored as the device sends it'
+  if (!fit) return tx('Off: gravity is stored as the device sends it')
   const count = fit.points.length
   const how =
     fit.method === 'quadratic'
-      ? `${METHOD_LABELS.quadratic} ${count} points`
+      ? tx('curve fitted to {0} points', [count])
       : METHOD_LABELS[fit.method] || fit.method
-  return `On: ${how}`
+  return tx('On: {0}', [how])
 })
 
 const applyLabel = computed(() => {
-  const scope = props.batchId != null ? "this batch's" : 'stored'
-  return state.value?.fit
-    ? `Recalculate ${scope} readings`
-    : `Restore ${scope} readings as sent`
+  if (state.value?.fit) return props.batchId != null ? tx("Recalculate this batch's readings") : tx('Recalculate stored readings')
+  return props.batchId != null ? tx("Restore this batch's readings as sent") : tx('Restore stored readings as sent')
 })
 
 /** "+0.0004" style, in SG points; blank when there is nothing to show. */
@@ -204,7 +203,7 @@ async function load() {
     const loaded = await getCalibration(props.deviceId).catch(showRefusal)
     if (loaded) state.value = loaded
   } catch {
-    error.value = 'Could not load the calibration.'
+    error.value = tx('Could not load the calibration.')
   } finally {
     loading.value = false
   }
@@ -232,7 +231,7 @@ async function save(points: unknown[], done: string) {
     message.value = done
     return true
   } catch {
-    error.value = 'Could not save the calibration.'
+    error.value = tx('Could not save the calibration.')
     return false
   } finally {
     busy.value = false
@@ -242,7 +241,7 @@ async function save(points: unknown[], done: string) {
 async function addPoint() {
   const gravity = Number(newGravity.value.replace(',', '.'))
   if (!Number.isFinite(gravity)) {
-    error.value = 'Enter the known gravity as a number, e.g. 1.060.'
+    error.value = tx('Enter the known gravity as a number, e.g. 1.060.')
     return
   }
   const tiltText = newTilt.value.trim().replace(',', '.')
@@ -250,7 +249,7 @@ async function addPoint() {
   if (tiltText) {
     const tilt = Number(tiltText)
     if (!Number.isFinite(tilt)) {
-      error.value = 'Enter the tilt in degrees, or leave it empty to use the latest reading.'
+      error.value = tx('Enter the tilt in degrees, or leave it empty to use the latest reading.')
       return
     }
     point.angle = tilt
@@ -259,7 +258,7 @@ async function addPoint() {
   }
   const saved = await save(
     [...savedPoints(), point],
-    'Saved. New readings use it; recalculate to update the stored ones.'
+    tx('Saved. New readings use it; recalculate to update the stored ones.')
   )
   if (saved) {
     newGravity.value = ''
@@ -273,7 +272,7 @@ async function removePoint(index: number) {
     await clearFit()
     return
   }
-  await save(points, 'Point removed.')
+  await save(points, tx('Point removed.'))
 }
 
 async function clearFit() {
@@ -285,9 +284,9 @@ async function clearFit() {
     if (!cleared) return
     state.value = cleared
     message.value =
-      'Calibration removed. New readings are stored as sent; recalculate to restore the stored ones.'
+      tx('Calibration removed. New readings are stored as sent; recalculate to restore the stored ones.')
   } catch {
-    error.value = 'Could not remove the calibration.'
+    error.value = tx('Could not remove the calibration.')
   } finally {
     busy.value = false
   }
@@ -301,9 +300,9 @@ async function applyToReadings() {
     const body = props.batchId != null ? { batch_id: props.batchId } : {}
     const result = await applyCalibration(props.deviceId, body).catch(showRefusal)
     if (!result) return
-    message.value = `Recalculated ${result.updated} reading${result.updated === 1 ? '' : 's'}.`
+    message.value = tx('Recalculated {0}.', [plural(result.updated, 'reading')])
   } catch {
-    error.value = 'Could not recalculate the readings.'
+    error.value = tx('Could not recalculate the readings.')
   } finally {
     busy.value = false
   }

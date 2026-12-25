@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tx } from '@/lib/translate'
 /**
  * IngredientLinkDialog Component
  *
@@ -54,7 +55,7 @@ const props = defineProps<Props>()
 	        })
 	    } catch (err) {
 	        console.error('Failed to fetch inventory items:', err)
-	        error.value = 'Failed to fetch inventory'
+	        error.value = tx('Failed to fetch inventory')
 	    } finally {
 	        loading.value = false
 	    }
@@ -147,15 +148,15 @@ const getTypeIcon = computed(() => {
 const getTypeLabel = computed(() => {
     switch (props.ingredientType) {
         case 'fermentable':
-            return 'Fermentable'
+            return tx('Fermentable')
         case 'hop':
-            return 'Hop'
+            return tx('Hop')
         case 'yeast':
-            return 'Yeast'
+            return tx('Yeast')
         case 'misc':
-            return 'Miscellaneous'
+            return tx('Miscellaneous')
         default:
-            return 'Ingredient'
+            return tx('Ingredient')
     }
 })
 

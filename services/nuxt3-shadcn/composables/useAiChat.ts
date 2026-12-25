@@ -22,6 +22,7 @@ import type {
   AiProposal,
   AiStatus,
 } from '@/types/aiChat'
+import { tx } from '@/lib/translate'
 
 /** The page the user is on, as that page describes itself. */
 export interface AiPage extends AiPageRef {
@@ -129,7 +130,7 @@ export function useAiChat() {
       state.chatId = chat.id
       state.messages = chat.messages
     } catch (e) {
-      state.error = errorMessage(e, 'The chat could not be loaded.')
+      state.error = errorMessage(e, tx('The chat could not be loaded.'))
     } finally {
       state.loadingChat = false
     }
@@ -143,7 +144,7 @@ export function useAiChat() {
     const question = text.trim()
     if (!question || state.busy) return
     const page = state.includePage ? state.page : null
-    Object.assign(state, { busy: true, stopping: false, error: '', activity: 'Thinking' })
+    Object.assign(state, { busy: true, stopping: false, error: '', activity: tx('Thinking') })
     const asked = blank('user', question)
     if (page) asked.context = { kind: page.kind, id: page.id, name: page.name }
     state.messages.push(asked, blank('assistant', ''))
@@ -161,7 +162,7 @@ export function useAiChat() {
         }),
         signal: control.signal,
       })
-      if (!response.body) throw new Error('The answer could not be read.')
+      if (!response.body) throw new Error(tx('The answer could not be read.'))
       for await (const event of readAiEvents(response.body)) {
         if (control.signal.aborted) return
         if (event.type === 'start') {
@@ -188,7 +189,7 @@ export function useAiChat() {
           if (event.message) Object.assign(answer, event.message)
         }
       }
-      if (!finished) throw new Error('The connection was lost before the answer was complete.')
+      if (!finished) throw new Error(tx('The connection was lost before the answer was complete.'))
     } catch (e) {
       if (control.signal.aborted) return
       if (e instanceof ApiError) {
@@ -201,7 +202,7 @@ export function useAiChat() {
         answer.status = 'error'
         answer.notice = {
           code: 'connection',
-          message: errorMessage(e, 'The connection was lost before the answer was complete.'),
+          message: errorMessage(e, tx('The connection was lost before the answer was complete.')),
         }
       }
     } finally {

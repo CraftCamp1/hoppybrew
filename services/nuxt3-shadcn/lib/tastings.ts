@@ -5,6 +5,7 @@
 import { calendarDay } from '@/composables/calendarDay'
 import { formatDate } from '@/lib/dates'
 import { readTastedFlavours, type TastedFlavour } from '@/lib/flavours/tasted'
+import { tx } from '@/lib/translate'
 
 export interface Tasting {
   id: number
@@ -38,7 +39,7 @@ export function readTastings(body: unknown): Tasting[] {
 
 /** "12 Dec 2026", or "Date unknown". */
 export const tastingDate = (tasting: Pick<Tasting, 'tasted_at'>): string =>
-  formatDate(tasting.tasted_at, { empty: 'Date unknown' })
+  formatDate(tasting.tasted_at, { empty: tx('Date unknown') })
 
 /**
  * What to store for the day in the date box.

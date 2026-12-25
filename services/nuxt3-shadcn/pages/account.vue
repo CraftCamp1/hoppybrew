@@ -186,6 +186,7 @@ import {
   passwordChangeProblem,
   type UserEdit,
 } from '@/composables/useUsers'
+import { tx } from '@/lib/translate'
 
 const {
   user,
@@ -251,7 +252,7 @@ const saveProfile = async () => {
     return
   }
   if (changes.email !== undefined && !changes.email.includes('@')) {
-    profileError.value = 'Enter a valid email address.'
+    profileError.value = tx('Enter a valid email address.')
     return
   }
   savingProfile.value = true

@@ -14,6 +14,7 @@ import type { WantedItem } from '~/composables/useInventoryLedger'
 import type { CalendarEvent } from '~/composables/useBrewCalendarEvents'
 import { calendarDay } from '~/composables/calendarDay'
 import { orderPath, orderSupplierKey } from '~/composables/orderList'
+import { tx } from '@/lib/translate'
 
 type DeliveryRow = Pick<
   WantedItem,
@@ -52,13 +53,13 @@ export function buildDeliveryEvents(items: DeliveryRow[]): CalendarEvent[] {
     const first = rows[0]
     const ref = first.order_reference
     // A row with no order reference reads "Delivery" while due, "Delivered" once in.
-    const name = ref ? `Order #${ref}` : received ? 'Delivered' : 'Delivery'
-    const count = `${rows.length} item${rows.length !== 1 ? 's' : ''}`
+    const name = ref ? tx('Order #{0}', [ref]) : received ? tx('Delivered') : tx('Delivery')
+    const count = tx('{0} item{1}', [rows.length, rows.length !== 1 ? 's' : ''])
     events.push({
       id: `delivery-${key}`,
       date,
       type: 'delivery',
-      title: received && ref ? `${name} delivered` : name,
+      title: received && ref ? tx('{0} delivered', [name]) : name,
       subtitle: `${count}${first.supplier_name ? ` · ${first.supplier_name}` : ''}`,
       // Orange either way, as in the legend; the title says it came in.
       bgClass: 'bg-water',

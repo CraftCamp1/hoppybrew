@@ -24,6 +24,7 @@ import { ebcToSrmOrNull as ebcToSrm } from '@/lib/colour'
 import { NO_COLOUR, srmColour } from '@/lib/beerColor'
 import { errorMessage } from '@/lib/errors'
 import { safeExternalUrl } from '@/lib/safeUrl'
+import { tx } from '@/lib/translate'
 
 definePageMeta({
     layout: 'default',
@@ -229,16 +230,16 @@ const sourceHost = computed(() => {
     }
 })
 
-const sourceSite = computed(() => sourceHost.value || 'its own site')
+const sourceSite = computed(() => sourceHost.value || tx('its own site'))
 
 const sourceLinkLabel = computed(() => {
     if (sourceName.value && sourceName.value !== 'Unknown') {
         // "BJCP Cider 2025 Style Guidelines": only a beer style's are beer guidelines.
         return showBeverageType.value
-            ? `${sourceName.value} Style Guidelines`
-            : `${sourceName.value} Beer Style Guidelines`
+            ? tx('{0} Style Guidelines', [sourceName.value])
+            : tx('{0} Beer Style Guidelines', [sourceName.value])
     }
-    return sourceHost.value || 'the original guideline'
+    return sourceHost.value || tx('the original guideline')
 })
 
 // Fetch style details
@@ -246,7 +247,7 @@ async function fetchStyle() {
     try {
         loading.value = true
         style.value = await requestStyle(route.params.id as string).catch(
-            refusedAs('Style not found')
+            refusedAs(tx('Style not found'))
         )
 
         // Fetch source name
@@ -262,7 +263,7 @@ async function fetchStyle() {
             }
         }
     } catch (e) {
-        error.value = errorMessage(e, 'Failed to load style')
+        error.value = errorMessage(e, tx('Failed to load style'))
     } finally {
         loading.value = false
     }
@@ -296,9 +297,9 @@ function factCheckBadgeClass(status?: string): string {
 }
 
 function factCheckLabel(status?: string): string {
-    if (status === 'verified') return 'Verified'
-    if (status === 'disputed') return 'Disputed'
-    return 'Draft'
+    if (status === 'verified') return tx('Verified')
+    if (status === 'disputed') return tx('Disputed')
+    return tx('Draft')
 }
 
 // Description sections
@@ -307,37 +308,37 @@ const descriptionSections = computed(() => {
     const sections: { title: string; content: string; icon: string }[] = []
 
     if (style.value.overall_impression) {
-        sections.push({ title: 'Overall Impression', content: style.value.overall_impression, icon: 'lucide:star' })
+        sections.push({ title: tx('Overall Impression'), content: style.value.overall_impression, icon: 'lucide:star' })
     }
     if (style.value.aroma) {
-        sections.push({ title: 'Aroma', content: style.value.aroma, icon: 'lucide:wind' })
+        sections.push({ title: tx('Aroma'), content: style.value.aroma, icon: 'lucide:wind' })
     }
     if (style.value.appearance) {
-        sections.push({ title: 'Appearance', content: style.value.appearance, icon: 'lucide:eye' })
+        sections.push({ title: tx('Appearance'), content: style.value.appearance, icon: 'lucide:eye' })
     }
     if (style.value.flavor) {
-        sections.push({ title: 'Flavor', content: style.value.flavor, icon: 'lucide:utensils' })
+        sections.push({ title: tx('Flavor'), content: style.value.flavor, icon: 'lucide:utensils' })
     }
     if (style.value.mouthfeel) {
-        sections.push({ title: 'Mouthfeel', content: style.value.mouthfeel, icon: 'lucide:droplets' })
+        sections.push({ title: tx('Mouthfeel'), content: style.value.mouthfeel, icon: 'lucide:droplets' })
     }
     if (style.value.comments) {
-        sections.push({ title: 'Comments', content: style.value.comments, icon: 'lucide:message-square' })
+        sections.push({ title: tx('Comments'), content: style.value.comments, icon: 'lucide:message-square' })
     }
     if (style.value.history) {
-        sections.push({ title: 'History', content: style.value.history, icon: 'lucide:clock' })
+        sections.push({ title: tx('History'), content: style.value.history, icon: 'lucide:clock' })
     }
     if (style.value.ingredients) {
-        sections.push({ title: 'Characteristic Ingredients', content: style.value.ingredients, icon: 'lucide:package' })
+        sections.push({ title: tx('Characteristic Ingredients'), content: style.value.ingredients, icon: 'lucide:package' })
     }
     if (style.value.comparison) {
-        sections.push({ title: 'Style Comparison', content: style.value.comparison, icon: 'lucide:git-compare' })
+        sections.push({ title: tx('Style Comparison'), content: style.value.comparison, icon: 'lucide:git-compare' })
     }
     if (style.value.examples) {
-        sections.push({ title: 'Commercial Examples', content: style.value.examples, icon: 'lucide:beer' })
+        sections.push({ title: tx('Commercial Examples'), content: style.value.examples, icon: 'lucide:beer' })
     }
     if (style.value.description && sections.length === 0) {
-        sections.push({ title: 'Description', content: style.value.description, icon: 'lucide:file-text' })
+        sections.push({ title: tx('Description'), content: style.value.description, icon: 'lucide:file-text' })
     }
 
     return sections

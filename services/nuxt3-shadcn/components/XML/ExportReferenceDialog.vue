@@ -44,6 +44,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { refusedAs } from '@/composables/useApi'
 import { useReferences } from '@/composables/useReferences'
+import { tx } from '@/lib/translate'
 
 const { exportReferencesXml } = useReferences()
 const open = ref(false)
@@ -60,7 +61,7 @@ async function exportReferences() {
   error.value = ''
   try {
     const blob = await exportReferencesXml().catch(
-      refusedAs('Failed to export references')
+      refusedAs(tx('Failed to export references'))
     )
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -77,7 +78,7 @@ async function exportReferences() {
     open.value = false
   } catch (err) {
     // Keep the dialog open so the failure stays visible.
-    error.value = err?.message || 'Failed to export references'
+    error.value = err?.message || tx('Failed to export references')
     console.error('Error exporting references:', err)
   } finally {
     exporting.value = false

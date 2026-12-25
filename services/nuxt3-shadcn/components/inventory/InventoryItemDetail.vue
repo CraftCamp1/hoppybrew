@@ -2,6 +2,7 @@
 import type { StockItem, StockTransaction } from '~/composables/useInventoryLedger'
 import { errorMessage } from '~/lib/errors'
 import { orderPath, orderSupplierKey } from '~/composables/orderList'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   itemId: number
@@ -25,9 +26,9 @@ const transactions = ref<StockTransaction[]>([])
 // orders supplied it — derived from the item's ledger transactions.
 const usedInBatches = computed(() => {
   const seen = new Map<number, string>()
-  for (const tx of transactions.value) {
-    if (tx.batch_id && !seen.has(tx.batch_id)) {
-      seen.set(tx.batch_id, tx.batch_name || `Batch #${tx.batch_id}`)
+  for (const mv of transactions.value) {
+    if (mv.batch_id && !seen.has(mv.batch_id)) {
+      seen.set(mv.batch_id, mv.batch_name || tx('Batch #{0}', [mv.batch_id]))
     }
   }
   return Array.from(seen, ([id, name]) => ({ id, name }))
@@ -38,16 +39,16 @@ const usedInBatches = computed(() => {
 // opens that row.
 const relatedOrders = computed(() => {
   const seen = new Map<string, { key: string; label: string; path: string }>()
-  for (const tx of transactions.value) {
-    if (tx.order_reference) {
-      const key = `${orderSupplierKey(tx.supplier_id)}\u0000${tx.order_reference}`
+  for (const mv of transactions.value) {
+    if (mv.order_reference) {
+      const key = `${orderSupplierKey(mv.supplier_id)}\u0000${mv.order_reference}`
       if (!seen.has(key)) {
-        seen.set(key, { key, label: tx.order_reference, path: orderPath(tx.order_reference, tx.supplier_id ?? null) })
+        seen.set(key, { key, label: mv.order_reference, path: orderPath(mv.order_reference, mv.supplier_id ?? null) })
       }
-    } else if (tx.order_id) {
-      const key = `row\u0000${tx.order_id}`
+    } else if (mv.order_id) {
+      const key = `row\u0000${mv.order_id}`
       if (!seen.has(key)) {
-        seen.set(key, { key, label: `Item #${tx.order_id}`, path: `/inventory/shopping-list/${tx.order_id}` })
+        seen.set(key, { key, label: tx('Item #{0}', [mv.order_id]), path: `/inventory/shopping-list/${mv.order_id}` })
       }
     }
   }
@@ -85,7 +86,7 @@ const resolvedBackPath = computed(() => {
 
 async function load() {
   if (!Number.isFinite(props.itemId) || props.itemId <= 0) {
-    error.value = 'Invalid inventory item ID'
+    error.value = tx('Invalid inventory item ID')
     item.value = null
     return
   }
@@ -103,7 +104,7 @@ async function load() {
       limit: 500,
     })
   } catch (e) {
-    error.value = errorMessage(e, 'Failed to load inventory item')
+    error.value = errorMessage(e, tx('Failed to load inventory item'))
     item.value = null
     transactions.value = []
   } finally {
@@ -142,7 +143,7 @@ watch(() => props.itemId, load)
           {{ item?.name || 'Inventory Item' }}
         </h1>
         <p class="text-muted-foreground">
-          {{ item?.category || 'inventory' }}
+          {{ tx(item?.category || 'inventory') }}
           <span v-if="item?.subcategory">• {{ item.subcategory }}</span>
         </p>
       </div>
@@ -301,16 +302,16 @@ watch(() => props.itemId, load)
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow v-for="tx in item.recent_transactions" :key="tx.id">
+              <TableRow v-for="mv in item.recent_transactions" :key="mv.id">
                 <TableCell>
-                  {{ tx.transaction_date ? formatDate(tx.transaction_date) : '—' }}
+                  {{ mv.transaction_date ? formatDate(mv.transaction_date) : '—' }}
                 </TableCell>
-                <TableCell>{{ tx.transaction_type }}</TableCell>
-                <TableCell class="text-right">{{ tx.quantity }}</TableCell>
-                <TableCell>{{ tx.unit }}</TableCell>
-                <TableCell>{{ tx.lot_number || '—' }}</TableCell>
+                <TableCell>{{ mv.transaction_type }}</TableCell>
+                <TableCell class="text-right">{{ mv.quantity }}</TableCell>
+                <TableCell>{{ mv.unit }}</TableCell>
+                <TableCell>{{ mv.lot_number || '—' }}</TableCell>
                 <TableCell>
-                  {{ tx.expiry_date ? formatDate(tx.expiry_date) : '—' }}
+                  {{ mv.expiry_date ? formatDate(mv.expiry_date) : '—' }}
                 </TableCell>
               </TableRow>
             </TableBody>

@@ -48,6 +48,7 @@ import {
   type HopPlanningRow,
   type MiscPlanningRow,
 } from '@/composables/useBatchIngredientRows'
+import { tx } from '@/lib/translate'
 
 // Kept here too: the hop dialog imported it from this file before #39.
 export { HOP_PACKAGE_SIZES }
@@ -85,11 +86,11 @@ export function packagesNote(suggestion: PackageSuggestion | null, amount: numbe
   if (suggestion?.kind !== 'supplier' || !isSuggestedAmount(suggestion, amount)) return ''
   const source =
     suggestion.sizeSource === 'catalog'
-      ? 'supplier sizes'
+      ? tx('supplier sizes')
       : suggestion.sizeSource === 'name'
-        ? 'sizes from product names'
-        : 'supplier sizes, some from product names'
-  return ` Packages: ${describePackages(suggestion)} (${source}).`
+        ? tx('sizes from product names')
+        : tx('supplier sizes, some from product names')
+  return tx(' Packages: {0} ({1}).', [describePackages(suggestion), source])
 }
 
 /** What stock does not cover of a row. */
@@ -227,7 +228,7 @@ export function useBatchIngredientOrders(
 
   /** A refused or failed add: the row stays as it was, and the dialog open. */
   const notAdded = (name: string, error: unknown) =>
-    toast.error(`${name} was not added to the shopping list${failureReason(error)}`)
+    toast.error(tx('{0} was not added to the shopping list{1}', [name, failureReason(error)]))
 
   /** Not when some is in stock: the link would hide that behind the order. */
   const linkIfNew = (

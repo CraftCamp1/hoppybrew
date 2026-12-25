@@ -5,10 +5,30 @@
  * The content is in `data.ts`; nothing here knows a flavour by name.
  * No Vue, no network.
  */
-import { FLAVOUR_SOURCES } from './data'
-import type { Flavour, FlavourVerdict } from './types'
+import { isTranslated, tx } from '@/lib/translate'
+import { FLAVOUR_FIELDS, inLanguage } from '@/lib/translateContent'
+import { FLAVOUR_SOURCES as CONTENT } from './data'
+import type { Flavour, FlavourSource, FlavourVerdict } from './types'
 
-export { FLAVOUR_SOURCES }
+/** For the wheel: a translated name can need a short one of its own. */
+const withShort = <T extends { name: string; short?: string }>(entry: T, english: string): T =>
+  isTranslated(`${english}##short`) ? { ...entry, short: tx(`${english}##short`) } : entry
+
+/** What brewers call it in this language, next to the English words. */
+const moreWords = (key: string) => (isTranslated(`${key}##synonyms`) ? tx(`${key}##synonyms`).split(', ') : [])
+
+/** The wheel in the chosen language. */
+export const FLAVOUR_SOURCES: readonly FlavourSource[] = CONTENT.map((source) => ({
+  ...withShort(inLanguage(source, FLAVOUR_FIELDS), source.name),
+  groups: source.groups.map((group) => ({
+    ...withShort(inLanguage(group, FLAVOUR_FIELDS), group.name),
+    flavours: group.flavours.map((flavour) => ({
+      ...withShort(inLanguage(flavour, FLAVOUR_FIELDS), flavour.name),
+      synonyms: [...moreWords(flavour.key), ...(isTranslated(flavour.name) ? [flavour.name.toLowerCase()] : []), ...flavour.synonyms],
+    })),
+  })),
+}))
+
 export type { Confusion, Flavour, FlavourGroup, FlavourSource, FlavourVerdict, Trouble } from './types'
 
 /** Every flavour, in the order of the wheel. */
@@ -31,9 +51,9 @@ export const flavourByKey = (key: unknown): Flavour | null => (typeof key === 's
 
 /** The verdict in words and as an icon: never told by colour alone. */
 export const VERDICTS: Readonly<Record<FlavourVerdict, { label: string; icon: string; mark: string }>> = {
-  welcome: { label: 'Welcome', icon: 'lucide:circle-check', mark: '' },
-  depends: { label: 'Depends on the style', icon: 'lucide:circle-help', mark: '?' },
-  fault: { label: 'A fault', icon: 'lucide:triangle-alert', mark: '!' },
+  welcome: { label: tx('Welcome##flavour'), icon: 'lucide:circle-check', mark: '' },
+  depends: { label: tx('Depends on the style'), icon: 'lucide:circle-help', mark: '?' },
+  fault: { label: tx('A fault'), icon: 'lucide:triangle-alert', mark: '!' },
 }
 
 /** What to call a stored key; one this version does not know is spelled out. */
@@ -97,7 +117,7 @@ export function searchFlavours(query: string): FlavourHit[] {
 }
 
 const FILLER = new Set(
-  'the and but for with beer cider tastes taste tasted tasting like smells smell smelled bit little very too much some something kind has have had was its this that from'.split(' ')
+  tx('the and but for with beer cider tastes taste tasted tasting like smells smell smelled bit little very too much some something kind has have had was its this that from').split(' ')
 )
 
 function searchPhrase(wanted: string): FlavourHit[] {

@@ -58,10 +58,10 @@
                 {{ yeast.name || 'Unnamed Yeast' }}
               </span>
               <Badge v-if="yeast.type" variant="secondary" class="text-xs bg-yeast/15 text-foreground">
-                {{ yeast.type }}
+                {{ tx(yeast.type || '') }}
               </Badge>
               <Badge v-if="yeast.form" variant="secondary" class="text-xs bg-neutral/15 text-foreground">
-                {{ yeast.form }}
+                {{ tx(yeast.form || '') }}
               </Badge>
             </div>
 
@@ -159,6 +159,7 @@ import { plural } from '~/lib/plural'
 
 import type { RecipeYeast as Yeast } from '~/types/recipe'
 import type { LinkedStockItem } from '~/types/inventory'
+import { tx } from '@/lib/translate'
 
 interface Props {
   yeasts: Yeast[]
@@ -229,7 +230,7 @@ const getYeastTypeColor = (type?: string): string =>
 // else reads as before.
 const formatAmount = (amount?: number, displayAmount?: string, isWeight?: boolean | null) => {
   if (displayAmount) return displayAmount
-  if (amount && isWeight === false && Number.isInteger(amount)) return `${amount} pkg`
+  if (amount && isWeight === false && Number.isInteger(amount)) return tx('{0} pkg', [amount])
   if (amount) return `${amount.toFixed(2)} g`
   return '1 pkg'
 }

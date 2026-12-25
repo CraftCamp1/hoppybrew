@@ -141,6 +141,7 @@ import {
 } from '@/lib/carbonationGuide'
 import { useBeverageNoun } from '@/composables/useBeverageNoun'
 import { isWortBased } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{ batch: Batch }>()
 const { noun } = useBeverageNoun()
@@ -223,27 +224,27 @@ const volumesHint = computed(() => {
   // beers" sit, nor given a range nobody measured for it.
   if (!isWortBased(props.batch?.beverage_type)) {
     return source === 'batch'
-      ? 'Saved on this batch.'
-      : `No usual level to go by for a ${noun.value}: still, lightly sparkling and sparkling are all made. Set the one you want.`
+      ? tx('Saved on this batch.')
+      : tx('No usual level to go by for a {0}: still, lightly sparkling and sparkling are all made. Set the one you want.', [noun.value])
   }
   if (source === 'batch') {
     return family
-      ? `Saved on this batch. Usual for ${family.label}: ${span}.`
-      : `Saved on this batch. Most beers sit at ${span}.`
+      ? tx('Saved on this batch. Usual for {0}: {1}.', [family.label, span])
+      : tx('Saved on this batch. Most beers sit at {0}.', [span])
   }
-  if (source === 'style') return `Usual for ${family!.label}: ${span}.`
-  return `No style family to go by; most beers sit at ${span}.`
+  if (source === 'style') return tx('Usual for {0}: {1}.', [family!.label, span])
+  return tx('No style family to go by; most beers sit at {0}.', [span])
 })
 
 const tempHint = computed(() => {
   const shown = formatKegTemp(kegTemp.value.tempC, tempUnit.value)
   switch (kegTemp.value.source) {
     case 'conditioning':
-      return `Saved on this batch: ${shown}. This is its conditioning temperature.`
+      return tx('Saved on this batch: {0}. This is its conditioning temperature.', [shown])
     case 'carb':
-      return `From the packaging record: ${shown}.`
+      return tx('From the packaging record: {0}.', [shown])
     default:
-      return 'A typical keg fridge or freezer setting. Use what your controller holds.'
+      return tx('A typical keg fridge or freezer setting. Use what your controller holds.')
   }
 })
 

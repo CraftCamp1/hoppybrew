@@ -11,6 +11,8 @@ import { useBeerStyles } from '@/composables/useBeerStyles'
 import { useToast } from '@/composables/useToast'
 import { requestSizeRefusal, useUploadLimits } from '@/composables/useUploadLimits'
 import { beerStyleImportRequests, parseBeerStylesCsv } from '@/composables/beerStyleList'
+import { tx } from '@/lib/translate'
+import { plural } from '@/lib/plural'
 
 /** `onImported` runs after a successful import (the page reloads its styles). */
 export function useBeerStyleImport(onImported: () => Promise<void>) {
@@ -39,7 +41,7 @@ export function useBeerStyleImport(onImported: () => Promise<void>) {
 
   const handleImportConfirm = async () => {
     if (!importFile.value) {
-      importError.value = 'Please select a CSV file'
+      importError.value = tx('Please select a CSV file')
       return
     }
 
@@ -74,14 +76,15 @@ export function useBeerStyleImport(onImported: () => Promise<void>) {
       for (const request of requests) {
         await bulkImportStyles(request).catch(
           onRefused(async (refused) => {
-            const reason = uploadRefusalMessage(refused.status, refused.body, 'Import failed')
+            const reason = uploadRefusalMessage(refused.status, refused.body, tx('Import failed'))
             if (done === 0) throw new Error(reason)
             // The sources before this one are saved: show them, and say so.
             await onImported()
             const names = (list: typeof requests) => list.map((r) => r.source_name).join(', ')
             throw new Error(
-              `${reason.replace(/\.$/, '')}. Imported: ${names(requests.slice(0, done))}. ` +
-                `Not imported: ${names(requests.slice(done))}.`
+              tx('{0}. Imported: {1}. Not imported: {2}.', [
+                reason.replace(/\.$/, ''), names(requests.slice(0, done)), names(requests.slice(done)),
+              ])
             )
           })
         )
@@ -90,9 +93,9 @@ export function useBeerStyleImport(onImported: () => Promise<void>) {
 
       showImportDialog.value = false
       await onImported()
-      toast.success(`Imported ${styles.length} style${styles.length === 1 ? '' : 's'}`)
+      toast.success(tx('Imported {0}.', [plural(styles.length, 'style')]))
     } catch (e) {
-      importError.value = errorMessage(e, 'Failed to import styles')
+      importError.value = errorMessage(e, tx('Failed to import styles'))
     } finally {
       importing.value = false
     }

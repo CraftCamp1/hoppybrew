@@ -7,9 +7,11 @@
  * Nuxt (only the top level of `composables/` is).
  */
 
+import { fromServer } from '@/lib/translateServer'
 import type { Ref } from 'vue'
 import { requestApiJson, sendApiRequest } from '../useApi'
 import type { MatchAllResult, MatchResult, SupplierProduct } from '../useSupplierScraper'
+import { tx } from '@/lib/translate'
 
 export interface SupplierProductRequestsContext {
   buildUrl: (path: string) => string
@@ -52,7 +54,7 @@ export function supplierProductRequests({
       
       const url = buildUrl(`/api/supplier-products?${params.toString()}`)
       const response = await fetch(url)
-      if (!response.ok) throw new Error('Failed to fetch products')
+      if (!response.ok) throw new Error(tx('Failed to fetch products'))
       const data = await response.json()
       products.value = data.products || []
       // Unfiltered list: its `total` is the real catalogue size, so keep the
@@ -71,7 +73,7 @@ export function supplierProductRequests({
   const fetchUnmatchedProducts = async (supplierId: number): Promise<SupplierProduct[]> => {
     try {
       const response = await fetch(buildUrl(`/api/suppliers/${supplierId}/products/unmatched`))
-      if (!response.ok) throw new Error('Failed to fetch unmatched products')
+      if (!response.ok) throw new Error(tx('Failed to fetch unmatched products'))
       return await response.json()
     } catch (err) {
       console.error('Error fetching unmatched products:', err)
@@ -86,7 +88,7 @@ export function supplierProductRequests({
       const response = await fetch(buildUrl(`/api/supplier-products/${productId}`))
       if (!response.ok) {
         if (response.status === 404) return null
-        throw new Error('Failed to fetch product')
+        throw new Error(tx('Failed to fetch product'))
       }
       return await response.json()
     } catch (err) {
@@ -109,7 +111,7 @@ export function supplierProductRequests({
       })
       if (!response.ok) {
         const errorData = await response.json()
-        throw new Error(errorData.detail || 'Failed to create product')
+        throw new Error(fromServer(errorData.detail || '') || tx('Failed to create product'))
       }
       const created = await response.json()
       products.value.push(created)
@@ -178,7 +180,7 @@ export function supplierProductRequests({
       const response = await fetch(buildUrl(`/api/supplier-products/${productId}/price-history`))
       if (!response.ok) {
         if (response.status === 404) return []
-        throw new Error('Failed to fetch price history')
+        throw new Error(tx('Failed to fetch price history'))
       }
       return await response.json()
     } catch (err) {
@@ -196,7 +198,7 @@ export function supplierProductRequests({
       const response = await fetch(buildUrl(`/api/suppliers/${supplierId}/products/${productId}/match`), {
         method: 'POST',
       })
-      if (!response.ok) throw new Error('Failed to find matches')
+      if (!response.ok) throw new Error(tx('Failed to find matches'))
       return await response.json()
     } catch (err) {
       console.error('Error finding matches:', err)
@@ -223,7 +225,7 @@ export function supplierProductRequests({
           manually_reviewed: manuallyReviewed,
         }),
       })
-      if (!response.ok) throw new Error('Failed to link product')
+      if (!response.ok) throw new Error(tx('Failed to link product'))
       const updated = await response.json()
       // Update local state
       const index = products.value.findIndex(p => p.id === productId)

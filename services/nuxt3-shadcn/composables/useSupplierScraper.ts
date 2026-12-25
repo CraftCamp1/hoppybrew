@@ -18,6 +18,7 @@ import type { Delivery } from '~/lib/makeItMine/types'
 import { supplierRequests } from './supplierScraper/suppliers'
 import { supplierProductRequests } from './supplierScraper/products'
 import { supplierDisplayHelpers } from './supplierScraper/display'
+import { tx } from '@/lib/translate'
 
 // =============================================================================
 // Types
@@ -223,7 +224,7 @@ export const useSupplierScraper = () => {
   const fetchProductStats = async (): Promise<void> => {
     try {
       const response = await fetch(buildUrl('/api/supplier-products?limit=1'))
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      if (!response.ok) throw new Error(tx('HTTP {0}', [response.status]))
       rememberProductTotals(await response.json())
     } catch (err: any) {
       console.error('Error fetching product stats:', err)

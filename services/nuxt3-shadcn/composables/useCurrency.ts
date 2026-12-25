@@ -12,6 +12,7 @@
  * arrives, and whenever it has no rate, the fixed rates below apply.
  */
 import { requestApiJson } from '@/composables/useApi'
+import { uiLocale, tx } from '@/lib/translate'
 
 // Exchange rates relative to EUR (base currency)
 // These are fallback rates - replaced by the API's where it has one
@@ -38,16 +39,16 @@ interface ExchangeRatesResponse {
 // This is the single source of truth for currency options across the app.
 // EUR first (the app's default); USD joined the list in 2.1.1.
 export const SUPPORTED_CURRENCIES = [
-  { code: 'EUR', name: 'Euro', symbol: '€' },
-  { code: 'USD', name: 'US Dollar', symbol: '$' },
-  { code: 'GBP', name: 'British Pound', symbol: '£' },
-  { code: 'CZK', name: 'Czech Koruna', symbol: 'Kč' },
-  { code: 'DKK', name: 'Danish Krone', symbol: 'kr' },
-  { code: 'SEK', name: 'Swedish Krona', symbol: 'kr' },
-  { code: 'NOK', name: 'Norwegian Krone', symbol: 'kr' },
-  { code: 'PLN', name: 'Polish Zloty', symbol: 'zł' },
-  { code: 'HUF', name: 'Hungarian Forint', symbol: 'Ft' },
-  { code: 'CHF', name: 'Swiss Franc', symbol: 'CHF' },
+  { code: 'EUR', name: tx('Euro'), symbol: '€' },
+  { code: 'USD', name: tx('US Dollar'), symbol: '$' },
+  { code: 'GBP', name: tx('British Pound'), symbol: '£' },
+  { code: 'CZK', name: tx('Czech Koruna'), symbol: 'Kč' },
+  { code: 'DKK', name: tx('Danish Krone'), symbol: 'kr' },
+  { code: 'SEK', name: tx('Swedish Krona'), symbol: 'kr' },
+  { code: 'NOK', name: tx('Norwegian Krone'), symbol: 'kr' },
+  { code: 'PLN', name: tx('Polish Zloty'), symbol: 'zł' },
+  { code: 'HUF', name: tx('Hungarian Forint'), symbol: 'Ft' },
+  { code: 'CHF', name: tx('Swiss Franc'), symbol: 'CHF' },
 ]
 
 /**
@@ -184,7 +185,7 @@ export function useCurrency() {
       displayPrice = convertCurrency(price, fromCurrency, targetCurrency)
     }
     
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(uiLocale('en-US'), {
       style: 'currency',
       currency: targetCurrency,
       minimumFractionDigits: 2,

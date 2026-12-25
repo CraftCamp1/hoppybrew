@@ -11,6 +11,7 @@ import {
   type VolumeUnit,
   type WeightUnit,
 } from './options'
+import { uiLocale } from '@/lib/translate'
 
 export function unitHelpers(preferences: Ref<UserPreferences>) {
   // ---------------------------------------------------------------------------
@@ -88,7 +89,7 @@ export function unitHelpers(preferences: Ref<UserPreferences>) {
     const currency = preferences.value.currency
     // Note: This doesn't do currency conversion, just formats with the preferred currency symbol
     // Full currency conversion would require exchange rate API
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(uiLocale('en-US'), {
       style: 'currency',
       currency,
     }).format(amount)

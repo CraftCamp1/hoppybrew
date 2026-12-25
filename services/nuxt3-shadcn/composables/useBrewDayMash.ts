@@ -24,6 +24,7 @@ import {
   type BrewDayMashStep,
   type LearnedRamps,
 } from '@/composables/brewDayMash'
+import { tx } from '@/lib/translate'
 
 /** The equipment profile as the brew day reads it: its name and learned ramps. */
 export interface BrewDayEquipment {
@@ -33,7 +34,7 @@ export interface BrewDayEquipment {
 
 /** What to tell the brewer when a request got no answer at all. */
 export const brewDayFailureText = (e: unknown) =>
-  e instanceof Error && e.message ? e.message : 'The request did not reach the server.'
+  e instanceof Error && e.message ? e.message : tx('The request did not reach the server.')
 
 export function useBrewDayMash(batch: BrewDayBatchSource, state: BrewDayState) {
   const { listMashSteps, addMashStep } = useMashProfiles()
@@ -89,8 +90,8 @@ export function useBrewDayMash(batch: BrewDayBatchSource, state: BrewDayState) {
         onRefused((refused) => {
           console.error('Failed to add ramp-to-boil step:', refused)
           brewDayToast.error(
-            errorMessageFrom(refused.body, `The server refused it (HTTP ${refused.status}).`),
-            { title: 'Ramp-to-boil step not added' }
+            errorMessageFrom(refused.body, tx('The server refused it (HTTP {0}).', [refused.status])),
+            { title: tx('Ramp-to-boil step not added') }
           )
           return false
         })
@@ -98,7 +99,7 @@ export function useBrewDayMash(batch: BrewDayBatchSource, state: BrewDayState) {
       if (added) await loadMashSteps()
     } catch (e) {
       console.error('Failed to add ramp-to-boil step:', e)
-      brewDayToast.error(brewDayFailureText(e), { title: 'Ramp-to-boil step not added' })
+      brewDayToast.error(brewDayFailureText(e), { title: tx('Ramp-to-boil step not added') })
     } finally {
       addingRampToBoil.value = false
     }
@@ -145,7 +146,7 @@ export function useBrewDayMash(batch: BrewDayBatchSource, state: BrewDayState) {
       equipment.value = null
     }
   }
-  const equipmentName = computed(() => equipment.value?.name || 'this gear')
+  const equipmentName = computed(() => equipment.value?.name || tx('this gear'))
   const learnedRamps = computed<LearnedRamps>(() => equipment.value?.heat_profile?.ramps || {})
   // Learned ramp (minutes) the gear typically takes to reach a given step temp.
   const learnedRamp = (stepTemp: unknown) => learnedRampFor(learnedRamps.value, stepTemp)
@@ -172,8 +173,8 @@ export function useBrewDayMash(batch: BrewDayBatchSource, state: BrewDayState) {
         onRefused((refused) => {
           console.error('Failed to save learned ramps:', refused)
           brewDayToast.error(
-            errorMessageFrom(refused.body, `The server refused it (HTTP ${refused.status}).`),
-            { title: `Ramps not saved to ${equipmentName.value}` }
+            errorMessageFrom(refused.body, tx('The server refused it (HTTP {0}).', [refused.status])),
+            { title: tx('Ramps not saved to {0}', [equipmentName.value]) }
           )
           return false
         })
@@ -187,7 +188,7 @@ export function useBrewDayMash(batch: BrewDayBatchSource, state: BrewDayState) {
     } catch (e) {
       console.error('Failed to save learned ramps:', e)
       learnedSavedAt.value = null
-      brewDayToast.error(brewDayFailureText(e), { title: `Ramps not saved to ${equipmentName.value}` })
+      brewDayToast.error(brewDayFailureText(e), { title: tx('Ramps not saved to {0}', [equipmentName.value]) })
     } finally {
       savingLearned.value = false
     }

@@ -15,6 +15,7 @@ import RecipeStylePicker from '@/components/recipe/StylePicker.vue'
 import { RECIPE_DETAIL_TYPES, type RecipeEditForm } from '@/composables/recipeDetail'
 import { DEFAULT_BEVERAGE_TYPE, beverageTypeDefinition, beverageTypeOf } from '@/lib/beverageTypes'
 import type { Recipe } from '@/types/recipe'
+import { tx } from '@/lib/translate'
 
 /** The style picker's value: the style id as text, '' for none. */
 const styleId = defineModel<string>('styleId', { required: true })
@@ -49,7 +50,7 @@ const recipeTypes = RECIPE_DETAIL_TYPES
         </h1>
         <BeverageTypeBadge v-if="showBeverageType" :type="recipe.beverage_type" />
         <Badge v-if="recipe.type && hasMethod" variant="secondary">
-          {{ recipe.type }}
+          {{ tx(recipe.type || '') }}
         </Badge>
       </div>
       <p v-if="recipe.style" class="text-lg text-muted-foreground">

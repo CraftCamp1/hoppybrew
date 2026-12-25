@@ -16,6 +16,7 @@ import { Badge } from '~/components/ui/badge'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import { useDialogFocusReturn } from '~/composables/useDialogFocusReturn'
 import ConfirmDialog from '~/components/ConfirmDialog.vue'
+import { tx } from '@/lib/translate'
 
 // Props
 const props = defineProps<{
@@ -64,18 +65,18 @@ let addedStep: number | null = null
 const stepTypes = [
   {
     value: 'Infusion',
-    label: 'Infusion',
-    description: 'Add hot water to raise temperature',
+    label: tx('Infusion'),
+    description: tx('Add hot water to raise temperature'),
   },
   {
     value: 'Temperature',
-    label: 'Temperature',
-    description: 'Apply direct heat to raise temperature',
+    label: tx('Temperature'),
+    description: tx('Apply direct heat to raise temperature'),
   },
   {
     value: 'Decoction',
-    label: 'Decoction',
-    description: 'Remove and boil portion of mash',
+    label: tx('Decoction'),
+    description: tx('Remove and boil portion of mash'),
   },
 ]
 
@@ -91,30 +92,30 @@ const validateStep = (step: MashStep) => {
   const errors: string[] = []
 
   if (!step.name || step.name.trim() === '') {
-    errors.push('Step name is required')
+    errors.push(tx('Step name is required'))
   }
 
   if (!step.type) {
-    errors.push('Step type is required')
+    errors.push(tx('Step type is required'))
   }
 
   // Both are marked required (*). An emptied box holds "" (what
   // `v-model.number` leaves), which is neither below 0 nor above the limit,
   // so it used to pass and the step was saved with no value (#676).
   if (isBlank(step.step_temp)) {
-    errors.push('Temperature is required')
+    errors.push(tx('Temperature is required'))
   } else if (step.step_temp < 0 || step.step_temp > 100) {
-    errors.push('Temperature must be between 0°C and 100°C')
+    errors.push(tx('Temperature must be between 0°C and 100°C'))
   }
 
   if (isBlank(step.step_time)) {
-    errors.push('Duration is required')
+    errors.push(tx('Duration is required'))
   } else if (step.step_time < 0 || step.step_time > 300) {
-    errors.push('Time must be between 0 and 300 minutes')
+    errors.push(tx('Time must be between 0 and 300 minutes'))
   }
 
   if (step.ramp_time && (step.ramp_time < 0 || step.ramp_time > 60)) {
-    errors.push('Ramp time must be between 0 and 60 minutes')
+    errors.push(tx('Ramp time must be between 0 and 60 minutes'))
   }
 
   return errors
@@ -181,8 +182,8 @@ const saveStep = () => {
 const deleteStep = async (index: number) => {
   const step = steps.value[index]
   const ok = await confirmDialog.value?.ask({
-    title: 'Delete this step?',
-    description: `Step ${index + 1}, "${step?.name || 'unnamed'}", is taken off the schedule.`,
+    title: tx('Delete this step?'),
+    description: tx('Step {0}, "{1}", is taken off the schedule.', [index + 1, step?.name || 'unnamed']),
   })
   if (!ok) return
   steps.value = steps.value.filter((_, i) => i !== index)
@@ -324,7 +325,7 @@ const getStepTypeColor = (type: string) => {
                     :class="getStepTypeColor(step.type)"
                     class="mt-1"
                   >
-                    {{ step.type }}
+                    {{ tx(step.type || '') }}
                   </Badge>
                 </div>
               </div>

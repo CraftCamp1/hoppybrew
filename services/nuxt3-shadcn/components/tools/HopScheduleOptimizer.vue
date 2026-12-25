@@ -330,6 +330,7 @@ import {
   DialogTitle,
 } from '~/components/ui/dialog'
 import { useHopSchedule } from '@/composables/useHopSchedule'
+import { tx } from '@/lib/translate'
 
 interface HopAddition {
   name: string
@@ -419,7 +420,7 @@ async function calculateSchedule() {
     })
   } catch (error) {
     console.error('Error calculating hop schedule:', error)
-    alert('Failed to calculate hop schedule. Please try again.')
+    alert(tx('Failed to calculate hop schedule. Please try again.'))
   } finally {
     calculating.value = false
   }

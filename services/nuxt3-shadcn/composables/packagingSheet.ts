@@ -14,7 +14,9 @@
  * Names carry a `packaging` prefix because Nuxt auto-imports every top-level
  * composable export app-wide (`addDays` is already taken).
  */
+import { plural } from '@/lib/plural'
 import type { BatchKegPayload, BatchPackagePayload } from '@/composables/useBatches'
+import { tx } from '@/lib/translate'
 
 export type PackagingCarbonationMethod = '' | 'priming' | 'forced' | 'none'
 export type PackagingPackageType = '' | 'keg' | 'bottles' | 'both'
@@ -78,9 +80,9 @@ export const PACKAGING_CARBONATION_CHOICES: {
   value: Exclude<PackagingCarbonationMethod, ''>
   label: string
 }[] = [
-  { value: 'priming', label: 'Priming sugar' },
-  { value: 'forced', label: 'Forced CO2' },
-  { value: 'none', label: 'Not carbonated' },
+  { value: 'priming', label: tx('Priming sugar') },
+  { value: 'forced', label: tx('Forced CO2') },
+  { value: 'none', label: tx('Not carbonated') },
 ]
 
 /** The sheet before any batch is loaded into it. */
@@ -150,9 +152,9 @@ export const PACKAGING_KEG_SIZE_L = 19
 
 /** The quick answers to "how full?", as a share of the keg's size. */
 export const PACKAGING_KEG_FILLS: { label: string; title: string; share: number }[] = [
-  { label: 'Full', title: 'Full', share: 1 },
-  { label: '¾', title: 'Three quarters full', share: 0.75 },
-  { label: '½', title: 'Half full', share: 0.5 },
+  { label: tx('Full'), title: tx('Full'), share: 1 },
+  { label: '¾', title: tx('Three quarters full'), share: 0.75 },
+  { label: '½', title: tx('Half full'), share: 0.5 },
 ]
 
 const litres = (value: number) => Math.round(value * 100) / 100
@@ -238,7 +240,7 @@ export function packagingTotalFromKegs(
 export function packagingKegsSummary(rows: PackagingKegRow[]): string {
   if (!rows.length) return ''
   const total = packagingKegsTotal(rows)
-  const count = `${rows.length} ${rows.length === 1 ? 'keg' : 'kegs'}`
+  const count = plural(rows.length, 'keg')
   return total === null ? count : `${count}, ${total} L`
 }
 
@@ -338,13 +340,11 @@ export function packagingReadyHint(
 ): string {
   const days = readyDays[method]
   if (touched || days == null) {
-    return 'Leave this empty if you do not know yet -- the calendar only shows a date you have actually recorded.'
+    return tx('Leave this empty if you do not know yet -- the calendar only shows a date you have actually recorded.')
   }
-  return `Suggested: ${days} days after packaging, which is how long ${
-    method === 'priming'
-      ? 'bottles usually need warm'
-      : 'a keg usually needs at pressure'
-  }. Change it to whatever you expect.`
+  return method === 'priming'
+    ? tx('Suggested: {0} days after packaging, which is how long bottles usually need warm. Change it to whatever you expect.', [days])
+    : tx('Suggested: {0} days after packaging, which is how long a keg usually needs at pressure. Change it to whatever you expect.', [days])
 }
 
 /** What the backend needs for the chosen branch's live CO2 figure, or null. */

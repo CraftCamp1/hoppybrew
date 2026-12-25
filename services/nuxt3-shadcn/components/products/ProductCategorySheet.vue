@@ -19,6 +19,7 @@ import {
 import ProductCategoryTree from '@/components/products/ProductCategoryTree.vue'
 import type { ProductTaxonomy } from '~/composables/useSupplierProducts'
 import { categoryLabel, indexTaxonomy, subcategoryLabel } from '~/composables/productTaxonomy'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   taxonomy?: ProductTaxonomy | null
@@ -33,7 +34,7 @@ const emit = defineEmits<{
 const open = ref(false)
 
 const where = computed(() => {
-  if (props.group === 'all') return 'All categories'
+  if (props.group === 'all') return tx('All categories')
   const index = indexTaxonomy(props.taxonomy)
   const top = categoryLabel(index, props.group)
   return props.subcategory === 'all' ? top : `${top} › ${subcategoryLabel(index, props.subcategory)}`

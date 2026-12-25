@@ -20,6 +20,7 @@ import {
   batchTopLevelTasks,
 } from '@/composables/batchSchedule'
 import type { BatchTask } from '@/composables/useBatches'
+import { tx } from '@/lib/translate'
 
 /** The title being typed for a new task. */
 const newTaskTitle = defineModel<string>('newTaskTitle', { required: true })
@@ -98,7 +99,7 @@ const subtasksOf       = (parentId: number) => batchSubtasksOf(props.tasks, pare
               class="flex-1 min-w-0 truncate text-sm text-left font-medium"
               :class="task.completed_at ? 'line-through text-muted-foreground' : ''"
               :disabled="readOnly"
-              @click="emit('edit', task)">{{ task.title }}</button>
+              @click="emit('edit', task)">{{ tx(task.title) }}</button>
             <button
               v-if="task.is_milestone"
               class="flex items-center justify-center w-5 h-5 flex-shrink-0"

@@ -1,5 +1,6 @@
 /** What a shop charges for a parcel: as it is typed, stored and said. */
 import type { Delivery } from './types'
+import { tx } from '@/lib/translate'
 
 /** One price as typed. No weight is "any heavier parcel". */
 export interface DeliveryRow {
@@ -30,14 +31,14 @@ export const deliveryDraft = (delivery: Delivery | null | undefined): DeliveryDr
 /** What is wrong with it, or null. */
 export function deliveryProblem({ rows, freeFrom, maltMax }: DeliveryDraft): string | null {
   const used = rows.filter((row) => row.weight.trim() || row.price.trim())
-  if (used.some((row) => numberIn(row.price) === null)) return 'A weight has no price.'
-  if (used.some((row) => row.weight.trim() && !numberIn(row.weight))) return 'A weight must be more than 0 kg.'
+  if (used.some((row) => numberIn(row.price) === null)) return tx('A weight has no price.')
+  if (used.some((row) => row.weight.trim() && !numberIn(row.weight))) return tx('A weight must be more than 0 kg.')
   const weights = used.map((row) => numberIn(row.weight))
   if (new Set(weights).size !== weights.length) {
-    return weights.filter((weight) => weight === null).length > 1 ? 'Only one price can be without a weight.' : 'Two prices have the same weight.'
+    return weights.filter((weight) => weight === null).length > 1 ? tx('Only one price can be without a weight.') : tx('Two prices have the same weight.')
   }
-  if ([freeFrom, maltMax].some((text) => text.trim() && !numberIn(text))) return 'Leave a box empty, or type a number above 0.'
-  if (!used.length && (freeFrom.trim() || maltMax.trim())) return 'Enter what a parcel costs too.'
+  if ([freeFrom, maltMax].some((text) => text.trim() && !numberIn(text))) return tx('Leave a box empty, or type a number above 0.')
+  if (!used.length && (freeFrom.trim() || maltMax.trim())) return tx('Enter what a parcel costs too.')
   return null
 }
 
@@ -57,8 +58,8 @@ export function deliveryLines(delivery: Delivery, money: (value: number) => stri
   const { tiers, free_from, malt_max_kg } = delivery
   return [
     ...tiers.map(({ up_to_kg, price }) =>
-      up_to_kg !== null ? `Up to ${up_to_kg} kg: ${money(price)}` : tiers.length > 1 ? `Heavier: ${money(price)}` : `${money(price)} a parcel`),
-    ...(free_from !== null ? [`Free from ${money(free_from)}`] : []),
-    ...(malt_max_kg !== null ? [`At most ${malt_max_kg} kg of malt in a parcel`] : []),
+      up_to_kg !== null ? tx('Up to {0} kg: {1}', [up_to_kg, money(price)]) : tiers.length > 1 ? tx('Heavier: {0}', [money(price)]) : tx('{0} a parcel', [money(price)])),
+    ...(free_from !== null ? [tx('Free from {0}', [money(free_from)])] : []),
+    ...(malt_max_kg !== null ? [tx('At most {0} kg of malt in a parcel', [malt_max_kg])] : []),
   ]
 }

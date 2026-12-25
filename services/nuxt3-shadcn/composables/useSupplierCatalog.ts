@@ -13,6 +13,7 @@ import { ref } from 'vue'
 import { errorMessage } from '@/lib/errors'
 import { convertUnits, estimateSupplierCost, normalizeUnit } from '@/composables/supplierCost'
 import { normalizeBaseName, packageSizeOf } from '@/composables/packageSuggestion'
+import { uiLocale, tx } from '@/lib/translate'
 
 export type SupplierLite = {
   id: number
@@ -239,9 +240,9 @@ function coreWordIn(word: string, words: readonly string[]): boolean {
 
 function describeYear(recipeYear: number | null, productYear: number | null): string {
   if (recipeYear == null) return ''
-  if (productYear == null) return `, harvest year not given (recipe says ${recipeYear})`
-  if (productYear === recipeYear) return `, ${productYear} harvest`
-  return `, ${productYear} harvest (recipe says ${recipeYear})`
+  if (productYear == null) return tx(', harvest year not given (recipe says {0})', [recipeYear])
+  if (productYear === recipeYear) return tx(', {0} harvest', [productYear])
+  return tx(', {0} harvest (recipe says {1})', [productYear, recipeYear])
 }
 
 // The unit conversion and the price-per-unit rule live in
@@ -297,11 +298,11 @@ function describeMatch(
   recipeYear: number | null,
   productYear: number | null
 ): string {
-  if (kind === 'exact-name') return 'exact name match'
-  if (kind === 'name') return `name contains "${query.trim()}"`
-  if (kind === 'alias') return `matched on alias "${alias}"`
-  if (kind === 'manufacturer') return `matched with manufacturer "${product.manufacturer || ''}"`
-  const same = category === 'hop' ? 'same variety' : 'same core name'
+  if (kind === 'exact-name') return tx('exact name match')
+  if (kind === 'name') return tx('name contains "{0}"', [query.trim()])
+  if (kind === 'alias') return tx('matched on alias "{0}"', [alias])
+  if (kind === 'manufacturer') return tx('matched with manufacturer "{0}"', [product.manufacturer || ''])
+  const same = category === 'hop' ? tx('same variety') : tx('same core name')
   return `${same}${describeYear(recipeYear, productYear)}`
 }
 
@@ -391,9 +392,9 @@ export function rankSupplierMatches(
     const inStock = p.in_stock == null ? null : Boolean(p.in_stock)
     const unitPrice = unitPriceOf(p)
     const parts = [describeMatch(kind, query, p, alias, desiredCategory, recipeCore.year, productYear)]
-    if (inStock !== null) parts.push(inStock ? 'in stock' : 'out of stock')
+    if (inStock !== null) parts.push(inStock ? tx('in stock') : tx('out of stock'))
     if (unitPrice) parts.push(formatUnitPrice(unitPrice.value, unitPrice.unit, p.currency || 'EUR'))
-    else parts.push('no unit price')
+    else parts.push(tx('no unit price'))
 
     ranked.push({
       ...p,
@@ -428,7 +429,7 @@ export function rankSupplierMatches(
 
 export function formatCurrency(amount: number, currency: string): string {
   try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount)
+    return new Intl.NumberFormat(uiLocale('en-US'), { style: 'currency', currency }).format(amount)
   } catch {
     return `${amount.toFixed(2)} ${currency}`
   }
@@ -441,7 +442,7 @@ export function useSupplierCatalog(buildUrl: (path: string) => string) {
   const supplierCatalogProducts = ref<SupplierProductLite[]>([])
 
   function getSupplierNameById(id: number): string {
-    return supplierCatalogSuppliers.value.find((s) => s.id === id)?.name || `Supplier ${id}`
+    return supplierCatalogSuppliers.value.find((s) => s.id === id)?.name || tx('Supplier {0}', [id])
   }
 
   async function ensureSupplierCatalogLoaded() {
@@ -458,7 +459,7 @@ export function useSupplierCatalog(buildUrl: (path: string) => string) {
         const data: { suppliers?: SupplierRow[] | null } | null = await suppliersRes.json()
         supplierCatalogSuppliers.value = (data?.suppliers || []).map((s) => ({
           id: Number(s.id),
-          name: String(s.name || `Supplier ${s.id}`),
+          name: String(s.name || tx('Supplier {0}', [s.id])),
           currency: s.currency ? String(s.currency) : undefined,
         }))
       }
@@ -481,7 +482,7 @@ export function useSupplierCatalog(buildUrl: (path: string) => string) {
         }))
       }
     } catch (e) {
-      supplierCatalogError.value = errorMessage(e, 'Failed to load supplier catalog')
+      supplierCatalogError.value = errorMessage(e, tx('Failed to load supplier catalog'))
     } finally {
       supplierCatalogLoading.value = false
     }

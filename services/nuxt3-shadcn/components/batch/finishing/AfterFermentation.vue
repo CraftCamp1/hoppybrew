@@ -46,6 +46,7 @@ import {
   isStabiliseUse,
 } from '@/lib/finishing'
 import { mustLitres } from '@/lib/must'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   batch: Batch
@@ -140,11 +141,11 @@ function badgeOf(key: string): { text: string; tone: 'done' | 'wait' | 'warn' | 
     return { text: formatCountdown(stabiliseRemainingMs.value) ?? '', tone: 'wait' }
   }
   if (key === BACK_SWEETEN_STEP && finishing.value?.refermentation_risk) {
-    return { text: 'can ferment again', tone: 'warn' }
+    return { text: tx('can ferment again'), tone: 'warn' }
   }
   if (done) {
     const clock = formatClock(done.done_at)
-    return { text: clock ? `Done ${clock}` : 'Done', tone: 'done' }
+    return { text: clock ? tx('Done {0}', [clock]) : tx('Done'), tone: 'done' }
   }
   return { text: 'optional', tone: 'muted' }
 }

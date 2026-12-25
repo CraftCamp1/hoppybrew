@@ -16,6 +16,7 @@
  * The API sends the decimals as strings ("10.50"). No row is rounded: a total
  * is rounded once, when it is shown.
  */
+import { tx, uiLocale } from '@/lib/translate'
 
 export const LEGACY_VAT_RATE = 0.2
 
@@ -92,8 +93,8 @@ const percent = (rate: number) => `${Math.round(rate * 1000) / 10}%`
 /** "VAT 20%", "VAT 20–27%", or "VAT" when nothing is costed. */
 export const vatLabel = (rates: readonly number[]): string => {
   if (rates.length === 0) return 'VAT'
-  if (rates.length === 1) return `VAT ${percent(rates[0])}`
-  return `VAT ${percent(rates[0])}–${percent(rates[rates.length - 1])}`
+  if (rates.length === 1) return tx('VAT {0}', [percent(rates[0])])
+  return tx('VAT {0}–{1}', [percent(rates[0]), percent(rates[rates.length - 1])])
 }
 
 /**
@@ -107,7 +108,7 @@ export const orderPageVatLabel = (rates: readonly number[]): string =>
 export const formatMoney = (amount: number | null | undefined, currency = 'EUR'): string => {
   if (amount === null || amount === undefined || Number.isNaN(amount)) return '–'
   try {
-    return new Intl.NumberFormat('de-DE', { style: 'currency', currency }).format(amount)
+    return new Intl.NumberFormat(uiLocale('de-DE'), { style: 'currency', currency }).format(amount)
   } catch {
     return `${amount.toFixed(2)} ${currency}`
   }
@@ -122,5 +123,5 @@ export const rowOriginalText = (row: OrderCostRow): string => {
   const amount = num(row.original_cost_gross)
   const currency = (row.currency || 'EUR').toUpperCase()
   if (amount === null || currency === 'EUR') return ''
-  return `${formatMoney(amount, currency)} incl. VAT`
+  return tx('{0} incl. VAT', [formatMoney(amount, currency)])
 }

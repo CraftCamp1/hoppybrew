@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { markSignedOut } from '@/composables/useCurrentUser'
 import { useJournal, type UnsavedPhoto } from '@/composables/useJournal'
 import { plural } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 const { entries, owner, loaded, kept, littleSpace, syncing, lastEnd, unsaved, waiting, sync, keepUnsaved } = useJournal()
 const route = useRoute()
@@ -19,21 +20,21 @@ const refused = computed(() => entries.value.filter((entry) => entry.problem).le
 const queued = computed(() => waiting.value - refused.value)
 
 const line = computed<{ icon: string; text: string; action?: 'retry' | 'sign-in' } | null>(() => {
-  const drinks = plural(queued.value, 'drink')
-  const wait = queued.value === 1 ? 'waits' : 'wait'
+  const count = queued.value
+  const waiting = (one: string, many: string) => (count === 1 ? one : many)
   if (lastEnd.value === 'signed-out') {
-    return { icon: 'lucide:log-in', action: 'sign-in', text: queued.value ? `${drinks} ${wait} on this phone. Sign in to upload.` : 'You are signed out. What you add stays on this phone until you sign in.' }
+    return { icon: 'lucide:log-in', action: 'sign-in', text: count ? waiting(tx('1 drink waits on this phone. Sign in to upload.'), tx('{0} drinks wait on this phone. Sign in to upload.', [count])) : tx('You are signed out. What you add stays on this phone until you sign in.') }
   }
   if (lastEnd.value === 'access-expired') {
-    return { icon: 'lucide:log-in', text: queued.value ? `${drinks} ${wait} on this phone until you sign in again.` : 'What you add stays on this phone until you sign in again.' }
+    return { icon: 'lucide:log-in', text: count ? waiting(tx('1 drink waits on this phone until you sign in again.'), tx('{0} drinks wait on this phone until you sign in again.', [count])) : tx('What you add stays on this phone until you sign in again.') }
   }
-  if (syncing.value && queued.value) return { icon: 'lucide:cloud-upload', text: `Uploading. ${drinks} to go.` }
+  if (syncing.value && queued.value) return { icon: 'lucide:cloud-upload', text: tx('Uploading. {0} to go.', [plural(count, 'drink')]) }
   if (lastEnd.value === 'offline') {
     return queued.value
-      ? { icon: 'lucide:cloud-off', action: 'retry', text: `No connection. ${drinks} ${wait} on this phone and will be uploaded later.` }
-      : { icon: 'lucide:cloud-off', action: 'retry', text: 'No connection. What you add is kept on this phone and uploaded later.' }
+      ? { icon: 'lucide:cloud-off', action: 'retry', text: waiting(tx('No connection. 1 drink waits on this phone and will be uploaded later.'), tx('No connection. {0} drinks wait on this phone and will be uploaded later.', [count])) }
+      : { icon: 'lucide:cloud-off', action: 'retry', text: tx('No connection. What you add is kept on this phone and uploaded later.') }
   }
-  return queued.value ? { icon: 'lucide:cloud-upload', text: `${drinks} ${wait} to be uploaded.` } : null
+  return queued.value ? { icon: 'lucide:cloud-upload', text: waiting(tx('1 drink waits to be uploaded.'), tx('{0} drinks wait to be uploaded.', [count])) } : null
 })
 
 /**
@@ -101,7 +102,7 @@ function saveToPhone({ photo }: UnsavedPhoto) {
     </div>
     <p v-if="refused" class="flex items-center gap-2 text-sm text-destructive" role="alert" data-testid="journal-refused">
       <Icon name="lucide:circle-alert" class="h-4 w-4 shrink-0" aria-hidden="true" />
-      {{ plural(refused, 'drink') }} could not be uploaded. Open {{ refused === 1 ? 'it' : 'them' }} to see why.
+      {{ refused === 1 ? '1 drink could not be uploaded. Open it to see why.' : `${refused} drinks could not be uploaded. Open them to see why.` }}
     </p>
   </div>
 </template>

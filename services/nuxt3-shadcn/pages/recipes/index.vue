@@ -59,6 +59,7 @@ import { useBatches } from '@/composables/useBatches'
 import { useBeverageTypeFilter } from '@/composables/useBeverageTypeFilter'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 import { beverageTypeDefinition } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 definePageMeta({
   layout: 'default',
@@ -140,7 +141,7 @@ const stats = computed(() => {
 // "Avg. ABV", and of which drink once the list is narrowed to one.
 const avgAbvLabel = computed(() => {
   const chosen = beverageOptions.value.find((option) => option.value === selectedBeverage.value)
-  return chosen ? `Avg. ABV, ${chosen.label.toLowerCase()}` : 'Avg. ABV'
+  return chosen ? tx('Avg. ABV, {0}', [chosen.label.toLowerCase()]) : tx('Avg. ABV')
 })
 
 // Filtered and sorted recipes
@@ -213,18 +214,18 @@ const toggleSort = (field: typeof sortBy.value) => {
 
 // Delete recipe
 async function deleteRecipe(id: string) {
-  if (!confirm('Are you sure you want to delete this recipe?')) return
+  if (!confirm(tx('Are you sure you want to delete this recipe?'))) return
   try {
     const result = await remove(id)
     if (result.error) {
-      alert(`Failed to delete recipe: ${result.error.value}`)
+      alert(tx('Failed to delete recipe: {0}', [result.error.value]))
     } else {
       // Refresh the list after successful deletion
       await fetchAll()
     }
   } catch (error) {
     console.error('Failed to delete recipe:', error)
-    alert('Failed to delete recipe')
+    alert(tx('Failed to delete recipe'))
   }
 }
 
@@ -465,7 +466,7 @@ onMounted(async () => {
               </TableCell>
               <TableCell>
                 <BeverageTypeBadge v-if="showBeverage" :type="recipe.beverage_type" class="mr-1" />
-                <Badge v-if="recipe.type" variant="outline" class="text-xs">{{ recipe.type }}</Badge>
+                <Badge v-if="recipe.type" variant="outline" class="text-xs">{{ tx(recipe.type || '') }}</Badge>
               </TableCell>
               <TableCell>
                 <span v-if="recipe.style" class="text-sm">{{ getStyleName(recipe.style) }}</span>
@@ -566,7 +567,7 @@ onMounted(async () => {
               </div>
             </div>
             <div class="flex shrink-0 flex-col items-end gap-1">
-              <Badge v-if="recipe.type" variant="outline" class="text-xs">{{ recipe.type }}</Badge>
+              <Badge v-if="recipe.type" variant="outline" class="text-xs">{{ tx(recipe.type || '') }}</Badge>
               <BeverageTypeBadge v-if="showBeverage" :type="recipe.beverage_type" />
             </div>
           </div>

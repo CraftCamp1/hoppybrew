@@ -14,6 +14,7 @@
  * an instant is shown on the reader's clock (`calendarDay`, #628).
  */
 import { calendarDay } from '@/composables/calendarDay'
+import { uiLocale } from '@/lib/translate'
 
 export type DateInput = string | number | Date | null | undefined
 
@@ -80,7 +81,7 @@ export const setDefaultDateLocale = (locale: string | undefined): void => {
 }
 
 const format = (date: Date, options: Intl.DateTimeFormatOptions, locale?: string): string =>
-  new Intl.DateTimeFormat(locale ?? defaultLocale, options).format(date)
+  new Intl.DateTimeFormat(locale ?? uiLocale(defaultLocale), options).format(date)
 
 /** "15 Dec 2026" (en-GB), "Dec 15, 2026" (en-US). */
 export function formatDate(value: DateInput, opts: DateFormatOptions = {}): string {

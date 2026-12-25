@@ -44,6 +44,7 @@ import {
 } from '@/lib/conditioningPage'
 import { formatDate, formatShortDate } from '@/lib/dates'
 import { formatPressure } from '@/lib/pressure'
+import { tx } from '@/lib/translate'
 
 export interface ConditioningPageOptions {
   /** The batch, or null where the tracker is not the conditioning page. */
@@ -82,7 +83,7 @@ export function useConditioningPage(o: ConditioningPageOptions) {
   /** "Conditioning", then what is known: the day, and how it was packaged. */
   const titleDetails = computed(() => {
     const day = current.value ? conditioningDay(o.batch(), new Date(now.value)) : null
-    return [day == null ? null : `day ${day}`, packagedIntoText(o.batch())].filter(
+    return [day == null ? null : tx('day {0}', [day]), packagedIntoText(o.batch())].filter(
       (part): part is string => !!part
     )
   })
@@ -174,10 +175,12 @@ export function useConditioningPage(o: ConditioningPageOptions) {
   /** Which readings the Readings view lists, in a sentence. */
   const readingsNote = computed(() => {
     if (startDay.value == null) {
-      return 'Every reading typed in by hand for this batch. Add a conditioning start date to list only those since.'
+      return tx('Every reading typed in by hand for this batch. Add a conditioning start date to list only those since.')
     }
     const since = formatDate(startDay.value, { empty: '' })
-    return `Readings typed in since conditioning started${since ? ` on ${since}` : ''}. The fermentation's readings are on the Fermentation page.`
+    return since
+      ? tx('Readings typed in since conditioning started on {0}. The fermentation\'s readings are on the Fermentation page.', [since])
+      : tx('Readings typed in since conditioning started. The fermentation\'s readings are on the Fermentation page.')
   })
 
   // --- Finish ----------------------------------------------------------------

@@ -24,8 +24,10 @@ import { FLAVOUR_SOURCES, VERDICTS, flavourByKey } from '@/lib/flavours'
 import { STRENGTHS, STRENGTH_LABEL, strengthLevel } from '@/lib/flavours/expected/strength'
 import type { FlavourStrength } from '@/lib/flavours/expected/types'
 import { fadedFill, inkOn, inkOverLit, litFill, segmentFill } from '@/lib/flavours/palette'
-import { HALF, LINE_HEIGHT, OUTER, WHEEL_NODES, anglesFor, arcPath, fontPixels, labelFor, litOuter, mixAngles, pointAt, ringsFor, type Angles, type WheelNode, type WheelRing } from '@/lib/flavours/wheel'
+import { HALF, LINE_HEIGHT, OUTER, WHEEL_NODES, anglesFor, arcPath, fontPixels, labelFor, litOuter, mixAngles, pointAt, ringsFor, splitName, type Angles, type WheelNode, type WheelRing } from '@/lib/flavours/wheel'
 import { useDarkMode } from '@/composables/useDarkMode'
+import { tx } from '@/lib/translate'
+import { plural } from '@/lib/plural'
 
 const props = defineProps<{
   /** The flavour whose card is open. */
@@ -132,10 +134,10 @@ function describe(node: WheelNode): { name: string; line: string; verdict: strin
     const flavour = flavourByKey(node.key)
     if (props.expected) {
       const strength = props.expected[node.key]
-      const word = (one: FlavourStrength | undefined) => (one ? STRENGTH_LABEL[one].toLowerCase() : 'not expected')
-      if (props.original) return { name: node.name, line: flavour?.like ?? '', verdict: `Yours: ${word(strength)}. Original: ${word(props.original[node.key])}` }
-      const said = strength ? `Expected: ${word(strength)}` : 'Not expected'
-      return { name: node.name, line: flavour?.like ?? '', verdict: isTasted(node.key) ? `${said}. You tasted it` : said }
+      const word = (one: FlavourStrength | undefined) => (one ? STRENGTH_LABEL[one].toLowerCase() : tx('not expected'))
+      if (props.original) return { name: node.name, line: flavour?.like ?? '', verdict: tx('Yours: {0}. Original: {1}', [word(strength), word(props.original[node.key])]) }
+      const said = strength ? tx('Expected: {0}', [word(strength)]) : tx('Not expected')
+      return { name: node.name, line: flavour?.like ?? '', verdict: isTasted(node.key) ? tx('{0}. You tasted it', [said]) : said }
     }
     return { name: node.name, line: flavour?.like ?? '', verdict: node.verdict ? VERDICTS[node.verdict].label : '' }
   }
@@ -144,9 +146,9 @@ function describe(node: WheelNode): { name: string; line: string; verdict: strin
   const count = flavours.length
   if (props.expected) {
     const lit = flavours.filter((flavour) => props.expected?.[flavour.key]).length
-    return { name: node.name, line: node.ring === 'source' ? source?.about ?? '' : '', verdict: `${lit || 'None'} of ${count} expected` }
+    return { name: node.name, line: node.ring === 'source' ? source?.about ?? '' : '', verdict: tx('{0} of {1} expected', [lit || tx('None'), count]) }
   }
-  return { name: node.name, line: node.ring === 'source' ? source?.about ?? '' : '', verdict: `${count} flavour${count === 1 ? '' : 's'}` }
+  return { name: node.name, line: node.ring === 'source' ? source?.about ?? '' : '', verdict: plural(count, 'flavour') }
 }
 
 const segments = computed<Segment[]>(() =>
@@ -308,7 +310,9 @@ function onFocus(event: FocusEvent, node: WheelNode) {
         :viewBox="`${-HALF} ${-HALF} ${HALF * 2} ${HALF * 2}`"
         class="block h-full w-full select-none"
         role="group"
-        :aria-label="`Flavour wheel${expected ? ' with the expected flavours lit' : ''}. Use the arrow keys to move, Enter to open and Escape to zoom out. The list ${expected ? 'has the expected ones' : 'view has the same flavours'}.`"
+        :aria-label="expected
+          ? 'Flavour wheel with the expected flavours lit. Use the arrow keys to move, Enter to open and Escape to zoom out. The list has the expected ones.'
+          : 'Flavour wheel. Use the arrow keys to move, Enter to open and Escape to zoom out. The list view has the same flavours.'"
         @pointerleave="tip = null"
       >
         <g
@@ -385,8 +389,7 @@ function onFocus(event: FocusEvent, node: WheelNode) {
           </g>
         </g>
         <text v-else text-anchor="middle" class="fill-muted-foreground" :font-size="units(compact ? 10 : 11.5)" aria-hidden="true">
-          <tspan x="0" :y="units(-2)">Tap to</tspan>
-          <tspan x="0" :y="units(compact ? 9 : 11)">zoom in</tspan>
+          <tspan v-for="(line, i) in splitName(tx('Tap to zoom in'), 2) ?? []" :key="i" x="0" :y="units(-2 + i * (compact ? 11 : 13))">{{ line }}</tspan>
         </text>
       </svg>
 

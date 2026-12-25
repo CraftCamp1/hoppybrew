@@ -34,9 +34,10 @@ import { DRINK_AGAIN, filterEntries, groupEntries, lastUsed, latestFirst } from 
 import { PhotoRefused } from '@/lib/journal/photo'
 import { toRead } from '@/lib/journal/reading'
 import { plural } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
-useHead({ title: 'Tasting Journal' })
+useHead({ title: tx('Tasting Journal') })
 
 const { entries, loaded, owner, kept, unsaved, waiting, lastEnd, load, sync, prepare, addPhotos } = useJournal()
 const { styles, loadStyles } = useJournalStyles(entries)
@@ -91,7 +92,7 @@ const flavours = computed(() =>
 )
 const count = computed(() => {
   if (!entries.value.length) return undefined
-  return filtering.value ? `${found.value.length} of ${plural(inTrip.value.length, 'drink')}` : plural(inTrip.value.length, 'drink')
+  return filtering.value ? tx('{0} of {1}', [found.value.length, plural(inTrip.value.length, 'drink')]) : plural(inTrip.value.length, 'drink')
 })
 
 // -- adding -----------------------------------------------------------------------
@@ -124,7 +125,7 @@ async function addFiles(files: File[], how: { to?: string; keep?: boolean; each?
   const otherDays = new Set<string>()
   let entry = how.to ?? null
   for (const [index, file] of files.entries()) {
-    busy.value = files.length > 1 ? `Saving photo ${index + 1} of ${files.length}` : 'Saving the photo'
+    busy.value = files.length > 1 ? tx('Saving photo {0} of {1}', [index + 1, files.length]) : tx('Saving the photo')
     try {
       const photo = await prepare(file)
       const day = calendarDay(photo.takenAt)
@@ -133,7 +134,7 @@ async function addFiles(files: File[], how: { to?: string; keep?: boolean; each?
       if (!how.each) entry = id
       if (!added.includes(id)) added.push(id)
     } catch (error) {
-      const why = error instanceof PhotoRefused ? error.message : 'This photo could not be added.'
+      const why = error instanceof PhotoRefused ? error.message : tx('This photo could not be added.')
       refused.value = [...refused.value, files.length > 1 ? `${file.name}: ${why}` : why]
     }
   }
@@ -144,7 +145,7 @@ async function addFiles(files: File[], how: { to?: string; keep?: boolean; each?
     photoDay.value = otherDays.size ? { entry: added[0], day: formatDate([...otherDays][0]) } : null
     await go({ entry: added[0] }, opened.value ? 'replace' : 'push')
   } else {
-    toast.success(`${plural(added.length, 'drink')} added${otherDays.size ? ', dated from the photos' : ''}.`)
+    toast.success(otherDays.size ? tx('{0} added, dated from the photos.', [plural(added.length, 'drink')]) : tx('{0} added.', [plural(added.length, 'drink')]))
   }
 }
 
@@ -179,7 +180,7 @@ const unnamed = computed(() =>
 /** Into the question box, not sent: it can be changed first, and nothing leaves by itself. */
 function askForRecipe() {
   ai.newChat()
-  ai.draft.value = `Suggest a recipe based on what I liked on my trip "${trip.value}". Look in my Tasting Journal.`
+  ai.draft.value = tx('Suggest a recipe based on what I liked on my trip "{0}". Look in my Tasting Journal.', [trip.value])
   ai.open.value = true
 }
 

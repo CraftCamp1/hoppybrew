@@ -7,6 +7,7 @@
  * family and the temperature; everything else by grams in a litre; bitterness
  * against gravity. An ingredient we do not know gives nothing and is named.
  */
+import { tx } from '@/lib/translate'
 import { flavourByKey } from '../index'
 import { ADDITIONS, TASTELESS_TYPES } from './additions'
 import { FERMENTABLES, caramelByColour, colourInName, kindByColour, type Gives } from './fermentables'
@@ -54,7 +55,7 @@ export function contributionsOf(entered: FlavourInput): Contributions {
   if (isCider(input)) ciderFinish(context)
   else beerBody(context)
   const abv = number(input.abv)
-  if (abv !== null) add('warming', step(abv, [7, 8.5, 11]), 'body', 'The alcohol is high enough to feel')
+  if (abv !== null) add('warming', step(abv, [7, 8.5, 11]), 'body', tx('The alcohol is high enough to feel'))
   return { list, unknown: [...unknown], cleanYeast }
 }
 
@@ -134,15 +135,18 @@ export function hopSurvival(hop: HopInput): number {
   return 0.6 * Math.exp(-Math.max(0, minutes) / 15)
 }
 
+/** "Citra, a lot of it, added after the boil": what there is to say, with commas. */
+const said = (...parts: string[]) => parts.filter(Boolean).join(', ')
+
 function hopWhen(hop: HopInput): string {
   const moment = hopMoment(hop)
   const minutes = number(hop.minutes) ?? 60
-  if (moment === 'dry') return 'added cold, as a dry hop'
-  if (moment === 'after') return 'added after the boil'
-  if (moment === 'mash') return 'added before the boil'
-  if (minutes < 1) return 'added at the end of the boil'
-  if (minutes <= 5) return 'added in the last minutes of the boil'
-  return minutes <= 20 ? 'added late in the boil' : 'added early in the boil'
+  if (moment === 'dry') return tx('added cold, as a dry hop')
+  if (moment === 'after') return tx('added after the boil')
+  if (moment === 'mash') return tx('added before the boil')
+  if (minutes < 1) return tx('added at the end of the boil')
+  if (minutes <= 5) return tx('added in the last minutes of the boil')
+  return minutes <= 20 ? tx('added late in the boil') : tx('added early in the boil')
 }
 
 function hopAroma({ input, volume, add, unknown }: Context) {
@@ -172,8 +176,8 @@ function hopAroma({ input, volume, add, unknown }: Context) {
   const total = [...doses.values()].reduce((sum, { dose }) => sum + dose, 0)
   const scale = total > HOP_CEILING ? HOP_CEILING / total : 1
   for (const { name, dose, when, gives } of doses.values()) {
-    const much = dose >= 1.8 ? ', a lot of it' : dose < 0.35 ? ', a little' : ''
-    for (const [key, weight] of entries(gives)) add(key, dose * scale * weight, 'hop-aroma', `${name}${much}, ${when}`)
+    const much = dose >= 1.8 ? tx('a lot of it') : dose < 0.35 ? tx('a little') : ''
+    for (const [key, weight] of entries(gives)) add(key, dose * scale * weight, 'hop-aroma', said(name, much, when))
   }
 }
 
@@ -190,15 +194,15 @@ function bitterness({ input, add }: Context) {
   const ratio = ibu / points
   const amount = Math.min(step(ibu, [8, 23, 40]), step(ratio, [0.15, 0.38, 0.7]))
   const early = [...input.hops].filter((hop) => hopMoment(hop) === 'boil' && (hop.minutes ?? 0) >= 30).sort((a, b) => b.grams - a.grams)[0]
-  const who = early ? `${early.name.trim()}, boiled for a long time` : 'The hops in it'
-  const compared = amount >= 6 ? '. That is a lot for how strong the beer is' : ''
+  const who = early ? tx('{0}, boiled for a long time', [early.name.trim()]) : tx('The hops in it')
+  const compared = amount >= 6 ? `. ${tx('That is a lot for how strong the beer is')}` : ''
   add('bitter', amount, 'bitterness', who + compared)
 }
 
 // --- Malt, sugar and extract ---------------------------------------------------------
 
 const shareWord = (share: number) =>
-  share < 3 ? 'a little of the grain' : share < 10 ? 'some of the grain' : share < 25 ? 'a good part of the grain' : share < 55 ? 'a large part of the grain' : 'most of the grain'
+  share < 3 ? tx('a little of the grain') : share < 10 ? tx('some of the grain') : share < 25 ? tx('a good part of the grain') : share < 55 ? tx('a large part of the grain') : tx('most of the grain')
 
 /** What a grain is made of, by name or by colour, or null when we cannot tell. */
 function kindOf(row: FermentableInput): { gives: Gives; cap?: number; byColour?: true } | null {
@@ -238,7 +242,7 @@ function grain(context: Context) {
     }
     const share = (row.amount / total) * 100
     const counted = Math.min(share, kind.cap ?? 100)
-    const reason = `${row.name.trim()}, ${shareWord(share)}${kind.byColour ? ', judged by its colour' : ''}`
+    const reason = said(row.name.trim(), shareWord(share), kind.byColour ? tx('judged by its colour') : '')
     for (const [key, weight] of entries(kind.gives)) add(key, counted * weight * strength, 'malt', reason)
     if (LACTOSE.test(lower(row.name)) && volume) lactose(add, (row.amount * 1000) / volume, row.name)
   }
@@ -249,7 +253,7 @@ function grain(context: Context) {
 
 /** Milk sugar: the yeast leaves it, so it is sweet and thick by weight in the beer. */
 function lactose(add: Context['add'], gramsPerLitre: number, name: string) {
-  const reason = `${name.trim()}, a sugar the yeast cannot eat`
+  const reason = tx('{0}, a sugar the yeast cannot eat', [name.trim()])
   add('sticky-sweet', gramsPerLitre * 0.1, 'body', reason)
   add('silky', gramsPerLitre * 0.08, 'body', reason)
 }
@@ -260,7 +264,7 @@ function fruit({ volume, add, unknown }: Context, row: FermentableInput) {
   if (!kind) return unknown(row.name)
   if (!volume) return
   for (const [key, weight] of entries(kind.gives)) {
-    add(key, ((row.amount * 1000) / volume) * weight, kind.origin ?? 'addition', `${row.name.trim()} in the ${row.litres ? 'juice' : 'fermenter'}`)
+    add(key, ((row.amount * 1000) / volume) * weight, kind.origin ?? 'addition', row.litres ? tx('{0} in the juice', [row.name.trim()]) : tx('{0} in the fermenter', [row.name.trim()]))
   }
 }
 
@@ -277,23 +281,23 @@ function must(context: Context) {
   for (const row of input.fermentables) {
     if (!(row.amount > 0) || !volume) continue
     const name = lower(row.name)
-    const said = row.name.trim()
+    const named = row.name.trim()
     const concentrate = /concentrate/.test(name)
     const asJuice = concentrate ? (row.litres ? row.amount : row.amount / CONCENTRATE.kgPerLitre) * CONCENTRATE.juice : row.amount
     const share = Math.min(1, asJuice / volume)
     const apple = /apple|cider|dabinett|kingston black|bramley|granny smith|eple|æble|apfel/.test(name)
     if ((row.litres || concentrate) && /\bpears?\b|perry/.test(name)) {
-      add('perry', 6.5 * share, 'fruit', `${said}, the fruit it is made from`)
+      add('perry', 6.5 * share, 'fruit', tx('{0}, the fruit it is made from', [named]))
     } else if ((row.litres || concentrate) && apple) {
       if (row.afterFermentation) {
-        add('fresh-apple', 30 * share, 'fruit', `${said}, added after the yeast was done`)
+        add('fresh-apple', 30 * share, 'fruit', tx('{0}, added after the yeast was done', [named]))
         continue
       }
       // Fermenting to dry takes much of the apple with the sugar; sweetness hides the acid.
-      add('fresh-apple', (sweet < 1 ? 1.5 : 2.6) * share, 'fruit', sweet < 1 ? `${said}. A dry cider keeps only some of the apple` : `${said}, with some sweetness left`)
-      add('sharp-apple', 2.4 * share * (COOKING_APPLE.test(name) ? 2 : CIDER_APPLE.test(name) ? 0.4 : 1) * (sweet >= 2 ? 0.45 : 1), 'fruit', `The natural acid in ${lowerFirst(said)}`)
-      if (CIDER_APPLE.test(name)) add('apple-skin', 3.5 * share, 'fruit', `${said}: cider apples have a lot of tannin`)
-      if (concentrate) add('baked-apple', 1 * share, 'fruit', `${said}, which was heated to thicken it`)
+      add('fresh-apple', (sweet < 1 ? 1.5 : 2.6) * share, 'fruit', sweet < 1 ? tx('{0}. A dry cider keeps only some of the apple', [named]) : tx('{0}, with some sweetness left', [named]))
+      add('sharp-apple', 2.4 * share * (COOKING_APPLE.test(name) ? 2 : CIDER_APPLE.test(name) ? 0.4 : 1) * (sweet >= 2 ? 0.45 : 1), 'fruit', tx('The natural acid in {0}', [lowerFirst(named)]))
+      if (CIDER_APPLE.test(name)) add('apple-skin', 3.5 * share, 'fruit', tx('{0}: cider apples have a lot of tannin', [named]))
+      if (concentrate) add('baked-apple', 1 * share, 'fruit', tx('{0}, which was heated to thicken it', [named]))
     } else if (row.litres) {
       fruit(context, row)
     } else if (LACTOSE.test(name)) {
@@ -302,7 +306,7 @@ function must(context: Context) {
       const kind = firstMatch(FERMENTABLES, row.name)
       // 200 g in a litre is what a beer's whole grain bill weighs: the same scale.
       if (kind && typeof kind.gives !== 'string') {
-        const reason = `${said}${row.afterFermentation ? ', added after the yeast was done' : ', fermented with the juice'}`
+        const reason = row.afterFermentation ? tx('{0}, added after the yeast was done', [named]) : tx('{0}, fermented with the juice', [named])
         for (const [key, weight] of entries(kind.gives)) add(key, ((row.amount * 1000) / volume / 2) * weight * (row.afterFermentation ? 2 : 1), 'addition', reason)
       } else if (kind || firstMatch(ADDITIONS, row.name)) fruit(context, row)
       else unknown(row.name)
@@ -353,14 +357,26 @@ function ciderFinish({ input, volume, add }: Context) {
   const sugar = ciderSugar(input, volume)
   if (sugar === null) return
   const sweetener = input.fermentables.some((row) => row.afterFermentation || sweetenerFactor(lower(row.name)))
-  add('sticky-sweet', step(sugar, [20, 35, 57]), 'body', sweetener ? 'It is sweetened after fermentation' : 'Some sugar is left in it')
+  add('sticky-sweet', step(sugar, [20, 35, 57]), 'body', sweetener ? tx('It is sweetened after fermentation') : tx('Some sugar is left in it'))
   // Down to 1.002 is what a judge calls dry.
-  add('crisp', sugar <= 5.3 ? 7 : sugar <= 10.5 ? 3 : sugar <= 16 ? 1 : 0, 'body', 'The yeast leaves almost no sugar')
+  add('crisp', sugar <= 5.3 ? 7 : sugar <= 10.5 ? 3 : sugar <= 16 ? 1 : 0, 'body', tx('The yeast leaves almost no sugar'))
 }
 
 // --- Yeast -----------------------------------------------------------------------------------
 
 const yeastText = (row: YeastInput) => [row.name, row.productId, row.laboratory].filter(Boolean).join(' ')
+
+function madeBy(name: string, how: 'cool' | 'warm', times: number): string {
+  if (times === 1) return tx('{0} makes it', [name])
+  if (how === 'cool') {
+    return times > 1
+      ? tx('{0} makes it. A cool fermentation gives more of it', [name])
+      : tx('{0} makes it. A cool fermentation gives less of it', [name])
+  }
+  return times > 1
+    ? tx('{0} makes it. A warm fermentation gives more of it', [name])
+    : tx('{0} makes it. A warm fermentation gives less of it', [name])
+}
 
 function yeast({ input, add, unknown }: Context): string | null {
   const temperature = number(input.fermentationTemperature)
@@ -381,11 +397,10 @@ function yeast({ input, add, unknown }: Context): string | null {
     const warm = temperature !== null && family.warm && temperature > family.warm.above ? family.warm.times : null
     for (const [key, amount] of entries(family.gives)) {
       const times = cool?.[key] ?? warm?.[key] ?? 1
-      const why = times === 1 ? '' : `. ${cool ? 'A cool' : 'A warm'} fermentation gives ${times > 1 ? 'more' : 'less'} of it`
-      add(key, amount * times, 'yeast', `${name} makes it${why}`)
+      add(key, amount * times, 'yeast', madeBy(name, cool ? 'cool' : 'warm', times))
     }
     if (family.whenWarm && temperature !== null && temperature > family.whenWarm.above) {
-      for (const [key, amount] of entries(family.whenWarm.gives)) add(key, amount, 'yeast', `${name}, fermented warm`)
+      for (const [key, amount] of entries(family.whenWarm.gives)) add(key, amount, 'yeast', tx('{0}, fermented warm', [name]))
     }
   }
   return other ? null : clean
@@ -401,7 +416,7 @@ function additions({ input, volume, add, unknown }: Context) {
     const name = row.name.trim()
     if (!name) continue
     if (CULTURE.test(lower(name))) {
-      add('tart', 7, 'addition', `${name} turns sugar into lactic acid`)
+      add('tart', 7, 'addition', tx('{0} turns sugar into lactic acid', [name]))
       continue
     }
     if (TASTELESS_TYPES.has(lower(row.type)) || sweetenerFactor(lower(name))) continue
@@ -418,10 +433,10 @@ function additions({ input, volume, add, unknown }: Context) {
     const mash = lower(row.use) === 'mash' ? 0.3 : 1
     for (const [key, weight] of entries(kind.gives)) {
       // No amount we can read: it is in there, and that is all we know.
-      if (!volume || !grams) add(key, 1, kind.origin ?? 'addition', `${name}. The recipe does not say how much, so this counts as a little`)
+      if (!volume || !grams) add(key, 1, kind.origin ?? 'addition', tx('{0}. The recipe does not say how much, so this counts as a little', [name]))
       else {
         const amount = (grams / volume) * weight * mash
-        add(key, amount, kind.origin ?? 'addition', `${name}, ${amount >= 6 ? 'a lot of it' : amount >= 2 ? 'a good amount' : 'a little'}`)
+        add(key, amount, kind.origin ?? 'addition', said(name, amount >= 6 ? tx('a lot of it') : amount >= 2 ? tx('a good amount') : tx('a little')))
       }
     }
   }
@@ -436,7 +451,7 @@ function beerBody({ input, add }: Context) {
   const ratio = og && og > 1 && number(input.ibu) !== null ? (input.ibu as number) / ((og - 1) * 1000) : 0
   // Little sugar left tastes dry, and bitterness makes it drier.
   const dryness = (fg <= 1.0035 ? 6 : fg <= 1.0075 ? 2.6 : fg <= 1.0105 ? 1 : 0) + (fg <= 1.0105 && ratio >= 0.5 ? 1.2 : 0)
-  add('crisp', dryness, 'body', ratio >= 0.5 ? 'The yeast leaves little sugar, and the bitterness makes it drier' : 'The yeast leaves little sugar')
-  add('full', step(fg, [1.014, 1.018, 1.024]), 'body', 'The yeast leaves some of the malt sugar')
-  if (ratio < 0.6) add('sticky-sweet', step(fg, [1.024, 1.03, 1.038]), 'body', 'A lot of sugar is left, with little bitterness against it')
+  add('crisp', dryness, 'body', ratio >= 0.5 ? tx('The yeast leaves little sugar, and the bitterness makes it drier') : tx('The yeast leaves little sugar'))
+  add('full', step(fg, [1.014, 1.018, 1.024]), 'body', tx('The yeast leaves some of the malt sugar'))
+  if (ratio < 0.6) add('sticky-sweet', step(fg, [1.024, 1.03, 1.038]), 'body', tx('A lot of sugar is left, with little bitterness against it'))
 }

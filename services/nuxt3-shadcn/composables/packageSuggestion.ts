@@ -23,6 +23,7 @@ import {
   type PackagedProduct,
   type PackageSizeSource,
 } from './packageSuggestion/sizes'
+import { tx } from '@/lib/translate'
 
 export {
   normalizeBaseName,
@@ -110,7 +111,7 @@ export const HOP_FALLBACK: FallbackRule = {
       Math.ceil(shortfall / largest) * largest
     )
   },
-  rule: `standard hop sizes (${HOP_PACKAGE_SIZES.join('/')} g)`,
+  rule: tx('standard hop sizes ({0} g)', [HOP_PACKAGE_SIZES.join('/')]),
 }
 
 /** Fermentables: the shortfall rounded up to 0.5 kg, at least 0.5 kg. */
@@ -119,13 +120,13 @@ export const FERMENTABLE_FALLBACK: FallbackRule = {
     const rounded = Math.ceil(shortfall * 2 - EPSILON) / 2
     return rounded > 0 ? rounded : 0.5
   },
-  rule: 'rounded up to 0.5 kg',
+  rule: tx('rounded up to 0.5 kg'),
 }
 
 /** Misc: the amount as it is. */
 export const miscFallback = (required: number): FallbackRule => ({
   amount: (shortfall) => (shortfall > 0 ? shortfall : Math.max(1, required || 1)),
-  rule: 'the amount as it is',
+  rule: tx('the amount as it is'),
 })
 
 /**
@@ -154,13 +155,13 @@ export function suggestPackages<T extends PackagedProduct>(input: {
     rule: fallback.rule,
     reason,
   })
-  if (!product) return fallbackFor('no supplier product picked')
+  if (!product) return fallbackFor(tx('no supplier product picked'))
 
   const variants = sizeVariantsOf(product, catalog)
     .map((p) => ({ product: p, size: packageSizeOf(p, unit) }))
     .filter((v): v is { product: T; size: { size: number; source: PackageSizeSource } } => v.size != null)
   if (variants.length === 0) {
-    return fallbackFor(`the supplier lists no package size for ${product.name}`)
+    return fallbackFor(tx('the supplier lists no package size for {0}', [product.name]))
   }
 
   // Two rows of the same size: keep the cheaper (an old and a new listing).
@@ -177,7 +178,7 @@ export function suggestPackages<T extends PackagedProduct>(input: {
     options.map((o) => ({ size: o.size.size, cost: o.price })),
     shortfall
   )
-  if (!combination) return fallbackFor(`no usable package size for ${product.name}`)
+  if (!combination) return fallbackFor(tx('no usable package size for {0}', [product.name]))
 
   const lines: PackageLine[] = options
     .map((o, i) => ({
@@ -236,17 +237,17 @@ export function describePackages(suggestion: SupplierSuggestion): string {
 /** Where the suggestion's sizes came from, for the dialog. */
 export function describeSource(suggestion: PackageSuggestion): string {
   if (suggestion.kind === 'fallback') {
-    return `Fallback: ${suggestion.rule} — ${suggestion.reason}`
+    return tx('Fallback: {0} — {1}', [suggestion.rule, suggestion.reason])
   }
-  if (suggestion.kind === 'covered') return 'Stock covers the batch'
+  if (suggestion.kind === 'covered') return tx('Stock covers the batch')
   const sizes = suggestion.sizes.map((s) => formatPackageAmount(s, suggestion.unit)).join(', ')
   const from =
     suggestion.sizeSource === 'catalog'
-      ? "the supplier's package sizes"
+      ? tx("the supplier's package sizes")
       : suggestion.sizeSource === 'name'
-        ? 'package sizes read from the product names'
-        : "the supplier's package sizes (some read from the product names)"
-  return `From ${from}: ${sizes}`
+        ? tx('package sizes read from the product names')
+        : tx("the supplier's package sizes (some read from the product names)")
+  return tx('From {0}: {1}', [from, sizes])
 }
 
 /**

@@ -12,6 +12,7 @@ import type { MakeItMine } from '@/composables/useMakeItMine'
 import { onShelf, partAmount, rowsOf, shelfUnit } from '@/lib/makeItMine/amounts'
 import { plainName, type Resolved } from '@/lib/makeItMine/version'
 import { STATE_CLASS, STATE_WORD, amountText, oldText, optionText, packsText, shelfText, stateOf, usedText } from '@/lib/makeItMine/words'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{ line: Resolved; mine: MakeItMine }>()
 
@@ -30,7 +31,7 @@ const askedAmount = computed(() => {
 })
 const asked = computed(() => {
   const times = rowsOf(plan.value, need.value).length
-  return [askedAmount.value, times > 1 ? `in ${times} additions` : ''].filter(Boolean).join(' ')
+  return [askedAmount.value, times > 1 ? tx('in {0} additions', [times]) : ''].filter(Boolean).join(' ')
 })
 const used = computed(() => (props.line.option.fit === 'same' ? need.value.name : props.line.parts.map(({ group }) => plainName(group.name)).join(' + ')))
 
@@ -41,10 +42,10 @@ const details = computed(() =>
     // All of it from the shelf, or nothing to say about where from: the state says it.
     const words = [props.line.missing && inBeer === askedAmount.value ? '' : inBeer]
     const taken = choice.value.shelf?.[`${group.kind}:${group.key}`]
-    if (shelf > 0 && taken && offer) words.push(`${shelfText(group, taken)} from your shelf`)
+    if (shelf > 0 && taken && offer) words.push(tx('{0} from your shelf', [shelfText(group, taken)]))
     const bought = offer && lines.value.find(({ line }) => line.offer.product_id === offer.product_id)
-    if (bought) words.push(`buy ${packsText(bought.line, group.unit)} at ${bought.shop.name}`)
-    else if (group.grocery && !shelf) words.push('buy it at the supermarket')
+    if (bought) words.push(tx('buy {0} at {1}', [packsText(bought.line, group.unit), bought.shop.name]))
+    else if (group.grocery && !shelf) words.push(tx('buy it at the supermarket'))
     const old = offer ? oldText(offer) : ''
     if (old) words.push(old)
     const text = words.filter(Boolean).join(' · ')
@@ -60,12 +61,12 @@ const shelfLabel = computed(() => {
   if (!shelved.value) return ''
   const [part] = shelved.value.parts
   const group = plan.value.groups[part.group]
-  return shelved.value.id === props.line.option.id || shelved.value.fit === 'same' ? 'Use mine' : `Use my ${plainName(group.name).toLowerCase()}`
+  return shelved.value.id === props.line.option.id || shelved.value.fit === 'same' ? tx('Use mine') : tx('Use my {0}', [plainName(group.name).toLowerCase()])
 })
 const have = computed(() => {
   if (!shelved.value) return ''
   const group = shelved.value.parts[0].group
-  return `You have ${shelfText(plan.value.groups[group], onShelf(plan.value, props.mine.choices, group, need.value.id))}`
+  return tx('You have {0}', [shelfText(plan.value.groups[group], onShelf(plan.value, props.mine.choices, group, need.value.id))])
 })
 const fromShelf = computed(() => Object.keys(choice.value.shelf ?? {}).length > 0)
 

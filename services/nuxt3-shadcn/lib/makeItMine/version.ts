@@ -2,6 +2,7 @@
  * The brewer's own version, from the plan and the choices: the ingredient rows
  * to save, the shopping list, and what each line of the page says.
  */
+import { tx } from '@/lib/translate'
 import { ebcToSrm } from '@/lib/colour'
 import { SACHET_G, optionOf, partAmount, rowAmount, rowsOf, scaleOf, shelfAmount, type RecipeList, type Row } from './amounts'
 import type { Buying } from './shops'
@@ -115,7 +116,7 @@ export function shoppingOf(resolved: readonly Resolved[], buying: Buying | null)
   for (const { shop, lines, fee, count } of buying?.parcels ?? []) {
     for (const { offer, group, packs, cost } of lines)
       if (packs > 0) rows.push({ name: offer.name.slice(0, 255), category: group.split(':')[0] as IngredientKind, quantity: packs, unit: offer.loose ? 'kg' : 'pkg', product_id: offer.product_id, supplier_id: shop.id, estimated_cost: cost })
-    if (fee) rows.push({ name: `Delivery from ${shop.name}${count > 1 ? `, ${count} parcels` : ''}`.slice(0, 255), category: 'shipping', quantity: 1, unit: null, supplier_id: shop.id, estimated_cost: fee })
+    if (fee) rows.push({ name: (count > 1 ? tx('Delivery from {0}, {1} parcels', [shop.name, count]) : tx('Delivery from {0}', [shop.name])).slice(0, 255), category: 'shipping', quantity: 1, unit: null, supplier_id: shop.id, estimated_cost: fee })
   }
   for (const { need, missing, parts, option } of resolved) {
     for (const { group, offer, amount, shelf } of parts) {

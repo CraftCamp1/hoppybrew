@@ -5,12 +5,13 @@ import { Icon } from '#components'
 import JournalPhotoImage from '@/components/journal/JournalPhotoImage.vue'
 import { flavourName } from '@/lib/flavours'
 import { DRINK_AGAIN, type JournalEntry } from '@/lib/journal/entries'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{ entry: JournalEntry }>()
 defineEmits<{ open: [] }>()
 
 const again = computed(() => DRINK_AGAIN.find(({ value }) => value === props.entry.drink_again))
-const name = computed(() => props.entry.drink_name || props.entry.notes || 'No name yet')
+const name = computed(() => props.entry.drink_name || props.entry.notes || tx('No name yet'))
 const from = computed(() => [props.entry.brewery, props.entry.style].filter(Boolean).join(' · '))
 const flavours = computed(() => {
   const names = props.entry.flavours.map(({ key }) => flavourName(key))

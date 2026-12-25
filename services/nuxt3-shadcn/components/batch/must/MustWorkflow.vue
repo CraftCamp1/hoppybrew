@@ -37,6 +37,7 @@ import { formatClock } from '@/composables/brewVolumes'
 import { formatCountdown, waitEndsOn, waitRemainingMs } from '@/lib/batchSteps'
 import { beverageSteps, beverageTypeDefinition } from '@/lib/beverageTypes'
 import { batchMustRows, isMustUse, mustLitres } from '@/lib/must'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   batch: BrewDayWorkflowBatch & { beverage_type?: string | null; batch_size?: number | null }
@@ -130,7 +131,7 @@ function badgeOf(key: string): { text: string; tone: 'done' | 'wait' | 'muted' }
   }
   if (done) {
     const clock = formatClock(done.done_at)
-    return { text: clock ? `Done ${clock}` : 'Done', tone: 'done' }
+    return { text: clock ? tx('Done {0}', [clock]) : tx('Done'), tone: 'done' }
   }
   if (key === 'cleaning') {
     const tasks = definition.value.cleaningTasks

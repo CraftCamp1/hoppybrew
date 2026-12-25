@@ -25,6 +25,7 @@
  * and `require_admin` in the backend), so a tampered cache buys a
  * nicer-looking screen and nothing else.
  */
+import { tx } from '@/lib/translate'
 
 /** A role the backend knows. Anything else is treated as the least of them. */
 export type UserRoleName = 'admin' | 'brewer' | 'viewer'
@@ -90,23 +91,23 @@ export const ROLE_OPTIONS: {
 }[] = [
   {
     value: 'admin',
-    label: 'Administrator',
-    description: 'Everything a brewer can do, plus managing accounts.',
+    label: tx('Administrator'),
+    description: tx('Everything a brewer can do, plus managing accounts.'),
   },
   {
     value: 'brewer',
-    label: 'Brewer',
-    description: 'Recipes, batches, inventory - the whole brewing app.',
+    label: tx('Brewer'),
+    description: tx('Recipes, batches, inventory - the whole brewing app.'),
   },
   {
     value: 'viewer',
-    label: 'Viewer',
-    description: 'Read-only. Cannot change recipes, batches or inventory.',
+    label: tx('Viewer'),
+    description: tx('Read-only. Cannot change recipes, batches or inventory.'),
   },
 ]
 
 export const roleLabel = (role?: string | null): string =>
-  ROLE_OPTIONS.find((option) => option.value === role)?.label || 'Unknown'
+  ROLE_OPTIONS.find((option) => option.value === role)?.label || tx('Unknown')
 
 /**
  * What the last `/auth/me` said about the session (#614).

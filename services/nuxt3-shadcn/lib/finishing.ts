@@ -20,6 +20,7 @@ import {
   type MustRowLike,
   type MustTreatment,
 } from '@/lib/must'
+import { tx } from '@/lib/translate'
 
 export { BACK_SWEETEN_STAGE, isBackSweetenRow }
 
@@ -93,18 +94,16 @@ export interface BatchFinishing {
 /** "stabilised", as the pages say it of a cider whose step is recorded. */
 export function stabilisedWording(finishing: Pick<BatchFinishing, 'stabilised' | 'sorbate'>): string {
   if (!finishing.stabilised) return ''
-  return finishing.sorbate === false ? 'stabilised without sorbate' : 'stabilised'
+  return finishing.sorbate === false ? tx('stabilised without sorbate') : 'stabilised'
 }
 
 /** Said under the Conditioning header beside the warning: what the estimate cannot know. */
 export const REFERMENTATION_CARBONATION_NOTE =
-  'While the yeast is at it, the carbonation estimate here is unreliable: it only knows ' +
-  'the gas you put on the keg, not what the yeast makes.'
+  tx('While the yeast is at it, the carbonation estimate here is unreliable: it only knows the gas you put on the keg, not what the yeast makes.')
 
 /** Said on the Stabilise card, always. */
 export const STABILISE_RULE =
-  'Sorbate does the work: it stops the remaining yeast from multiplying. Campden alone is ' +
-  'not enough; it only guards the cider and helps the sorbate along.'
+  tx('Sorbate does the work: it stops the remaining yeast from multiplying. Campden alone is not enough; it only guards the cider and helps the sorbate along.')
 
 /**
  * How a sorbate is recognised by the name of an additive, case-insensitive:
@@ -135,7 +134,7 @@ export const STABILISERS: readonly MustTreatment[] = [
     type: 'Stabiliser',
     gramsPerLitre: 0.2,
     match: new RegExp(SORBATE_PATTERN, 'i'),
-    hint: 'Stops the remaining yeast from multiplying. About 2 g per 10 L.',
+    hint: tx('Stops the remaining yeast from multiplying. About 2 g per 10 L.'),
   },
   {
     key: 'campden',
@@ -143,7 +142,7 @@ export const STABILISERS: readonly MustTreatment[] = [
     type: 'Stabiliser',
     gramsPerLitre: 0.1,
     match: /campden|metabisul/i,
-    hint: 'Sulphite, together with the sorbate. About 1 g of powder per 10 L, or 1 tablet (0.44 g) per 4.5 L.',
+    hint: tx('Sulphite, together with the sorbate. About 1 g of powder per 10 L, or 1 tablet (0.44 g) per 4.5 L.'),
   },
 ]
 
@@ -164,24 +163,24 @@ export interface SweetenerKindOption {
 export const SWEETENER_KINDS: readonly SweetenerKindOption[] = [
   {
     key: 'juice',
-    label: 'Juice',
+    label: tx('Juice'),
     defaultName: 'Apple juice',
     unit: 'L',
-    hint: 'Sweetens and adds apple flavour. It thins the alcohol a little, and the yeast can ferment it.',
+    hint: tx('Sweetens and adds apple flavour. It thins the alcohol a little, and the yeast can ferment it.'),
   },
   {
     key: 'sugar',
-    label: 'Sugar or honey',
+    label: tx('Sugar or honey'),
     defaultName: 'Table sugar',
     unit: 'kg',
-    hint: 'The yeast can ferment it: stabilise first, or keep the cider cold.',
+    hint: tx('The yeast can ferment it: stabilise first, or keep the cider cold.'),
   },
   {
     key: 'sweetener',
-    label: 'Non-fermentable sweetener',
+    label: tx('Non-fermentable sweetener'),
     defaultName: 'Xylitol',
     unit: 'kg',
-    hint: 'Xylitol, erythritol, stevia or lactose: the yeast leaves it alone, so it needs no stabilising.',
+    hint: tx('Xylitol, erythritol, stevia or lactose: the yeast leaves it alone, so it needs no stabilising.'),
   },
 ]
 
@@ -272,22 +271,22 @@ export function backSweetenPlanRequest(form: {
   originalGravity: number | null
   target: number | null
 }): { body: BackSweetenPlanRequest } | { problem: string } {
-  if (form.volume == null) return { problem: 'Fill in the volume before, below.' }
-  if (form.gravity == null) return { problem: 'Fill in the gravity before, below.' }
+  if (form.volume == null) return { problem: tx('Fill in the volume before, below.') }
+  if (form.gravity == null) return { problem: tx('Fill in the gravity before, below.') }
   const body: BackSweetenPlanRequest = { volume_l: form.volume, gravity: form.gravity }
   if (form.juiceGravity != null) body.juice_gravity = form.juiceGravity
   if (form.originalGravity != null) body.original_gravity = form.originalGravity
   if (form.mode === 'gravity') {
-    if (form.juiceGravity == null) return { problem: 'Fill in the gravity of the juice.' }
-    if (form.target == null) return { problem: 'A gravity is a number like 1.006.' }
+    if (form.juiceGravity == null) return { problem: tx('Fill in the gravity of the juice.') }
+    if (form.target == null) return { problem: tx('A gravity is a number like 1.006.') }
     body.target_gravity = form.target
     return { body }
   }
   if (form.originalGravity == null) {
-    return { problem: 'This needs the measured OG of the batch and the gravity before.' }
+    return { problem: tx('This needs the measured OG of the batch and the gravity before.') }
   }
   if (form.target == null || form.target > MAX_TARGET_ABV) {
-    return { problem: 'An ABV is a number like 5.5.' }
+    return { problem: tx('An ABV is a number like 5.5.') }
   }
   body.target_abv = form.target
   return { body }

@@ -23,6 +23,7 @@ import {
   type WaterStyleTarget,
   waterProfileWriteBody,
 } from '@/composables/waterProfilePage'
+import { tx } from '@/lib/translate'
 
 /** A thrown value's `message`, read the way `e.message` read it. */
 const thrownMessage = (e: unknown) => (e as { message?: string }).message
@@ -75,13 +76,13 @@ export function useWaterProfilesPage() {
       const response = await api.get<WaterProfileRow[]>('/water-profiles')
 
       if (response.error.value) {
-        error.value = response.error.value || 'Failed to load water profiles'
+        error.value = response.error.value || tx('Failed to load water profiles')
         profiles.value = []
       } else {
         profiles.value = response.data.value || []
       }
     } catch (e) {
-      error.value = thrownMessage(e) || 'Failed to load water profiles'
+      error.value = thrownMessage(e) || tx('Failed to load water profiles')
     } finally {
       loading.value = false
     }
@@ -130,7 +131,7 @@ export function useWaterProfilesPage() {
 
         if (response.error.value) {
           formError.value =
-            response.error.value || 'Failed to update water profile'
+            response.error.value || tx('Failed to update water profile')
           return
         }
       } else {
@@ -142,7 +143,7 @@ export function useWaterProfilesPage() {
 
         if (response.error.value) {
           formError.value =
-            response.error.value || 'Failed to create water profile'
+            response.error.value || tx('Failed to create water profile')
           return
         }
       }
@@ -150,7 +151,7 @@ export function useWaterProfilesPage() {
       dialogOpen.value = false
       await fetchProfiles()
     } catch (e) {
-      formError.value = thrownMessage(e) || 'Failed to save water profile'
+      formError.value = thrownMessage(e) || tx('Failed to save water profile')
     } finally {
       saving.value = false
     }
@@ -159,7 +160,7 @@ export function useWaterProfilesPage() {
   const deleteProfile = async (profile: WaterProfileRow) => {
     if (profile.is_default) return
 
-    if (!confirm(`Are you sure you want to delete "${profile.name}"?`)) {
+    if (!confirm(tx('Are you sure you want to delete "{0}"?', [profile.name]))) {
       return
     }
 
@@ -171,13 +172,13 @@ export function useWaterProfilesPage() {
 
       if (response.error.value) {
         actionError.value =
-          response.error.value || 'Failed to delete water profile'
+          response.error.value || tx('Failed to delete water profile')
         return
       }
 
       await fetchProfiles()
     } catch (e) {
-      actionError.value = thrownMessage(e) || 'Failed to delete water profile'
+      actionError.value = thrownMessage(e) || tx('Failed to delete water profile')
     }
   }
 

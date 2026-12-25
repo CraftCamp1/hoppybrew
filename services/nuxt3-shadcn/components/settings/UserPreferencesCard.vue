@@ -225,6 +225,7 @@ import {
 } from '@/components/ui/select'
 import { useUserPreferences } from '@/composables/useUserPreferences'
 import { parseVatRateInput } from '@/composables/userPreferences/options'
+import { tx } from '@/lib/translate'
 
 const userPrefs = useUserPreferences()
 
@@ -243,7 +244,7 @@ watch(
 const commitVatRate = () => {
   const rate = parseVatRateInput(String(vatText.value ?? ''))
   if (rate === undefined) {
-    vatError.value = 'Enter a percentage from 0 to 100, or leave the box blank for none.'
+    vatError.value = tx('Enter a percentage from 0 to 100, or leave the box blank for none.')
     return
   }
   vatError.value = null

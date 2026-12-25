@@ -176,6 +176,7 @@ import {
   type StockPickRow,
 } from '@/composables/batchStockList'
 import type { BatchStockLine } from '@/composables/inventoryLedger/types'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   open: boolean
@@ -231,18 +232,18 @@ const isShort = (row: StockPickRow) =>
 
 function summary(row: StockPickRow): string {
   const item = itemOf(row)
-  if (!item) return 'Not found in your stock'
+  if (!item) return tx('Not found in your stock')
   const amount = typedQuantity(row.amount)
-  if (amount == null) return `From ${item.name}. Type how much, in ${row.unit}.`
-  return `${shownQuantity(amount)} ${row.unit} from ${item.name}`
+  if (amount == null) return tx('From {0}. Type how much, in {1}.', [item.name, row.unit])
+  return tx('{0} {1} from {2}', [shownQuantity(amount), row.unit, item.name])
 }
 
 function takenText(line: BatchStockLine): string {
   const taken = line.taken
   if (!taken) return ''
   const amount = `${shownQuantity(taken.quantity)} ${taken.unit ?? ''}`.trim()
-  if (line.status === 'imported') return `${amount}, taken by the Brewfather import`
-  return taken.stock_item_name ? `${amount} from ${taken.stock_item_name}` : `${amount}, not from a stock item`
+  if (line.status === 'imported') return tx('{0}, taken by the Brewfather import', [amount])
+  return taken.stock_item_name ? tx('{0} from {1}', [amount, taken.stock_item_name]) : tx('{0}, not from a stock item', [amount])
 }
 
 function choose(row: StockPickRow, choices: StockChoice[], event: Event) {

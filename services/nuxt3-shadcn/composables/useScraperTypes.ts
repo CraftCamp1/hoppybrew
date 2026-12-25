@@ -8,6 +8,7 @@
  */
 import { ref } from 'vue'
 import { ApiError, requestApiJson } from '@/composables/useApi'
+import { tx } from '@/lib/translate'
 
 export interface ScraperTypeDefaults {
   base_url?: string
@@ -54,7 +55,7 @@ export const scraperTypeLabel = (
   name: string | null | undefined
 ): string => {
   if (!name) return ''
-  return types.find(type => type.name === name)?.label ?? `${name} (not available on this server)`
+  return types.find(type => type.name === name)?.label ?? tx('{0} (not available on this server)', [name])
 }
 
 export const useScraperTypes = () => {
@@ -74,8 +75,8 @@ export const useScraperTypes = () => {
     } catch (e) {
       error.value =
         e instanceof ApiError
-          ? `Could not load the scraper types (${e.status})`
-          : 'Could not load the scraper types'
+          ? tx('Could not load the scraper types ({0})', [e.status])
+          : tx('Could not load the scraper types')
     } finally {
       loading.value = false
     }

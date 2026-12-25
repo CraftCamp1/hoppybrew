@@ -242,6 +242,7 @@ import {
   creatableBeverageTypes,
   type BeverageType,
 } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 // useApi goes through fetch, which plugins/auth.client.ts wraps to attach the
 // bearer token. This page used axios (XHR) and so saved nothing while signed
@@ -285,10 +286,10 @@ const SIZE_BOXES: Array<{
   step: string
   required: boolean
 }> = [
-  { id: 'batch_size', label: 'Batch Size', unit: 'L', unitName: 'litres', step: '0.1', required: true },
-  { id: 'boil_size', label: 'Boil Size', unit: 'L', unitName: 'litres', step: '0.1', required: false },
-  { id: 'boil_time', label: 'Boil Time', unit: 'min', unitName: 'minutes', step: '1', required: true },
-  { id: 'efficiency', label: 'Efficiency', unit: '%', unitName: 'percent', step: '1', required: false },
+  { id: 'batch_size', label: tx('Batch Size'), unit: 'L', unitName: 'litres', step: '0.1', required: true },
+  { id: 'boil_size', label: tx('Boil Size'), unit: 'L', unitName: 'litres', step: '0.1', required: false },
+  { id: 'boil_time', label: tx('Boil Time'), unit: 'min', unitName: 'minutes', step: '1', required: true },
+  { id: 'efficiency', label: tx('Efficiency'), unit: '%', unitName: 'percent', step: '1', required: false },
 ]
 
 // What is being made (lib/beverageTypes.ts). The choices are the types the
@@ -307,14 +308,14 @@ const sizeBoxes = computed(() =>
 
 const ingredientsNote = computed(() =>
   beverage.value.ingredients.must
-    ? "You add the juice, sugars, additives and yeast on the recipe's page after saving it."
-    : "You add the fermentables, hops, yeast and other ingredients on the recipe's page after saving it."
+    ? tx("You add the juice, sugars, additives and yeast on the recipe's page after saving it.")
+    : tx("You add the fermentables, hops, yeast and other ingredients on the recipe's page after saving it.")
 )
 
 // The optional target gravities; blank means "estimate it".
 const GRAVITY_BOXES: Array<{ id: NumberBoxKey; label: string }> = [
-  { id: 'og', label: 'Target OG' },
-  { id: 'fg', label: 'Target FG' },
+  { id: 'og', label: tx('Target OG') },
+  { id: 'fg', label: tx('Target FG') },
 ]
 
 // Only the fields this form really collects. It used to declare all 40-odd keys of
@@ -412,7 +413,7 @@ function enteredFields(): Record<string, unknown> {
 const styleId = ref<string>('')
 
 const isLoading = ref(false)
-const isLoadingTitle = ref('Loading...')
+const isLoadingTitle = ref(tx('Loading...'))
 const validationError = ref('')
 
 async function saveRecipe() {
@@ -423,12 +424,12 @@ async function saveRecipe() {
     !recipe.value.batch_size ||
     (isBrewed.value && !recipe.value.boil_time)
   ) {
-    validationError.value = 'Required fields are missing or invalid'
+    validationError.value = tx('Required fields are missing or invalid')
     return
   }
   validationError.value = ''
   isLoading.value = true
-  isLoadingTitle.value = 'Saving...'
+  isLoadingTitle.value = tx('Saving...')
 
   // `style_id` only when one was picked. Left out rather than sent as null so
   // the key means "chosen" and nothing else.
@@ -457,7 +458,7 @@ async function saveRecipe() {
   isLoading.value = false
 
   if (error.value) {
-    validationError.value = `Could not save this recipe: ${error.value}`
+    validationError.value = tx('Could not save this recipe: {0}', [error.value])
     return
   }
   // On to the new recipe, where its ingredients are added. It used to be

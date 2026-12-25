@@ -84,7 +84,7 @@
           data-testid="not-ready-warning"
         >
           You recorded {{ page.readyOn.value }} as the ready-to-drink date, which is
-          {{ page.daysUntilReady.value }} {{ page.daysUntilReady.value === 1 ? 'day' : 'days' }}
+          {{ plural(page.daysUntilReady.value, 'day') }}
           away. You can still finish it now.
         </p>
       </template>
@@ -378,6 +378,7 @@
  * here: the library travels with the component that draws it
  * (test/build/chartLibrary.spec.ts).
  */
+import { plural } from '~/lib/plural'
 import type { AsBrewed } from '@/composables/asBrewed'
 import { computed, defineAsyncComponent, ref, onMounted, watch, nextTick } from 'vue'
 import { useColorMode } from '@vueuse/core'
@@ -426,6 +427,7 @@ import { useFermentationNotes } from '@/composables/useFermentationNotes'
 import { useFermentationReadingForm } from '@/composables/useFermentationReadingForm'
 import { conditioningMetricToggles, METRIC_TOGGLES } from '@/composables/fermentationTracker'
 import { useBeverageNoun } from '@/composables/useBeverageNoun'
+import { tx } from '@/lib/translate'
 
 // What the batch on screen makes, for the sentences below: "beer", "cider".
 const { noun } = useBeverageNoun()
@@ -583,7 +585,7 @@ const shownAnnotations = computed(() =>
   kegPhase.value ? page.notesSince(annotations.value) : annotations.value
 )
 const conditioningNotesHint =
-  'No notes since conditioning started. Click the chart where something happened to add one there.'
+  tx('No notes since conditioning started. Click the chart where something happened to add one there.')
 // Looking, not changing (a viewer, a finished batch): a click on the
 // conditioning chart opens nothing.
 const lookOnly = () => kegPhase.value && !page.canAct.value

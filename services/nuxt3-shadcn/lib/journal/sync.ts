@@ -10,6 +10,7 @@ import { ApiFailureError } from '@/lib/authFetch'
 import { fieldsOf, readEntry, saysSomething, type ServerEntry } from './entries'
 import { nextStep, settle, type EntryWork, type Step } from './queue'
 import type { JournalStore } from './store'
+import { tx } from '@/lib/translate'
 
 /**
  * How it ended.
@@ -68,7 +69,7 @@ async function refusalOf(response: Response): Promise<string | null> {
     // Not our server's words.
   }
   // The one a proxy means as well: it will not let this photo through later either.
-  return response.status === 413 ? 'It is too large for the server.' : null
+  return response.status === 413 ? tx('It is too large for the server.') : null
 }
 
 export async function syncJournal({ owner, store, fetch, buildUrl, signal, onProgress }: SyncOptions): Promise<SyncEnd> {
@@ -141,7 +142,7 @@ export async function syncJournal({ owner, store, fetch, buildUrl, signal, onPro
         })
       case 'photo': {
         const data = await store.picture(step.photo.id)
-        if (!data) throw new Refused('The photo is no longer on this phone.', false)
+        if (!data) throw new Refused(tx('The photo is no longer on this phone.'), false)
         const form = new FormData()
         form.append('kind', step.photo.kind)
         if (step.fields) form.append('entry', JSON.stringify(step.fields))
@@ -205,7 +206,7 @@ export async function syncJournal({ owner, store, fetch, buildUrl, signal, onPro
         work.draft.removed = []
         work.server = null
         if (!saysSomething(work.draft.changes, work.photos.length)) {
-          work.draft.problem = 'This drink was deleted on another device.'
+          work.draft.problem = tx('This drink was deleted on another device.')
         }
       })
     }

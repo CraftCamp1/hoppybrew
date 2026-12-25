@@ -1,5 +1,7 @@
 import pkg from './package.json'
+import { translateTemplates } from './i18n/templates'
 import { COLOR_SCHEME_BOOT_SCRIPT } from './lib/colorScheme'
+import { LANGUAGE_BOOT_SCRIPT } from './lib/translate'
 
 export default defineNuxtConfig({
   // Pins Nitro/preset behaviour to what this build was tested with; move it
@@ -25,6 +27,11 @@ export default defineNuxtConfig({
   // advisory (GHSA-hmmp-q352-cg4j). It was never part of the built app.
   tailwindcss: {
     viewer: false,
+  },
+  // The templates' English texts are looked up in the chosen language
+  // (i18n/templates.ts, lib/translate.ts).
+  vue: {
+    compilerOptions: { nodeTransforms: [translateTemplates] },
   },
   // Icons are bundled, never fetched (#374).
   //
@@ -100,7 +107,11 @@ export default defineNuxtConfig({
       ],
       // The stored light/dark choice, applied in the shell before the first
       // paint of any page, /login included (#694; see lib/colorScheme.ts).
-      script: [{ innerHTML: COLOR_SCHEME_BOOT_SCRIPT, tagPosition: 'head' }],
+      // The same for the language, which the app's code needs from its first line.
+      script: [
+        { innerHTML: COLOR_SCHEME_BOOT_SCRIPT, tagPosition: 'head' },
+        { innerHTML: LANGUAGE_BOOT_SCRIPT, tagPosition: 'head' },
+      ],
     },
   },
   pwa: {
@@ -133,7 +144,7 @@ export default defineNuxtConfig({
     },
     workbox: {
       // Precache only the hashed, immutable build assets + static icons.
-      globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+      globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}', 'locales/*.json'],
       // SPA client routing: serve the app shell for navigations...
       navigateFallback: '/',
       // ...EXCEPT /api/**, which is never the app shell.

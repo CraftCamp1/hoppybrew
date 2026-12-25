@@ -12,6 +12,7 @@
  * No Vue, no network.
  */
 import { calendarDay } from '@/composables/calendarDay'
+import { tx, uiLocale } from '@/lib/translate'
 
 /** One step record, as the API returns it. */
 export interface BatchStepRecord {
@@ -87,8 +88,8 @@ export function formatCountdown(ms: number): string | null {
   const seconds = Math.ceil(ms / 1000)
   const hours = Math.floor(seconds / 3600)
   const minutes = Math.floor((seconds % 3600) / 60)
-  if (hours >= 1) return `${hours} h ${String(minutes).padStart(2, '0')} min`
-  return `${minutes} min ${String(seconds % 60).padStart(2, '0')} s`
+  if (hours >= 1) return tx('{0} h {1} min', [hours, String(minutes).padStart(2, '0')])
+  return tx('{0} min {1} s', [minutes, String(seconds % 60).padStart(2, '0')])
 }
 
 /**
@@ -108,7 +109,7 @@ export function formatStepMoment(iso: string | null | undefined, timeZone?: stri
   if (!iso) return null
   const when = new Date(iso)
   if (Number.isNaN(when.getTime())) return null
-  const day = when.toLocaleDateString('en-GB', {
+  const day = when.toLocaleDateString(uiLocale('en-GB'), {
     weekday: 'short', day: 'numeric', month: 'short', timeZone,
   })
   const clock = when.toLocaleTimeString('en-GB', {

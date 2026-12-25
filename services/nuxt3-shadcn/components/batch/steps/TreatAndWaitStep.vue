@@ -29,6 +29,7 @@ import {
   type BatchStepRecord,
 } from '@/lib/batchSteps'
 import { suggestedTreatmentGrams, type MustTreatment } from '@/lib/must'
+import { tx } from '@/lib/translate'
 
 /** The step's own words. */
 export interface TreatAndWaitTexts {
@@ -139,7 +140,7 @@ async function add(treatment: MustTreatment) {
       batch_id: props.batchId,
     })
   } catch (error) {
-    toast.error(`${treatment.name} was not added to the batch${failureReason(error)}`)
+    toast.error(tx('{0} was not added to the batch{1}', [treatment.name, failureReason(error)]))
     return
   } finally {
     adding.value = null

@@ -4,7 +4,7 @@
  */
 import type { FermentationPlan, PlanStep } from './useFermentationSeries'
 import { formatPressure, type PressureUnit } from '~/lib/pressure'
-import { plural } from '~/lib/plural'
+import { tx, uiLocale } from '@/lib/translate'
 
 const DATE_FMT: Intl.DateTimeFormatOptions = {
   weekday: 'short',
@@ -16,12 +16,12 @@ const DATE_FMT: Intl.DateTimeFormatOptions = {
 
 /** "Tue, 9 Dec, 14:00"; an em dash when there is no date. */
 export const formatWhen = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString(undefined, DATE_FMT) : '—'
+  iso ? new Date(iso).toLocaleString(uiLocale(), DATE_FMT) : '—'
 
 /** "9 Dec". */
 export const formatDay = (iso: string | null | undefined) =>
   iso
-    ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+    ? new Date(iso).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' })
     : '—'
 
 /** "18 °C", "18.5 °C". */
@@ -39,18 +39,18 @@ export const formatStepPressure = (step: PlanStep, first: PressureUnit = 'psi') 
 export const formatDays = (d: number) => {
   const n = Number(d)
   const shown = n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)
-  return `${shown} ${n === 1 ? 'day' : 'days'}`
+  return n === 1 ? tx('1 day') : tx('{0} days', [shown])
 }
 
 /** "in 3 days", "in 5 hours", "now", counted from the plan's `now`. */
 export const relativeTo = (iso: string | null | undefined, nowIso: string | null | undefined) => {
   if (!iso || !nowIso) return ''
   const diff = new Date(iso).getTime() - new Date(nowIso).getTime()
-  if (diff <= 0) return 'now'
+  if (diff <= 0) return tx('now')
   const hours = diff / 3_600_000
-  if (hours < 1) return `in ${Math.max(1, Math.round(hours * 60))} min`
-  if (hours < 36) return `in ${plural(Math.round(hours), 'hour')}`
-  return `in ${Math.round(hours / 24)} days`
+  if (hours < 1) return tx('in {0} min', [Math.max(1, Math.round(hours * 60))])
+  if (hours < 36) return Math.round(hours) === 1 ? tx('in 1 hour') : tx('in {0} hours', [Math.round(hours)])
+  return tx('in {0} days', [Math.round(hours / 24)])
 }
 
 /** A step's length in whole days, for "day X of Y". */
@@ -80,7 +80,7 @@ export const targetTemperatureText = (plan: FermentationPlan | null | undefined)
   if (!step) return '—'
   const from = previousTemperature(plan)
   if (plan?.current_phase === 'ramp' && from != null) {
-    return `Ramping ${formatTemp(from)} → ${formatTemp(step.temperature_c)}`
+    return tx('Ramping {0} → {1}', [formatTemp(from), formatTemp(step.temperature_c)])
   }
   return formatTemp(step.temperature_c)
 }

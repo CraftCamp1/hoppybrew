@@ -30,6 +30,7 @@ import {
 } from '@/composables/shoppingList'
 import { errorMessage } from '@/lib/errors'
 import { useVatRate } from '@/composables/useVatRate'
+import { tx } from '@/lib/translate'
 
 export interface ShoppingListSources {
   inventoryLedger: ReturnType<typeof useInventoryLedger>
@@ -81,7 +82,7 @@ export function useShoppingList(o: ShoppingListSources) {
     try {
       await Promise.all([loadItems(), o.fetchSuppliers()])
     } catch (e) {
-      error.value = errorMessage(e, 'Failed to load data')
+      error.value = errorMessage(e, tx('Failed to load data'))
     } finally {
       loading.value = false
     }

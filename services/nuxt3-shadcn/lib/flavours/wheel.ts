@@ -166,9 +166,11 @@ export interface WheelLabel {
 
 /** How wide a letter is, as a share of the font size; measured a little high, so text never touches an edge. */
 function letterWidth(letter: string): number {
-  if (/[iljtfrI' ]/.test(letter)) return 0.33
-  if (/[mwMW]/.test(letter)) return 0.86
-  return /[A-Z]/.test(letter) ? 0.68 : 0.56
+  // An accent does not make it wider.
+  const plain = letter.normalize('NFD')[0]!
+  if (/[iljtfrI' ]/.test(plain)) return 0.33
+  if (/[mwMW]/.test(plain)) return 0.86
+  return /[A-Z]/.test(plain) ? 0.68 : 0.56
 }
 export const textWidth = (text: string, fontSize: number): number =>
   [...text].reduce((sum, letter) => sum + letterWidth(letter), 0) * fontSize

@@ -4,6 +4,7 @@
  */
 import type { WaterProfile } from '@/types/recipe'
 import type { SharedMash, SharedWater } from '@/types/sharedRecipe'
+import { tx } from '@/lib/translate'
 
 const LICENCES: Record<string, { label: string; url: string }> = {
   'CC-BY-4.0': { label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
@@ -69,10 +70,10 @@ export const RATING_NOTE_MAX = 500
  */
 export function ratingNoteProblem(note: string): string | null {
   const text = note.trim()
-  if (text.length > RATING_NOTE_MAX) return `Make it shorter: at most ${RATING_NOTE_MAX} characters.`
-  if (/[<>]/.test(text)) return 'Leave out < and >.'
-  if (/:\/\/|www\.|\]\(/i.test(text)) return 'Leave the links out.'
-  if (/^### /m.test(text)) return 'Do not start a line with ###.'
+  if (text.length > RATING_NOTE_MAX) return tx('Make it shorter: at most {0} characters.', [RATING_NOTE_MAX])
+  if (/[<>]/.test(text)) return tx('Leave out < and >.')
+  if (/:\/\/|www\.|\]\(/i.test(text)) return tx('Leave the links out.')
+  if (/^### /m.test(text)) return tx('Do not start a line with ###.')
   return null
 }
 

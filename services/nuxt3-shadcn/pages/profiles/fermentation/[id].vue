@@ -30,6 +30,7 @@ import {
 } from '@/composables/useFermentationProfiles'
 import ProfileTemperatureChart from '~/components/batch/ProfileTemperatureChart.vue'
 import ConfirmDialog from '~/components/ConfirmDialog.vue'
+import { tx } from '@/lib/translate'
 
 const router = useRouter()
 const route = useRoute()
@@ -77,7 +78,7 @@ async function fetchProfile() {
       rememberSaved(profile.value?.steps)
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to fetch profile'
+    error.value = e instanceof Error ? e.message : tx('Failed to fetch profile')
   } finally {
     loading.value = false
   }
@@ -105,15 +106,15 @@ async function addStep() {
       await fetchProfile()
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to add step'
+    error.value = e instanceof Error ? e.message : tx('Failed to add step')
   }
 }
 
 async function removeStep(stepId: number, index: number) {
   const name = profile.value?.steps?.[index]?.name
   const ok = await confirmDialog.value?.ask({
-    title: 'Delete this step?',
-    description: `Step ${index + 1}, "${name || 'unnamed'}", is deleted from this profile straight away.`,
+    title: tx('Delete this step?'),
+    description: tx('Step {0}, "{1}", is deleted from this profile straight away.', [index + 1, name || 'unnamed']),
   })
   if (!ok) return
 
@@ -136,7 +137,7 @@ async function removeStep(stepId: number, index: number) {
     }
   } catch (e) {
     deleteErrors.value[stepId] =
-      e instanceof Error ? e.message : 'Failed to delete step'
+      e instanceof Error ? e.message : tx('Failed to delete step')
   }
 }
 
@@ -154,7 +155,7 @@ async function saveStep(step: FermentationStep): Promise<string | null> {
     const response = await apiUpdateStep(id, step, { toastOnError: false })
     refusal = response.error.value
   } catch (e) {
-    refusal = e instanceof Error ? e.message : 'Failed to update step'
+    refusal = e instanceof Error ? e.message : tx('Failed to update step')
   }
 
   if (refusal) {
@@ -196,7 +197,7 @@ async function handleSave() {
   if (!profile.value) return
 
   if (!profile.value.name.trim()) {
-    error.value = 'Profile name is required'
+    error.value = tx('Profile name is required')
     return
   }
 
@@ -227,7 +228,7 @@ async function handleSave() {
       else router.push('/profiles/fermentation')
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to update profile'
+    error.value = e instanceof Error ? e.message : tx('Failed to update profile')
   } finally {
     saving.value = false
   }

@@ -8,6 +8,7 @@
  */
 import { PACK_SLACK, toBuy } from './amounts'
 import type { Choices, Fit, MakeItMinePlan, PlanNeed, PlanOffer, PlanOption, PlanShop } from './types'
+import { tx } from '@/lib/translate'
 
 const MOST_SHOPS = 3
 const PARCEL_TROUBLE = 3
@@ -213,13 +214,13 @@ export function waysToBuy(plan: MakeItMinePlan, choices: Choices): BuyingChoice[
   const like = all(true, LIKE_THE_ORIGINAL)
   const first = best(like)
   if (!first) return []
-  const found: BuyingChoice[] = [{ key: 'like', title: 'Closest to the original', buying: first }]
+  const found: BuyingChoice[] = [{ key: 'like', title: tx('Closest to the original'), buying: first }]
   const single = first.parcels.length > 1 ? best(like.filter((buying) => buying.parcels.length === 1)) : null
-  if (single) found.push({ key: 'one', title: 'One shop', buying: single })
+  if (single) found.push({ key: 'one', title: tx('One shop'), buying: single })
   const cheap = best(all(false, CHEAP))
   const cheaper = (than: Buying) => cheap!.missing.length < than.missing.length || (cheap!.missing.length === than.missing.length && cheap!.sum < than.sum)
   if (cheap && found.every(({ buying }) => cheaper(buying)))
-    found.push({ key: 'cheap', title: 'Lowest price', buying: cheap })
+    found.push({ key: 'cheap', title: tx('Lowest price'), buying: cheap })
   return found
 }
 
@@ -230,9 +231,9 @@ export const FRESH_PRICE_DAYS = 60
 /** Why a shop is left out until the brewer adds it; null for one that is in. */
 export function leftOut(plan: MakeItMinePlan, shop: PlanShop, now: Date = new Date()): string | null {
   const offers = Object.values(plan.groups).flatMap((group) => group.offers.filter((offer) => offer.shop_id === shop.id))
-  if (offers.length && offers.every((offer) => offer.price === null)) return 'Its prices are not known'
-  if (!shop.prices_from) return 'Its prices were never read'
+  if (offers.length && offers.every((offer) => offer.price === null)) return tx('Its prices are not known')
+  if (!shop.prices_from) return tx('Its prices were never read')
   const days = Math.floor((now.getTime() - new Date(shop.prices_from).getTime()) / DAY)
-  if (days > FRESH_PRICE_DAYS) return `Its prices are ${days} days old`
-  return shop.delivery ? null : 'Its delivery prices are not entered'
+  if (days > FRESH_PRICE_DAYS) return tx('Its prices are {0} days old', [days])
+  return shop.delivery ? null : tx('Its delivery prices are not entered')
 }

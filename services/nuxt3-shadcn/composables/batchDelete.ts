@@ -15,19 +15,23 @@
  */
 import { batchIdentity } from '@/composables/useBatchLabel'
 import type { Batch } from '@/composables/useBatches'
+import { tx } from '@/lib/translate'
 
 export function batchDeleteConfirmation(
   batch: Partial<Batch> | null | undefined
 ): string {
   const name = batchIdentity(batch)
-  const quoted = name ? `"${name}"` : 'this batch'
+  const quoted = name ? `"${name}"` : tx('this batch')
 
   if (batch?.status === 'fermenting') {
     return (
-      `${name ? quoted : 'This batch'} is fermenting right now.\n\n` +
-      `Delete ${quoted} anyway? Its fermentation readings, notes and tasks ` +
-      'are deleted with it, and this cannot be undone.'
+      (name ? tx('{0} is fermenting right now.', [quoted]) : tx('This batch is fermenting right now.')) +
+      '\n\n' +
+      tx(
+        'Delete {0} anyway? Its fermentation readings, notes and tasks are deleted with it, and this cannot be undone.',
+        [quoted]
+      )
     )
   }
-  return `Are you sure you want to delete ${quoted}? This action cannot be undone.`
+  return tx('Are you sure you want to delete {0}? This action cannot be undone.', [quoted])
 }

@@ -227,7 +227,7 @@ describe('the Readings view', () => {
     // Not on the Trend view: no list of every reading under the chart.
     expect(wrapper.find('[data-testid="readings-table"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="excluded-readings-note"]').text()).toContain(
-      '1 reading is hidden'
+      'Hidden from the chart: 1 reading'
     )
     const link = wrapper.get('[data-testid="open-all-readings"]')
     expect(link.text()).toContain('All readings (5)')

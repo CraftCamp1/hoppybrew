@@ -11,6 +11,7 @@
  * did. A beer whose recipe has a colour shows as a glass of that colour, and a
  * phase wears the colour of its stage (docs/colours.md).
  */
+import { tx } from '@/lib/translate'
 import { computed } from 'vue'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import type { PipelineLane } from '@/composables/useDashboardSummary'
@@ -60,7 +61,7 @@ const fmtLitres = (value: number) => `${Number.isInteger(value) ? value : value.
           :data-testid="`lane-${lane.status}`"
         >
           <header class="mb-1 flex items-baseline justify-between gap-1">
-            <h3 class="text-xs font-semibold uppercase tracking-wide" :class="laneClasses(lane.status).label">{{ lane.label }}</h3>
+            <h3 class="text-xs font-semibold uppercase tracking-wide" :class="laneClasses(lane.status).label">{{ tx(lane.label) }}</h3>
             <span class="text-xs tabular-nums text-muted-foreground">{{ lane.batches.length ? fmtLitres(lane.litres) : '—' }}</span>
           </header>
           <!-- grid-cols-1 is minmax(0, 1fr): an implicit `auto` column grew to

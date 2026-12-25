@@ -275,10 +275,9 @@ onBeforeUnmount(() => {
               <p>
                 Logs are updated automatically every second. Use the Pause button
                 to stop updates while reviewing. Color coding helps identify
-                different log levels: <span class="text-destructive">errors</span>,
-                <span class="text-warn">warnings</span>,
-                <span class="text-neutral">info</span>, and
-                <span class="text-muted-foreground">debug</span> messages.
+                different log levels:
+                <span class="text-destructive">errors</span>, <span class="text-warn">warnings</span>,
+                <span class="text-neutral">info</span>, <span class="text-muted-foreground">debug</span>.
               </p>
             </div>
           </div>

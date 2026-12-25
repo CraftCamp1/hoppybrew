@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Batch } from '@/composables/useBatches'
 import { calendarDay } from '@/composables/calendarDay'
+import { tx, uiLocale } from '@/lib/translate'
 
 const props = defineProps<{
     batches: Batch[]
@@ -11,11 +12,11 @@ const router = useRouter()
 
 // ── Phase definitions (match calendar colours) ─────────────────────────────────
 const PHASES = [
-    { key: 'brew',  label: 'Brew Day',       startDay: 0,  endDay: 5,  bgClass: 'bg-stage-brewing' },
-    { key: 'ferm',  label: 'Fermentation',   startDay: 5,  endDay: 14, bgClass: 'bg-stage-fermenting' },
-    { key: 'crash', label: 'Cold Crash',     startDay: 14, endDay: 16, bgClass: 'bg-stage-conditioning/60' },
-    { key: 'cond',  label: 'Conditioning',   startDay: 16, endDay: 30, bgClass: 'bg-stage-conditioning' },
-    { key: 'ready', label: 'Ready to Drink', startDay: 30, endDay: 46, bgClass: 'bg-stage-complete' },
+    { key: 'brew',  label: tx('Brew Day'),       startDay: 0,  endDay: 5,  bgClass: 'bg-stage-brewing' },
+    { key: 'ferm',  label: tx('Fermentation'),   startDay: 5,  endDay: 14, bgClass: 'bg-stage-fermenting' },
+    { key: 'crash', label: tx('Cold Crash'),     startDay: 14, endDay: 16, bgClass: 'bg-stage-conditioning/60' },
+    { key: 'cond',  label: tx('Conditioning'),   startDay: 16, endDay: 30, bgClass: 'bg-stage-conditioning' },
+    { key: 'ready', label: tx('Ready to Drink'), startDay: 30, endDay: 46, bgClass: 'bg-stage-complete' },
 ]
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -95,7 +96,7 @@ const axisTicks = computed(() => {
         while (d <= rangeEnd.value) {
             ticks.push({
                 pct: toPct(d),
-                label: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+                label: d.toLocaleDateString(uiLocale('en-GB'), { day: 'numeric', month: 'short' }),
                 isMajor: d.getDate() <= 7,
             })
             d.setDate(d.getDate() + 7)
@@ -113,7 +114,7 @@ const axisTicks = computed(() => {
         while (d <= rangeEnd.value) {
             ticks.push({
                 pct: toPct(d),
-                label: d.toLocaleDateString('en-GB', step >= 12
+                label: d.toLocaleDateString(uiLocale('en-GB'), step >= 12
                     ? { year: 'numeric' }
                     : { month: 'short', year: '2-digit' }),
                 isMajor: true,
@@ -216,7 +217,7 @@ function phaseOpacity(phaseIdx: number, batchPhaseIdx: number): string {
                                 <div class="flex items-center gap-1.5 mt-0.5">
                                     <span class="text-xs text-muted-foreground capitalize">{{ batch.status }}</span>
                                     <span v-if="batch.brew_date" class="text-xs text-muted-foreground/60 dark:text-muted-foreground">
-                                        · {{ new Date(calendarDay(batch.brew_date) + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }}
+                                        · {{ new Date(calendarDay(batch.brew_date) + 'T12:00:00').toLocaleDateString(uiLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' }) }}
                                     </span>
                                 </div>
                             </div>

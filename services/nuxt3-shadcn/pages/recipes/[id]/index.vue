@@ -33,6 +33,7 @@ import { beverageTypeDefinition } from '@/lib/beverageTypes'
 import { storedColourToEbc } from '@/lib/colour'
 import { sharedMashProfile, sharedWaterProfiles } from '@/lib/sharedRecipe'
 import { PRESERVATIVE_WARNING, juicesWithPreservatives } from '@/lib/must'
+import { tx } from '@/lib/translate'
 
 // Fetched when the fold is opened.
 const RecipeFlavourView = defineAsyncComponent(() => import('@/components/recipe/RecipeFlavourView.vue'))
@@ -158,7 +159,7 @@ useAiPage(() =>
 // Set page title
 useHead({
   title: computed(() =>
-    recipe.value ? `${recipe.value.name} - Recipe` : 'Recipe Details'
+    recipe.value ? tx('{0} - Recipe', [recipe.value.name]) : tx('Recipe Details')
   ),
 })
 </script>

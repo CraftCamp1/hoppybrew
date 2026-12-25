@@ -104,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import { currentLanguage } from '@/lib/translate'
 import { computed, onActivated, onMounted, watch } from 'vue'
 import {
   Card,
@@ -189,7 +190,7 @@ const brewDayTitle = computed(() => {
   const day = calendarDay(props.batch?.brew_date)
   if (!day) return name
   const [y, m, d] = day.split('-')
-  return `${name} - ${d}/${m}/${y}`
+  return currentLanguage() === 'en' ? `${name} - ${d}/${m}/${y}` : `${name} - ${Number(d)}. ${Number(m)}. ${y}`
 })
 
 // A recorded step writes its own note on the batch's timeline, which is what

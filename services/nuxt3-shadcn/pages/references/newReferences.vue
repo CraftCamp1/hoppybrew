@@ -77,6 +77,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useApi } from '@/composables/useApi'
+import { tx } from '@/lib/translate'
 
 const router = useRouter()
 // useApi goes through fetch, which plugins/auth.client.ts wraps to attach the
@@ -92,11 +93,11 @@ const reference = ref({
 })
 
 const isLoading = ref(false)
-const isLoadingTitle = ref('Loading...')
+const isLoadingTitle = ref(tx('Loading...'))
 
 async function createReference() {
   isLoading.value = true
-  isLoadingTitle.value = 'Saving reference...'
+  isLoadingTitle.value = tx('Saving reference...')
   // useApi raises an error toast on a failed mutation, so a rejected save is
   // visible instead of ending up in the console only.
   const { error } = await api.post('/references', reference.value)

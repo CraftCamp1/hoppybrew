@@ -42,7 +42,7 @@ watch(open, (isOpen) => {
     (docs/colours.md), so everything in it reads the dark colours.
   -->
   <div
-    class="dark z-30 bg-card text-foreground lg:sticky lg:top-0 lg:h-[100dvh] lg:shrink-0"
+    class="dark z-30 bg-card text-foreground lg:sticky lg:top-0 lg:h-[100dvh] lg:shrink-0 print:hidden"
     :class="apiNotice.showing.value ? '' : 'sticky top-0'"
     data-testid="app-sidebar"
   >

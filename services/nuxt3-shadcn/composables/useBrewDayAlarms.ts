@@ -25,6 +25,7 @@ import {
   type BrewDayBatchSource,
   type BrewDayState,
 } from '@/composables/brewDay'
+import { tx } from '@/lib/translate'
 
 export interface BrewDaySchedule {
   now: Ref<number>
@@ -141,8 +142,8 @@ export function useBrewDayAlarms(batch: BrewDayBatchSource, state: BrewDayState,
     ) {
       fireAlarmOnce(
         'mash:sparge-heat',
-        'Start heating sparge water',
-        `Sparge in about ${Number(state.spargeHeatMinutes)} min — switch on the sparge kettle now.`,
+        tx('Start heating sparge water'),
+        tx('Sparge in about {0} min — switch on the sparge kettle now.', [Number(state.spargeHeatMinutes)]),
         (mashElapsedMin.value ?? 0) - spargeHeatAtMin.value
       )
     }
@@ -155,8 +156,8 @@ export function useBrewDayAlarms(batch: BrewDayBatchSource, state: BrewDayState,
     ) {
       fireAlarmOnce(
         'mash:complete',
-        'Mash complete',
-        `${totalMashTime.value} min reached — time to mash out.`,
+        tx('Mash complete'),
+        tx('{0} min reached — time to mash out.', [totalMashTime.value]),
         (mashElapsedMin.value ?? 0) - totalMashTime.value
       )
     }
@@ -169,8 +170,8 @@ export function useBrewDayAlarms(batch: BrewDayBatchSource, state: BrewDayState,
         if (!additionDue(addition.time)) continue
         fireAlarmOnce(
           `boil:${addition.key}`,
-          `Add ${addition.name}`,
-          `${addition.amount}, at ${addition.time} min remaining.`,
+          tx('Add {0}', [addition.name]),
+          tx('{0}, at {1} min remaining.', [addition.amount, addition.time]),
           boilMin - (boilTime.value - addition.time)
         )
       }
@@ -178,8 +179,8 @@ export function useBrewDayAlarms(batch: BrewDayBatchSource, state: BrewDayState,
       if ((boilElapsedSec.value ?? 0) >= boilTime.value * 60) {
         fireAlarmOnce(
           'boil:complete',
-          'Boil complete',
-          `${boilTime.value} min reached — flame out.`,
+          tx('Boil complete'),
+          tx('{0} min reached — flame out.', [boilTime.value]),
           boilMin - boilTime.value
         )
       }

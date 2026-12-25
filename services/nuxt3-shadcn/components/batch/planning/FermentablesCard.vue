@@ -29,6 +29,7 @@ import type { FermentablePlanningRow } from '@/composables/useBatchIngredientRow
 import { storedColourToEbc } from '@/lib/colour'
 import { maltSwatch } from '@/lib/beerColor'
 import { PRESERVATIVE_WARNING, isLitres, type BatchMustRow } from '@/lib/must'
+import { tx } from '@/lib/translate'
 
 const props = withDefaults(
   defineProps<{
@@ -44,7 +45,7 @@ const props = withDefaults(
     /** The batch's `inventory_fermentables`, read for a must's row details. */
     sources?: readonly BatchMustRow[] | null
   }>(),
-  { must: false, title: 'Fermentables', sources: null }
+  { must: false, title: tx('Fermentables'), sources: null }
 )
 
 const rows = defineModel<FermentablePlanningRow[]>('rows', { required: true })
@@ -77,7 +78,7 @@ const strengthOf = (ferm: FermentablePlanningRow) => {
   const source = sourceOf(ferm)
   if (!source) return '—'
   if (isLitres(source)) return source.potential ? `SG ${source.potential.toFixed(3)}` : '—'
-  return source.yield_ ? `${source.yield_}% sugar` : '—'
+  return source.yield_ ? tx('{0}% sugar', [source.yield_]) : '—'
 }
 /** "20 L juice + 1 kg weighed": a must's total is two amounts. */
 const mustTotal = computed(() => {
@@ -177,7 +178,7 @@ const getGrainColor = (stored?: number) =>
                     <Icon v-else name="lucide:link-2-off" class="h-3 w-3 text-muted-foreground/50 flex-shrink-0" />
                   </button>
                 </div>
-                <span class="text-xs text-muted-foreground">{{ ferm.type }}</span>
+                <span class="text-xs text-muted-foreground">{{ tx(ferm.type || '') }}</span>
                 <!-- A must: what the juice's label says, and a sweetener the
                      yeast leaves alone (the recipe page's badges). -->
                 <span v-if="sourceOf(ferm)" class="ml-1 inline-flex flex-wrap gap-1 align-middle">
@@ -299,7 +300,7 @@ const getGrainColor = (stored?: number) =>
                   size="sm"
                   class="h-7 w-7 p-0"
                   @click="emit('order', idx)"
-                  :title="'Add ' + ferm.name + ' to shopping list'"
+                  :title="tx('Add {0} to shopping list', [ferm.name])"
                 >
                   <Icon name="mdi:cart-plus" class="h-4 w-4 text-muted-foreground hover:text-primary" />
                 </Button>
@@ -309,7 +310,7 @@ const getGrainColor = (stored?: number) =>
                   size="sm"
                   class="h-7 w-7 p-0"
                   @click="emit('remove-order', idx)"
-                  :title="'Remove ' + ferm.name + ' from shopping list'"
+                  :title="tx('Remove {0} from shopping list', [ferm.name])"
                 >
                   <Icon name="mdi:cart-remove" class="h-4 w-4 text-neutral hover:text-destructive" />
                 </Button>

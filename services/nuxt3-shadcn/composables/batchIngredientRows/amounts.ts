@@ -11,6 +11,7 @@ import {
   type HopPlanningRow,
   type IngredientRowsContext,
 } from './types'
+import { tx } from '@/lib/translate'
 
 /** The typed-but-unsaved amounts, and what a box shows at rest. */
 export interface TypedAmounts {
@@ -106,7 +107,7 @@ export function amountBoxes(
     if (id == null) {
       putBack(row)
       amounts.toast.error(
-        `${row.name} is not on this batch yet, so its amount could not be saved. Reload the page and try again.`
+        tx('{0} is not on this batch yet, so its amount could not be saved. Reload the page and try again.', [row.name])
       )
       return
     }

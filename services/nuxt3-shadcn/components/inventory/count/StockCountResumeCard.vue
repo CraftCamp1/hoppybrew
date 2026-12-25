@@ -6,6 +6,7 @@
  */
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { plural } from '@/lib/plural'
 
 defineProps<{ count: number; when: string }>()
 const emit = defineEmits<{ continue: []; discard: [] }>()
@@ -19,7 +20,7 @@ const emit = defineEmits<{ continue: []; discard: [] }>()
     <CardContent class="space-y-4">
       <p class="text-sm">
         You have an unfinished count with
-        <strong>{{ count }} {{ count === 1 ? 'item' : 'items' }}</strong> counted<span v-if="when">, last changed {{ when }}</span>. Nothing from it has been saved to the inventory yet.
+        <strong>{{ plural(count, 'item') }}</strong> counted<span v-if="when">, last changed {{ when }}</span>. Nothing from it has been saved to the inventory yet.
       </p>
       <div class="grid gap-2 sm:grid-cols-2">
         <Button class="h-11" data-testid="count-resume-continue" @click="emit('continue')">Continue counting</Button>

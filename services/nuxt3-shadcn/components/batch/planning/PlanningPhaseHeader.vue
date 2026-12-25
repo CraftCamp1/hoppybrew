@@ -40,6 +40,7 @@ import { Button } from '@/components/ui/button'
 import { Icon } from '#components'
 import type { BatchStatus } from '@/composables/useBatches'
 import { beverageTypeDefinition } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   /** The batch's status; none is planning. */
@@ -59,13 +60,13 @@ defineEmits<{
 // invalid — we show a "back to <phase>" affordance instead. #66
 const brewDay = computed(() => beverageTypeDefinition(props.beverageType).brewDay)
 const PHASE_LABELS = computed<Record<string, string>>(() => ({
-  planning: 'Planning',
+  planning: tx('Planning'),
   brewing: brewDay.value.name,
-  fermenting: 'Fermentation',
-  conditioning: 'Conditioning',
-  packaging: 'Packaging',
-  complete: 'Complete',
-  archived: 'Archive',
+  fermenting: tx('Fermentation'),
+  conditioning: tx('Conditioning'),
+  packaging: tx('Packaging'),
+  complete: tx('Complete'),
+  archived: tx('Archive'),
 }))
 const isPlanning = computed(() => (props.status ?? 'planning') === 'planning')
 const currentPhaseLabel = computed(
@@ -76,6 +77,6 @@ const currentPhaseLabel = computed(
 const currentPhasePhrase = computed(() =>
   currentPhaseLabel.value === brewDay.value.name
     ? brewDay.value.inProgress
-    : `in ${currentPhaseLabel.value}`
+    : tx('in {0}##phase', [currentPhaseLabel.value])
 )
 </script>

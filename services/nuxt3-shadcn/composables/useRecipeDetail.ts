@@ -8,6 +8,7 @@
  * unmounts. Extracted from pages/recipes/[id]/index.vue (#66); the pure parts
  * are in recipeDetail.ts.
  */
+import { fromServer } from '@/lib/translateServer'
 import { computed, onMounted, ref } from 'vue'
 import { calendarDay } from '~/composables/calendarDay'
 import {
@@ -26,6 +27,7 @@ import { useRecipeImageDialog } from '~/composables/useRecipeImageDialog'
 import { normalizeRecipePayload } from '~/composables/useRecipes'
 import { useRecipeStockLinks, type RecipeDetailToast } from '~/composables/useRecipeStockLinks'
 import type { Recipe } from '~/types/recipe'
+import { tx } from '@/lib/translate'
 
 export function useRecipeDetail() {
   const route = useRoute()
@@ -230,8 +232,8 @@ export function useRecipeDetail() {
       const refused = error as { status?: number; statusCode?: number; data?: { detail?: unknown } }
       const status = refused?.status ?? refused?.statusCode
       if (status === 401 || status === 403) {
-        const detail = typeof refused.data?.detail === 'string' ? refused.data.detail : ''
-        toast?.error(detail ? `Could not start a batch: ${detail}` : 'Could not start a batch.')
+        const detail = typeof refused.data?.detail === 'string' ? fromServer(refused.data.detail) : ''
+        toast?.error(detail ? tx('Could not start a batch: {0}', [detail]) : tx('Could not start a batch.'))
         return
       }
       // Anything else (e.g. a size the API will not take): the form, filled
@@ -282,13 +284,13 @@ export function useRecipeDetail() {
     try {
       const cloned = await requestClone(recipeId)
       const normalized = normalizeRecipePayload(cloned)
-      if (!normalized?.id) throw new Error('The copy came back without an id')
-      toast?.success(`Copied to "${normalized.name}"`)
+      if (!normalized?.id) throw new Error(tx('The copy came back without an id'))
+      toast?.success(tx('Copied to "{0}"', [normalized.name]))
       await router.push(`/recipes/${normalized.id}`)
     } catch (e: unknown) {
       const refused = e as { data?: { detail?: string }; message?: string } | null
       console.error('Failed to clone recipe:', e)
-      toast?.error(refused?.data?.detail || refused?.message || 'Failed to copy recipe')
+      toast?.error(fromServer(refused?.data?.detail || refused?.message || '') || tx('Failed to copy recipe'))
     }
   }
 

@@ -15,6 +15,7 @@ import {
   type NewUser,
   type UserEdit,
 } from '@/composables/useUsers'
+import { tx } from '@/lib/translate'
 
 /** The create/edit account form. */
 export interface UserForm {
@@ -85,7 +86,7 @@ export const newUserPayload = (form: UserForm): NewUser => ({
 
 /** When the account was created, as a date; 'Unknown' rather than a blank. */
 export const userCreatedLabel = (row: ManagedUser): string =>
-  formatDate(row.created_at, { empty: 'Unknown' })
+  formatDate(row.created_at, { empty: tx('Unknown') })
 
 /** How many administrators could still sign in. */
 export const activeAdminCountOf = (users: ManagedUser[]): number =>
@@ -94,9 +95,7 @@ export const activeAdminCountOf = (users: ManagedUser[]): number =>
 /** The one-line explanation under the table, when there is only one admin. */
 export const lastAdminNoteFor = (activeAdminCount: number): string | null =>
   activeAdminCount === 1
-    ? 'There is one administrator. Its role and its account cannot be changed ' +
-      'or removed until another account is made an administrator, so nobody ' +
-      'can lock themselves out of HoppyBrew.'
+    ? tx('There is one administrator. Its role and its account cannot be changed or removed until another account is made an administrator, so nobody can lock themselves out of HoppyBrew.')
     : null
 
 /** Why a row's buttons are greyed out, in a sentence. */

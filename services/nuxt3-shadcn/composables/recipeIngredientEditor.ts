@@ -19,6 +19,7 @@ import type { RecipeIngredientKind } from '@/composables/useRecipes'
 import { pickWriteFields, type WriteSchemaName } from '@/composables/writePayload'
 import { JUICE_TYPE, brixToSg, isNonFermentableSweetener } from '@/lib/must'
 import { FERMENTABLE_TYPES, MISC_TYPES, MISC_USES, YEAST_TYPES } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 export type IngredientKind = RecipeIngredientKind
 
@@ -32,10 +33,10 @@ export const INGREDIENT_SEGMENT: Record<IngredientKind, 'fermentables' | 'hops' 
 
 /** How a kind is named in a sentence ("Add hop"). */
 export const INGREDIENT_NOUN: Record<IngredientKind, string> = {
-  fermentable: 'fermentable',
-  hop: 'hop',
-  yeast: 'yeast',
-  misc: 'misc',
+  fermentable: tx('fermentable##noun'),
+  hop: tx('hop'),
+  yeast: tx('yeast'),
+  misc: tx('misc'),
 }
 
 /**
@@ -407,7 +408,7 @@ function mustFields(form: IngredientForm): Record<string, unknown> {
 
 /** What the form must have before anything is sent. */
 export function ingredientFormError(form: IngredientForm): string {
-  return text(form.name).trim() ? '' : 'Give the ingredient a name.'
+  return text(form.name).trim() ? '' : tx('Give the ingredient a name.')
 }
 
 // ---------------------------------------------------------------------------

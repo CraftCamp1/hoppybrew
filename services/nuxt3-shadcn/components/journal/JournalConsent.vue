@@ -8,6 +8,7 @@ import { ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { useJournalReading } from '@/composables/useJournalReading'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 const emit = defineEmits<{ agreed: []; cancel: [] }>()
 
@@ -22,7 +23,7 @@ async function yes() {
     await agree()
     emit('agreed')
   } catch (error) {
-    failure.value = errorMessage(error, 'That did not work. Try again.')
+    failure.value = errorMessage(error, tx('That did not work. Try again.'))
   } finally {
     busy.value = false
   }

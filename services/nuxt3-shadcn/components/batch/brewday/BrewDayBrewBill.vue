@@ -9,6 +9,7 @@ import type {
   BrewDayMiscLine,
   BrewDayYeastLine,
 } from '@/composables/brewDay'
+import { tx } from '@/lib/translate'
 
 defineProps<{
   fermentables: BrewDayFermentableLine[]
@@ -45,7 +46,7 @@ defineProps<{
         </p>
         <ul class="space-y-0.5 text-sm">
           <li v-for="h in hops" :key="h.id" class="flex justify-between gap-2">
-            <span>{{ h.name }}<span class="text-xs text-muted-foreground"> · {{ h.use }} {{ h.time }}m</span></span>
+            <span>{{ h.name }}<span class="text-xs text-muted-foreground"> · {{ tx(h.use || '') }} {{ h.time }}m</span></span>
             <span class="font-medium tabular-nums">{{ h.amount }} g</span>
           </li>
           <li v-if="!hops.length" class="text-xs text-muted-foreground">None</li>
@@ -58,7 +59,7 @@ defineProps<{
         </p>
         <ul class="space-y-0.5 text-sm">
           <li v-for="m in miscs" :key="m.id" class="flex justify-between gap-2">
-            <span>{{ m.name }}<span v-if="m.use" class="text-xs text-muted-foreground"> · {{ m.use }}</span></span>
+            <span>{{ m.name }}<span v-if="m.use" class="text-xs text-muted-foreground"> · {{ tx(m.use || '') }}</span></span>
             <span class="font-medium tabular-nums">{{ m.amount }}{{ m.unit || '' }}</span>
           </li>
           <li v-if="!miscs.length" class="text-xs text-muted-foreground">None</li>
@@ -71,7 +72,7 @@ defineProps<{
         </p>
         <ul class="space-y-0.5 text-sm">
           <li v-for="y in yeasts" :key="y.id" class="flex justify-between gap-2">
-            <span>{{ y.name }}<span v-if="y.form || y.type" class="text-xs text-muted-foreground"> · {{ [y.form, y.type].filter(Boolean).join(' ') }}</span></span>
+            <span>{{ y.name }}<span v-if="y.form || y.type" class="text-xs text-muted-foreground"> · {{ [y.form, y.type].filter(Boolean).map((word) => tx(String(word))).join(' ') }}</span></span>
           </li>
           <li v-if="!yeasts.length" class="text-xs text-muted-foreground">None</li>
         </ul>

@@ -9,6 +9,7 @@ import { ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { SupplierProduct } from '~/composables/useSupplierScraper'
 import { editableProductAliases, mergeProductAliases } from '~/composables/productDetail'
+import { tx } from '@/lib/translate'
 
 export interface ProductDetailToast {
   success: (message: string) => void
@@ -78,12 +79,12 @@ export function useProductAliases(options: {
         },
       })
       // A save that answers nothing did not save: put the list back too.
-      if (!updated) throw new Error('Failed to save aliases')
+      if (!updated) throw new Error(tx('Failed to save aliases'))
       product.value = updated
       lastSavedAliases.value = [...nextAliases]
     } catch (e: unknown) {
       editableAliases.value = [...prevAliases]
-      toast?.error((e as { message?: string } | null)?.message || 'Failed to save aliases')
+      toast?.error((e as { message?: string } | null)?.message || tx('Failed to save aliases'))
     } finally {
       savingAliases.value = false
     }

@@ -16,6 +16,7 @@ import { Label } from '~/components/ui/label'
 import { refusedAs } from '~/composables/useApi'
 import { useMashProfiles } from '~/composables/useMashProfiles'
 import { useDialogFocusReturn } from '~/composables/useDialogFocusReturn'
+import { tx } from '@/lib/translate'
 
 const { listMashTemplates } = useMashProfiles()
 
@@ -79,11 +80,11 @@ const fetchTemplates = async () => {
 
   try {
     const data = await listMashTemplates<MashTemplate>().catch(
-      refusedAs('Failed to fetch templates')
+      refusedAs(tx('Failed to fetch templates'))
     )
     templates.value = data
   } catch (err: any) {
-    error.value = err.message || 'Failed to load templates'
+    error.value = err.message || tx('Failed to load templates')
     console.error('Error fetching templates:', err)
   } finally {
     loading.value = false

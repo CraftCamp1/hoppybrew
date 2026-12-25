@@ -6,6 +6,7 @@
  * `composables/` is). Moved out of stockCount.ts unchanged (#66).
  */
 import type { StockItem } from '~/composables/useInventoryLedger'
+import { tx } from '@/lib/translate'
 
 // ---------------------------------------------------------------------------
 // Numbers
@@ -68,17 +69,17 @@ export function parseCountInput(raw: string | number | null | undefined): Parsed
   const text = String(raw).replace(/[\s\u00A0\u202F]/g, '')
   if (text === '') return { state: 'empty' }
   if (/^[-\u2212]/.test(text)) {
-    return { state: 'invalid', reason: 'A count cannot be below zero.' }
+    return { state: 'invalid', reason: tx('A count cannot be below zero.') }
   }
   if (!/^(\d+[.,]?\d*|[.,]\d+)$/.test(text)) {
-    return { state: 'invalid', reason: 'Type a plain number, like 1.5 or 1,5.' }
+    return { state: 'invalid', reason: tx('Type a plain number, like 1.5 or 1,5.') }
   }
   const value = Number(text.replace(',', '.'))
   if (!Number.isFinite(value)) {
-    return { state: 'invalid', reason: 'Type a plain number, like 1.5 or 1,5.' }
+    return { state: 'invalid', reason: tx('Type a plain number, like 1.5 or 1,5.') }
   }
   if (value > STOCK_COUNT_MAX) {
-    return { state: 'invalid', reason: 'That number is too large.' }
+    return { state: 'invalid', reason: tx('That number is too large.') }
   }
   return { state: 'valid', value: roundCount(value) }
 }
@@ -129,7 +130,7 @@ export function buildStockCountRow(item: StockItem, raw: string | undefined): St
   const onHand = roundCount(Number(item.current_stock ?? 0)) || 0
   const row: StockCountRow = {
     id: item.id,
-    name: item.name || `Item ${item.id}`,
+    name: item.name || tx('Item {0}', [item.id]),
     category: item.category || 'other',
     subcategory: item.subcategory || '',
     storageLocation: item.storage_location || '',
@@ -202,4 +203,4 @@ export function stockCountProgress(rows: StockCountRow[]): StockCountProgress {
 
 /** "12 of 53 counted". */
 export const stockCountProgressLabel = (progress: StockCountProgress): string =>
-  `${progress.counted} of ${progress.total} counted`
+  tx('{0} of {1} counted', [progress.counted, progress.total])

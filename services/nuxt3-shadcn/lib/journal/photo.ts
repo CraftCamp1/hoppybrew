@@ -5,6 +5,8 @@
  * a photo was taken on the phone, and an upload short.
  */
 
+import { tx } from '@/lib/translate'
+
 /** Long side in pixels: enough for the small print of a label. As the server's. */
 export const EDGE_PX = 2000
 export const THUMB_PX = 400
@@ -143,7 +145,7 @@ async function draw(image: CanvasImageSource, width: number, height: number, edg
 }
 
 const HEIC_WORDS =
-  'This photo is in the HEIC format, which this browser cannot read. Take it with the button here, or save it as JPEG first. On an iPhone: Settings, Camera, Formats, Most Compatible.'
+  tx('This photo is in the HEIC format, which this browser cannot read. Take it with the button here, or save it as JPEG first. On an iPhone: Settings, Camera, Formats, Most Compatible.')
 
 /**
  * Read, turn, shrink. A canvas has pixels and nothing else, so what comes out
@@ -154,23 +156,23 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   try {
     bytes = new Uint8Array(await file.arrayBuffer())
   } catch {
-    throw new PhotoRefused('This photo could not be opened. If it is in the cloud, download it to this phone first.')
+    throw new PhotoRefused(tx('This photo could not be opened. If it is in the cloud, download it to this phone first.'))
   }
   const format = photoFormat(bytes)
-  if (!format) throw new PhotoRefused('This file is not a photo. Choose a JPEG, PNG or WebP picture.')
+  if (!format) throw new PhotoRefused(tx('This file is not a photo. Choose a JPEG, PNG or WebP picture.'))
   const takenAt = photoDate(bytes) ?? plausible(file.lastModified, Date.now())
   let decoded
   try {
     decoded = await decode(new Blob([bytes as BlobPart], { type: `image/${format}` }))
   } catch {
-    throw new PhotoRefused(format === 'heic' ? HEIC_WORDS : 'This photo is damaged or incomplete and could not be read.')
+    throw new PhotoRefused(format === 'heic' ? HEIC_WORDS : tx('This photo is damaged or incomplete and could not be read.'))
   }
   try {
     const { canvas, data: picture } = await draw(decoded.image, decoded.width, decoded.height, EDGE_PX, 0.85)
     const { data: thumb } = await draw(canvas, canvas.width, canvas.height, THUMB_PX, 0.75)
     return { picture, thumb, takenAt }
   } catch {
-    throw new PhotoRefused('This phone has too little memory for this photo right now. Close some apps and try again.')
+    throw new PhotoRefused(tx('This phone has too little memory for this photo right now. Close some apps and try again.'))
   } finally {
     decoded.close()
   }

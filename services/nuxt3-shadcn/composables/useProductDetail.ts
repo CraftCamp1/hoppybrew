@@ -23,6 +23,7 @@ import {
 } from '~/composables/productDetail'
 import { useProductAliases, type ProductDetailToast } from '~/composables/useProductAliases'
 import { plural } from '~/lib/plural'
+import { tx } from '@/lib/translate'
 
 /** A backend-scored cross-supplier match (#36). */
 export interface ProductComparisonMatch {
@@ -82,7 +83,7 @@ export function useProductDetail(productId: number) {
     try {
       linkedStockItems.value = await inventoryLedger.fetchStockItems({ product_id: productId, limit: 50 })
     } catch (e: unknown) {
-      inventoryError.value = errorMessage(e) || 'Failed to load inventory'
+      inventoryError.value = errorMessage(e) || tx('Failed to load inventory')
       linkedStockItems.value = []
     } finally {
       inventoryLoading.value = false
@@ -121,9 +122,9 @@ export function useProductDetail(productId: number) {
     refreshingDetails.value = true
     try {
       product.value = await refreshProductDetails(productId)
-      toast?.success('Details refreshed from the supplier’s page')
+      toast?.success(tx('Details refreshed from the supplier’s page'))
     } catch (e: unknown) {
-      toast?.error(errorMessage(e) || 'Failed to refresh the details')
+      toast?.error(errorMessage(e) || tx('Failed to refresh the details'))
     } finally {
       refreshingDetails.value = false
     }
@@ -139,8 +140,8 @@ export function useProductDetail(productId: number) {
   )
 
   const getSupplierName = (supplierId?: number) => {
-    if (!supplierId) return 'Unknown'
-    return suppliers.value.find((s) => s.id === supplierId)?.name || 'Unknown'
+    if (!supplierId) return tx('Unknown')
+    return suppliers.value.find((s) => s.id === supplierId)?.name || tx('Unknown')
   }
 
   async function fetchComparisonProducts() {
@@ -150,10 +151,10 @@ export function useProductDetail(productId: number) {
     try {
       // Server-side matching (#36): no need to pull whole catalogs client-side.
       backendMatches.value = await getProductComparisons<ProductComparisonMatch>(product.value.id).catch(
-        refusedAs('Failed to load comparison products')
+        refusedAs(tx('Failed to load comparison products'))
       )
     } catch (e: unknown) {
-      comparisonError.value = errorMessage(e) || 'Failed to load comparison products'
+      comparisonError.value = errorMessage(e) || tx('Failed to load comparison products')
       backendMatches.value = []
     } finally {
       comparisonLoading.value = false
@@ -193,18 +194,18 @@ export function useProductDetail(productId: number) {
   const handleDelete = async () => {
     if (!canAct.value || deleting.value) return
     const records = priceHistory.value.length
-    const question = `Are you sure you want to delete "${product.value?.name}"?`
+    const question = tx('Are you sure you want to delete "{0}"?', [product.value?.name])
     // The history list is the server's first 50 (its default page).
-    const count = records >= 50 ? '50 or more records' : plural(records, 'record')
+    const count = records >= 50 ? tx('50 or more records') : plural(records, 'record')
     if (!confirm(records > 0
-      ? `${question} Its price history (${count}) is deleted with it.`
+      ? `${question} ${tx('Its price history ({0}) is deleted with it.', [count])}`
       : question)) return
     deleting.value = true
     try {
       await deleteSupplierProduct(productId, { deletePriceHistory: records > 0 })
       router.push('/products')
     } catch (e: unknown) {
-      toast?.error(errorMessage(e) || 'Failed to delete product')
+      toast?.error(errorMessage(e) || tx('Failed to delete product'))
     } finally {
       deleting.value = false
     }
@@ -234,9 +235,9 @@ export function useProductDetail(productId: number) {
         shoppingListReason.value || undefined
       )
       showAddDialog.value = false
-      toast?.success(`Added ${product.value.name} to shopping list`)
+      toast?.success(tx('Added {0} to shopping list', [product.value.name]))
     } catch (e: unknown) {
-      toast?.error(errorMessage(e) || 'Failed to add to shopping list')
+      toast?.error(errorMessage(e) || tx('Failed to add to shopping list'))
     } finally {
       addingToList.value = false
     }

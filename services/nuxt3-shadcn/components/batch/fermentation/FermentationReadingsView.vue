@@ -6,6 +6,7 @@
  * Extracted from FermentationTracker.vue (#66). The table's events pass
  * straight through to the tracker.
  */
+import { plural } from '~/lib/plural'
 import { Card, CardContent } from '@/components/ui/card'
 import FermentationReadingsTable from '@/components/batch/FermentationReadingsTable.vue'
 import { formatReadingTime, type ReadingSummaryRow } from '@/composables/fermentationTracker'
@@ -68,7 +69,7 @@ const emit = defineEmits<{
             ></span>
             <span class="font-medium">{{ row.name }}</span>
             <span class="text-muted-foreground">
-              {{ row.count }} {{ row.count === 1 ? 'reading' : 'readings' }}, last
+              {{ plural(row.count, 'reading') }}, last
               {{ formatReadingTime(row.last) }}
             </span>
           </li>

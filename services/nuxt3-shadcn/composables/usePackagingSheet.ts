@@ -35,6 +35,7 @@ import {
   type PackagingKegRow,
   type PackagingPreset,
 } from '@/composables/packagingSheet'
+import { tx } from '@/lib/translate'
 
 export interface PackagingSheetEmit {
   (e: 'update:open', value: boolean): void
@@ -198,21 +199,21 @@ export function usePackagingSheet(
     const result = data.value
     if (!result) return
 
-    toast.success('Packaging recorded. This batch is conditioning.')
+    toast.success(tx('Packaging recorded. This batch is conditioning.'))
     // Soft warnings are the server telling the brewer something about the record
     // it just accepted -- a missing FG, a packaging date before the brew date.
     // They are not refusals and they are not noise; swallowing them would hide
     // the only notice he gets.
     for (const warning of result.warnings ?? []) {
-      toast.warning(warning, { title: 'Recorded, with a note' })
+      toast.warning(warning, { title: tx('Recorded, with a note') })
     }
     // Packaging takes the batch's hydrometers off it (the beer has left the
     // fermenter they measure); say which, so a device that is now reporting
     // nowhere is not a surprise.
     const unassigned = result.unassigned_devices ?? []
     if (unassigned.length) {
-      toast.info(`No longer assigned to this batch: ${unassigned.join(', ')}.`, {
-        title: 'Devices unassigned',
+      toast.info(tx('No longer assigned to this batch: {0}.', [unassigned.join(', ')]), {
+        title: tx('Devices unassigned'),
       })
     }
 

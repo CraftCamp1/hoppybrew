@@ -8,6 +8,7 @@
  * chart library (#695). The component keeps the library itself (see
  * test/build/chartLibrary.spec.ts).
  */
+import { tx } from '@/lib/translate'
 import { chartAxisColours, CHART_BACKGROUND, CHART_TOOLTIP_FONT_SIZE, chartTooltipTheme } from '@/composables/chartSurface'
 import { dashType, linesToMarkLine, type ChartLine } from '@/lib/chartParts'
 import { palette } from '@/lib/palette'
@@ -80,7 +81,7 @@ export function profileProgressPlotLines(progressMinutes: number | null | undefi
       color,
       width: 2,
       dash: 'dash',
-      label: { text: 'now', color, fontSize: 10 },
+      label: { text: tx('now'), color, fontSize: 10 },
     },
   ]
 }
@@ -129,7 +130,7 @@ export function profileTemperatureChartOptions(
     },
     xAxis: {
       type: 'value',
-      name: `Time (${input.timeUnit})`,
+      name: tx('Time ({0})', [input.timeUnit]),
       nameLocation: 'middle',
       nameGap: 26,
       nameTextStyle: axisText,
@@ -141,7 +142,7 @@ export function profileTemperatureChartOptions(
     },
     yAxis: {
       type: 'value',
-      name: `Temperature (${input.tempUnit})`,
+      name: tx('Temperature ({0})', [input.tempUnit]),
       nameLocation: 'middle',
       nameRotate: 90,
       nameGap: 52,
@@ -176,7 +177,7 @@ export function profileTemperatureChartOptions(
       {
         type: 'line',
         id: PROFILE_SERIES_ID,
-        name: actual ? 'Planned' : 'Temperature',
+        name: actual ? tx('Planned') : tx('Temperature'),
         data: planned.map(toItem),
         itemStyle: { color: input.color },
         lineStyle: { color: input.color, width: 2.5 },
@@ -190,7 +191,7 @@ export function profileTemperatureChartOptions(
             {
               type: 'line',
               id: 'as-brewed',
-              name: 'As brewed',
+              name: tx('As brewed'),
               data: actual.map(toItem),
               itemStyle: { color: palette(dark).foreground },
               lineStyle: { color: palette(dark).foreground, width: 2.5, type: dashType('shortDash', 2.5) },

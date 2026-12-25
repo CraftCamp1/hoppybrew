@@ -52,6 +52,7 @@ import { useAiChat } from '@/composables/useAiChat'
 import { formatDateTime } from '@/lib/dates'
 import { errorMessage } from '@/lib/errors'
 import type { AiChatSummary } from '@/types/aiChat'
+import { tx } from '@/lib/translate'
 
 const emit = defineEmits<{ open: [id: number] }>()
 
@@ -65,7 +66,7 @@ async function load() {
   try {
     chats.value = await listChats()
   } catch (e) {
-    error.value = errorMessage(e, 'The chats could not be loaded.')
+    error.value = errorMessage(e, tx('The chats could not be loaded.'))
   } finally {
     loading.value = false
   }
@@ -76,16 +77,16 @@ async function attempt(work: () => Promise<void>) {
   try {
     await work()
   } catch (e) {
-    error.value = errorMessage(e, 'That did not work. Try again.')
+    error.value = errorMessage(e, tx('That did not work. Try again.'))
   }
   await load()
 }
 
 async function remove(chat: AiChatSummary) {
   const sure = await confirmDialog.value?.ask({
-    title: 'Delete this chat?',
+    title: tx('Delete this chat?'),
     description: chat.title,
-    confirmLabel: 'Delete',
+    confirmLabel: tx('Delete'),
     destructive: true,
   })
   if (sure) await attempt(() => deleteChat(chat.id))
@@ -93,9 +94,9 @@ async function remove(chat: AiChatSummary) {
 
 async function removeAll() {
   const sure = await confirmDialog.value?.ask({
-    title: 'Delete all your chats?',
-    description: 'Recipes you saved from them stay.',
-    confirmLabel: 'Delete all',
+    title: tx('Delete all your chats?'),
+    description: tx('Recipes you saved from them stay.'),
+    confirmLabel: tx('Delete all'),
     destructive: true,
   })
   if (sure) await attempt(deleteAllChats)

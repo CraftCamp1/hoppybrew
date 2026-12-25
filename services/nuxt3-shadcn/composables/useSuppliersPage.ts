@@ -18,6 +18,7 @@ import { useSupplierCsvImport } from '~/composables/useSupplierCsvImport'
 import { emptySupplierForm, matchAllSummary, supplierCurrencyOptions } from '~/composables/supplierPage'
 import { useCurrency } from '~/composables/useCurrency'
 import { useViewMode } from '~/composables/useViewMode'
+import { tx } from '@/lib/translate'
 
 interface SuppliersPageToast {
   success: (message: string) => void
@@ -115,7 +116,7 @@ export function useSuppliersPage() {
       scraper.products.value = await listProductsOfSupplier<SupplierProduct>(supplierId)
     } catch (e: unknown) {
       scraper.products.value = []
-      productsError.value = errorMessage(e) || 'Failed to load the products'
+      productsError.value = errorMessage(e) || tx('Failed to load the products')
     }
     await fetchScraperLogs(supplierId)
   }
@@ -147,7 +148,7 @@ export function useSuppliersPage() {
       await createSupplier(newSupplier.value)
       showAddDialog.value = false
     } catch (e: unknown) {
-      toast?.error(errorMessage(e) || 'Failed to add the supplier')
+      toast?.error(errorMessage(e) || tx('Failed to add the supplier'))
     }
   }
 
@@ -157,7 +158,7 @@ export function useSuppliersPage() {
       await updateSupplier(selectedSupplier.value.id, selectedSupplier.value)
       showEditDialog.value = false
     } catch (e: unknown) {
-      toast?.error(errorMessage(e) || 'Failed to save the supplier')
+      toast?.error(errorMessage(e) || tx('Failed to save the supplier'))
     }
   }
 
@@ -170,7 +171,7 @@ export function useSuppliersPage() {
     try {
       await deleteSupplier(selectedSupplier.value.id, { deletePriceHistory })
     } catch (e: unknown) {
-      toast?.error(errorMessage(e) || 'Failed to delete the supplier')
+      toast?.error(errorMessage(e) || tx('Failed to delete the supplier'))
       return
     }
     showDeleteDialog.value = false
@@ -190,14 +191,14 @@ export function useSuppliersPage() {
     try {
       await updateSupplier(supplier.id, { is_active: false })
     } catch (e: unknown) {
-      toast?.error(errorMessage(e) || 'Failed to deactivate the supplier')
+      toast?.error(errorMessage(e) || tx('Failed to deactivate the supplier'))
       return
     } finally {
       deactivating.value = false
     }
     showDeleteDialog.value = false
     toast?.success(
-      `${supplier.name} is deactivated: it is no longer scraped, and its products and price history are kept.`)
+      tx('{0} is deactivated: it is no longer scraped, and its products and price history are kept.', [supplier.name]))
   }
 
   // A refused scrape is a toast with the server's sentence; the supplier list
@@ -206,14 +207,14 @@ export function useSuppliersPage() {
     scraping.value = true
     try {
       const started = await triggerScrape(supplier.id!, { fullScrape: full })
-      toast?.success(started?.message || `Scraping started for ${supplier.name}`)
+      toast?.success(started?.message || tx('Scraping started for {0}', [supplier.name]))
       await fetchProductStats()
       // Refresh products
       if (showProductsDialog.value) {
         await loadDialogProducts(supplier.id!)
       }
     } catch (e: unknown) {
-      toast?.error(errorMessage(e) || 'Failed to start scraping')
+      toast?.error(errorMessage(e) || tx('Failed to start scraping'))
     } finally {
       scraping.value = false
     }
@@ -238,7 +239,7 @@ export function useSuppliersPage() {
     try {
       toast?.success(matchAllSummary(await matchAllProducts(supplier.id, threshold)))
     } catch (e: unknown) {
-      toast?.error(errorMessage(e) || 'Failed to match the products')
+      toast?.error(errorMessage(e) || tx('Failed to match the products'))
       return
     } finally {
       matching.value = false

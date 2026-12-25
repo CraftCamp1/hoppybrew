@@ -18,6 +18,7 @@ import type {
 } from '~/composables/useInventoryLedger'
 import { filterStockItems, normalizeCategoryParam } from '@/composables/inventoryManage'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 export type InventoryViewMode = 'dashboard' | 'items' | 'transactions'
 
@@ -78,7 +79,7 @@ export function useInventoryManage(
       transactions.value = await inventoryLedger.fetchTransactions({ limit: 50 })
     } catch (e) {
       // Said on the tab, not in `error`: that one replaces the whole page.
-      transactionsError.value = errorMessage(e, 'Failed to load transactions')
+      transactionsError.value = errorMessage(e, tx('Failed to load transactions'))
     }
   }
 
@@ -106,7 +107,7 @@ export function useInventoryManage(
         fetchSuppliers(),
       ])
     } catch (e) {
-      error.value = errorMessage(e, 'Failed to load data')
+      error.value = errorMessage(e, tx('Failed to load data'))
     } finally {
       loading.value = false
     }

@@ -8,6 +8,7 @@
  */
 import type { MashPhFermentable } from '@/composables/brewDayMash'
 import type { BatchVolumes } from '@/composables/brewVolumes'
+import { tx } from '@/lib/translate'
 
 /**
  * The fields of the batch the brew-day composables read (#239). The workflow
@@ -100,41 +101,41 @@ export const ALARM_STALE_AFTER_MIN = 180
 
 // Light end-of-day cleaning checklist ("clean the worst, finish tomorrow").
 export const BREW_DAY_CLEANING_TASKS = [
-  { key: 'kettle', label: 'Rinse the kettle / mash tun while still warm' },
-  { key: 'chiller', label: 'Rinse & store the chiller' },
-  { key: 'grain', label: 'Empty & rinse the grain basket' },
-  { key: 'tomorrow', label: 'Leave the deep clean for tomorrow' },
+  { key: 'kettle', label: tx('Rinse the kettle / mash tun while still warm') },
+  { key: 'chiller', label: tx('Rinse & store the chiller') },
+  { key: 'grain', label: tx('Empty & rinse the grain basket') },
+  { key: 'tomorrow', label: tx('Leave the deep clean for tomorrow') },
 ]
 
 export const BREW_DAY_PHASES = [
-  { key: 'init', label: 'Initialization', icon: 'mdi:clipboard-check-outline' },
-  { key: 'mashing', label: 'Mashing', icon: 'mdi:pot-steam-outline' },
-  { key: 'boil', label: 'Boil', icon: 'mdi:fire' },
-  { key: 'chilling', label: 'Chilling', icon: 'mdi:snowflake' },
-  { key: 'cleaning', label: 'Cleaning', icon: 'mdi:broom' },
+  { key: 'init', label: tx('Initialization'), icon: 'mdi:clipboard-check-outline' },
+  { key: 'mashing', label: tx('Mashing'), icon: 'mdi:pot-steam-outline' },
+  { key: 'boil', label: tx('Boil'), icon: 'mdi:fire' },
+  { key: 'chilling', label: tx('Chilling'), icon: 'mdi:snowflake' },
+  { key: 'cleaning', label: tx('Cleaning'), icon: 'mdi:broom' },
 ]
 
 // Prep checklist for the Initialization phase (from the brewer's real routine).
 export const BREW_DAY_INIT_TASKS = [
   {
     key: 'heatWater',
-    label: 'Heat water to strike temperature',
-    hint: 'RO water was collected yesterday — add the minerals/salts to build the water profile, then start heating.',
+    label: tx('Heat water to strike temperature'),
+    hint: tx('RO water was collected yesterday — add the minerals/salts to build the water profile, then start heating.'),
   },
   {
     key: 'grindGrains',
-    label: 'Grind / mill the grains',
-    hint: 'Have the milled grain ready to add to the mash.',
+    label: tx('Grind / mill the grains'),
+    hint: tx('Have the milled grain ready to add to the mash.'),
   },
   {
     key: 'layoutIngredients',
-    label: 'Lay out hops, Campden, yeast & nutrients',
-    hint: 'Everything labelled on the table with its step and timing.',
+    label: tx('Lay out hops, Campden, yeast & nutrients'),
+    hint: tx('Everything labelled on the table with its step and timing.'),
   },
   {
     key: 'programMash',
-    label: 'Program the controller with the mash steps',
-    hint: 'Enter the steps from the selected mash profile into the controller.',
+    label: tx('Program the controller with the mash steps'),
+    hint: tx('Enter the steps from the selected mash profile into the controller.'),
   },
 ]
 

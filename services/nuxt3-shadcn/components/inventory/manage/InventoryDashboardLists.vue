@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tx } from '@/lib/translate'
 import { plural } from '~/lib/plural'
 /**
  * The lists under the figures on Manage Inventory's Dashboard tab: low
@@ -57,7 +58,7 @@ const emit = defineEmits<{
           <TableRow v-for="item in dashboard.low_stock_items" :key="item.id">
             <TableCell class="font-medium">{{ item.name }}</TableCell>
             <TableCell>
-              <Badge variant="outline">{{ item.category }}</Badge>
+              <Badge variant="outline">{{ tx(item.category) }}</Badge>
             </TableCell>
             <TableCell class="text-right text-destructive font-bold">
               {{ formatStockQuantity(item.current_stock, item.current_stock_unit) }}
@@ -131,13 +132,13 @@ const emit = defineEmits<{
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="tx in dashboard.recent_purchases" :key="tx.id">
-            <TableCell>{{ formatStockDate(tx.transaction_date) }}</TableCell>
-            <TableCell class="font-medium">{{ tx.stock_item_name }}</TableCell>
-            <TableCell class="text-right">{{ formatStockQuantity(tx.quantity, tx.unit) }}
+          <TableRow v-for="mv in dashboard.recent_purchases" :key="mv.id">
+            <TableCell>{{ formatStockDate(mv.transaction_date) }}</TableCell>
+            <TableCell class="font-medium">{{ mv.stock_item_name }}</TableCell>
+            <TableCell class="text-right">{{ formatStockQuantity(mv.quantity, mv.unit) }}
             </TableCell>
-            <TableCell class="text-right">{{ formatCost(tx.total_cost, tx.currency) }}</TableCell>
-            <TableCell>{{ tx.supplier_name || '–' }}</TableCell>
+            <TableCell class="text-right">{{ formatCost(mv.total_cost, mv.currency) }}</TableCell>
+            <TableCell>{{ mv.supplier_name || '–' }}</TableCell>
           </TableRow>
         </TableBody>
       </Table>
@@ -153,7 +154,7 @@ const emit = defineEmits<{
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div v-for="(data, category) in dashboard.category_breakdown" :key="category"
           class="p-4 border rounded-lg">
-          <div class="text-sm text-muted-foreground capitalize">{{ category }}</div>
+          <div class="text-sm text-muted-foreground capitalize">{{ tx(String(category)) }}</div>
           <div class="text-xl font-bold">{{ plural(data.count, 'item') }}</div>
           <div class="text-sm text-muted-foreground">{{ formatCost(data.value) }}</div>
         </div>

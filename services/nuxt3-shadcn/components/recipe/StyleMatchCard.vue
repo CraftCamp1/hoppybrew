@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { tx } from '@/lib/translate'
 
 interface StyleMatchParameter {
     score: number
@@ -178,7 +179,7 @@ async function fetchMatches() {
             if (matches.value.length === 0) await checkStylesLoaded()
         }
     } catch (err) {
-        error.value = errorMessage(err, 'Failed to fetch style matches')
+        error.value = errorMessage(err, tx('Failed to fetch style matches'))
         console.error('Style match error:', err)
     } finally {
         loading.value = false
@@ -213,11 +214,11 @@ function getMatchTextColor(score: number): string {
 
 // Confidence rating → label + badge styling (issue #47).
 const RATING_LABELS: Record<MatchRating, string> = {
-    excellent: 'Excellent match',
-    good: 'Good match',
-    fair: 'Fair match',
-    weak: 'Weak match',
-    low_confidence: 'Low confidence',
+    excellent: tx('Excellent match'),
+    good: tx('Good match'),
+    fair: tx('Fair match'),
+    weak: tx('Weak match'),
+    low_confidence: tx('Low confidence'),
 }
 
 function ratingLabel(m: StyleMatch): string {
@@ -248,7 +249,7 @@ function isLowConfidence(m: StyleMatch): boolean {
 // Format deviation text
 function formatDeviation(param: StyleMatchParameter | undefined): string {
     if (!param) return '—'
-    if (param.in_range) return 'In range'
+    if (param.in_range) return tx('In range')
     const sign = param.deviation > 0 ? '+' : ''
     return `${sign}${(param.deviation * 100).toFixed(0)}%`
 }
@@ -303,15 +304,15 @@ const declaredFitNote = computed(() => {
     const m = declaredMatch.value
     if (!m) return null
     if (isLowConfidence(m)) {
-        return 'Too few comparable vitals to judge the fit confidently.'
+        return tx('Too few comparable vitals to judge the fit confidently.')
     }
     const rating = m.rating
     if (rating === 'excellent' || rating === 'good') {
-        return 'Your vitals are a solid fit for this style.'
+        return tx('Your vitals are a solid fit for this style.')
     }
     return showIbu.value
-        ? 'Your vitals drift from this style — tweak OG/IBU/colour to tighten the match.'
-        : 'Your vitals drift from this style: adjust the OG or the FG to tighten the match.'
+        ? tx('Your vitals drift from this style — tweak OG/IBU/colour to tighten the match.')
+        : tx('Your vitals drift from this style: adjust the OG or the FG to tighten the match.')
 })
 </script>
 

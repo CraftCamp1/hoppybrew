@@ -14,6 +14,7 @@ import type {
 import { plural } from '~/lib/plural'
 import { formatDateTime } from '~/lib/dates'
 import { currencyOptionLabel } from '@/composables/useCurrency'
+import { tx } from '@/lib/translate'
 
 /** What the Add Supplier dialog edits. */
 export interface NewSupplierForm {
@@ -66,14 +67,14 @@ export const defaultScraperConfig = (
 
 /** The countries a supplier can be in. */
 export const SUPPLIER_COUNTRY_OPTIONS = [
-  { value: 'SK', label: '🇸🇰 Slovakia' },
-  { value: 'CZ', label: '🇨🇿 Czech Republic' },
-  { value: 'DE', label: '🇩🇪 Germany' },
-  { value: 'BE', label: '🇧🇪 Belgium' },
-  { value: 'AT', label: '🇦🇹 Austria' },
-  { value: 'HU', label: '🇭🇺 Hungary' },
-  { value: 'US', label: '🇺🇸 United States' },
-  { value: 'GB', label: '🇬🇧 United Kingdom' },
+  { value: 'SK', label: tx('🇸🇰 Slovakia') },
+  { value: 'CZ', label: tx('🇨🇿 Czech Republic') },
+  { value: 'DE', label: tx('🇩🇪 Germany') },
+  { value: 'BE', label: tx('🇧🇪 Belgium') },
+  { value: 'AT', label: tx('🇦🇹 Austria') },
+  { value: 'HU', label: tx('🇭🇺 Hungary') },
+  { value: 'US', label: tx('🇺🇸 United States') },
+  { value: 'GB', label: tx('🇬🇧 United Kingdom') },
 ]
 
 /** The currency select's options, from useCurrency's supported list. */
@@ -89,7 +90,7 @@ export const formatSupplierStat = (value: number | null) =>
   value === null || value === undefined ? '--' : value.toLocaleString()
 
 /** A scrape time in the app's one format (lib/dates), or "Never". */
-export const formatSupplierDate = (dateStr?: string) => formatDateTime(dateStr, { empty: 'Never' })
+export const formatSupplierDate = (dateStr?: string) => formatDateTime(dateStr, { empty: tx('Never') })
 
 const SCRAPER_LOG_STATUS_CLASSES: Record<string, string> = {
   running: 'bg-water/15 text-foreground',
@@ -110,8 +111,9 @@ export const scraperLogStatusClass = (log: ScraperLog) =>
  * 3 to review, 4 with no match". It said nothing before.
  */
 export const matchAllSummary = (result: MatchAllResult): string =>
-  `Checked ${plural(result.total, 'product')}: ${result.auto_linked} linked, ` +
-  `${result.needs_review} to review, ${result.no_match} with no match`
+  tx('Checked {0}: {1} linked, {2} to review, {3} with no match', [
+    plural(result.total, 'product'), result.auto_linked, result.needs_review, result.no_match,
+  ])
 
 /**
  * Match All's threshold (#607 item 4): a match scoring at least this (0-100)
@@ -157,15 +159,15 @@ export function supplierDeleteSummary(impact: SupplierDeleteImpact): SupplierDel
     ? plural(impact.price_records, 'price record')
     : null
   const stockItems = impact.stock_items === 1
-    ? '1 inventory item keeps its stock but loses the link to its product.'
+    ? tx('1 inventory item keeps its stock but loses the link to its product.')
     : impact.stock_items > 1
-      ? `${impact.stock_items} inventory items keep their stock but lose the link to their product.`
+      ? tx('{0} inventory items keep their stock but lose the link to their product.', [impact.stock_items])
       : null
   return {
     takes: `${plural(impact.products, 'product')} and ${plural(impact.scraper_logs, 'scrape log')}`,
     priceRecords,
     stockItems,
-    confirmLabel: priceRecords ? `Delete with ${priceRecords}` : 'Delete',
+    confirmLabel: priceRecords ? tx('Delete with {0}', [priceRecords]) : tx('Delete'),
     canDeactivate: priceRecords !== null && impact.is_active,
   }
 }

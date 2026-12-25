@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import type { ManagedUser } from '~/composables/useUsers'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   /** What is being reassigned, for the button and the heading. */
@@ -41,15 +42,15 @@ const saving = ref(false)
 const selected = ref<string>(UNASSIGNED)
 
 const title = computed(() =>
-  props.kind === 'batch' ? 'Change batch owner' : 'Change recipe owner'
+  props.kind === 'batch' ? tx('Change batch owner') : tx('Change recipe owner')
 )
 
 // Reassigning a batch moves its recipe snapshot too, and an admin should know
 // that before pressing Save rather than discover it afterwards.
 const note = computed(() =>
   props.kind === 'batch'
-    ? 'The batch and its recipe snapshot both move to the new owner.'
-    : 'Only this recipe moves. Batches brewed from it keep their own owner.'
+    ? tx('The batch and its recipe snapshot both move to the new owner.')
+    : tx('Only this recipe moves. Batches brewed from it keep their own owner.')
 )
 
 const openPicker = async () => {

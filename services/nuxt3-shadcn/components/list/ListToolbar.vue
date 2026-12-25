@@ -10,6 +10,7 @@
  */
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { tx } from '@/lib/translate'
 
 const props = withDefaults(
   defineProps<{
@@ -19,7 +20,7 @@ const props = withDefaults(
     /** Hide the search box (a page that only filters). */
     searchable?: boolean
   }>(),
-  { placeholder: 'Search…', searchLabel: undefined, searchable: true }
+  { placeholder: tx('Search…'), searchLabel: undefined, searchable: true }
 )
 const search = defineModel<string>('search', { default: '' })
 </script>

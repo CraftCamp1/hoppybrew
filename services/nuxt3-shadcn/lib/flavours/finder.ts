@@ -6,6 +6,8 @@
  * ask what a thing reminds you of, never what it is called: somebody who knew
  * the word would have used the search box.
  */
+import { FINDER_FIELDS, inLanguage } from '@/lib/translateContent'
+
 export interface FinderAnswer {
   label: string
   /** A few examples under the label. */
@@ -22,7 +24,7 @@ export interface FinderQuestion {
 
 export const isQuestion = (next: FinderAnswer['next']): next is FinderQuestion => !Array.isArray(next)
 
-export const FLAVOUR_FINDER: FinderQuestion = {
+export const FINDER_CONTENT: FinderQuestion = {
   question: 'What is the first thing it makes you think of?',
   help: 'Take a small sip, breathe out through your nose, and go with your first idea.',
   answers: [
@@ -131,3 +133,6 @@ export const FLAVOUR_FINDER: FinderQuestion = {
     },
   ],
 }
+
+/** The questions in the chosen language. */
+export const FLAVOUR_FINDER = inLanguage(FINDER_CONTENT, FINDER_FIELDS)

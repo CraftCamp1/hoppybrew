@@ -5,15 +5,16 @@
  */
 import { computed } from 'vue'
 import type { SystemHealth } from '@/composables/useDashboardSummary'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{ system: SystemHealth }>()
 
 const ntfyText = computed(() => {
   const n = props.system.ntfy
-  if (!n.configured) return 'Phone alerts not set up'
-  if (!n.enabled) return 'Phone alerts switched off'
-  if (n.last_status && n.last_status !== 'sent') return `Phone alerts: last send ${n.last_status}`
-  return 'Phone alerts on'
+  if (!n.configured) return tx('Phone alerts not set up')
+  if (!n.enabled) return tx('Phone alerts switched off')
+  if (n.last_status && n.last_status !== 'sent') return tx('Phone alerts: last send {0}', [n.last_status])
+  return tx('Phone alerts on')
 })
 const ntfyOk = computed(() => {
   const n = props.system.ntfy

@@ -18,6 +18,7 @@ import {
 import type { ReadingSource } from '@/composables/useFermentationSeries'
 import type { Device } from '@/composables/useDevices'
 import { errorMessage } from '@/lib/errors'
+import { tx, uiLocale } from '@/lib/translate'
 
 export interface NoteDialogState {
   open: boolean
@@ -133,20 +134,20 @@ export function useFermentationNotes(o: FermentationNotesOptions) {
       state.open = false
       await fetchAnnotations()
     } catch (err) {
-      state.error = errorMessage(err, 'The note was not saved')
+      state.error = errorMessage(err, tx('The note was not saved'))
     } finally {
       state.busy = false
     }
   }
 
   const deleteNote = async (note: BatchAnnotation) => {
-    if (!confirm(`Delete the note "${note.title}"?`)) return
+    if (!confirm(tx('Delete the note "{0}"?', [note.title]))) return
     try {
       await notesApi.remove(note.id)
       if (noteDialog.value.note?.id === note.id) noteDialog.value.open = false
       await fetchAnnotations()
     } catch (err) {
-      alert('Error deleting note: ' + errorMessage(err, String(err)))
+      alert(tx('Error deleting note: {0}', [errorMessage(err, String(err))]))
     }
   }
 
@@ -157,7 +158,7 @@ export function useFermentationNotes(o: FermentationNotesOptions) {
   const chartClickLabel = computed(() => {
     const click = chartClick.value
     if (!click) return ''
-    const when = new Date(click.time).toLocaleString(undefined, {
+    const when = new Date(click.time).toLocaleString(uiLocale(), {
       day: 'numeric',
       month: 'short',
       hour: '2-digit',

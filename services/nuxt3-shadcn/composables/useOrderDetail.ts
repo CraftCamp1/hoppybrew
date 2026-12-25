@@ -43,6 +43,7 @@ import { emptyReceiveForm, linkedProductImageMap, receiveFormFor } from '~/compo
 import { errorMessage } from '~/lib/errors'
 import { plural } from '~/lib/plural'
 import { orderCostTotals, type OrderCostRow } from '~/composables/orderTotals'
+import { tx } from '@/lib/translate'
 
 /** The reference in the address: the router decodes it; one more decode for an old double-encoded link. */
 function orderRefFromParam(param: unknown): string {
@@ -79,7 +80,7 @@ export function useOrderDetail() {
         try {
             await Promise.all([fetchSuppliers(), loadData()])
         } catch (e) {
-            error.value = errorMessage(e, 'Failed to load order')
+            error.value = errorMessage(e, tx('Failed to load order'))
         } finally {
             loading.value = false
         }
@@ -104,7 +105,7 @@ export function useOrderDetail() {
             try {
                 await loadData()
             } catch (e) {
-                error.value = errorMessage(e, 'Failed to load order')
+                error.value = errorMessage(e, tx('Failed to load order'))
             } finally {
                 loading.value = false
             }
@@ -128,7 +129,7 @@ export function useOrderDetail() {
                     const first = sameRef.find(i => orderSupplierKey(i.ordered_from_supplier_id) === key)
                     return {
                         key,
-                        name: first?.supplier_name ?? 'No supplier',
+                        name: first?.supplier_name ?? tx('No supplier'),
                         path: orderPath(orderRef.value, key === 'none' ? null : key),
                     }
                 })
@@ -182,8 +183,8 @@ export function useOrderDetail() {
             await Promise.all(shipping.map(i => inventoryLedger.markAsShipped(i.id, shipForm.value)))
             showShipDialog.value = false
             await loadData()
-            toast?.success(`${plural(shipping.length, 'item')} marked as shipped`)
-        } catch (e) { toast?.error(errorMessage(e, 'Failed')) }
+            toast?.success(tx('{0} marked as shipped', [plural(shipping.length, 'item')]))
+        } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) }
     }
 
     const shipDialogText = computed(() => orderShipDialogText(shippableItems.value.length))
@@ -210,8 +211,8 @@ export function useOrderDetail() {
             await inventoryLedger.receiveOrder(selectedItem.value.id, receiveForm.value)
             showReceiveDialog.value = false
             await loadData()
-            toast?.success('Item received and inventory updated')
-        } catch (e) { toast?.error(errorMessage(e, 'Failed')) }
+            toast?.success(tx('Item received and inventory updated'))
+        } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) }
     }
 
     // ── A line that is not goods, and Delete (#701) ───────────────────────────────
@@ -219,17 +220,17 @@ export function useOrderDetail() {
         try {
             await inventoryLedger.receiveWithoutStock(item.id)
             await loadData()
-            toast?.success(`${orderItemName(item)} marked received`)
-        } catch (e) { toast?.error(errorMessage(e, 'Failed')) }
+            toast?.success(tx('{0} marked received', [orderItemName(item)]))
+        } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) }
     }
 
     const deleteRow = async (item: WantedItem) => {
-        if (!confirm(`Delete "${orderItemName(item)}" from this order? It no longer counts in the totals.`)) return
+        if (!confirm(tx('Delete "{0}" from this order? It no longer counts in the totals.', [orderItemName(item)]))) return
         try {
             await inventoryLedger.deleteWantedItem(item.id)
             await loadData()
-            toast?.success('Row deleted')
-        } catch (e) { toast?.error(errorMessage(e, 'Failed to delete')) }
+            toast?.success(tx('Row deleted'))
+        } catch (e) { toast?.error(errorMessage(e, tx('Failed to delete'))) }
     }
 
     // ── Revert status ─────────────────────────────────────────────────────────────
@@ -239,8 +240,8 @@ export function useOrderDetail() {
         try {
             await inventoryLedger.updateWantedItem(item.id, { status: prev })
             await loadData()
-            toast?.success(`Reverted to ${prev}`)
-        } catch (e) { toast?.error(errorMessage(e, 'Failed to revert')) }
+            toast?.success(tx('Reverted to {0}', [prev]))
+        } catch (e) { toast?.error(errorMessage(e, tx('Failed to revert'))) }
     }
 
     // ── Edit Order ────────────────────────────────────────────────────────────────
@@ -301,7 +302,7 @@ export function useOrderDetail() {
                 }
                 moveTo(renamed.order_reference, supplierKey.value)
             } catch (e) {
-                toast?.error(errorMessage(e, 'Failed to update order'))
+                toast?.error(errorMessage(e, tx('Failed to update order')))
                 return
             }
         }
@@ -314,10 +315,10 @@ export function useOrderDetail() {
             moveTo(orderRef.value, sentSupplier !== undefined ? orderSupplierKey(sentSupplier) : supplierKey.value)
             await loadData()
             toast?.success(keptFiles
-                ? `Order updated. Its files stay under ${keptFiles}: another supplier's order has that reference too.`
-                : 'Order updated')
+                ? tx("Order updated. Its files stay under {0}: another supplier's order has that reference too.", [keptFiles])
+                : tx('Order updated'))
         } catch (e) {
-            toast?.error(errorMessage(e, 'Failed to update order'))
+            toast?.error(errorMessage(e, tx('Failed to update order')))
             // The rename went through: show the order as it now is.
             await loadData().catch(() => {})
         }
@@ -344,26 +345,26 @@ export function useOrderDetail() {
                     }
                     await inventoryLedger.uploadOrderAttachment(orderRef.value, file)
                     attached += 1
-                    toast?.success(`${file.name} attached`)
+                    toast?.success(tx('{0} attached', [file.name]))
                 } catch (e) {
-                    toast?.error(errorMessage(e, 'Upload failed'))
+                    toast?.error(errorMessage(e, tx('Upload failed')))
                 }
             }
             if (attached) await loadData()
         } catch (e) {
-            toast?.error(errorMessage(e, 'Failed to load order'))
+            toast?.error(errorMessage(e, tx('Failed to load order')))
         } finally {
             uploading.value = false
         }
     }
 
     const handleDeleteAttachment = async (attachment: OrderAttachment) => {
-        if (!confirm(`Remove "${attachment.filename}"?`)) return
+        if (!confirm(tx('Remove "{0}"?', [attachment.filename]))) return
         try {
             await inventoryLedger.deleteOrderAttachment(orderRef.value, attachment.id)
             await loadData()
-            toast?.success('Attachment removed')
-        } catch (e) { toast?.error(errorMessage(e, 'Failed')) }
+            toast?.success(tx('Attachment removed'))
+        } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) }
     }
 
     return {

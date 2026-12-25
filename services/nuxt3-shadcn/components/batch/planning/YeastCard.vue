@@ -34,6 +34,7 @@ import { planningStorageKey } from '@/composables/batchPlanningStorage'
 import { beverageTypeDefinition } from '@/lib/beverageTypes'
 import type { Batch } from '@/composables/useBatches'
 import type { InventoryYeast } from '~/types/inventory'
+import { tx } from '@/lib/translate'
 
 /**
  * A batch yeast as this card reads it. `amount_is_weight` is on the API's
@@ -362,9 +363,9 @@ const yeasts = computed(() => {
         <div class="flex items-start justify-between">
           <div>
             <p class="font-medium">{{ yeast.name }}</p>
-            <p class="text-xs text-muted-foreground">{{ yeast.lab }} • {{ yeast.type }}</p>
+            <p class="text-xs text-muted-foreground">{{ yeast.lab }} • {{ tx(yeast.type || '') }}</p>
           </div>
-          <Badge variant="outline" class="text-xs">{{ yeast.form }}</Badge>
+          <Badge variant="outline" class="text-xs">{{ tx(yeast.form || '') }}</Badge>
         </div>
 
         <div class="grid grid-cols-2 gap-2 text-sm">

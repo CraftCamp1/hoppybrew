@@ -42,6 +42,7 @@ import {
   type PhotoKind,
 } from '@/lib/journal/entries'
 import { changedFields, formOf, readForm, type JournalForm } from '@/lib/journal/form'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   open: boolean
@@ -139,7 +140,7 @@ async function keep() {
     failure.value = null
   } catch {
     before = {}
-    failure.value = 'This phone could not keep it. It may be full. Keep this page open and try again.'
+    failure.value = tx('This phone could not keep it. It may be full. Keep this page open and try again.')
   }
 }
 const keepNow = () => (saving = saving.then(keep))
@@ -201,7 +202,7 @@ function chosen(event: Event) {
   if (files.length) emit('photos', files)
 }
 
-const kindLabel = (kind: PhotoKind) => PHOTO_KINDS.find(({ value }) => value === kind)?.label ?? 'Other'
+const kindLabel = (kind: PhotoKind) => PHOTO_KINDS.find(({ value }) => value === kind)?.label ?? tx('Other')
 const viewed = computed(() => photos.value.find((photo) => photo.id === viewing.value) ?? null)
 const picture = ref('')
 const pictureFailed = ref(false)
@@ -530,7 +531,7 @@ async function dropEntry() {
           <Button type="button" class="h-11 w-full sm:w-auto" data-testid="journal-viewer-back" @click="view(null)">Back to the drink</Button>
         </AlertDialogFooter>
         <template v-else-if="confirming">
-          <p class="mb-3 text-sm" role="alert">Delete this drink{{ photos.length ? ' and its photos' : '' }}? You cannot get it back.</p>
+          <p class="mb-3 text-sm" role="alert">{{ photos.length ? 'Delete this drink and its photos? You cannot get it back.' : 'Delete this drink? You cannot get it back.' }}</p>
           <div class="flex gap-2 sm:justify-end">
             <Button type="button" variant="outline" class="h-11 flex-1 sm:flex-none" @click="confirming = false">Keep it</Button>
             <Button type="button" variant="destructive" class="h-11 flex-1 sm:flex-none" data-testid="journal-delete-confirm" @click="dropEntry">Delete</Button>

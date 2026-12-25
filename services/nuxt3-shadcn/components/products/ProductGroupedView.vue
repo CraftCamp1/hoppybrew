@@ -32,6 +32,7 @@ import {
   subcategoryLabel,
   tagLabel,
 } from '~/composables/productTaxonomy'
+import { tx } from '@/lib/translate'
 
 const props = withDefaults(
   defineProps<{
@@ -82,7 +83,7 @@ const showAllSizes = (g: GroupedProduct) => {
 /** A size without one says whether it is in stock instead of "—". */
 const sizeText = (v: GroupedProductVariant) => {
   const label = variantSizeLabel(v)
-  return label === '—' ? (v.in_stock ? 'In stock' : 'Out of stock') : label
+  return label === '—' ? (v.in_stock ? tx('In stock') : tx('Out of stock')) : label
 }
 
 /** Up to three tags, leaving out the one the section heading already says. */

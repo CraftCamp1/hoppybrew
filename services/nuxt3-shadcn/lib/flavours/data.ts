@@ -1472,7 +1472,7 @@ export const FLAVOUR_SOURCES: readonly FlavourSource[] = [
       },
       {
         key: 'finish',
-        name: 'Finish',
+        name: 'Finish##drink',
         flavours: [
           {
             key: 'crisp',

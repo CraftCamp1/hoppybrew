@@ -11,6 +11,7 @@ import { useSupplierProducts } from '~/composables/useSupplierProducts'
 import type { GoesWithProduct } from '~/composables/useSupplierProducts'
 import { refusedAs } from '@/composables/useApi'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 export function useProductGoesWith() {
   const { getGoesWith } = useSupplierProducts()
@@ -25,11 +26,11 @@ export function useProductGoesWith() {
     loading.value = true
     error.value = null
     try {
-      const data = await getGoesWith(productId).catch(refusedAs('Failed to load suggestions'))
+      const data = await getGoesWith(productId).catch(refusedAs(tx('Failed to load suggestions')))
       if (request === latest) items.value = data ?? []
     } catch (e) {
       if (request !== latest) return
-      error.value = errorMessage(e, 'Failed to load suggestions')
+      error.value = errorMessage(e, tx('Failed to load suggestions'))
       items.value = []
     } finally {
       if (request === latest) loading.value = false

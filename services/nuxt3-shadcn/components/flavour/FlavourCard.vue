@@ -13,6 +13,7 @@ import { computed } from 'vue'
 import { Icon } from '#components'
 import FlavourVerdictBadge from '@/components/flavour/FlavourVerdictBadge.vue'
 import { flavourName, type Flavour } from '@/lib/flavours'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{ flavour: Flavour }>()
 defineEmits<{
@@ -24,9 +25,9 @@ const steps = computed(() => {
   const trouble = props.flavour.trouble
   if (!trouble) return []
   return [
-    { key: 'causes', title: 'Why it happens', note: 'The most likely reason first.', items: trouble.causes },
-    { key: 'now', title: 'What to do now', items: trouble.now },
-    { key: 'next', title: 'Next time', items: trouble.next },
+    { key: 'causes', title: tx('Why it happens'), note: tx('The most likely reason first.'), items: trouble.causes },
+    { key: 'now', title: tx('What to do now'), items: trouble.now },
+    { key: 'next', title: tx('Next time'), items: trouble.next },
   ]
 })
 </script>

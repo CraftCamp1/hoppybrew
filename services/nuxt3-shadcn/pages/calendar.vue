@@ -10,6 +10,7 @@ import {
 } from '~/composables/useBrewCalendarEvents'
 import type { CalendarEvent, EventType } from '~/composables/useBrewCalendarEvents'
 import { buildDeliveryEvents } from '~/composables/deliveryCalendarEvents'
+import { uiLocale, tx } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
 const router = useRouter()
@@ -186,8 +187,8 @@ const weekLabel = computed(() => {
     const end   = addDays(start, 6)
     const s = start.getDate()
     const e = end.getDate()
-    const sm = start.toLocaleDateString('en-GB', { month: 'short' })
-    const em = end.toLocaleDateString('en-GB', { month: 'short' })
+    const sm = start.toLocaleDateString(uiLocale('en-GB'), { month: 'short' })
+    const em = end.toLocaleDateString(uiLocale('en-GB'), { month: 'short' })
     const yr = end.getFullYear()
     return start.getMonth() === end.getMonth()
         ? `${s}–${e} ${em} ${yr}`
@@ -260,8 +261,8 @@ const selectedDateLabel = computed(() => {
     if (!selectedDateStr.value) return ''
     const d = new Date(selectedDateStr.value + 'T12:00:00')
     const isToday = selectedDateStr.value === toDateStr(today)
-    const label = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-    return isToday ? `Today — ${label}` : label
+    const label = d.toLocaleDateString(uiLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    return isToday ? tx('Today — {0}', [label]) : label
 })
 
 const selectDay = (cell: DayCell) => {
@@ -480,7 +481,7 @@ const selectDay = (cell: DayCell) => {
                                                 <div class="text-xs text-muted-foreground">{{ event.subtitle }}</div>
                                             </div>
                                             <div class="text-xs text-muted-foreground flex-shrink-0">
-                                                {{ new Date(event.date + 'T12:00:00').toLocaleDateString('en-GB', { day:'numeric', month:'short' }) }}
+                                                {{ new Date(event.date + 'T12:00:00').toLocaleDateString(uiLocale('en-GB'), { day:'numeric', month:'short' }) }}
                                             </div>
                                         </div>
                                     </template>

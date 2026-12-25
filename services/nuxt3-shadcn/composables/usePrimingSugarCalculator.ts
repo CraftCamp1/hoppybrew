@@ -17,6 +17,7 @@
  */
 import { computed, ref } from 'vue'
 import { useCalculatorRequest } from '@/composables/useCalculatorRequest'
+import { tx } from '@/lib/translate'
 
 export interface PrimingSugarResponse {
   grams: number
@@ -77,11 +78,7 @@ export function usePrimingSugarCalculator(path: string) {
     const result = primingSugar.value
     if (!result || result.grams > 0) return null
     return (
-      `Beer at ${temperature.value} C already holds ` +
-      `${result.residual_co2_volumes.toFixed(2)} volumes of CO2, which is at ` +
-      `or above your ${desiredCO2.value} volume target. No priming sugar is ` +
-      `needed. Raise the target above ` +
-      `${result.residual_co2_volumes.toFixed(2)} volumes to get a figure.`
+      tx('Beer at {0} C already holds {1} volumes of CO2, which is at or above your {2} volume target. No priming sugar is needed. Raise the target above {1} volumes to get a figure.', [temperature.value, result.residual_co2_volumes.toFixed(2), desiredCO2.value])
     )
   })
 

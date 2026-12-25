@@ -20,13 +20,14 @@ import {
   type BatchStepPayload,
   type BatchStepRecord,
 } from '@/lib/batchSteps'
+import { tx } from '@/lib/translate'
 
 export function useBatchStepsApi(batchId: () => number | string) {
   const { buildUrl } = useApiConfig()
   const base = () => `/batches/${batchId()}/steps`
   return {
     list: async (): Promise<BatchStepRecord[]> => {
-      const body = await requestApiJson(buildUrl(base())).catch(refusedAs('Failed to fetch the steps'))
+      const body = await requestApiJson(buildUrl(base())).catch(refusedAs(tx('Failed to fetch the steps')))
       return Array.isArray(body) ? body : []
     },
     /** Record a step, or change the record its key already has. */
@@ -70,7 +71,7 @@ export function useBatchSteps(batchId: () => number | string | null | undefined)
       steps.value = list
     } catch (err) {
       if (requested !== id) return
-      loadError.value = errorMessage(err, 'The steps could not be loaded.')
+      loadError.value = errorMessage(err, tx('The steps could not be loaded.'))
     } finally {
       if (requested === id) loading.value = false
     }
@@ -91,7 +92,7 @@ export function useBatchSteps(batchId: () => number | string | null | undefined)
       else steps.value = steps.value.map((step) => (step.id === saved.id ? saved : step))
       return saved
     } catch (err) {
-      errors.value = { ...errors.value, [key]: errorMessage(err, 'The step was not saved.') }
+      errors.value = { ...errors.value, [key]: errorMessage(err, tx('The step was not saved.')) }
       return null
     } finally {
       busyKey.value = null
@@ -110,7 +111,7 @@ export function useBatchSteps(batchId: () => number | string | null | undefined)
       steps.value = steps.value.filter((step) => step.id !== existing.id)
       return true
     } catch (err) {
-      errors.value = { ...errors.value, [key]: errorMessage(err, 'The step was not changed.') }
+      errors.value = { ...errors.value, [key]: errorMessage(err, tx('The step was not changed.')) }
       return false
     } finally {
       busyKey.value = null

@@ -57,7 +57,7 @@
                 {{ misc.name || 'Unnamed Addition' }}
               </span>
               <Badge v-if="misc.type" variant="secondary" class="text-xs bg-extra/15 text-foreground">
-                {{ misc.type }}
+                {{ tx(misc.type || '') }}
               </Badge>
             </div>
 
@@ -81,7 +81,7 @@
             <div class="mt-1 flex items-center gap-3 text-sm text-muted-foreground flex-wrap">
               <span v-if="misc.use" class="flex items-center gap-1 font-medium">
                 <Icon name="lucide:clock" class="w-3 h-3" />
-                {{ misc.use }}
+                {{ tx(misc.use || '') }}
               </span>
               <span v-if="misc.time != null" class="flex items-center gap-1">
                 {{ formatTime(misc.time, misc.display_time) }}
@@ -142,6 +142,7 @@
 <script setup lang="ts">
 import type { RecipeMisc as Misc } from '~/types/recipe'
 import type { LinkedStockItem } from '~/types/inventory'
+import { tx } from '@/lib/translate'
 
 interface Props {
   miscs: Misc[]
@@ -160,8 +161,8 @@ const props = withDefaults(defineProps<Props>(), {
   showLinkingControls: false,
   editable: false,
   hasStock: true,
-  title: 'Miscellaneous',
-  addLabel: 'Add misc',
+  title: tx('Miscellaneous'),
+  addLabel: tx('Add misc'),
   linkedItems: () => new Map()
 })
 
@@ -251,8 +252,8 @@ const formatAmount = (
 const formatTime = (time?: number, displayTime?: string) => {
   if (displayTime) return displayTime
   if (time !== undefined && time !== null) {
-    if (time === 0) return 'Flameout'
-    return `${time} min`
+    if (time === 0) return tx('Flameout')
+    return tx('{0} min', [time])
   }
   return ''
 }

@@ -15,6 +15,7 @@ import TreatAndWaitStep, { type TreatAndWaitTexts } from '@/components/batch/ste
 import type { BrewDayMiscLine } from '@/composables/brewDay'
 import type { BatchStepRecord } from '@/lib/batchSteps'
 import { STABILISERS, STABILISE_RULE, STABILISE_USE } from '@/lib/finishing'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   batchId?: number | string | null
@@ -46,15 +47,15 @@ defineEmits<{
 }>()
 
 const TEXTS: TreatAndWaitTexts = {
-  listTitle: 'Into the cider',
-  listEmpty: 'Nothing planned for stabilising yet.',
-  waitLabel: 'Wait before sweetening',
-  waitUntilLead: 'Back-sweeten or package from',
-  waitOver: 'The wait is over: back-sweeten or package.',
-  doneLabel: 'Stabilised',
-  recordWithWait: 'Stabilised: start the wait',
-  recordWithoutWait: 'Stabilised',
-  notDone: 'The cider was not stabilised.',
+  listTitle: tx('Into the cider'),
+  listEmpty: tx('Nothing planned for stabilising yet.'),
+  waitLabel: tx('Wait before sweetening'),
+  waitUntilLead: tx('Back-sweeten or package from'),
+  waitOver: tx('The wait is over: back-sweeten or package.'),
+  doneLabel: tx('Stabilised'),
+  recordWithWait: tx('Stabilised: start the wait'),
+  recordWithoutWait: tx('Stabilised'),
+  notDone: tx('The cider was not stabilised.'),
 }
 
 /**

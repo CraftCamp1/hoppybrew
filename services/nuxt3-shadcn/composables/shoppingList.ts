@@ -25,6 +25,7 @@ import {
 import { productImageSrc } from '~/composables/productImage'
 import { inOrder, orderSupplierKey } from '~/composables/orderList'
 import { LEGACY_VAT_RATE, orderCostTotals, vatLabel } from '~/composables/orderTotals'
+import { tx, uiLocale } from '@/lib/translate'
 
 export type ShoppingListGroupBy = 'status' | 'category' | 'supplier' | 'none'
 
@@ -32,18 +33,18 @@ export const SHOPPING_LIST_STATUS: Record<
   WantedItemStatus,
   { label: string; color: string; textColor: string; icon: string; next: WantedItemStatus | null }
 > = {
-  wanted: { label: 'Wanted', color: 'bg-neutral text-neutral-foreground', textColor: 'text-neutral', icon: 'lucide:shopping-cart', next: 'ordered' },
-  ordered: { label: 'Ordered', color: 'bg-malt text-malt-foreground', textColor: 'text-malt', icon: 'lucide:clock', next: 'shipped' },
-  shipped: { label: 'Shipped', color: 'bg-water text-water-foreground', textColor: 'text-water', icon: 'lucide:truck', next: 'received' },
-  received: { label: 'Received', color: 'bg-good text-good-foreground', textColor: 'text-good', icon: 'lucide:circle-check', next: null },
-  cancelled: { label: 'Cancelled', color: 'bg-neutral text-neutral-foreground', textColor: 'text-muted-foreground', icon: 'lucide:triangle-alert', next: null },
+  wanted: { label: tx('Wanted'), color: 'bg-neutral text-neutral-foreground', textColor: 'text-neutral', icon: 'lucide:shopping-cart', next: 'ordered' },
+  ordered: { label: tx('Ordered'), color: 'bg-malt text-malt-foreground', textColor: 'text-malt', icon: 'lucide:clock', next: 'shipped' },
+  shipped: { label: tx('Shipped'), color: 'bg-water text-water-foreground', textColor: 'text-water', icon: 'lucide:truck', next: 'received' },
+  received: { label: tx('Received'), color: 'bg-good text-good-foreground', textColor: 'text-good', icon: 'lucide:circle-check', next: null },
+  cancelled: { label: tx('Cancelled'), color: 'bg-neutral text-neutral-foreground', textColor: 'text-muted-foreground', icon: 'lucide:triangle-alert', next: null },
 }
 
 export const SHOPPING_LIST_PRIORITY: Record<WantedItemPriority, { label: string; color: string; badge: string }> = {
-  low: { label: 'Low', color: 'text-muted-foreground', badge: 'bg-muted text-muted-foreground' },
-  normal: { label: 'Normal', color: 'text-neutral', badge: 'bg-neutral/15 text-neutral' },
-  high: { label: 'High', color: 'text-warn', badge: 'bg-warn/15 text-warn' },
-  urgent: { label: 'Urgent', color: 'text-destructive', badge: 'bg-bad/15 text-destructive' },
+  low: { label: tx('Low'), color: 'text-muted-foreground', badge: 'bg-muted text-muted-foreground' },
+  normal: { label: tx('Normal'), color: 'text-neutral', badge: 'bg-neutral/15 text-neutral' },
+  high: { label: tx('High'), color: 'text-warn', badge: 'bg-warn/15 text-warn' },
+  urgent: { label: tx('Urgent'), color: 'text-destructive', badge: 'bg-bad/15 text-destructive' },
 }
 
 /**
@@ -52,13 +53,13 @@ export const SHOPPING_LIST_PRIORITY: Record<WantedItemPriority, { label: string;
  * `fermentables`, `hops` and `consumables`, and the API answered 422 (#581).
  */
 export const SHOPPING_LIST_CATEGORIES = [
-  { value: 'fermentable', label: 'Fermentables' },
-  { value: 'hop', label: 'Hops' },
-  { value: 'yeast', label: 'Yeast' },
-  { value: 'misc', label: 'Misc' },
-  { value: 'equipment', label: 'Equipment' },
-  { value: 'consumable', label: 'Consumables' },
-  { value: 'other', label: 'Other' },
+  { value: 'fermentable', label: tx('Fermentables') },
+  { value: 'hop', label: tx('Hops') },
+  { value: 'yeast', label: tx('Yeast') },
+  { value: 'misc', label: tx('Misc') },
+  { value: 'equipment', label: tx('Equipment') },
+  { value: 'consumable', label: tx('Consumables') },
+  { value: 'other', label: tx('Other') },
 ]
 
 /**
@@ -123,11 +124,11 @@ export interface ShoppingListProduct extends PricedProduct {
 /** Euros the German way; nothing, NaN and 0 show as a dash. */
 export function formatShoppingListCurrency(amount?: number | null): string {
   if (amount == null || isNaN(amount) || amount === 0) return '–'
-  return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(amount)
+  return new Intl.NumberFormat(uiLocale('de-DE'), { style: 'currency', currency: 'EUR' }).format(amount)
 }
 
 export function wantedItemName(item: WantedItem): string {
-  return item.custom_name || item.product_name || item.stock_item_name || 'Unknown Item'
+  return item.custom_name || item.product_name || item.stock_item_name || tx('Unknown Item')
 }
 
 /** The search box: name, product, stock item or category, any case. */
@@ -165,13 +166,13 @@ export function groupWantedItems(items: WantedItem[], groupBy: ShoppingListGroup
         key = SHOPPING_LIST_STATUS[item.status]?.label || item.status
         break
       case 'category':
-        key = item.category || 'Uncategorized'
+        key = item.category || tx('Uncategorized')
         break
       case 'supplier':
-        key = item.supplier_name || 'No Supplier'
+        key = item.supplier_name || tx('No Supplier')
         break
       default:
-        key = 'All Items'
+        key = tx('All Items')
     }
 
     if (!groups[key]) groups[key] = []
@@ -192,7 +193,7 @@ export function groupWantedItems(items: WantedItem[], groupBy: ShoppingListGroup
   }
 
   if (groupBy === 'status') {
-    const statusOrder = ['Wanted', 'Ordered', 'Shipped', 'Received', 'Cancelled']
+    const statusOrder = Object.values(SHOPPING_LIST_STATUS).map((status) => status.label)
     const sorted: Record<string, WantedItem[]> = {}
     for (const status of statusOrder) {
       if (groups[status]) sorted[status] = groups[status]
@@ -423,7 +424,7 @@ export function shoppingListVatLines(
   format: (amount: number) => string
 ): string[] {
   if (!label) return []
-  return [`excl. VAT: ${format(exVat)}`, `${label}: ${format(incVat - exVat)}`]
+  return [tx('excl. VAT: {0}', [format(exVat)]), `${label}: ${format(incVat - exVat)}`]
 }
 
 export type ShoppingListStats = ReturnType<typeof shoppingListStats>
@@ -595,7 +596,7 @@ const errorStatus = (error: unknown): number | undefined => {
 }
 
 const errorReason = (error: unknown): string =>
-  (error instanceof Error && error.message) || 'Failed to mark as ordered'
+  (error instanceof Error && error.message) || tx('Failed to mark as ordered')
 
 /**
  * What a bulk order's answers add up to (#581): the items now ordered, and
@@ -623,7 +624,7 @@ export function bulkOrderOutcome(
 
 /** "2 items marked as ordered", "1 item marked as ordered". */
 export const itemsMarkedOrdered = (count: number): string =>
-  `${count} item${count === 1 ? '' : 's'} marked as ordered`
+  tx('{0} item{1} marked as ordered', [count, count === 1 ? '' : 's'])
 
 /**
  * The order header's total with VAT, or null for an order with no cost
@@ -646,10 +647,10 @@ export interface WantedTimelineStep {
 }
 
 const TIMELINE_STEPS: Array<Omit<WantedTimelineStep, 'state'> & { stamp?: 'ordered_at' | 'shipped_at' | 'received_at' }> = [
-  { key: 'wanted', label: 'Wanted', icon: 'lucide:shopping-cart' },
-  { key: 'ordered', label: 'Ordered', icon: 'lucide:clock', stamp: 'ordered_at' },
-  { key: 'shipped', label: 'Shipped', icon: 'lucide:truck', stamp: 'shipped_at' },
-  { key: 'received', label: 'Received', icon: 'lucide:circle-check', stamp: 'received_at' },
+  { key: 'wanted', label: tx('Wanted'), icon: 'lucide:shopping-cart' },
+  { key: 'ordered', label: tx('Ordered'), icon: 'lucide:clock', stamp: 'ordered_at' },
+  { key: 'shipped', label: tx('Shipped'), icon: 'lucide:truck', stamp: 'shipped_at' },
+  { key: 'received', label: tx('Received'), icon: 'lucide:circle-check', stamp: 'received_at' },
 ]
 
 /**

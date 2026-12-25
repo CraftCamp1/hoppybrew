@@ -17,6 +17,8 @@ import ListToolbar from '@/components/list/ListToolbar.vue'
 import ListViewToggle from '@/components/list/ListViewToggle.vue'
 import { useBeverageTypeFilter } from '@/composables/useBeverageTypeFilter'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
+import { tx } from '@/lib/translate'
+import { batchStatusWord } from '@/composables/useStatusColors'
 
 definePageMeta({
     layout: 'default',
@@ -87,11 +89,11 @@ const stats = computed(() => {
 // The status tiles of the stats row, in workflow order. Each one filters the
 // list to its status; the Total tile after them clears the filter.
 const statusTiles: { status: Exclude<BatchStatus, 'archived'>; label: string; icon: string; tone: string }[] = [
-    { status: 'planning', label: 'Planning', icon: 'lucide:clipboard-list', tone: 'bg-stage-planning/15 text-stage-planning' },
-    { status: 'brewing', label: 'Brewing', icon: 'lucide:flame', tone: 'bg-stage-brewing/15 text-stage-brewing' },
-    { status: 'fermenting', label: 'Fermenting', icon: 'lucide:test-tubes', tone: 'bg-stage-fermenting/15 text-stage-fermenting' },
-    { status: 'conditioning', label: 'Conditioning', icon: 'lucide:snowflake', tone: 'bg-stage-conditioning/15 text-stage-conditioning' },
-    { status: 'complete', label: 'Complete', icon: 'lucide:check-circle', tone: 'bg-stage-complete/15 text-stage-complete' },
+    { status: 'planning', label: tx('Planning'), icon: 'lucide:clipboard-list', tone: 'bg-stage-planning/15 text-stage-planning' },
+    { status: 'brewing', label: tx('Brewing'), icon: 'lucide:flame', tone: 'bg-stage-brewing/15 text-stage-brewing' },
+    { status: 'fermenting', label: tx('Fermenting'), icon: 'lucide:test-tubes', tone: 'bg-stage-fermenting/15 text-stage-fermenting' },
+    { status: 'conditioning', label: tx('Conditioning'), icon: 'lucide:snowflake', tone: 'bg-stage-conditioning/15 text-stage-conditioning' },
+    { status: 'complete', label: tx('Complete'), icon: 'lucide:check-circle', tone: 'bg-stage-complete/15 text-stage-complete' },
 ]
 
 // Filtered and sorted batches
@@ -135,22 +137,22 @@ function handleEditBatch(batch: Batch) {
 }
 
 async function handleDeleteBatch(batch: Batch) {
-    if (!confirm('Are you sure you want to delete "' + batch.batch_name + '"?')) {
+    if (!confirm(tx('Are you sure you want to delete "{0}"?', [batch.batch_name]))) {
         return
     }
     const result = await remove(batch.id)
     if (result.error) {
-        alert('Failed to delete batch: ' + result.error.value)
+        alert(tx('Failed to delete batch: {0}', [result.error.value]))
     }
 }
 
 async function deleteBatch(id: string) {
-    if (!confirm('Are you sure you want to delete this batch?')) {
+    if (!confirm(tx('Are you sure you want to delete this batch?'))) {
         return
     }
     const result = await remove(id)
     if (result.error) {
-        alert('Failed to delete batch: ' + result.error.value)
+        alert(tx('Failed to delete batch: {0}', [result.error.value]))
     }
 }
 
@@ -202,6 +204,10 @@ onMounted(async () => {
             <Button variant="outline" @click="navigateTo('/batches/timeline')">
                 <Icon name="lucide:gantt-chart" class="w-4 h-4 mr-2" />
                 Timeline
+            </Button>
+            <Button variant="outline" @click="navigateTo('/batches/record')">
+                <Icon name="lucide:printer" class="w-4 h-4 mr-2" />
+                Yearly record
             </Button>
             <Button @click="navigateTo('/batches/newBatch')">
                 <Icon name="lucide:plus" class="w-4 h-4 mr-2" />
@@ -309,9 +315,9 @@ onMounted(async () => {
                                 <TableCell @click.stop>
                                     <Badge :class="getBatchStatusColor(batch.status)"
                                         class="text-xs cursor-pointer hover:opacity-80 transition-opacity"
-                                        :title="batch.status ? `Filter by ${batch.status.replace(/_/g, ' ')}` : undefined"
+                                        :title="batch.status ? `Filter by ${batchStatusWord(batch.status)}` : undefined"
                                         @click.stop="batch.status && (filterStatus = batch.status)">
-                                        {{ batch.status ? batch.status.replace(/_/g, ' ') : 'N/A' }}
+                                        {{ batch.status ? batchStatusWord(batch.status) : 'N/A' }}
                                     </Badge>
                                 </TableCell>
                                 <TableCell>{{ batch.batch_size }}L</TableCell>

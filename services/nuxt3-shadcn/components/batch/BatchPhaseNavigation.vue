@@ -58,7 +58,7 @@
       <div class="flex items-center gap-4">
         <span>Current: <strong class="text-foreground">{{ getCurrentPhase()?.label }}</strong></span>
         <span v-if="daysInPhase !== null" data-testid="phase-nav-days">
-          {{ daysInPhase }} {{ daysInPhase === 1 ? 'day' : 'days' }} in phase
+          {{ plural(daysInPhase, 'day') }} in phase
         </span>
       </div>
       <div class="flex items-center gap-2">
@@ -76,12 +76,14 @@
 </template>
 
 <script setup lang="ts">
+import { plural } from '~/lib/plural'
 import { formatDate as formatAppDate } from '@/lib/dates'
 import { computed } from 'vue'
 import { Icon } from '#components'
 import type { Batch, BatchStatus, WorkflowHistoryEntry } from '@/composables/useBatches'
 import { daysInCurrentPhase, phaseOfStatus, phaseStartDate } from '@/composables/useBatchPhase'
 import { beveragePhaseText, type BeveragePhase } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 const props = withDefaults(
   defineProps<{
@@ -160,11 +162,11 @@ const isCurrentPhase = (phaseKey: BatchStatus) => {
 
 const getPhaseTooltip = (phaseKey: BatchStatus) => {
   if (isPhaseCompleted(phaseKey)) {
-    return `${phases.value.find((p) => p.key === phaseKey)?.label} - Completed`
+    return tx('{0} - Completed', [phases.value.find((p) => p.key === phaseKey)?.label])
   } else if (isCurrentPhase(phaseKey)) {
-    return `${phases.value.find((p) => p.key === phaseKey)?.label} - Current Phase`
+    return tx('{0} - Current Phase', [phases.value.find((p) => p.key === phaseKey)?.label])
   } else {
-    return `${phases.value.find((p) => p.key === phaseKey)?.label} - Upcoming`
+    return tx('{0} - Upcoming', [phases.value.find((p) => p.key === phaseKey)?.label])
   }
 }
 

@@ -12,6 +12,7 @@ import type {
   useSupplierScraper,
 } from '~/composables/useSupplierScraper'
 import { useUploadLimits } from '~/composables/useUploadLimits'
+import { tx } from '@/lib/translate'
 
 type SupplierScraper = ReturnType<typeof useSupplierScraper>
 
@@ -75,7 +76,7 @@ export function useSupplierCsvImport(options: {
     } catch (err) {
       // Shown in the dialog: a refused file (413 too large / too many rows,
       // 400 not a CSV) is the server's own sentence.
-      importError.value = err instanceof Error ? err.message : 'Failed to import CSV'
+      importError.value = err instanceof Error ? err.message : tx('Failed to import CSV')
     } finally {
       importing.value = false
       // Reset file input

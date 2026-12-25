@@ -89,6 +89,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useApi } from '@/composables/useApi'
 import { useToast } from '@/composables/useToast'
 import { pickWriteFields } from '@/composables/writePayload'
+import { tx } from '@/lib/translate'
 
 const router = useRouter()
 const route = useRoute()
@@ -106,13 +107,13 @@ const reference = ref({
 })
 
 const isLoading = ref(false)
-const isLoadingTitle = ref('Loading...')
+const isLoadingTitle = ref(tx('Loading...'))
 const loadError = ref('')
 const toast = useToast()
 
 async function getReferenceProfile(id: number) {
   isLoading.value = true
-  isLoadingTitle.value = 'Loading reference...'
+  isLoadingTitle.value = tx('Loading reference...')
   loadError.value = ''
   // useApi.get reports through `error` rather than a toast, so say it here --
   // otherwise a failed load leaves an empty form that looks like a new record.
@@ -121,7 +122,7 @@ async function getReferenceProfile(id: number) {
   )
   isLoading.value = false
   if (error.value || !data.value) {
-    loadError.value = `Could not load this reference: ${error.value || 'no data returned'}`
+    loadError.value = tx('Could not load this reference: {0}', [error.value || tx('no data returned')])
     toast.error(loadError.value)
     return
   }
@@ -130,7 +131,7 @@ async function getReferenceProfile(id: number) {
 
 async function updateReference() {
   isLoading.value = true
-  isLoadingTitle.value = 'Updating reference...'
+  isLoadingTitle.value = tx('Updating reference...')
   // useApi raises an error toast on a failed mutation, so a rejected save is
   // visible instead of ending up in the console only.
   // The fetched reference, less its id and timestamps (a 422 since #430).

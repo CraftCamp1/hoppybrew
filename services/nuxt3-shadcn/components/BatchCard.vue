@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { plural } from '~/lib/plural'
 import { computed } from 'vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -14,6 +15,7 @@ import type { Batch } from '@/composables/useBatches'
 import { batchLight } from '@/composables/beerLight'
 import { daysInCurrentPhase } from '@/composables/useBatchPhase'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
+import { batchStatusWord } from '@/composables/useStatusColors'
 
 const props = defineProps<{
   batch: Batch
@@ -105,10 +107,10 @@ function handleDelete() {
         <Badge
           :class="getBatchStatusColor(batch.status)"
           class="text-xs cursor-pointer hover:opacity-80 transition-opacity"
-          :title="batch.status ? `Filter by ${batch.status.replace(/_/g, ' ')}` : undefined"
+          :title="batch.status ? `Filter by ${batchStatusWord(batch.status)}` : undefined"
           @click.stop="handleStatusClick"
         >
-          {{ batch.status ? batch.status.replace(/_/g, ' ') : 'N/A' }}
+          {{ batch.status ? batchStatusWord(batch.status) : 'N/A' }}
         </Badge>
         <BeverageTypeBadge v-if="showBeverageType" :type="batch.beverage_type" />
         <span class="text-xs text-muted-foreground">
@@ -128,7 +130,7 @@ function handleDelete() {
         <div v-if="daysInStage !== null" class="flex justify-between">
           <span class="text-muted-foreground">Days in Stage:</span>
           <span class="font-medium" data-testid="batch-card-days">
-            {{ daysInStage }} {{ daysInStage === 1 ? 'day' : 'days' }}
+            {{ plural(daysInStage, 'day') }}
           </span>
         </div>
         <div v-if="batch.og" class="flex justify-between">

@@ -13,6 +13,7 @@
  * the server still answers 413 past its cap.
  */
 import { requestApiJson } from '@/composables/useApi'
+import { tx } from '@/lib/translate'
 
 /** Every size in bytes, as `GET /api/upload-limits` sends them. */
 export interface UploadLimits {
@@ -67,7 +68,7 @@ export const formatMegabytes = (bytes: number): string =>
  * when the server refuses one.
  */
 export const fileTooLargeMessage = (limit: number): string =>
-  `File too large. The maximum size is ${formatMegabytes(limit)}.`
+  tx('File too large. The maximum size is {0}.', [formatMegabytes(limit)])
 
 /**
  * Why a file of `size` bytes cannot be sent under `limit`, or `null` when it
@@ -86,7 +87,7 @@ export const uploadSizeRefusal = (
  * backend's own 413 for one (`body_too_large` in utils/upload_limits.py).
  */
 export const requestTooLargeMessage = (limit: number): string =>
-  `Request too large. The maximum size is ${formatMegabytes(limit)}.`
+  tx('Request too large. The maximum size is {0}.', [formatMegabytes(limit)])
 
 /**
  * Why `body` cannot be sent as JSON under `limit`, or `null` when it can --

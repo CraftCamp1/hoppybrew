@@ -23,6 +23,7 @@ import { ALL, useSharedRecipes } from '@/composables/useSharedRecipes'
 import { beverageTypeDefinition } from '@/lib/beverageTypes'
 import { formatDateTime } from '@/lib/dates'
 import { plural } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
 
@@ -51,7 +52,7 @@ const showTypes = computed(() => beverageTypes.value.length > 1)
 const count = computed(() => {
   if (!hasList.value) return undefined
   return filtered.value
-    ? `${items.value.length} of ${plural(total.value, 'recipe')}`
+    ? tx('{0} of {1}', [items.value.length, plural(total.value, 'recipe')])
     : plural(total.value, 'recipe')
 })
 const failure = computed(
@@ -69,7 +70,7 @@ watch(
   }
 )
 
-useHead({ title: 'Shared Recipes' })
+useHead({ title: tx('Shared Recipes') })
 onMounted(load)
 </script>
 

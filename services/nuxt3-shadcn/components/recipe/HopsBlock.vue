@@ -57,10 +57,10 @@
                 {{ hop.name || 'Unnamed Hop' }}
               </span>
               <Badge v-if="hop.type" variant="secondary" class="text-xs bg-hop/15 text-foreground">
-                {{ hop.type }}
+                {{ tx(hop.type || '') }}
               </Badge>
               <Badge v-if="hop.form" variant="secondary" class="text-xs bg-neutral/15 text-foreground">
-                {{ hop.form }}
+                {{ tx(hop.form || '') }}
               </Badge>
             </div>
 
@@ -92,7 +92,7 @@
               </span>
               <span v-if="hop.use" class="flex items-center gap-1 font-medium">
                 <Icon name="lucide:clock" class="w-3 h-3" />
-                {{ hop.use }}
+                {{ tx(hop.use || '') }}
               </span>
               <span v-if="hop.time != null" class="flex items-center gap-1">
                 {{ formatTime(hop.time, hop.display_time) }}
@@ -145,6 +145,7 @@
 <script setup lang="ts">
 import type { RecipeHop as Hop } from '~/types/recipe'
 import type { LinkedStockItem } from '~/types/inventory'
+import { tx } from '@/lib/translate'
 
 interface Props {
   hops: Hop[]
@@ -239,8 +240,8 @@ const formatAmount = (amount?: number, displayAmount?: string) => {
 const formatTime = (time?: number, displayTime?: string) => {
   if (displayTime) return displayTime
   if (time !== undefined && time !== null) {
-    if (time === 0) return 'Flameout'
-    return `${time} min`
+    if (time === 0) return tx('Flameout')
+    return tx('{0} min', [time])
   }
   return ''
 }

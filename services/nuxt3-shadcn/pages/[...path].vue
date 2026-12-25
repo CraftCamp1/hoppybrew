@@ -1,8 +1,10 @@
 <script setup lang="ts">
 /** Every address no other page has. Inside the layout, so the menu stays. */
+import { tx } from '@/lib/translate'
+
 const route = useRoute()
 
-useHead({ title: 'Page not found' })
+useHead({ title: tx('Page not found') })
 </script>
 
 <template>

@@ -6,16 +6,17 @@
  */
 import type { JournalEntry, JournalFields, JournalPhoto, PhotoKind } from './entries'
 import { readNumber, type JournalForm } from './form'
+import { tx } from '@/lib/translate'
 
 /** The fields that can be printed on a label, in the order of the sheet. */
 export const READ_FIELDS = [
-  { name: 'drink_name', label: 'Name' },
-  { name: 'beverage_type', label: 'Beer or cider' },
-  { name: 'brewery', label: 'Brewery' },
-  { name: 'style', label: 'Style' },
-  { name: 'abv', label: 'ABV %' },
-  { name: 'ibu', label: 'Bitterness (IBU)' },
-  { name: 'hops', label: 'Hops' },
+  { name: 'drink_name', label: tx('Name') },
+  { name: 'beverage_type', label: tx('Beer or cider') },
+  { name: 'brewery', label: tx('Brewery') },
+  { name: 'style', label: tx('Style') },
+  { name: 'abv', label: tx('ABV %') },
+  { name: 'ibu', label: tx('Bitterness (IBU)') },
+  { name: 'hops', label: tx('Hops') },
 ] as const
 export type ReadField = (typeof READ_FIELDS)[number]['name']
 export type ReadFields = Partial<Pick<JournalFields, ReadField>>

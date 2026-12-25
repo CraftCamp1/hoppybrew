@@ -20,6 +20,7 @@ import { Label } from '~/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import MashStepDesigner from '~/components/mash/MashStepDesigner.vue'
 import MashTemplateSelector from '~/components/mash/MashTemplateSelector.vue'
+import { tx } from '@/lib/translate'
 
 // useApi goes through fetch, which plugins/auth.client.ts wraps to attach the
 // bearer token. This page used axios (XHR) and so saved nothing while signed
@@ -82,7 +83,7 @@ const handleTemplateSelected = async (template: any, customName: string) => {
 
   if (postError.value || !data.value?.id) {
     templateRefusal.value =
-      postError.value || 'Failed to create profile from template'
+      postError.value || tx('Failed to create profile from template')
     return
   }
   // Navigate to the edit page of the newly created profile
@@ -124,7 +125,7 @@ const startFromScratch = () => {
 const saveMash = async () => {
   // Validate
   if (!mash.value.name.trim()) {
-    error.value = 'Please provide a name for the mash profile'
+    error.value = tx('Please provide a name for the mash profile')
     return
   }
 
@@ -143,7 +144,7 @@ const saveMash = async () => {
 
   if (postError.value || !data.value?.id) {
     isLoading.value = false
-    error.value = postError.value || 'Failed to save mash profile'
+    error.value = postError.value || tx('Failed to save mash profile')
     return
   }
 
@@ -161,7 +162,7 @@ const saveMash = async () => {
     )
     if (stepError.value) {
       isLoading.value = false
-      error.value = `Profile "${mash.value.name}" was saved, but step ${index + 1} failed: ${stepError.value}`
+      error.value = tx('Profile "{0}" was saved, but step {1} failed: {2}', [mash.value.name, index + 1, stepError.value])
       return
     }
   }

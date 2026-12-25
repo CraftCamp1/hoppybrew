@@ -21,6 +21,8 @@ import type { BatchStockLine } from '@/composables/inventoryLedger/types'
 import { useInventory, type BatchLineRef, type ConsumeLine } from '@/composables/useInventory'
 import { useInventoryLedger } from '@/composables/useInventoryLedger'
 import { useToast } from '@/composables/useToast'
+import { plural } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 /** Longer than this for the list, and the brew day starts without it. */
 export const STOCK_LIST_PATIENCE_MS = 6000
@@ -31,7 +33,7 @@ const refOf = (line: BatchLineRef): BatchLineRef => ({
 })
 const same = (a: BatchLineRef, b: BatchLineRef) =>
   a.inventory_item_type === b.inventory_item_type && a.inventory_item_id === b.inventory_item_id
-const ingredients = (n: number) => (n === 1 ? '1 ingredient' : `${n} ingredients`)
+const ingredients = (n: number) => plural(n, 'ingredient')
 
 export function useBatchStock(batchId: string) {
   const { consumeIngredients, returnIngredients } = useInventory()
@@ -140,7 +142,7 @@ export function useBatchStock(batchId: string) {
 
   /** Say that stock is as it was, with the way to take it after all. */
   function notTaken(message: string) {
-    toast.error(message, { duration: 12000, action: { label: 'Open the list', run: openFromMenu } })
+    toast.error(message, { duration: 12000, action: { label: tx('Open the list'), run: openFromMenu } })
   }
 
   /** Take these lines; says what was taken, with an undo. */
@@ -151,8 +153,8 @@ export function useBatchStock(batchId: string) {
     if (error.value || !answer) {
       notTaken(
         started
-          ? 'The brew day has started, but nothing was taken from stock.'
-          : `Nothing was taken from stock: ${error.value ?? 'no answer'}`
+          ? tx('The brew day has started, but nothing was taken from stock.')
+          : tx('Nothing was taken from stock: {0}', [error.value ?? tx('no answer')])
       )
       return false
     }
@@ -160,7 +162,7 @@ export function useBatchStock(batchId: string) {
     const taken = wanted.filter((line) => !before.some((other) => same(other, line))).map(refOf)
     revision.value++
     if (!taken.length) {
-      toast.info('This was already taken from stock.')
+      toast.info(tx('This was already taken from stock.'))
       return true
     }
     const below = [
@@ -170,11 +172,11 @@ export function useBatchStock(batchId: string) {
         )
       ),
     ].filter(Boolean)
-    const message = `${ingredients(taken.length)} taken from stock.`
-    const options = { duration: 12000, action: { label: 'Undo', run: () => putBack(taken) } }
+    const message = tx('{0} taken from stock.', [ingredients(taken.length)])
+    const options = { duration: 12000, action: { label: tx('Undo'), run: () => putBack(taken) } }
     if (below.length) {
       toast.warning(
-        `${message} There was less than that of ${below.join(', ')}. Count it when you can.`,
+        tx('{0} There was less than that of {1}. Count it when you can.', [message, below.join(', ')]),
         options
       )
     } else {
@@ -190,11 +192,11 @@ export function useBatchStock(batchId: string) {
     try {
       const { data, error } = await returnIngredients(batchId, wanted.map(refOf))
       if (error.value || !data.value) {
-        toast.error(`Nothing was put back into stock: ${error.value ?? 'no answer'}`)
+        toast.error(tx('Nothing was put back into stock: {0}', [error.value ?? tx('no answer')]))
         return
       }
       revision.value++
-      toast.success(`${ingredients(data.value.returned.length)} put back into stock.`)
+      toast.success(tx('{0} put back into stock.', [ingredients(data.value.returned.length)]))
       if (open.value) await load()
     } finally {
       busy.value = false

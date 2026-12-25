@@ -22,6 +22,7 @@ import type {
   ValidTransitions,
   WorkflowHistoryEntry,
 } from './types'
+import { tx } from '@/lib/translate'
 
 export interface BatchPhaseSavesContext {
   api: ReturnType<typeof useApi>
@@ -58,7 +59,7 @@ export function batchPhaseSaves({ api, batches, currentBatch, adoptSaved }: Batc
     )
     const saved = response.data.value
     if (response.error.value || !saved) {
-      return { batch: null, error: response.error.value || 'The amount was not saved.' }
+      return { batch: null, error: response.error.value || tx('The amount was not saved.') }
     }
     adoptSaved(id, saved)
     return { batch: saved, error: null }
@@ -84,7 +85,7 @@ export function batchPhaseSaves({ api, batches, currentBatch, adoptSaved }: Batc
     )
     const saved = response.data.value
     if (response.error.value || !saved) {
-      return { batch: null, error: response.error.value || 'The batch was not scaled.' }
+      return { batch: null, error: response.error.value || tx('The batch was not scaled.') }
     }
     adoptSaved(id, saved)
     return { batch: saved, error: null }

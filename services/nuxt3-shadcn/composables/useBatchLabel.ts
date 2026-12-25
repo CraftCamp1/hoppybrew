@@ -30,6 +30,7 @@
  * clause is a rule that will be got wrong somewhere.
  */
 import type { Batch } from '@/composables/useBatches'
+import { tx } from '@/lib/translate'
 
 /**
  * The name the Brewfather import gave 31 of 34 live batches.
@@ -69,12 +70,12 @@ export function batchIdentity(
   const numbered =
     number === null || number === undefined || String(number).trim() === ''
       ? null
-      : `batch #${number}`
+      : tx('batch #{0}', [number])
 
   if (name && numbered) return `${name} (${numbered})`
   if (name) return name
   // Capitalised, because with no name it starts the sentence.
-  if (numbered) return `Batch #${number}`
+  if (numbered) return tx('Batch #{0}', [number])
   return null
 }
 
@@ -98,7 +99,7 @@ export function batchDisplayName(
   if (number === null || number === undefined || String(number).trim() === '') {
     return null
   }
-  return `Batch #${number}`
+  return tx('Batch #{0}', [number])
 }
 
 /** Whether `batchDisplayName` fell back to the recipe rather than a real name. */

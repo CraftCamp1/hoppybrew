@@ -14,6 +14,7 @@ import FlavourWheel from '@/components/flavour/FlavourWheel.vue'
 import { flavourByKey, flavourName } from '@/lib/flavours'
 import { compareFlavours, type FlavourChange } from '@/lib/flavours/compare'
 import { expectedFlavours, recipeFlavourInput, type ExpectedFlavour, type FlavourInput } from '@/lib/flavours/expected'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   /** The recipe it was made from, as the API sends it. */
@@ -28,12 +29,12 @@ const before = computed(() => expectedFlavours(recipeFlavourInput(props.original
 const after = computed(() => expectedFlavours(props.ready ? (props.yours as FlavourInput) : recipeFlavourInput(props.yours)))
 const comparison = computed(() => compareFlavours(before.value.expected, after.value.expected))
 
-const TITLE: Record<FlavourChange, string> = { gone: 'Gone', weaker: 'Weaker', stronger: 'Stronger', new: 'New', kept: 'The same' }
+const TITLE: Record<FlavourChange, string> = { gone: tx('Gone'), weaker: tx('Weaker'), stronger: tx('Stronger'), new: tx('New'), kept: tx('The same') }
 const headline = computed(() => {
   const { kept, of } = comparison.value
-  if (!of) return 'There is not enough in the original to compare with.'
-  if (kept === of && comparison.value.groups.length === 1) return 'It should taste like the original.'
-  return `${kept} of the original's ${of} flavours stay the same.`
+  if (!of) return tx('There is not enough in the original to compare with.')
+  if (kept === of && comparison.value.groups.length === 1) return tx('It should taste like the original.')
+  return tx("{0} of the original's {1} flavours stay the same.", [kept, of])
 })
 const lit = (list: readonly ExpectedFlavour[]) => Object.fromEntries(list.map(({ key, strength }) => [key, strength]))
 const unknown = computed(() => [...new Set([...before.value.unknown, ...after.value.unknown])])

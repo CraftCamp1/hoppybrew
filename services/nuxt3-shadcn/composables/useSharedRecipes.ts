@@ -20,17 +20,18 @@ import type {
   SharePreview,
   ShareChoices,
 } from '@/types/sharedRecipe'
+import { tx } from '@/lib/translate'
 
 /** The sorts the server offers (`SORTS` in `modules/shared_recipes.py`). */
 export const SHARED_RECIPE_SORTS = [
-  { value: 'newest', label: 'Newest' },
-  { value: 'best_rated', label: 'Best rated' },
-  { value: 'trending', label: 'Trending' },
-  { value: 'name', label: 'Name' },
-  { value: 'abv_high', label: 'ABV, high first' },
-  { value: 'abv_low', label: 'ABV, low first' },
-  { value: 'ibu_high', label: 'IBU, high first' },
-  { value: 'colour_low', label: 'Colour, pale first' },
+  { value: 'newest', label: tx('Newest') },
+  { value: 'best_rated', label: tx('Best rated') },
+  { value: 'trending', label: tx('Trending') },
+  { value: 'name', label: tx('Name') },
+  { value: 'abv_high', label: tx('ABV, high first') },
+  { value: 'abv_low', label: tx('ABV, low first') },
+  { value: 'ibu_high', label: tx('IBU, high first') },
+  { value: 'colour_low', label: tx('Colour, pale first') },
 ] as const
 export type SharedRecipeSort = (typeof SHARED_RECIPE_SORTS)[number]['value']
 
@@ -119,7 +120,7 @@ export function useSharedRecipes() {
     const { value, stale, latest: newest } = await latest.run(() =>
       api.list(filters.value).then(
         (list) => ({ list, failure: null }),
-        (e: unknown) => ({ list: null, failure: errorMessage(e, 'The list could not be loaded.') })
+        (e: unknown) => ({ list: null, failure: errorMessage(e, tx('The list could not be loaded.')) })
       )
     )
     if (!stale) {

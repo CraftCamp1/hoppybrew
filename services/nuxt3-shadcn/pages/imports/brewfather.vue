@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label'
 import { onRefused, uploadRefusalMessage } from '@/composables/useApi'
 import { useImports } from '@/composables/useImports'
 import { useUploadLimits } from '@/composables/useUploadLimits'
+import { tx } from '@/lib/translate'
 
 definePageMeta({
   layout: 'default',
@@ -47,7 +48,7 @@ function handleFileSelect(event: Event) {
 
 async function handleImport() {
   if (!file.value) {
-    error.value = 'Please select a Brewfather export JSON file'
+    error.value = tx('Please select a Brewfather export JSON file')
     return
   }
 
@@ -73,16 +74,16 @@ async function handleImport() {
           uploadRefusalMessage(
             refused.status,
             refused.body,
-            'Failed to import Brewfather export'
+            tx('Failed to import Brewfather export')
           )
         )
       })
     )
 
-    successMessage.value = payload?.message || 'Brewfather export imported successfully'
+    successMessage.value = payload?.message || tx('Brewfather export imported successfully')
     stats.value = payload?.stats || null
   } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Failed to import Brewfather export'
+    error.value = err instanceof Error ? err.message : tx('Failed to import Brewfather export')
   } finally {
     importing.value = false
   }

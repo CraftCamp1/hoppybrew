@@ -15,6 +15,7 @@ import {
   devicePayloadFrom,
   emptyDeviceForm,
 } from '@/composables/deviceSettings'
+import { tx } from '@/lib/translate'
 
 export const useDeviceSettings = () => {
   const {
@@ -71,7 +72,7 @@ export const useDeviceSettings = () => {
         devices.value = response.data.value || []
       }
     } catch (e) {
-      error.value = 'Failed to load devices'
+      error.value = tx('Failed to load devices')
     } finally {
       loading.value = false
     }
@@ -137,14 +138,14 @@ export const useDeviceSettings = () => {
         }
         // The only moment this token exists outside the device: show it now.
         issuedToken.value = response.data.value?.token || null
-        issuedTokenDevice.value = response.data.value?.name || 'the device'
+        issuedTokenDevice.value = response.data.value?.name || tx('the device')
         urlInfo.value = ingestUrlInfo(response.data.value?.ingest_url)
       }
       closeDialog()
       resetForm()
       await loadDevices()
     } catch {
-      deviceFormError.value = 'The device was not saved.'
+      deviceFormError.value = tx('The device was not saved.')
     } finally {
       savingDevice.value = false
     }
@@ -214,7 +215,7 @@ export const useDeviceSettings = () => {
       deviceToDelete.value = null
       await loadDevices()
     } catch {
-      deleteDeviceError.value = 'The device was not deleted.'
+      deleteDeviceError.value = tx('The device was not deleted.')
     } finally {
       deletingDevice.value = false
     }

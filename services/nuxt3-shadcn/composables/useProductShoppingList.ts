@@ -12,6 +12,7 @@ import { useInventoryLedger } from '~/composables/useInventoryLedger'
 import type { WantedItemPriority } from '~/composables/useInventoryLedger'
 import type { CatalogToast } from '@/composables/useProductImageRefresh'
 import { plural } from '~/lib/plural'
+import { tx } from '@/lib/translate'
 
 export function useProductShoppingList(options: {
   selectedProducts: Ref<Set<number>>
@@ -63,16 +64,16 @@ export function useProductShoppingList(options: {
       }
 
       if (successCount > 0) {
-        toast?.success(`Added ${plural(successCount, 'product')} to shopping list`)
+        toast?.success(tx('Added {0} to shopping list', [plural(successCount, 'product')]))
       }
       if (errorCount > 0) {
-        toast?.error(`Failed to add ${plural(errorCount, 'product')}`)
+        toast?.error(tx('Failed to add {0}', [plural(errorCount, 'product')]))
       }
 
       showShoppingListDialog.value = false
       clearSelection()
     } catch (e) {
-      toast?.error(errorMessage(e, 'Failed to add products to shopping list'))
+      toast?.error(errorMessage(e, tx('Failed to add products to shopping list')))
     } finally {
       addingToShoppingList.value = false
     }

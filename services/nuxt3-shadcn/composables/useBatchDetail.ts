@@ -16,6 +16,7 @@ import { useBatchTasks } from '~/composables/useBatchTasks'
 import type { Batch, BatchStatus, BatchUpdate, WorkflowHistoryEntry } from '~/composables/useBatches'
 import { pickWriteFields } from '~/composables/writePayload'
 import { phaseOfStatus } from '~/composables/useBatchPhase'
+import { tx } from '@/lib/translate'
 
 /** The id of the Brew Schedule card, which the header's "Schedule" scrolls to. */
 export const BREW_SCHEDULE_ID = 'batch-brew-schedule'
@@ -155,7 +156,7 @@ export function useBatchDetail() {
       // The server explains which transitions are actually valid from here;
       // `useApi` has already unwrapped that sentence through `errorMessageFrom`,
       // so show it rather than dropping it into the console (#399).
-      toast.error(message, { title: 'Could not change phase' })
+      toast.error(message, { title: tx('Could not change phase') })
       return false
     }
 
@@ -184,7 +185,7 @@ export function useBatchDetail() {
       if (offered === 'list') return
       const started = await handlePhaseChange('brewing')
       if (started && offered === 'failed') {
-        stock.notTaken('The brew day has started, but your stock could not be read, so nothing was taken from it.')
+        stock.notTaken(tx('The brew day has started, but your stock could not be read, so nothing was taken from it.'))
       }
     } finally {
       startingBrewDay = false
@@ -310,7 +311,7 @@ export function useBatchDetail() {
         if (current > 0 && wanted > 0) {
           const { error: refusal } = await scaleBatch(shown.id, wanted)
           if (refusal) {
-            toast.error(refusal, { title: 'The batch was not scaled' })
+            toast.error(refusal, { title: tx('The batch was not scaled') })
             return
           }
         } else {
@@ -343,9 +344,9 @@ export function useBatchDetail() {
       await notesApi.create(payload)
       state.open = false
       notesRevision.value++
-      toast.success('Note saved')
+      toast.success(tx('Note saved'))
     } catch (err: unknown) {
-      state.error = (err as { message?: string } | null)?.message ?? 'The note was not saved'
+      state.error = (err as { message?: string } | null)?.message ?? tx('The note was not saved')
     } finally {
       state.busy = false
     }

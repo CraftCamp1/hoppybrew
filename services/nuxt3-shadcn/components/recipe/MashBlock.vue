@@ -31,7 +31,7 @@
                 v-if="step.type"
                 class="px-2 py-1 bg-temperature/15 text-temperature text-xs rounded"
               >
-                {{ step.type }}
+                {{ tx(step.type || '') }}
               </div>
             </div>
 
@@ -92,6 +92,7 @@
 </template>
 
 <script setup lang="ts">
+import { tx } from '@/lib/translate'
 interface MashStep {
   name?: string
   type?: string

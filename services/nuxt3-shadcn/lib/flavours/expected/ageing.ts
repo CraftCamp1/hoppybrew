@@ -10,6 +10,7 @@
  * fast for every 12 degrees colder; going stale halves for every 8. So a
  * fridge helps the hops, and helps more against cardboard.
  */
+import { tx } from '@/lib/translate'
 import { contributionsOf } from './contributions'
 import { FERMENTABLES } from './fermentables'
 import { firstMatch } from './match'
@@ -85,12 +86,12 @@ interface Fade {
 }
 
 function fadeOf({ key, origin }: Contribution): Fade | null {
-  if (origin === 'hop-aroma') return { half: 45, days: smellDays, reason: 'The smell of hops goes first' }
-  if (origin === 'bitterness') return { half: 360, days: staleDays, reason: 'Bitterness slowly gets softer' }
+  if (origin === 'hop-aroma') return { half: 45, days: smellDays, reason: tx('The smell of hops goes first') }
+  if (origin === 'bitterness') return { half: 360, days: staleDays, reason: tx('Bitterness slowly gets softer') }
   if (!SMELLS.has(key)) return null
-  if (origin === 'yeast') return { half: 120, days: smellDays, reason: 'What the yeast made slowly breaks down' }
-  if (origin === 'fruit') return { half: 100, days: smellDays, reason: 'Fruit tastes less fresh with time' }
-  return origin === 'addition' ? { half: 100, days: smellDays, reason: 'The smell of what was added gets weaker' } : null
+  if (origin === 'yeast') return { half: 120, days: smellDays, reason: tx('What the yeast made slowly breaks down') }
+  if (origin === 'fruit') return { half: 100, days: smellDays, reason: tx('Fruit tastes less fresh with time') }
+  return origin === 'addition' ? { half: 100, days: smellDays, reason: tx('The smell of what was added gets weaker') } : null
 }
 
 /**
@@ -159,22 +160,22 @@ function growth(kind: BeerKind, dark: boolean, stale: number, before: readonly C
     const room = Math.max(0, STRENGTH_FROM.strong - 0.01 - total(before, key))
     return { key, amount: Math.min(grown, room), origin: 'body', reason }
   }
-  if (kind === 'cider') return [add('baked-apple', 120, 'Older cider can taste more of cooked apple')]
-  const malt = add('caramel', 90, 'The malt tastes sweeter and more like toffee with age')
-  return kind === 'strong' || dark ? [malt, add('raisin', 120, 'Strong and dark beers get a taste of dried fruit')] : [malt]
+  if (kind === 'cider') return [add('baked-apple', 120, tx('Older cider can taste more of cooked apple'))]
+  const malt = add('caramel', 90, tx('The malt tastes sweeter and more like toffee with age'))
+  return kind === 'strong' || dark ? [malt, add('raisin', 120, tx('Strong and dark beers get a taste of dried fruit'))] : [malt]
 }
 
 function risksOf(kind: BeerKind, dark: boolean, days: number, storage: Storage): FlavourNote[] {
   const stale = staleDays(days, storage)
   const risks: FlavourNote[] = []
   if (kind === 'cider') {
-    if (stale >= 60) risks.push({ key: 'sherry', reason: 'Air slowly does this to cider' })
+    if (stale >= 60) risks.push({ key: 'sherry', reason: tx('Air slowly does this to cider') })
   } else if (kind === 'strong') {
-    if (stale >= 60) risks.push({ key: 'sherry', reason: 'Air slowly does this to strong beer, and some people like it' })
+    if (stale >= 60) risks.push({ key: 'sherry', reason: tx('Air slowly does this to strong beer, and some people like it') })
   } else if (stale >= (kind === 'hoppy' ? 30 : dark || kind === 'sour' ? 80 : 40)) {
-    risks.push({ key: 'cardboard', reason: storage.celsius > COLD_BELOW ? 'Air does this, and faster in a warm place' : 'Air does this, slowly in the cold' })
+    risks.push({ key: 'cardboard', reason: storage.celsius > COLD_BELOW ? tx('Air does this, and faster in a warm place') : tx('Air does this, slowly in the cold') })
   }
-  if (storage.bottles && warmDays(days, storage) >= 120) risks.push({ key: 'meaty', reason: 'Old yeast in a warm bottle breaks down' })
+  if (storage.bottles && warmDays(days, storage) >= 120) risks.push({ key: 'meaty', reason: tx('Old yeast in a warm bottle breaks down') })
   return risks
 }
 
@@ -184,12 +185,12 @@ export const YOUNG_DAYS = 21
 function youngOf(input: FlavourInput, kind: BeerKind, days: number): FlavourNote[] {
   const young: FlavourNote[] = []
   if (days < YOUNG_DAYS) {
-    const reason = 'The yeast is still cleaning up and sinking'
+    const reason = tx('The yeast is still cleaning up and sinking')
     // Yeast belongs in the glass of a wheat beer, and an apple taste in a cider.
     if (kind !== 'wheat') young.push({ key: 'yeasty', reason })
     if (kind !== 'cider') young.push({ key: 'green-apple', reason })
   }
-  if (days < 60 && (input.abv ?? 0) >= STRONG_ABV) young.push({ key: 'hot-alcohol', reason: 'Strong beer needs a few months to get soft' })
+  if (days < 60 && (input.abv ?? 0) >= STRONG_ABV) young.push({ key: 'hot-alcohol', reason: tx('Strong beer needs a few months to get soft') })
   return young
 }
 

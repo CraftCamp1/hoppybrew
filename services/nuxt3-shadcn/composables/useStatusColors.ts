@@ -4,6 +4,7 @@
  */
 
 import type { BatchStatus } from './useBatches'
+import { tx } from '@/lib/translate'
 
 const NEUTRAL = 'bg-neutral text-neutral-foreground hover:bg-neutral/90'
 
@@ -16,6 +17,21 @@ const STATUS_CLASSES: Record<string, string> = {
   packaging: 'bg-stage-packaging text-stage-packaging-foreground hover:bg-stage-packaging/90',
   complete: 'bg-stage-complete text-stage-complete-foreground hover:bg-stage-complete/90',
   archived: NEUTRAL,
+}
+
+const STATUS_WORDS: Record<string, string> = {
+  planning: tx('planning'),
+  brewing: tx('brewing'),
+  fermenting: tx('fermenting'),
+  conditioning: tx('conditioning'),
+  packaging: tx('packaging'),
+  complete: tx('complete'),
+  archived: tx('archived'),
+}
+
+/** A stage as its badge names it: "conditioning". */
+export function batchStatusWord(status: string): string {
+  return STATUS_WORDS[status] ?? status.replace(/_/g, ' ')
 }
 
 /** Tailwind classes for a solid status badge, label colour included. */

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import MustStepDone from '@/components/batch/must/MustStepDone.vue'
 import type { BrewDayYeastLine } from '@/composables/brewDay'
 import { formatCountdown, formatStepMoment, type BatchStepRecord } from '@/lib/batchSteps'
+import { tx } from '@/lib/translate'
 
 defineProps<{
   yeasts: readonly BrewDayYeastLine[]
@@ -39,7 +40,7 @@ defineEmits<{ done: []; undo: [] }>()
       <li v-for="(yeast, index) in yeasts" :key="yeast.id ?? index">
         {{ yeast.name || 'Unnamed yeast' }}
         <span v-if="yeast.form || yeast.type" class="text-xs text-muted-foreground">
-          · {{ [yeast.type, yeast.form].filter(Boolean).join(', ') }}
+          · {{ [yeast.type, yeast.form].filter(Boolean).map((word) => tx(String(word))).join(', ') }}
         </span>
       </li>
       <li v-if="!yeasts.length" class="text-xs text-muted-foreground">No yeast on this batch.</li>

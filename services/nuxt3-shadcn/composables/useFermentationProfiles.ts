@@ -6,6 +6,7 @@
 import { useApi } from './useApi'
 import { pickWriteFields } from './writePayload'
 import { blankNumbersToNull } from '@/lib/blankNumbers'
+import { tx } from '@/lib/translate'
 
 export interface FermentationStep {
   id?: number
@@ -268,10 +269,10 @@ export const FERMENTATION_TEMPLATES = {
  * Step type options
  */
 export const STEP_TYPES = [
-  { value: 'primary', label: 'Primary Fermentation' },
-  { value: 'secondary', label: 'Secondary Fermentation' },
-  { value: 'conditioning', label: 'Conditioning' },
-  { value: 'cold_crash', label: 'Cold Crash' },
-  { value: 'diacetyl_rest', label: 'Diacetyl Rest' },
-  { value: 'lagering', label: 'Lagering' },
+  { value: 'primary', label: tx('Primary Fermentation') },
+  { value: 'secondary', label: tx('Secondary Fermentation') },
+  { value: 'conditioning', label: tx('Conditioning') },
+  { value: 'cold_crash', label: tx('Cold Crash') },
+  { value: 'diacetyl_rest', label: tx('Diacetyl Rest') },
+  { value: 'lagering', label: tx('Lagering') },
 ]

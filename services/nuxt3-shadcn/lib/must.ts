@@ -14,6 +14,7 @@
  *
  * No Vue, no network.
  */
+import { tx } from '@/lib/translate'
 
 /** The fermentable `type` of a juice row, as `modules/must.py` names it. */
 export const JUICE_TYPE = 'Juice'
@@ -108,8 +109,7 @@ export function juicesWithPreservatives<T extends MustRowLike>(rows: readonly T[
 
 /** The sentence shown wherever such a juice is: the editor, the row, the recipe. */
 export const PRESERVATIVE_WARNING =
-  'Contains preservatives: fermentation may not start. Sorbate (E202) and benzoate (E211) ' +
-  'hold yeast back; choose a juice without them, or expect a slow or stuck start.'
+  tx('Contains preservatives: fermentation may not start. Sorbate (E202) and benzoate (E211) hold yeast back; choose a juice without them, or expect a slow or stuck start.')
 
 /** The amount of a row with its unit: "20 L", "1.5 kg". */
 export function mustAmount(row: MustRowLike): string {
@@ -155,8 +155,7 @@ export const MUST_TREATMENTS: readonly MustTreatment[] = [
     gramsPerLitre: 0.1,
     match: /campden|metabisul/i,
     hint:
-      'Sulphite holds wild yeast and bacteria back. About 1 g of powder per 10 L, ' +
-      'or 1 tablet (0.44 g) per 4.5 L.',
+      tx('Sulphite holds wild yeast and bacteria back. About 1 g of powder per 10 L, or 1 tablet (0.44 g) per 4.5 L.'),
   },
   {
     key: 'pectic',
@@ -165,8 +164,7 @@ export const MUST_TREATMENTS: readonly MustTreatment[] = [
     gramsPerLitre: 0.1,
     match: /pecti/i,
     hint:
-      'Breaks down pectin, for a clearer cider. Follow the dose on the packet; sulphite slows ' +
-      'it, so add it about 12 hours after the Campden.',
+      tx('Breaks down pectin, for a clearer cider. Follow the dose on the packet; sulphite slows it, so add it about 12 hours after the Campden.'),
   },
 ]
 

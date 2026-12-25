@@ -13,6 +13,8 @@
  * state the backend would refuse.
  */
 
+import { tx } from '@/lib/translate'
+
 export type WatchStatus = 'unwatched' | 'in_progress' | 'watched'
 export type DurationBand = 'short' | 'medium' | 'long' | 'extra_long'
 export type VideoSort =
@@ -56,27 +58,27 @@ export const DEFAULT_FILTERS: Readonly<VideoFilters> = Object.freeze({
 })
 
 export const SORT_OPTIONS: ReadonlyArray<{ value: VideoSort; label: string }> = [
-  { value: 'playlist', label: 'Playlist order' },
-  { value: 'newest', label: 'Newest' },
-  { value: 'oldest', label: 'Oldest' },
-  { value: 'most_viewed', label: 'Most viewed' },
-  { value: 'longest', label: 'Longest' },
-  { value: 'shortest', label: 'Shortest' },
-  { value: 'recently_watched', label: 'Recently watched' },
+  { value: 'playlist', label: tx('Playlist order') },
+  { value: 'newest', label: tx('Newest') },
+  { value: 'oldest', label: tx('Oldest') },
+  { value: 'most_viewed', label: tx('Most viewed') },
+  { value: 'longest', label: tx('Longest') },
+  { value: 'shortest', label: tx('Shortest') },
+  { value: 'recently_watched', label: tx('Recently watched') },
 ]
 
 export const STATUS_OPTIONS: ReadonlyArray<{ value: WatchStatus; label: string }> = [
-  { value: 'unwatched', label: 'Unwatched' },
-  { value: 'in_progress', label: 'In progress' },
-  { value: 'watched', label: 'Watched' },
+  { value: 'unwatched', label: tx('Unwatched') },
+  { value: 'in_progress', label: tx('In progress') },
+  { value: 'watched', label: tx('Watched') },
 ]
 
 /** Same bands as `DURATION_BANDS` in modules/video_library_service.py. */
 export const DURATION_OPTIONS: ReadonlyArray<{ value: DurationBand; label: string }> = [
-  { value: 'short', label: 'Under 10 min' },
-  { value: 'medium', label: '10-20 min' },
-  { value: 'long', label: '20-40 min' },
-  { value: 'extra_long', label: 'Over 40 min' },
+  { value: 'short', label: tx('Under 10 min') },
+  { value: 'medium', label: tx('10-20 min') },
+  { value: 'long', label: tx('20-40 min') },
+  { value: 'extra_long', label: tx('Over 40 min') },
 ]
 
 const SORTS = new Set<string>(SORT_OPTIONS.map((o) => o.value))

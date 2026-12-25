@@ -39,6 +39,7 @@ import {
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { tx } from '@/lib/translate'
 
 definePageMeta({
     layout: 'default',
@@ -96,10 +97,10 @@ const newEntry = ref({
 
 // Ingredient types
 const ingredientTypes = [
-    { value: 'fermentable', label: 'Fermentables (Malt)', icon: 'lucide:wheat' },
-    { value: 'hop', label: 'Hops', icon: 'lucide:hop' },
-    { value: 'yeast', label: 'Yeast', icon: 'lucide:circle-dot' },
-    { value: 'misc', label: 'Miscellaneous', icon: 'lucide:flask-conical' },
+    { value: 'fermentable', label: tx('Fermentables (Malt)'), icon: 'lucide:wheat' },
+    { value: 'hop', label: tx('Hops'), icon: 'lucide:hop' },
+    { value: 'yeast', label: tx('Yeast'), icon: 'lucide:circle-dot' },
+    { value: 'misc', label: tx('Miscellaneous'), icon: 'lucide:flask-conical' },
 ]
 
 // Fetch data
@@ -121,7 +122,7 @@ async function fetchGroups() {
         groups.value = response || []
         fetchEntries(groups.value)
     } catch (err) {
-        error.value = errorMessage(err, 'Failed to load substitution groups')
+        error.value = errorMessage(err, tx('Failed to load substitution groups'))
     } finally {
         loading.value = false
     }
@@ -186,7 +187,7 @@ async function createGroup() {
         // typed, rather than in the page alert behind it.
         createGroupError.value = errorMessageFrom(
             (err as { data?: unknown } | null)?.data,
-            errorMessage(err, 'Failed to create group'),
+            errorMessage(err, tx('Failed to create group')),
         )
     }
 }
@@ -201,30 +202,30 @@ async function addEntry() {
         newEntry.value = { name: '', manufacturer: '', ebc_value: '', notes: '' }
         await fetchGroups()
     } catch (err) {
-        error.value = errorMessage(err, 'Failed to add entry')
+        error.value = errorMessage(err, tx('Failed to add entry'))
     }
 }
 
 // Delete group
 async function deleteGroup(groupId: number) {
-    if (!confirm('Are you sure you want to delete this substitution group?')) return
+    if (!confirm(tx('Are you sure you want to delete this substitution group?'))) return
 
     try {
         await requestDeleteGroup(groupId)
         await fetchGroups()
     } catch (err) {
-        error.value = errorMessage(err, 'Failed to delete group')
+        error.value = errorMessage(err, tx('Failed to delete group'))
     }
 }
 
 /** What an entry is called in its Remove button and the question before it. */
 function entryLabel(entry: SubstituteEntry): string {
-    return [entry.manufacturer, entry.name].filter(Boolean).join(' ') || 'this entry'
+    return [entry.manufacturer, entry.name].filter(Boolean).join(' ') || tx('this entry')
 }
 
 // Remove one entry from its group (#673)
 async function removeEntry(group: SubstituteGroupSummary, entry: SubstituteEntry) {
-    if (!confirm(`Remove ${entryLabel(entry)} from ${group.name}?`)) return
+    if (!confirm(tx('Remove {0} from {1}?', [entryLabel(entry), group.name]))) return
 
     error.value = null
     try {
@@ -233,7 +234,7 @@ async function removeEntry(group: SubstituteGroupSummary, entry: SubstituteEntry
     } catch (err: unknown) {
         error.value = errorMessageFrom(
             (err as { data?: unknown } | null)?.data,
-            errorMessage(err, 'Failed to remove entry'),
+            errorMessage(err, tx('Failed to remove entry')),
         )
     }
 }

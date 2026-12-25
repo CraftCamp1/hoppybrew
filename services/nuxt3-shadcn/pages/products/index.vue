@@ -59,6 +59,7 @@ import MatchAllDialog from '~/components/suppliers/MatchAllDialog.vue'
 import { matchAllSummary } from '~/composables/supplierPage'
 import { errorMessage } from '~/lib/errors'
 import { plural } from '~/lib/plural'
+import { tx } from '@/lib/translate'
 
 definePageMeta({
     layout: 'default',
@@ -273,11 +274,11 @@ const handleEdit = (product: SupplierProduct) => {
 // (#600: it was swapped for the page-wide alert, and blanked while it ran).
 const handleDelete = async (product: SupplierProduct) => {
     if (product.id == null) return
-    if (!confirm(`Are you sure you want to delete "${product.name}"?`)) return
+    if (!confirm(tx('Are you sure you want to delete "{0}"?', [product.name]))) return
     try {
         await deleteProduct(product.id)
     } catch (e) {
-        toast?.error(errorMessage(e, 'Failed to delete the product'))
+        toast?.error(errorMessage(e, tx('Failed to delete the product')))
         return
     }
     await refreshAll()
@@ -291,12 +292,12 @@ const matchAllSupplierName = computed(() =>
 
 const handleMatchAll = () => {
     if (selectedSupplier.value === 'all') {
-        toast?.error('Select a supplier first')
+        toast?.error(tx('Select a supplier first'))
         return
     }
     const supplierId = Number(selectedSupplier.value)
     if (Number.isNaN(supplierId)) {
-        toast?.error('Invalid supplier')
+        toast?.error(tx('Invalid supplier'))
         return
     }
     matchAllSupplierId.value = supplierId
@@ -312,7 +313,7 @@ const runMatchAll = async (threshold: number) => {
     try {
         toast?.success(matchAllSummary(await matchAllProducts(supplierId, threshold)))
     } catch (e) {
-        toast?.error(errorMessage(e, 'Failed to match the products'))
+        toast?.error(errorMessage(e, tx('Failed to match the products')))
         return
     } finally {
         matching.value = false
@@ -368,16 +369,16 @@ const handleBulkDelete = async () => {
     if (selectedProducts.value.size === 0) return
 
     const ids = Array.from(selectedProducts.value)
-    if (!confirm(`Are you sure you want to delete ${plural(ids.length, 'selected product')}?`)) return
+    if (!confirm(tx('Are you sure you want to delete {0}?', [plural(ids.length, 'selected product')]))) return
 
     // Each product is its own request: say how many went and why the others
     // did not (#600: a refusal swapped the catalog for the page-wide alert).
     const results = await Promise.allSettled(ids.map(id => deleteProduct(id)))
-    const refused = results.flatMap(r => (r.status === 'rejected' ? [errorMessage(r.reason, 'Failed')] : []))
+    const refused = results.flatMap(r => (r.status === 'rejected' ? [errorMessage(r.reason, tx('Failed'))] : []))
     const deleted = ids.length - refused.length
-    if (deleted > 0) toast?.success(`Deleted ${plural(deleted, 'product')}`)
+    if (deleted > 0) toast?.success(tx('Deleted {0}', [plural(deleted, 'product')]))
     if (refused.length > 0) {
-        toast?.error(`${plural(refused.length, 'product')} not deleted: ${[...new Set(refused)].join('; ')}`)
+        toast?.error(tx('{0} not deleted: {1}', [plural(refused.length, 'product'), [...new Set(refused)].join('; ')]))
     }
 
     clearSelection()

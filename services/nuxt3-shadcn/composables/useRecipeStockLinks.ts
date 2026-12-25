@@ -7,12 +7,14 @@
  * pages/recipes/[id]/index.vue; they are one implementation here, with the
  * requests, their order, the local updates and the toasts unchanged (#66).
  */
+import { fromServer } from '@/lib/translateServer'
 import { ref, type Ref } from 'vue'
 import { useInventory } from '~/composables/useInventory'
 import { recipeStockLinkPairs, type RecipeStockLinkRow } from '~/composables/recipeDetail'
 import type { RecipeIngredientKind } from '~/composables/useRecipes'
 import type { LinkedStockItem } from '~/types/inventory'
 import type { Recipe } from '~/types/recipe'
+import { tx } from '@/lib/translate'
 
 /** The toast the recipe page reaches through `useNuxtApp().$toast`. */
 export interface RecipeDetailToast {
@@ -144,7 +146,7 @@ export function useRecipeStockLinks(options: RecipeStockLinksOptions) {
       } catch (e: unknown) {
         const refused = e as RefusedRequest
         console.error(`Failed to link ${kind}:`, e)
-        toast?.error(refused?.data?.detail || refused?.message || `Failed to link ${kind}`)
+        toast?.error(fromServer(refused?.data?.detail || refused?.message || '') || tx('Failed to link {0}', [kind]))
       }
     }
 
@@ -163,7 +165,7 @@ export function useRecipeStockLinks(options: RecipeStockLinksOptions) {
       } catch (e: unknown) {
         const refused = e as RefusedRequest
         console.error(`Failed to unlink ${kind}:`, e)
-        toast?.error(refused?.data?.detail || refused?.message || `Failed to unlink ${kind}`)
+        toast?.error(fromServer(refused?.data?.detail || refused?.message || '') || tx('Failed to unlink {0}', [kind]))
       }
     }
 

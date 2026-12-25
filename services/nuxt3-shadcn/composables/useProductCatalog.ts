@@ -21,6 +21,7 @@ import {
   type ProductStatsQuery,
 } from '~/composables/useProductFilters'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 /** Products per request when the CSV export gathers every page. */
 export const PRODUCT_EXPORT_PAGE_SIZE = 1000
@@ -50,7 +51,7 @@ export function useProductCatalog() {
       loaded.value = true
     } catch (e) {
       if (request !== latest) return
-      error.value = errorMessage(e, 'Failed to load products')
+      error.value = errorMessage(e, tx('Failed to load products'))
     } finally {
       if (request === latest) loading.value = false
     }

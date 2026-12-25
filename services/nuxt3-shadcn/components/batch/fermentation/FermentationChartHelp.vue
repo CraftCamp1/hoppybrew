@@ -13,6 +13,7 @@
  * "Shift+drag" and "click". Where the browser cannot say, the chart's width
  * decides, as before.
  */
+import { plural } from '~/lib/plural'
 import { computed } from 'vue'
 import { useMediaQuery, useSupported } from '@vueuse/core'
 
@@ -74,8 +75,7 @@ const touch = computed(() => (canAsk.value ? coarse.value : props.compact))
     class="mt-2 text-xs text-muted-foreground"
   >
     <Icon name="mdi:information" class="h-3 w-3 inline" />
-    Gravity left out for {{ flatReadingCount }}
-    {{ flatReadingCount === 1 ? 'reading' : 'readings' }}: the hydrometer
+    Gravity left out for {{ plural(flatReadingCount, 'reading') }}: the hydrometer
     was lying flat (tilt above 80°), not floating. Their temperatures are
     charted.
   </p>
@@ -85,9 +85,7 @@ const touch = computed(() => (canAsk.value ? coarse.value : props.compact))
     class="mt-1 text-xs text-muted-foreground"
   >
     <Icon name="mdi:eye-off" class="h-3 w-3 inline" />
-    {{ excludedReadingCount }}
-    {{ excludedReadingCount === 1 ? 'reading is' : 'readings are' }} hidden from
-    the chart.
+    Hidden from the chart: {{ plural(excludedReadingCount, 'reading') }}.
     <button type="button" class="underline" @click="emit('open-readings')">Manage</button>
   </p>
 </template>

@@ -4,9 +4,7 @@
     <CardHeader>
       <CardTitle>Accounts</CardTitle>
       <CardDescription>
-        {{ users.length }} {{ users.length === 1 ? 'account' : 'accounts' }},
-        {{ activeAdminCount }}
-        {{ activeAdminCount === 1 ? 'administrator' : 'administrators' }}
+        {{ plural(users.length, 'account') }}, {{ plural(activeAdminCount, 'administrator') }}
       </CardDescription>
     </CardHeader>
     <CardContent>
@@ -118,6 +116,7 @@ import {
   userCreatedLabel,
   userGuardNote,
 } from '@/composables/userAdmin'
+import { plural } from '@/lib/plural'
 
 const props = defineProps<{
   users: ManagedUser[]

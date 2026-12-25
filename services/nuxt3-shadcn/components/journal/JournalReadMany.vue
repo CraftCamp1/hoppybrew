@@ -21,6 +21,7 @@ import { ReadingFailed, useJournalReading } from '@/composables/useJournalReadin
 import type { JournalEntry, JournalPhoto } from '@/lib/journal/entries'
 import { fillsIn, readingLine, toRead, type PhotoReading } from '@/lib/journal/reading'
 import { plural } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{ open: boolean; entries: readonly JournalEntry[] }>()
 const emit = defineEmits<{
@@ -116,7 +117,7 @@ async function fill() {
       filled += 1
     }
   } catch {
-    failure.value = 'This phone could not keep them all. It may be full.'
+    failure.value = tx('This phone could not keep them all. It may be full.')
     return
   }
   emit('filled', filled)
@@ -130,7 +131,7 @@ async function fill() {
       <AlertDialogHeader>
         <AlertDialogTitle>{{ step === 'after' ? 'Is this right?' : 'Read the photos' }}</AlertDialogTitle>
         <AlertDialogDescription v-if="step === 'before'">
-          {{ plural(rows.length, 'drink') }} {{ rows.length === 1 ? 'has' : 'have' }} a photo and no name yet.
+          {{ rows.length === 1 ? '1 drink has a photo and no name yet.' : `${rows.length} drinks have a photo and no name yet.` }}
         </AlertDialogDescription>
         <AlertDialogDescription v-else-if="step === 'after'">
           {{ shown.some(useful) ? 'The AI can misread. Untick what is wrong. Only empty fields are filled in.' : shown.length ? 'There is nothing to fill in.' : 'No photo was read.' }}
@@ -141,7 +142,8 @@ async function fill() {
       <template v-if="step === 'before'">
         <p v-if="!left" class="text-sm" data-testid="journal-many-none">You have no AI questions left today. The photos can be read tomorrow.</p>
         <p v-else class="text-sm" data-testid="journal-many-count">
-          <strong>{{ plural(going, 'photo') }}</strong> {{ going === 1 ? 'goes' : 'go' }} to {{ to }}, one of each drink. You have {{ left }} AI {{ left === 1 ? 'question' : 'questions' }} left today<template v-if="going < unread.length">, so the rest can be read tomorrow</template>.
+          {{ going === 1 ? `1 photo goes to ${to}, one of each drink.` : `${going} photos go to ${to}, one of each drink.` }}
+          {{ left === 1 ? 'You have 1 AI question left today' : `You have ${left} AI questions left today` }}{{ going < unread.length ? ', so the rest can be read tomorrow' : '' }}.
         </p>
         <div class="flex gap-2 sm:justify-end">
           <Button type="button" variant="outline" class="h-11 flex-1 sm:flex-none" @click="emit('close')">Cancel</Button>

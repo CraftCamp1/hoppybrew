@@ -23,6 +23,7 @@ import {
   mustAmount,
   type BatchMustRow,
 } from '@/lib/must'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   batch: BrewDayWorkflowBatch
@@ -42,7 +43,7 @@ const preservativeJuices = computed(() => juicesWithPreservatives(props.rows))
 /** "SG 1.050" for a juice, "100% sugar" for what is weighed; '' when unknown. */
 const strengthOf = (row: BatchMustRow) => {
   if (isLitres(row)) return row.potential ? `SG ${row.potential.toFixed(3)}` : ''
-  return row.yield_ ? `${row.yield_}% sugar` : ''
+  return row.yield_ ? tx('{0}% sugar', [row.yield_]) : ''
 }
 </script>
 

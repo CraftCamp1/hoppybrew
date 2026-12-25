@@ -18,6 +18,7 @@ import {
   type AnnotationPayload,
   type BatchAnnotation,
 } from '@/composables/batchAnnotations'
+import { tx } from '@/lib/translate'
 
 /** The API's limit on a note's title. */
 export const NOTE_TITLE_MAX = 120
@@ -78,7 +79,7 @@ export function useBrewLog(batchId: () => number | string | null | undefined) {
     } catch (err) {
       if (requested !== id) return
       notes.value = []
-      loadError.value = errorMessage(err, 'Failed to fetch notes')
+      loadError.value = errorMessage(err, tx('Failed to fetch notes'))
     } finally {
       if (requested === id) loading.value = false
     }
@@ -110,7 +111,7 @@ export function useBrewLog(batchId: () => number | string | null | undefined) {
       state.open = false
       await load()
     } catch (err) {
-      state.error = errorMessage(err, 'The note was not saved')
+      state.error = errorMessage(err, tx('The note was not saved'))
     } finally {
       state.busy = false
     }
@@ -118,13 +119,13 @@ export function useBrewLog(batchId: () => number | string | null | undefined) {
 
   /** Delete a note, after the browser's confirm (as the Notes view does). */
   const remove = async (note: BatchAnnotation) => {
-    if (!confirm(`Delete the note "${note.title}"?`)) return
+    if (!confirm(tx('Delete the note "{0}"?', [note.title]))) return
     try {
       await api.remove(note.id)
       if (dialog.value.note?.id === note.id) dialog.value.open = false
       await load()
     } catch (err) {
-      const message = errorMessage(err, 'The note was not deleted')
+      const message = errorMessage(err, tx('The note was not deleted'))
       if (dialog.value.open) dialog.value.error = message
       else loadError.value = message
     }
@@ -141,7 +142,7 @@ export function useBrewLog(batchId: () => number | string | null | undefined) {
       quickNote.value = ''
       await load()
     } catch (err) {
-      quickNoteError.value = errorMessage(err, 'The note was not saved')
+      quickNoteError.value = errorMessage(err, tx('The note was not saved'))
     } finally {
       quickNoteBusy.value = false
     }

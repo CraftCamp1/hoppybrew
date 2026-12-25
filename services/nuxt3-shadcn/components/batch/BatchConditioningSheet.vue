@@ -170,6 +170,7 @@ import { useBatches } from '@/composables/useBatches'
 import { useToast } from '@/composables/useToast'
 import type { Batch } from '@/composables/useBatches'
 import { useBeverageNoun } from '@/composables/useBeverageNoun'
+import { tx } from '@/lib/translate'
 
 // What the batch on screen makes, for the sentences below: "beer", "cider".
 const { noun } = useBeverageNoun()
@@ -279,7 +280,7 @@ async function save() {
   }
   if (!data.value) return
 
-  toast.success('Conditioning saved.')
+  toast.success(tx('Conditioning saved.'))
   emit('update:open', false)
   emit('saved')
 }

@@ -44,6 +44,7 @@ import {
   packagedIntoText,
 } from '@/lib/conditioningPage'
 import { useBeverageNoun } from '@/composables/useBeverageNoun'
+import { tx } from '@/lib/translate'
 
 // What the batch on screen makes, for the sentences below: "beer", "cider".
 const { noun } = useBeverageNoun()
@@ -76,18 +77,18 @@ const day = (value: unknown): string | null =>
   value ? formatDate(String(value).slice(0, 10), { empty: '' }) || null : null
 
 const METHOD_TEXT: Record<string, string> = {
-  forced: 'Forced (CO2 from the cylinder)',
-  priming: 'Priming sugar',
-  none: 'None (packaged still)',
+  forced: tx('Forced (CO2 from the cylinder)'),
+  priming: tx('Priming sugar'),
+  none: tx('None (packaged still)'),
 }
 
 const packagingRows = computed(() => [
-  { label: 'Packaged into', value: packagedIntoText(props.batch) },
+  { label: tx('Packaged into'), value: packagedIntoText(props.batch) },
   // Only for a record that lists its kegs: no "not recorded" for one total.
-  ...(kegsText(props.batch) ? [{ label: 'Kegs', value: kegsText(props.batch) }] : []),
-  { label: 'Packaged on', value: day(props.batch.packaging_date) },
+  ...(kegsText(props.batch) ? [{ label: tx('Kegs'), value: kegsText(props.batch) }] : []),
+  { label: tx('Packaged on'), value: day(props.batch.packaging_date) },
   {
-    label: 'Carbonation',
+    label: tx('Carbonation'),
     value: props.batch.carbonation_method
       ? METHOD_TEXT[props.batch.carbonation_method] ?? props.batch.carbonation_method
       : null,
@@ -98,13 +99,13 @@ const primingRows = computed(() => {
   const b = props.batch
   return [
     {
-      label: 'Priming sugar',
+      label: tx('Priming sugar'),
       value: b.priming_sugar_type ? SUGAR_TEXT[b.priming_sugar_type] ?? b.priming_sugar_type : null,
     },
-    { label: 'Amount', value: b.priming_sugar_g == null ? null : `${Number(b.priming_sugar_g)} g` },
+    { label: tx('Amount'), value: b.priming_sugar_g == null ? null : `${Number(b.priming_sugar_g)} g` },
     {
-      label: 'Target carbonation',
-      value: b.target_co2_volumes == null ? null : `${Number(b.target_co2_volumes)} volumes`,
+      label: tx('Target carbonation'),
+      value: b.target_co2_volumes == null ? null : tx('{0} volumes', [Number(b.target_co2_volumes)]),
     },
   ]
 })
@@ -113,23 +114,23 @@ const testOn = computed(() => day(bottleTestDate(props.batch)))
 const dateRows = computed(() => {
   const b = props.batch
   const rows: { label: string; value: string | null; estimate?: boolean }[] = [
-    { label: 'Started', value: day(conditioningStartDay(b)) },
+    { label: tx('Started'), value: day(conditioningStartDay(b)) },
   ]
   // A keg's temperature is in the guide beside this; once is enough.
   if (guide.value !== 'keg') {
     rows.push({
-      label: 'Temperature',
+      label: tx('Temperature'),
       value: b.conditioning_temp_c == null ? null : props.format.temperature(Number(b.conditioning_temp_c)),
     })
   }
-  rows.push({ label: 'Ready to drink', value: day(b.ready_to_drink_date) })
+  rows.push({ label: tx('Ready to drink'), value: day(b.ready_to_drink_date) })
   if (props.estimate?.available && props.estimate.ready_at) {
     rows.push({
       // Kegs that are not equally full: the date is the last keg's.
       label:
         (props.estimate.curves?.length ?? 0) > 1
-          ? 'All kegs carbonated (estimate)'
-          : 'Carbonated (estimate)',
+          ? tx('All kegs carbonated (estimate)')
+          : tx('Carbonated (estimate)'),
       value: `~${props.format.date(props.estimate.ready_at)}`,
       estimate: true,
     })
@@ -190,12 +191,12 @@ const startHint = computed(() => {
   if (!s) return ''
   const pressure =
     s.pressure_source === 'none'
-      ? 'no pressure on the fermenter'
-      : `${props.format.pressure(s.pressure_psi) ?? ''} on the fermenter`
-  const basis = `what the ${noun.value} held at ${props.format.temperature(s.temperature_c)} with ${pressure}`
+      ? tx('no pressure on the fermenter')
+      : tx('{0} on the fermenter', [props.format.pressure(s.pressure_psi) ?? ''])
+  const basis = tx('what the {0} held at {1} with {2}', [noun.value, props.format.temperature(s.temperature_c), pressure])
   return overridden.value
-    ? `Your figure. The estimate would be ${two(s.estimated_volumes)} vol: ${basis}.`
-    : `Estimated: ${basis}. Enter your own if you know better (after spunding, for example).`
+    ? tx('Your figure. The estimate would be {0} vol: {1}.', [two(s.estimated_volumes), basis])
+    : tx('Estimated: {0}. Enter your own if you know better (after spunding, for example).', [basis])
 })
 
 async function saveStart(value: number | null) {

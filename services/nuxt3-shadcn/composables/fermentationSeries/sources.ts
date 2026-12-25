@@ -8,6 +8,7 @@
  * stat cards.
  */
 import { num } from './shared'
+import { tx } from '@/lib/translate'
 
 export interface ChartData {
   timestamps: string[]
@@ -59,7 +60,7 @@ export interface SourceLatest {
   time: number | null
 }
 
-export const MANUAL_SOURCE_NAME = 'Manual'
+export const MANUAL_SOURCE_NAME = tx('Manual')
 
 /**
  * Split the parallel chart-data arrays into one time-sorted list per source.
@@ -81,7 +82,7 @@ export function groupBySource(data: ChartData | null | undefined): ReadingSource
         name:
           deviceId == null
             ? MANUAL_SOURCE_NAME
-            : data.devices?.[String(deviceId)] || `Device ${deviceId}`,
+            : data.devices?.[String(deviceId)] || tx('Device {0}', [deviceId]),
         points: [],
       }
       bySource.set(key, source)

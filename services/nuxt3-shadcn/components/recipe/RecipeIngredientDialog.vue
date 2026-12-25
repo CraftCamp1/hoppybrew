@@ -53,6 +53,7 @@ import {
 } from '@/composables/recipeIngredientEditor'
 import type { ColorUnit } from '@/composables/userPreferences/options'
 import { PRESERVATIVE_WARNING } from '@/lib/must'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   kind: IngredientKind
@@ -83,14 +84,14 @@ const isJuice = computed(() => form.value.must && isJuiceType(form.value.type))
 
 const noun = computed(() =>
   props.kind === 'fermentable' && form.value.must
-    ? isJuice.value ? 'juice' : 'sugar or sweetener'
-    : props.kind === 'misc' && props.options?.must ? 'additive' : INGREDIENT_NOUN[props.kind]
+    ? isJuice.value ? tx('juice') : tx('sugar or sweetener')
+    : props.kind === 'misc' && props.options?.must ? tx('additive') : INGREDIENT_NOUN[props.kind]
 )
-const title = computed(() => `${props.editing ? 'Edit' : 'Add'} ${noun.value}`)
+const title = computed(() => props.editing ? tx('Edit {0}', [noun.value]) : tx('Add {0}', [noun.value]))
 const listId = computed(() => `ingredient-library-${props.kind}`)
-const colourLabel = computed(() => `Colour (${props.colourUnit.toUpperCase()})`)
+const colourLabel = computed(() => tx('Colour ({0})', [props.colourUnit.toUpperCase()]))
 const hopTimeLabel = computed(() =>
-  form.value.use === 'Dry Hop' ? 'Time (days)' : 'Time (min)'
+  form.value.use === 'Dry Hop' ? tx('Time (days)') : tx('Time (min)')
 )
 
 const INPUT = 'h-11 text-base sm:text-sm'
@@ -133,7 +134,7 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
           <div class="space-y-2">
             <Label :for="id('type')">Type</Label>
             <select :id="id('type')" v-model="form.type" :class="SELECT" data-testid="must-type">
-              <option v-for="o in withCurrent(fermentableTypes, form.type)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(fermentableTypes, form.type)" :key="o" :value="o">{{ tx(o) }}</option>
             </select>
           </div>
           <div class="space-y-2">
@@ -151,7 +152,7 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
               <div class="space-y-2">
                 <Label :for="id('gravity-unit')">Unit</Label>
                 <select :id="id('gravity-unit')" v-model="form.gravityUnit" :class="SELECT">
-                  <option v-for="o in GRAVITY_UNITS" :key="o" :value="o">{{ o }}</option>
+                  <option v-for="o in GRAVITY_UNITS" :key="o" :value="o">{{ tx(o) }}</option>
                 </select>
               </div>
             </div>
@@ -198,7 +199,7 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
             <Label :for="id('type')">Type</Label>
             <select :id="id('type')" v-model="form.type" :class="SELECT">
               <option value="">—</option>
-              <option v-for="o in withCurrent(fermentableTypes, form.type)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(fermentableTypes, form.type)" :key="o" :value="o">{{ tx(o) }}</option>
             </select>
           </div>
           <div class="space-y-2">
@@ -226,9 +227,9 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
             <Input :id="id('alpha')" v-model="form.alpha" type="number" inputmode="decimal" step="0.1" min="0" max="100" :class="INPUT" />
           </div>
           <div class="space-y-2">
-            <Label :for="id('use')">Use</Label>
+            <Label :for="id('use')">{{ tx('Use##when') }}</Label>
             <select :id="id('use')" v-model="form.use" :class="SELECT">
-              <option v-for="o in withCurrent(HOP_USES, form.use)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(HOP_USES, form.use)" :key="o" :value="o">{{ tx(o) }}</option>
             </select>
           </div>
           <div class="space-y-2">
@@ -239,7 +240,7 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
             <Label :for="id('form')">Form</Label>
             <select :id="id('form')" v-model="form.form" :class="SELECT">
               <option value="">—</option>
-              <option v-for="o in withCurrent(HOP_FORMS, form.form)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(HOP_FORMS, form.form)" :key="o" :value="o">{{ tx(o) }}</option>
             </select>
           </div>
         </template>
@@ -250,14 +251,14 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
             <Label :for="id('type')">Type</Label>
             <select :id="id('type')" v-model="form.type" :class="SELECT">
               <option value="">—</option>
-              <option v-for="o in withCurrent(yeastTypes, form.type)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(yeastTypes, form.type)" :key="o" :value="o">{{ tx(o) }}</option>
             </select>
           </div>
           <div class="space-y-2">
             <Label :for="id('form')">Form</Label>
             <select :id="id('form')" v-model="form.form" :class="SELECT">
               <option value="">—</option>
-              <option v-for="o in withCurrent(YEAST_FORMS, form.form)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(YEAST_FORMS, form.form)" :key="o" :value="o">{{ tx(o) }}</option>
             </select>
           </div>
           <div class="space-y-2">
@@ -272,7 +273,7 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
             <div class="space-y-2">
               <Label :for="id('unit')">Unit</Label>
               <select :id="id('unit')" v-model="form.unit" :class="SELECT">
-                <option v-for="o in YEAST_UNITS" :key="o" :value="o">{{ o }}</option>
+                <option v-for="o in YEAST_UNITS" :key="o" :value="o">{{ tx(o) }}</option>
               </select>
             </div>
           </div>
@@ -288,7 +289,7 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
             <div class="space-y-2">
               <Label :for="id('unit')">Unit</Label>
               <select :id="id('unit')" v-model="form.unit" :class="SELECT">
-                <option v-for="o in MISC_UNITS" :key="o" :value="o">{{ o }}</option>
+                <option v-for="o in MISC_UNITS" :key="o" :value="o">{{ tx(o) }}</option>
               </select>
             </div>
           </div>
@@ -296,14 +297,14 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
             <Label :for="id('type')">Type</Label>
             <select :id="id('type')" v-model="form.type" :class="SELECT">
               <option value="">—</option>
-              <option v-for="o in withCurrent(miscTypes, form.type)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(miscTypes, form.type)" :key="o" :value="o">{{ tx(o) }}</option>
             </select>
           </div>
           <div class="space-y-2">
-            <Label :for="id('use')">Use</Label>
+            <Label :for="id('use')">{{ tx('Use##when') }}</Label>
             <select :id="id('use')" v-model="form.use" :class="SELECT">
               <option value="">—</option>
-              <option v-for="o in withCurrent(miscUses, form.use)" :key="o" :value="o">{{ o }}</option>
+              <option v-for="o in withCurrent(miscUses, form.use)" :key="o" :value="o">{{ tx(o) }}</option>
             </select>
           </div>
           <div class="space-y-2">

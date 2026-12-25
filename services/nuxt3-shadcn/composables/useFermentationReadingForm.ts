@@ -6,6 +6,7 @@
  * messages unchanged. The form's request body is `readingPayload` in
  * `fermentationTracker.ts`.
  */
+import { fromServer } from '@/lib/translateServer'
 import { computed, ref, watch, type Ref } from 'vue'
 import { onRefused, refusedAs } from '@/composables/useApi'
 import { toLocalInput } from '@/composables/batchAnnotations'
@@ -18,6 +19,7 @@ import {
   type ReadingForm,
 } from '@/composables/fermentationTracker'
 import { errorMessage } from '@/lib/errors'
+import { tx } from '@/lib/translate'
 
 export interface FermentationReadingFormOptions {
   batchId: () => number | string
@@ -59,7 +61,7 @@ export function useFermentationReadingForm(o: FermentationReadingFormOptions) {
   const saveReading = async () => {
     try {
       if (fermenterRequired.value && !formData.value.device_id) {
-        alert('Choose the fermenter this reading was taken from.')
+        alert(tx('Choose the fermenter this reading was taken from.'))
         return
       }
       const data = readingPayload(formData.value, editingReading.value)
@@ -73,7 +75,7 @@ export function useFermentationReadingForm(o: FermentationReadingFormOptions) {
           // at that exact time); show that rather than a bare "failed".
           const detail = (refused.body as { detail?: unknown } | null)?.detail
           throw new Error(
-            typeof detail === 'string' ? detail : 'Failed to save reading'
+            typeof detail === 'string' ? fromServer(detail) : tx('Failed to save reading')
           )
         })
       )
@@ -82,7 +84,7 @@ export function useFermentationReadingForm(o: FermentationReadingFormOptions) {
       resetForm()
       await o.refreshData()
     } catch (err) {
-      alert('Error saving reading: ' + errorMessage(err, String(err)))
+      alert(tx('Error saving reading: {0}', [errorMessage(err, String(err))]))
     }
   }
 
@@ -99,17 +101,17 @@ export function useFermentationReadingForm(o: FermentationReadingFormOptions) {
   }
 
   const deleteReading = async (readingId: number) => {
-    if (!confirm('Are you sure you want to delete this reading?')) return
+    if (!confirm(tx('Are you sure you want to delete this reading?'))) return
 
     try {
       await deleteOneReading(readingId).catch(
-        refusedAs('Failed to delete reading')
+        refusedAs(tx('Failed to delete reading'))
       )
 
       if (editingReading.value?.id === readingId) showReadingDialog.value = false
       await o.refreshData()
     } catch (err) {
-      alert('Error deleting reading: ' + errorMessage(err, String(err)))
+      alert(tx('Error deleting reading: {0}', [errorMessage(err, String(err))]))
     }
   }
 

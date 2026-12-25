@@ -147,6 +147,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { roleLabel } from '@/composables/useCurrentUser'
 import { useAiChat } from '@/composables/useAiChat'
 import { useDarkMode } from '@/composables/useDarkMode'
+import { tx } from '@/lib/translate'
 
 const props = withDefaults(
   defineProps<{
@@ -169,7 +170,7 @@ const gitShaShort = gitSha ? gitSha.slice(0, 7) : ''
 const versionTitle = computed(() =>
   [
     gitSha ? `commit ${gitSha}` : '',
-    buildDate ? `built ${new Date(buildDate).toLocaleString()}` : '',
+    buildDate ? tx('built {0}', [new Date(buildDate).toLocaleString()]) : '',
   ]
     .filter(Boolean)
     .join(' · ') || `v${appVersion}`

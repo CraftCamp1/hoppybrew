@@ -7,6 +7,7 @@
  */
 import type { Device, DeviceCreate } from '@/composables/useDevices'
 import { formatDateTime, formatTime } from '@/lib/dates'
+import { tx } from '@/lib/translate'
 
 /** The add/edit device form. */
 export interface DeviceForm {
@@ -82,23 +83,23 @@ export const deviceBatchLabel = (
   batches: DeviceBatchOption[],
   batchId?: number | null
 ): string => {
-  if (batchId == null) return 'Not assigned'
+  if (batchId == null) return tx('Not assigned')
   const batch = batches.find((candidate) => String(candidate.id) === String(batchId))
   // Name the batch if we have it; otherwise say what we know, never a bare 0.
-  return batch ? batch.batch_name : `Batch ${batchId}`
+  return batch ? batch.batch_name : tx('Batch {0}', [batchId])
 }
 
 /** When a device last reported. */
 export const deviceLastSeenLabel = (device: Device, now: number = Date.now()): string => {
   // A device that has never reported says so. Not a date, not 0.
-  if (!device.last_seen_at) return 'Never'
+  if (!device.last_seen_at) return tx('Never')
   const seen = new Date(device.last_seen_at)
-  if (Number.isNaN(seen.getTime())) return 'Never'
+  if (Number.isNaN(seen.getTime())) return tx('Never')
   const minutes = Math.round((now - seen.getTime()) / 60000)
-  if (minutes < 1) return 'Just now'
-  if (minutes < 60) return `${minutes} min ago`
+  if (minutes < 1) return tx('Just now')
+  if (minutes < 60) return tx('{0} min ago', [minutes])
   const hours = Math.round(minutes / 60)
-  if (hours < 24) return `${hours} h ago (${formatDateTime(seen)})`
+  if (hours < 24) return tx('{0} h ago ({1})', [hours, formatDateTime(seen)])
   return formatDateTime(seen)
 }
 
@@ -113,23 +114,23 @@ export const forwardClock = (value?: string | null): string => {
 
 /** One line about the last reading's trip to Brewfather. */
 export const deviceForwardLabel = (device: Device): string => {
-  if (!device.has_brewfather_url) return 'Not set up'
+  if (!device.has_brewfather_url) return tx('Not set up')
   const when = forwardClock(device.last_forwarded_at)
   const detail = device.last_forward_detail || ''
   switch (device.last_forward_status) {
     case 'sent':
-      return when ? `Sent ${when}` : 'Sent'
+      return when ? tx('Sent {0}', [when]) : tx('Sent')
     case 'skipped':
       // Normal, not a problem: Brewfather ignores more than one reading every
       // 15 minutes, so HoppyBrew holds the extras back.
       return when
-        ? `Skipped (${detail || 'too soon'}; last sent ${when})`
-        : `Skipped (${detail || 'too soon'})`
+        ? tx('Skipped ({0}; last sent {1})', [detail || tx('too soon'), when])
+        : tx('Skipped ({0})', [detail || tx('too soon')])
     case 'failed':
-      return when ? `Failed at ${when}: ${detail}` : `Failed: ${detail}`
+      return when ? tx('Failed at {0}: {1}', [when, detail]) : tx('Failed: {0}', [detail])
     default:
       // No decision recorded yet: either nothing has arrived since it was set
       // up, or a forward is in flight. Never shown as a date and never as 0.
-      return when ? `Sending (${when})` : 'Nothing sent yet'
+      return when ? tx('Sending ({0})', [when]) : tx('Nothing sent yet')
   }
 }

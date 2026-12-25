@@ -10,6 +10,7 @@ import { errorMessage } from '~/lib/errors'
 import { withIds } from '~/lib/withIds'
 import { formatDateTime } from '~/lib/dates'
 import { currencyOptionLabel } from '~/composables/useCurrency'
+import { tx } from '@/lib/translate'
 
 definePageMeta({
     layout: 'default',
@@ -41,12 +42,12 @@ const priceHistory = ref<Array<{ price: number; currency: string; recorded_at: s
 // Categories. Malts are saved as "fermentable", as the scrapers save them, so
 // the Malts card and filter find them (#528).
 const categories = [
-    { value: PRODUCT_MALT_CATEGORY, label: 'Malt' },
-    { value: 'hop', label: 'Hops' },
-    { value: 'yeast', label: 'Yeast' },
-    { value: 'misc', label: 'Miscellaneous' },
-    { value: 'adjunct', label: 'Adjunct' },
-    { value: 'equipment', label: 'Equipment' },
+    { value: PRODUCT_MALT_CATEGORY, label: tx('Malt') },
+    { value: 'hop', label: tx('Hops') },
+    { value: 'yeast', label: tx('Yeast') },
+    { value: 'misc', label: tx('Miscellaneous') },
+    { value: 'adjunct', label: tx('Adjunct') },
+    { value: 'equipment', label: tx('Equipment') },
 ]
 
 // Load data
@@ -96,7 +97,7 @@ const handleSave = async () => {
 
         router.push(`/products/${productId}`)
     } catch (err) {
-        saveError.value = errorMessage(err, 'Failed to save product')
+        saveError.value = errorMessage(err, tx('Failed to save product'))
     } finally {
         saving.value = false
     }

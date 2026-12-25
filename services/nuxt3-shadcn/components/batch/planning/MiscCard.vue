@@ -31,6 +31,7 @@ import { onRefused } from '@/composables/useApi'
 import { useInventory } from '@/composables/useInventory'
 import { useToast } from '@/composables/useToast'
 import { batchMiscTypeFor, batchMiscUseFor, beverageTypeDefinition } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   batchId?: number | string | null
@@ -129,7 +130,7 @@ async function addMisc() {
       batch_id: props.batchId,
     })
   } catch (error) {
-    toast.error(`${name} was not added to the batch${failureReason(error)}`)
+    toast.error(tx('{0} was not added to the batch{1}', [name, failureReason(error)]))
     return
   } finally {
     savingMisc.value = false
@@ -164,7 +165,7 @@ async function addMisc() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem v-for="m in libraryMiscs" :key="m.id" :value="String(m.id)">
-              {{ m.name }}<span v-if="m.type" class="text-muted-foreground"> · {{ m.type }}</span>
+              {{ m.name }}<span v-if="m.type" class="text-muted-foreground"> · {{ tx(m.type || '') }}</span>
             </SelectItem>
             <p v-if="libraryMiscsLoaded && !libraryMiscs.length" class="px-2 py-1.5 text-xs text-muted-foreground">
               No miscs in your library yet — add some under Inventory.
@@ -212,14 +213,14 @@ async function addMisc() {
               <Icon v-if="misc.supplierProductId" name="lucide:link" class="h-3 w-3 text-good flex-shrink-0" />
               <Icon v-else name="lucide:link-2-off" class="h-3 w-3 text-muted-foreground/50 flex-shrink-0" />
             </button>
-            <p class="text-xs text-muted-foreground">{{ misc.type }}</p>
+            <p class="text-xs text-muted-foreground">{{ tx(misc.type || '') }}</p>
           </div>
           <div class="flex items-center gap-3">
             <div class="text-right">
               <p class="text-sm font-medium">{{ misc.amount }}{{ misc.unit }}</p>
               <div class="flex items-center justify-end gap-2 mt-1">
                 <Badge variant="outline" class="text-xs">
-                  {{ misc.use }} {{ misc.time ? `@ ${misc.time}min` : '' }}
+                  {{ tx(misc.use || '') }} {{ misc.time ? `@ ${misc.time}min` : '' }}
                 </Badge>
                 <Badge
                   v-if="misc.stockAmount >= misc.amount"
@@ -247,7 +248,7 @@ async function addMisc() {
               size="sm"
               class="h-7 w-7 p-0"
               @click="emit('order', misc._idx)"
-              :title="'Add ' + misc.name + ' to shopping list'"
+              :title="tx('Add {0} to shopping list', [misc.name])"
             >
               <Icon name="mdi:cart-plus" class="h-4 w-4 text-muted-foreground hover:text-primary" />
             </Button>
@@ -257,7 +258,7 @@ async function addMisc() {
               size="sm"
               class="h-7 w-7 p-0"
               @click="emit('remove-order', misc._idx)"
-              :title="'Remove ' + misc.name + ' from shopping list'"
+              :title="tx('Remove {0} from shopping list', [misc.name])"
             >
               <Icon name="mdi:cart-remove" class="h-4 w-4 text-neutral hover:text-destructive" />
             </Button>

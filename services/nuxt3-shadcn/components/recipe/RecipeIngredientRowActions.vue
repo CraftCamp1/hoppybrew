@@ -6,7 +6,9 @@
  * Stacked on a phone, side by side from `sm` up, so a narrow row keeps its
  * width for the name and the amount.
  */
+import { computed } from 'vue'
 import { Button } from '@/components/ui/button'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   /** The ingredient's name, for the buttons' accessible names. */
@@ -17,7 +19,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ edit: []; remove: [] }>()
 
-const label = (verb: string) => `${verb} ${props.name || 'ingredient'}`
+const subject = computed(() => props.name || tx('ingredient'))
 </script>
 
 <template>
@@ -26,8 +28,8 @@ const label = (verb: string) => `${verb} ${props.name || 'ingredient'}`
       variant="ghost"
       size="icon"
       class="h-10 w-10"
-      :aria-label="label('Edit')"
-      :title="label('Edit')"
+      :aria-label="tx('Edit {0}', [subject])"
+      :title="tx('Edit {0}', [subject])"
       :data-testid="`ingredient-edit-${testId}`"
       @click="emit('edit')"
     >
@@ -37,8 +39,8 @@ const label = (verb: string) => `${verb} ${props.name || 'ingredient'}`
       variant="ghost"
       size="icon"
       class="h-10 w-10 text-destructive hover:text-destructive"
-      :aria-label="label('Remove')"
-      :title="label('Remove')"
+      :aria-label="tx('Remove {0}', [subject])"
+      :title="tx('Remove {0}', [subject])"
       :data-testid="`ingredient-remove-${testId}`"
       @click="emit('remove')"
     >

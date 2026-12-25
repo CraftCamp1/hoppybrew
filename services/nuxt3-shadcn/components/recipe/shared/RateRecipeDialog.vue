@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { RATING_NOTE_MAX, ratingFormUrl, ratingNoteProblem } from '@/lib/sharedRecipe'
+import { tx } from '@/lib/translate'
 
 const open = defineModel<boolean>('open', { default: false })
 const props = defineProps<{
@@ -19,11 +20,11 @@ const props = defineProps<{
 }>()
 
 const SCORES = [
-  { value: 1, label: 'Not again' },
-  { value: 2, label: 'Not great' },
-  { value: 3, label: 'Good' },
-  { value: 4, label: 'Very good' },
-  { value: 5, label: 'Excellent' },
+  { value: 1, label: tx('Not again') },
+  { value: 2, label: tx('Not great') },
+  { value: 3, label: tx('Good') },
+  { value: 4, label: tx('Very good') },
+  { value: 5, label: tx('Excellent') },
 ] as const
 
 const score = ref<number | null>(null)
@@ -35,7 +36,7 @@ watch(open, (now) => {
 })
 
 const problem = computed(() => ratingNoteProblem(note.value))
-const label = computed(() => SCORES.find((s) => s.value === score.value)?.label ?? 'Tap a star')
+const label = computed(() => SCORES.find((s) => s.value === score.value)?.label ?? tx('Tap a star'))
 const formUrl = computed(() =>
   score.value && !problem.value
     ? ratingFormUrl(props.url, { name: props.name, score: score.value, note: note.value })

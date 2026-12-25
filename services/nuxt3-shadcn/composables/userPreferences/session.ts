@@ -23,6 +23,7 @@ import {
   type PersistResult,
   type PreferencesAccount,
 } from './storage'
+import { tx } from '@/lib/translate'
 
 // ---------------------------------------------------------------------------
 // Whose preferences the shared state holds (#660)
@@ -129,8 +130,8 @@ export const savePreferencesFor = async (
         state.install.value
       )
     }
-    toast.error(`${result.message} The saved units are shown again.`, {
-      title: 'Preferences not saved',
+    toast.error(tx('{0} The saved units are shown again.', [result.message]), {
+      title: tx('Preferences not saved'),
     })
   }
   return result

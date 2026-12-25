@@ -5,6 +5,7 @@
  */
 import { ms } from './shared'
 import type { ChartToggleKey } from './layout'
+import { tx } from '@/lib/translate'
 
 // ---------------------------------------------------------------------------
 // Time-range presets
@@ -14,10 +15,10 @@ export type RangePreset = '24h' | '3d' | '7d' | 'pitch' | 'all'
 
 export const RANGE_PRESETS: { key: RangePreset; label: string }[] = [
   { key: '24h', label: '24 h' },
-  { key: '3d', label: '3 days' },
-  { key: '7d', label: '7 days' },
-  { key: 'pitch', label: 'Since pitch' },
-  { key: 'all', label: 'All' },
+  { key: '3d', label: tx('3 days') },
+  { key: '7d', label: tx('7 days') },
+  { key: 'pitch', label: tx('Since pitch') },
+  { key: 'all', label: tx('All') },
 ]
 
 const HOUR = 3600 * 1000
@@ -124,11 +125,11 @@ export function saveChartFilters(
 export type FermentationView = 'trend' | 'plan' | 'notes' | 'readings' | 'stats'
 
 export const FERMENTATION_VIEWS: { key: FermentationView; label: string; icon: string }[] = [
-  { key: 'trend', label: 'Trend', icon: 'mdi:chart-line' },
-  { key: 'plan', label: 'Plan', icon: 'mdi:chart-timeline-variant' },
-  { key: 'notes', label: 'Notes', icon: 'mdi:note-text-outline' },
-  { key: 'readings', label: 'Readings', icon: 'mdi:table' },
-  { key: 'stats', label: 'Stats', icon: 'mdi:beer' },
+  { key: 'trend', label: tx('Trend'), icon: 'mdi:chart-line' },
+  { key: 'plan', label: tx('Plan'), icon: 'mdi:chart-timeline-variant' },
+  { key: 'notes', label: tx('Notes'), icon: 'mdi:note-text-outline' },
+  { key: 'readings', label: tx('Readings'), icon: 'mdi:table' },
+  { key: 'stats', label: tx('Stats'), icon: 'mdi:beer' },
 ]
 
 export const fermentationViewKey = (batchId: number | string) =>
@@ -183,11 +184,11 @@ export const CONDITIONING_RANGE_PRESETS = RANGE_PRESETS.filter((p) => p.key !== 
 export type ConditioningView = 'trend' | 'readings' | 'notes' | 'flavour' | 'setup'
 
 export const CONDITIONING_VIEWS: { key: ConditioningView; label: string; icon: string }[] = [
-  { key: 'trend', label: 'Trend', icon: 'mdi:chart-line' },
-  { key: 'readings', label: 'Readings', icon: 'mdi:table' },
-  { key: 'notes', label: 'Notes', icon: 'mdi:note-text-outline' },
-  { key: 'flavour', label: 'Flavour', icon: 'lucide:chart-pie' },
-  { key: 'setup', label: 'Setup', icon: 'mdi:tune' },
+  { key: 'trend', label: tx('Trend'), icon: 'mdi:chart-line' },
+  { key: 'readings', label: tx('Readings'), icon: 'mdi:table' },
+  { key: 'notes', label: tx('Notes'), icon: 'mdi:note-text-outline' },
+  { key: 'flavour', label: tx('Flavour'), icon: 'lucide:chart-pie' },
+  { key: 'setup', label: tx('Setup'), icon: 'mdi:tune' },
 ]
 
 /** Kept apart from the fermentation page's choice for the same batch. */

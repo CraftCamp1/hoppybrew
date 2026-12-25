@@ -18,9 +18,10 @@
 import type { Ref } from 'vue'
 import type { OwnerRef } from '~/types/owner'
 import type { Recipe } from '~/types/recipe'
+import { tx } from '@/lib/translate'
 
 /** What the pages print when a row has no owner. */
-export const UNASSIGNED_OWNER_LABEL = 'Unassigned'
+export const UNASSIGNED_OWNER_LABEL = tx('Unassigned')
 
 /**
  * The owner's name for display, or "Unassigned".

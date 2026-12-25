@@ -9,8 +9,8 @@
 import { onRefused } from '@/composables/useApi'
 import { toCsv } from '@/lib/csv'
 import type { ScrapingSupplier, SupplierProduct } from '~/composables/useSupplierScraper'
-import { plural } from '~/lib/plural'
 import { formatDate } from '~/lib/dates'
+import { tx } from '@/lib/translate'
 
 /**
  * What the table and grid need from useCurrency and useSupplierScraper to
@@ -75,35 +75,35 @@ export const productCategoryIconBackground = (category: string | undefined): str
 
 // Get stock status tooltip
 export const productStockTooltip = (product: SupplierProduct): string => {
-  const lastSeen = formatDate(product.last_seen_at, { empty: 'Unknown' })
+  const lastSeen = formatDate(product.last_seen_at, { empty: tx('Unknown') })
   if (product.in_stock) {
-    return `Product was in stock when last scraped (${lastSeen}). Check supplier website for current availability.`
+    return tx('Product was in stock when last scraped ({0}). Check supplier website for current availability.', [lastSeen])
   }
-  return `Product was out of stock when last scraped (${lastSeen}). Check supplier website for current availability.`
+  return tx('Product was out of stock when last scraped ({0}). Check supplier website for current availability.', [lastSeen])
 }
 
 // Get match status tooltip
 export const matchStatusTooltip = (status: string): string => {
   const tooltips: Record<string, string> = {
-    pending: 'Product has not been matched to a library item yet. Use "Match All" or manually link it.',
-    matched: 'Product is linked to a library item (fermentable, hop, yeast, or misc).',
-    no_match: 'No suitable library item was found. You may need to add it to the library first.',
-    low_confidence: 'A match was found but with low confidence. Please review and confirm.',
-    manually_linked: 'Product was manually linked to a library item by a user.',
+    pending: tx('Product has not been matched to a library item yet. Use "Match All" or manually link it.'),
+    matched: tx('Product is linked to a library item (fermentable, hop, yeast, or misc).'),
+    no_match: tx('No suitable library item was found. You may need to add it to the library first.'),
+    low_confidence: tx('A match was found but with low confidence. Please review and confirm.'),
+    manually_linked: tx('Product was manually linked to a library item by a user.'),
   }
-  return tooltips[status] || 'Unknown status'
+  return tooltips[status] || tx('Unknown status')
 }
 
 // Format last seen date
 export const formatLastSeen = (dateStr?: string, now: Date = new Date()): string => {
-  if (!dateStr) return 'Never'
+  if (!dateStr) return tx('Never')
   const date = new Date(dateStr)
   const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24))
 
-  if (diffDays === 0) return 'Today'
-  if (diffDays === 1) return 'Yesterday'
-  if (diffDays < 7) return `${diffDays} days ago`
-  if (diffDays < 30) return `${plural(Math.floor(diffDays / 7), 'week')} ago`
+  if (diffDays === 0) return tx('Today')
+  if (diffDays === 1) return tx('Yesterday')
+  if (diffDays < 7) return tx('{0} days ago', [diffDays])
+  if (diffDays < 30) return diffDays < 14 ? tx('1 week ago') : tx('{0} weeks ago', [Math.floor(diffDays / 7)])
   return formatDate(date)
 }
 
@@ -284,7 +284,7 @@ export const variantSizeLabel = (variant: {
 
 /** The supplier's name, or "Unknown". */
 export const supplierNameFor = (suppliers: ScrapingSupplier[], supplierId: number) => {
-  return suppliers.find((s) => s.id === supplierId)?.name || 'Unknown'
+  return suppliers.find((s) => s.id === supplierId)?.name || tx('Unknown')
 }
 
 const CSV_HEADERS = ['ID', 'Name', 'Manufacturer', 'Category', 'Price', 'Currency', 'In Stock', 'Supplier', 'Match Status', 'Product URL']

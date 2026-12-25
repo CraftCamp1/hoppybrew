@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import type { HopPlanningRow } from '@/composables/useBatchIngredientRows'
+import { tx } from '@/lib/translate'
 
 defineProps<{
   /** Total hop weight in g. */
@@ -82,7 +83,7 @@ const getHopUseBadgeVariant = (use: string) => {
               <th class="pb-2 font-medium text-muted-foreground">Hop</th>
               <th class="pb-2 font-medium text-muted-foreground text-right">Amount</th>
               <th class="pb-2 font-medium text-muted-foreground text-right">Alpha</th>
-              <th class="pb-2 font-medium text-muted-foreground text-center">Use</th>
+              <th class="pb-2 font-medium text-muted-foreground text-center">{{ tx('Use##when') }}</th>
               <th class="pb-2 font-medium text-muted-foreground text-right">Time</th>
               <th class="pb-2 font-medium text-muted-foreground text-right">IBU</th>
               <th class="pb-2 font-medium text-muted-foreground text-right">On Hand</th>
@@ -137,7 +138,7 @@ const getHopUseBadgeVariant = (use: string) => {
                   :variant="getHopUseBadgeVariant(hop.use)"
                   class="text-xs"
                 >
-                  {{ hop.use }}
+                  {{ tx(hop.use || '') }}
                 </Badge>
               </td>
               <td class="py-2 text-right">{{ hop.time }} {{ hop.use === 'Dry Hop' ? 'days' : 'min' }}</td>
@@ -197,7 +198,7 @@ const getHopUseBadgeVariant = (use: string) => {
                   size="sm"
                   class="h-7 w-7 p-0"
                   @click="emit('order', idx)"
-                  :title="'Add ' + hop.name + ' to shopping list'"
+                  :title="tx('Add {0} to shopping list', [hop.name])"
                 >
                   <Icon name="mdi:cart-plus" class="h-4 w-4 text-muted-foreground hover:text-primary" />
                 </Button>
@@ -207,7 +208,7 @@ const getHopUseBadgeVariant = (use: string) => {
                   size="sm"
                   class="h-7 w-7 p-0"
                   @click="emit('remove-order', idx)"
-                  :title="'Remove ' + hop.name + ' from shopping list'"
+                  :title="tx('Remove {0} from shopping list', [hop.name])"
                 >
                   <Icon name="mdi:cart-remove" class="h-4 w-4 text-neutral hover:text-destructive" />
                 </Button>

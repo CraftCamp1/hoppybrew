@@ -22,6 +22,7 @@ import VideoLibraryEmpty from '@/components/library/videos/VideoLibraryEmpty.vue
 import VideoSectionList from '@/components/library/videos/VideoSectionList.vue'
 import { useVideoBrowser } from '@/composables/useVideoBrowser'
 import { hasActiveFilters, withChange } from '@/composables/videoLibraryQuery'
+import { tx } from '@/lib/translate'
 
 definePageMeta({
   layout: 'default',
@@ -49,10 +50,10 @@ const lastSynced = computed(() => {
 
 const activeSection = computed(() => overview.value.sections.find((s) => s.key === filters.value.section))
 const listTitle = computed(() => {
-  if (filters.value.watchLater && !filters.value.section) return 'Watch later'
-  if (filters.value.favourite && !filters.value.section) return 'Favourites'
+  if (filters.value.watchLater && !filters.value.section) return tx('Watch later')
+  if (filters.value.favourite && !filters.value.section) return tx('Favourites')
   if (activeSection.value) return activeSection.value.title
-  return hasActiveFilters(filters.value) ? 'Matching videos' : 'All videos'
+  return hasActiveFilters(filters.value) ? tx('Matching videos') : tx('All videos')
 })
 
 const selectSection = (section: string) => {
