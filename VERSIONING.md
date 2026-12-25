@@ -37,6 +37,7 @@ The current version is stored in the `VERSION` file at the repository root.
 | 2.12.0  | 2026-12-24 | Minor | Ratings and Trending for shared recipes, a new logo |
 | 2.13.0  | 2026-12-25 | Minor | New colours in light and dark, Mistral for the AI chat |
 | 2.14.0  | 2026-12-25 | Minor | Ingredients come out of stock on brew day, livelier colours |
+| 2.15.0  | 2026-12-25 | Minor | Make it mine: turn a recipe into one you can buy and brew |
 
 > `2.0.0` collects everything merged since `v1.1.1` (guided Brew Day, water/pH
 > chemistry, several users, the single app image, rebuilt migrations, and more);

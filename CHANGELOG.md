@@ -12,6 +12,10 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.15.0] - 2026-12-25
+
+Turn a recipe into one you can buy and brew.
+
 **Database:** two new empty columns, `recipes.made_from_recipe_id` and
 `scraping_suppliers.delivery`. The upgrade adds them by itself.
 
@@ -23,7 +27,7 @@ and do not link to issues here.
   the price change, compare up to three ways to buy it with delivery, and save it
   as your own recipe, with a link to the original and your shopping list filled
   in. It works without an AI. See
-  [docs/make-it-mine.md](docs/make-it-mine.md).
+  [docs/make-it-mine.md](docs/make-it-mine.md) (#121).
 - **Two beers compared.** The expected flavours of your version next to the
   original: what is gone, weaker, stronger, new and the same. Also in Planning, for
   a batch of a recipe you made this way.
@@ -50,7 +54,7 @@ and do not link to issues here.
 - The colour of a malt that a shop lists is kept when its catalogue is read.
 - **The AI chat's model list** in Settings is a real list: each model once, what we
   recommend first and then the newest, with when it came out. It offered only names
-  like the one already in the box, and the same model under many names.
+  like the one already in the box, and the same model under many names (#123).
 - Settings said that Mistral keeps your data in the EU by default. Mistral does not
   promise where a question sent to its general address is processed, so that is gone.
 - Setting up Mistral mentions switching on pay-as-you-go, which it needs besides
