@@ -618,6 +618,7 @@ def test_a_change_updates_the_recipe_or_becomes_a_new_one(on, fake, body, change
     assert copy["saved_recipe_id"] != recipe["id"]
     fresh = on.get(f"/recipes/{copy['saved_recipe_id']}").json()
     assert fresh["name"] != body["name"] and fresh["batch_size"] == 25
+    assert fresh["made_from"] == {"id": recipe["id"], "name": body["name"]}
     assert on.get(f"/recipes/{recipe['id']}").json()["batch_size"] == 20
 
 
@@ -696,7 +697,7 @@ def test_an_injected_instruction_can_save_nothing(on, fake, db_session):
     assert set(ai_tools.TOOLS) == {
         "list_recipes", "get_recipe", "list_batches", "get_batch", "list_stock", "search_ingredients",
         "search_styles", "search_shared_recipes", "get_shared_recipe", "calculate", "propose_recipe",
-        "look_in_journal",
+        "look_in_journal", "what_can_be_bought",
     }
     fake.says(
         compatible(calls=[

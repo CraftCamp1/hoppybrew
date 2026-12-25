@@ -12,6 +12,43 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+**Database:** two new empty columns, `recipes.made_from_recipe_id` and
+`scraping_suppliers.delivery`. The upgrade adds them by itself.
+
+### Added
+
+- **Make it mine.** In the menu of a beer recipe: turn it into one you can buy and
+  brew. Set your size, and HoppyBrew finds each ingredient in the catalogue of
+  your shops or proposes something close. You see how the taste, the figures and
+  the price change, compare up to three ways to buy it with delivery, and save it
+  as your own recipe, with a link to the original and your shopping list filled
+  in. It works without an AI. See
+  [docs/make-it-mine.md](docs/make-it-mine.md).
+- **Two beers compared.** The expected flavours of your version next to the
+  original: what is gone, weaker, stronger, new and the same. Also in Planning, for
+  a batch of a recipe you made this way.
+- **Delivery prices of a shop.** Open the shop, press **Edit** and fill in what a
+  parcel costs. Austria and Hungary are in the list of countries.
+- **The AI chat can convert a recipe** to your size and to what you can buy. It
+  hears whether an ingredient is for sale, not where or at what price. A change
+  you save as a new recipe now links to the original.
+
+### Changed
+
+- **Ordering in Planning starts from the full amount** the batch needs, whatever
+  is in stock. When you have some, **Only what is missing** is one press away.
+
+### Fixed
+
+- A batch of a recipe with only estimated figures, as every recipe written in the
+  app has, shows them. Planning showed an OG of 1.064, 6% and an unrounded IBU
+  whatever the recipe was, and the ABV on the fermentation chart had no OG to start
+  from until one was measured. The dashboard and the brew-day figures compare
+  with those estimates too.
+- On the dashboard, the FG of a sweetened cider is compared with the plan as it was
+  before the sweetener went in.
+- The colour of a malt that a shop lists is kept when its catalogue is read.
+
 ## [2.14.0] - 2026-12-25
 
 Brewing takes the ingredients out of your stock, and the colours are livelier.

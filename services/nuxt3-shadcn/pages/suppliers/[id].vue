@@ -5,24 +5,30 @@
  * supplier links on the order list, the order page, Spending, the shopping
  * list and the product grid all come here; they used to be a 404.
  *
- * Read-only. Editing a supplier, its scraper and starting a scrape stay on
- * Supplier Management (/suppliers). The data is `useSupplierDetail`'s.
+ * The supplier can be edited here too (its delivery prices are asked for from
+ * "Make it mine"); its scraper and starting a scrape stay on Supplier
+ * Management (/suppliers). The data is `useSupplierDetail`'s.
  */
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import SupplierEditDialog from '@/components/suppliers/SupplierEditDialog.vue'
+import { useCurrency } from '@/composables/useCurrency'
+import { useCurrentUser } from '@/composables/useCurrentUser'
 import { formatMoney } from '@/composables/orderTotals'
 import { ORDER_STATUS_CONFIG, formatOrderDate } from '@/composables/orderDetail'
-import { formatSupplierDate, scraperLogStatusClass } from '@/composables/supplierPage'
+import { formatSupplierDate, scraperLogStatusClass, supplierCurrencyOptions } from '@/composables/supplierPage'
 import { parseSupplierId, supplierVatText, useSupplierDetail } from '@/composables/useSupplierDetail'
-import { useSupplierScraper } from '@/composables/useSupplierScraper'
+import { useSupplierScraper, type ScrapingSupplier } from '@/composables/useSupplierScraper'
+import { errorMessage } from '~/lib/errors'
+import { deliveryLines } from '~/lib/makeItMine/delivery'
 import { plural } from '~/lib/plural'
 
 definePageMeta({ layout: 'default' })
 
 const route = useRoute()
-const { getCountryFlag } = useSupplierScraper()
+const { getCountryFlag, updateSupplier, formatPrice } = useSupplierScraper()
 
 const supplierId = computed(() => parseSupplierId(route.params.id))
 const {
@@ -45,6 +51,34 @@ const {
 
 onMounted(load)
 watch(supplierId, load)
+
+const { canWrite } = useCurrentUser()
+const { supportedCurrencies } = useCurrency()
+const { $toast: toast } = useNuxtApp()
+const currencyOptions = supplierCurrencyOptions(supportedCurrencies)
+
+/** The copy the dialog edits; the page keeps what is stored. */
+const edited = ref<ScrapingSupplier | null>(null)
+const editOpen = ref(false)
+const edit = () => {
+  edited.value = supplier.value && { ...supplier.value }
+  editOpen.value = true
+}
+async function save() {
+  if (!edited.value?.id) return
+  try {
+    supplier.value = await updateSupplier(edited.value.id, edited.value)
+    editOpen.value = false
+  } catch (e) {
+    toast.error(errorMessage(e, 'Failed to save the supplier'))
+  }
+}
+
+/** What a parcel costs, one line each. */
+const delivery = computed(() => {
+  const shop = supplier.value
+  return shop?.delivery ? deliveryLines(shop.delivery, (value) => formatPrice(value, shop.currency)) : []
+})
 
 const productsLink = computed(() => `/products?supplier=${supplierId.value}`)
 
@@ -98,12 +132,18 @@ const statusWord = (status: string) => status.charAt(0).toUpperCase() + status.s
             <Icon name="lucide:external-link" class="h-3.5 w-3.5 shrink-0" />
           </a>
         </div>
-        <NuxtLink :to="productsLink" class="shrink-0" data-testid="supplier-products-link">
-          <Button variant="outline" class="w-full sm:w-auto">
-            <Icon name="lucide:package" class="mr-2 h-4 w-4" />
-            Products from this supplier
+        <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
+          <Button v-if="canWrite" variant="outline" data-testid="supplier-edit" @click="edit">
+            <Icon name="lucide:edit" class="mr-2 h-4 w-4" />
+            Edit
           </Button>
-        </NuxtLink>
+          <NuxtLink :to="productsLink" data-testid="supplier-products-link">
+            <Button variant="outline" class="w-full sm:w-auto">
+              <Icon name="lucide:package" class="mr-2 h-4 w-4" />
+              Products from this supplier
+            </Button>
+          </NuxtLink>
+        </div>
       </header>
 
       <div class="grid gap-4 md:grid-cols-2">
@@ -133,6 +173,11 @@ const statusWord = (status: string) => status.charAt(0).toUpperCase() + status.s
                   Unknown: {{ vatUnknownRows === 1 ? 'your order row has' : 'your order rows have' }} no VAT rate
                 </span>
                 <span v-else class="text-muted-foreground">No orders yet</span>
+              </dd>
+              <dt class="text-muted-foreground">Delivery</dt>
+              <dd data-testid="supplier-delivery-prices">
+                <span v-for="line in delivery" :key="line" class="block">{{ line }}</span>
+                <span v-if="!delivery.length" class="text-muted-foreground">Not entered</span>
               </dd>
               <template v-if="supplier.contact_email">
                 <dt class="text-muted-foreground">Email</dt>
@@ -178,6 +223,8 @@ const statusWord = (status: string) => status.charAt(0).toUpperCase() + status.s
           </CardContent>
         </Card>
       </div>
+
+      <SupplierEditDialog v-model:open="editOpen" :supplier="edited" :currency-options="currencyOptions" @save="save" />
 
       <!-- Spending -->
       <Card data-testid="supplier-spending">

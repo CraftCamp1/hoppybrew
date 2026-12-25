@@ -29,11 +29,14 @@ defineProps<{
    * with this beside it.
    */
   brewBlockedHint?: string
+  /** Can it be converted to what the shops sell? Beer only. */
+  canMakeMine?: boolean
 }>()
 const emit = defineEmits<{
   'toggle-mode': []
   save: []
   'start-batch': []
+  'make-mine': []
   clone: []
   scale: []
   share: []
@@ -103,6 +106,10 @@ to="/recipes"
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </template>
+            <DropdownMenuItem v-if="canMakeMine && !isSnapshot" data-testid="make-mine-action" @click="emit('make-mine')">
+              <Icon name="lucide:wand-sparkles" class="mr-2 h-4 w-4" />
+              Make it mine
+            </DropdownMenuItem>
             <DropdownMenuItem data-testid="clone-recipe-action" @click="emit('clone')">
               <Icon name="lucide:copy" class="mr-2 h-4 w-4" />
               Clone

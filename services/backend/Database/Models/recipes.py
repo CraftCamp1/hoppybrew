@@ -27,6 +27,7 @@ class Recipes(Base):
     __tablename__ = "recipes"
     __table_args__ = (
         Index("ix_recipes_origin_recipe_id", "origin_recipe_id"),
+        Index("ix_recipes_made_from_recipe_id", "made_from_recipe_id"),
         Index("ix_recipes_name_version", "name", "version"),
         CheckConstraint(
             in_list("beverage_type", BEVERAGE_TYPES),
@@ -60,17 +61,41 @@ class Recipes(Base):
     origin_recipe_id = Column(Integer, ForeignKey("recipes.id"), nullable=True)
     origin_recipe = relationship(
         "Recipes",
+        foreign_keys=[origin_recipe_id],
         remote_side=[id],
         back_populates="derived_recipes",
     )
     derived_recipes = relationship(
         "Recipes",
+        foreign_keys=[origin_recipe_id],
         back_populates="origin_recipe",
         # NOT delete-orphan (#314): deleting an origin recipe must never delete
         # its brewed snapshots — they carry batch history. origin_recipe_id is
         # nullable, so an allowed delete disassociates snapshots (SET NULL)
         # rather than destroying them. The delete endpoint also blocks deletion
         # while any batch references the recipe or its snapshots.
+        cascade="save-update, merge",
+    )
+    # The recipe this one was made from with "Make it mine" (``0108``,
+    # docs/make-it-mine.md): the original stays as its author wrote it, and
+    # this row is the brewer's own version, with other amounts and perhaps
+    # other ingredients. Written by ``modules/make_it_mine`` only; it is on no
+    # write schema. Not ``origin_recipe_id``: that marks the exact copy a batch
+    # was brewed from. Deleting the original leaves the version, without the
+    # link.
+    made_from_recipe_id = Column(
+        Integer, ForeignKey("recipes.id", ondelete="SET NULL"), nullable=True
+    )
+    made_from = relationship(
+        "Recipes",
+        foreign_keys=[made_from_recipe_id],
+        remote_side=[id],
+        back_populates="made_into",
+    )
+    made_into = relationship(
+        "Recipes",
+        foreign_keys=[made_from_recipe_id],
+        back_populates="made_from",
         cascade="save-update, merge",
     )
     version = Column(Integer)

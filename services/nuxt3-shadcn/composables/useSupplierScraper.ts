@@ -14,6 +14,7 @@
 // holds the types and the shared state and puts the rest together, so callers
 // and Nuxt's auto-imports are unchanged.
 
+import type { Delivery } from '~/lib/makeItMine/types'
 import { supplierRequests } from './supplierScraper/suppliers'
 import { supplierProductRequests } from './supplierScraper/products'
 import { supplierDisplayHelpers } from './supplierScraper/display'
@@ -33,6 +34,8 @@ export interface ScrapingSupplier {
   is_active: boolean
   last_scraped_at?: string
   notes?: string
+  /** What a parcel costs, in the shop's currency; null when nobody entered it. */
+  delivery?: Delivery | null
   created_at?: string
   updated_at?: string
 }

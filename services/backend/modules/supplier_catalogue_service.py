@@ -58,6 +58,7 @@ _WIDTH = {
     "image_url": 1000,
     "product_url": 1000,
     "external_product_id": 255,
+    "ebc_color": 20,
 }
 
 
@@ -216,6 +217,7 @@ class CatalogueSync:
             in_stock=True if in_stock is None else bool(in_stock),
             description=item.get("description"),
             image_url=_cut(item.get("image_url"), "image_url"),
+            ebc_color=_cut(item.get("ebc_color"), "ebc_color"),
             product_data=self._product_data(item, None),
             match_status="pending",
             first_seen_at=self.now,
@@ -302,6 +304,7 @@ class CatalogueSync:
             set_if("in_stock", True)
         set_if("image_url", _cut(item.get("image_url"), "image_url"))
         set_if("description", item.get("description"))
+        set_if("ebc_color", _cut(item.get("ebc_color"), "ebc_color"))
 
         data = self._product_data(item, row.product_data)
         if data != (row.product_data or {}):

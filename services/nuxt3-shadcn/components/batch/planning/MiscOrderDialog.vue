@@ -4,8 +4,8 @@
  * optionally, the supplier product for a cost estimate.
  *
  * The amount starts at the cheapest set of the packages the supplier sells
- * that covers the shortfall, when the product's size converts to the misc's
- * unit (#39); otherwise the shortfall as it is, labelled as the fallback.
+ * that covers the batch, when the product's size converts to the misc's unit
+ * (#39); otherwise the amount as it is, labelled as the fallback.
  *
  * Extracted from BatchPlanningPhase.vue (#66). Presentational: the dialog's
  * state lives in `useBatchIngredientOrders` in the parent and comes in as
@@ -40,6 +40,8 @@ defineProps<{
   supplierName: (id: number) => string
   /** The packages to buy; null before a row is picked. */
   suggestion: Suggestion | null
+  /** The packages for only what stock does not cover; null when that is the same. */
+  shortSuggestion?: Suggestion | null
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
@@ -83,7 +85,8 @@ const emit = defineEmits<{
           </div>
         </div>
 
-        <PackageSuggestion :suggestion="suggestion" :amount="amount" @use="amount = $event" />
+        <PackageSuggestion
+          :suggestion="suggestion" :short="shortSuggestion" :amount="amount" @use="amount = $event" />
 
         <div class="space-y-2">
           <Label for="misc-order-amount">Order Amount</Label>

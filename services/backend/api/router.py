@@ -50,6 +50,7 @@ from .endpoints import (
     product_matching,
     ingredient_substitutes,
     stock_ledger,
+    make_it_mine,
     recipe_attachments,
     order_attachments,
     plugins,
@@ -106,6 +107,8 @@ _ADMIN = [Depends(require_admin_if_auth_enabled)]
 
 router = APIRouter()
 router.include_router(recipes.router, tags=["recipes"], dependencies=_READ_WRITE)
+# Make it mine: anyone signed in looks at the plan, a writer saves.
+router.include_router(make_it_mine.router, tags=["recipes"], dependencies=_READ_WRITE)
 router.include_router(batches.router, tags=["batches"], dependencies=_READ_WRITE)
 # The public recipe collection: anyone signed in browses, a writer copies.
 router.include_router(

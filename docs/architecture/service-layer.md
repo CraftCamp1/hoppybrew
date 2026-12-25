@@ -149,6 +149,12 @@ Database/Models, Database/Schemas, other modules
   Pydantic models of a file, a file as this app's recipe and a recipe as a
   file, and the figures worked out by the app's own estimate code. No network
   and no database.
+- `modules/make_it_mine/` — a recipe turned into one that can be bought here
+  (`docs/make-it-mine.md`): `equivalents.py` knows which product is which
+  ingredient and what can replace it, from a file in the app; `offers.py` finds
+  what the shops in the catalogue sell of it; `service.py` makes the plan, works
+  out a version's figures and saves it with its shopping list. Nothing here
+  contacts a shop.
 - `modules/ai_chat/` — the optional AI chat (`docs/ai-chat.md`):
   - `transport.py` is the only way to a provider: which addresses are allowed,
     time and size limits, no redirects. `providers.py` speaks their

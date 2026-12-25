@@ -70,8 +70,8 @@ def _batch(b) -> ds.Batch:
         measured_og=b.measured_og,
         measured_fg=b.measured_fg,
         packaged_volume_l=b.packaged_volume_l,
-        recipe_og=recipe.og if recipe is not None else None,
-        recipe_fg=recipe.fg if recipe is not None else None,
+        recipe_og=(recipe.og or recipe.est_og) if recipe is not None else None,
+        recipe_fg=(recipe.fg or recipe.est_fg) if recipe is not None else None,
         ready_to_drink_date=b.ready_to_drink_date,
         brewhouse_efficiency_pct=_brewhouse_efficiency(b),
     )
@@ -229,7 +229,9 @@ def get_dashboard_summary(
         batch = by_id[device.batch_id]
         if batch.id not in plans:
             plans[batch.id] = _plan_for(batch, now)
-        og = batch.measured_og or (batch.recipe.og if batch.recipe is not None else None)
+        og = batch.measured_og or (
+            (batch.recipe.og or batch.recipe.est_og) if batch.recipe is not None else None
+        )
         readings = _readings_for(db, device.id, batch.id, since)
         vessel = ds.Vessel(
             device_id=device.id,

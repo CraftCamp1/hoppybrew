@@ -97,6 +97,21 @@ def test_first_run_creates_products_with_their_first_price(db_session):
     assert _history(db_session, product)[0].source == "scraper"
 
 
+def test_a_malts_colour_is_stored_and_kept_when_the_shop_stops_saying_it(db_session):
+    supplier = _supplier(db_session)
+    malt = dict(name="Pale malt", url="https://shop.example/pale", external_id="77", category="malt")
+    sync = CatalogueSync(db_session, supplier.id)
+    sync.upsert(_item(**malt, ebc_color="5-7"))
+    sync.flush()
+    product = db_session.query(models.SupplierProduct).one()
+    assert product.ebc_color == "5-7"
+
+    assert CatalogueSync(db_session, supplier.id).upsert(_item(**malt)) == "unchanged"
+    assert product.ebc_color == "5-7"
+    assert CatalogueSync(db_session, supplier.id).upsert(_item(**malt, ebc_color="6-8")) == "updated"
+    assert product.ebc_color == "6-8"
+
+
 def test_rerun_updates_without_duplicates_and_records_only_price_changes(db_session):
     supplier = _supplier(db_session)
     first = CatalogueSync(db_session, supplier.id)

@@ -91,7 +91,7 @@ export const YEAST_FAMILIES: readonly YeastFamily[] = [
   {
     aliases: [
       'belgian', 'abbey', 'abbaye', 'trappist', 'monastery', 'tripel', 'dubbel', 'ardennes', 'chimay', 'westmalle', 'rochefort', 'duvel', 'golden strong', 'be 256', 'm31', 'm41', 'm47',
-      '1214', '1388', '1762', '3522', '3787', '3739', 'wlp500', 'wlp510', 'wlp530', 'wlp540', 'wlp550', 'wlp570', 'wlp575', 'triple double', 'gnome', 'b45', 'b48', 'b63',
+      '1214', '1388', '3538', 'leuven', 'bastogne', 'orval', '1762', '3522', '3787', '3739', 'wlp500', 'wlp510', 'wlp530', 'wlp540', 'wlp550', 'wlp570', 'wlp575', 'triple double', 'gnome', 'b45', 'b48', 'b63',
     ],
     gives: { 'ripe-apple': 2.6, pepper: 2.4, clove: 1.5, banana: 1.2, orange: 1, bubblegum: 0.7 },
     cool: { below: 18, times: { banana: 0.5, bubblegum: 0.5 } },
@@ -118,7 +118,7 @@ export const YEAST_FAMILIES: readonly YeastFamily[] = [
   },
   {
     aliases: [
-      'lager', 'pilsner', 'pilsen', 'pils', 'bock', 'saflager', 'w 34 70', '34 70', 'w34 70', 's 189', 's189', 's 23', 's23', 'diamond', 'novalager', 'm54', 'm76', 'm84', 'urquell',
+      'lager', 'lagers', 'helles', 'oktoberfest', 'pilsner', 'pilsen', 'pils', 'bock', 'saflager', 'w 34 70', '34 70', 'w34 70', 's 189', 's189', 's 23', 's23', 'diamond', 'novalager', 'm54', 'm76', 'm84', 'urquell',
       '2000', '2001', '2007', '2035', '2112', '2124', '2206', '2278', '2308', '2352', '2487', '2633', 'wlp800', 'wlp802', 'wlp810', 'wlp820', 'wlp830', 'wlp833', 'wlp838', 'wlp840', 'wlp850', 'wlp860', 'wlp940', 'l05', 'l13', 'l17', 'l28', 'urkel',
     ],
     gives: {},
@@ -137,7 +137,7 @@ export const YEAST_FAMILIES: readonly YeastFamily[] = [
   },
   {
     aliases: [
-      'english', 'british', 'london', 'esb', 'irish', 'scottish', 'whitbread', 'windsor', 'ringwood', 'thames', 'yorkshire', 'northumbria', 's 04', 's04', 'm15', 'm36', 'm42', 'dry english', 'east midlands',
+      'english', 'british', 'london', 'esb', 'burton', 'irish', 'scottish', 'whitbread', 'windsor', 'ringwood', 'thames', 'yorkshire', 'northumbria', 's 04', 's04', 'm15', 'm36', 'm42', 'dry english', 'east midlands',
       '1028', '1084', '1098', '1099', '1187', '1275', '1335', '1469', '1728', '1882', '1968', '1026', 'wlp002', 'wlp004', 'wlp005', 'wlp006', 'wlp007', 'wlp013', 'wlp017', 'wlp022', 'wlp023', 'wlp026', 'wlp028', 'wlp037', 'wlp039', 'a01', 'a09', 'a10',
     ],
     gives: { 'ripe-apple': 1.7 },
@@ -147,7 +147,7 @@ export const YEAST_FAMILIES: readonly YeastFamily[] = [
   // --- Clean ales -------------------------------------------------------------------------
   {
     aliases: [
-      'us 05', 'us05', 's 05', 'chico', 'california', 'american', 'west coast', 'bry 97', 'nottingham', 'flagship', 'm44', '1056', '1272', '1450', '1764', 'wlp001', 'wlp008', 'wlp041', 'wlp051', 'wlp060', 'wlp080', 'wlp090', 'san diego', 'a07', 'a15', 'oyl 004', 'oyl 006', 'cellar science cali', 'cali', 'pacman', 'denny s favorite', 'cream ale',
+      'us 05', 'us05', 's 05', 'chico', 'california', 'american', 'west coast', 'east coast ale', 'bry 97', 'nottingham', 'flagship', 'm44', '1056', '1272', '1450', '1764', 'wlp001', 'wlp008', 'wlp041', 'wlp051', 'wlp060', 'wlp080', 'wlp090', 'san diego', 'a07', 'a15', 'oyl 004', 'oyl 006', 'cellar science cali', 'cali', 'pacman', 'denny s favorite', 'cream ale',
     ],
     gives: {},
     whenWarm: { above: 23, gives: { 'ripe-apple': 1 } },

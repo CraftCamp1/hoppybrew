@@ -137,7 +137,7 @@ describe('the supplier dialogs', () => {
     await wrapper.get('#name').setValue('Other Example Shop')
     await wrapper.get('#website').setValue('https://other-shop.example.com')
     expect(form).toMatchObject({ name: 'Other Example Shop', website_url: 'https://other-shop.example.com' })
-    expect(wrapper.findAll('.option').map((o) => o.attributes('data-value'))).toEqual(['SK', 'CZ', 'DE', 'BE', 'US', 'GB', 'EUR'])
+    expect(wrapper.findAll('.option').map((o) => o.attributes('data-value'))).toEqual(['SK', 'CZ', 'DE', 'BE', 'AT', 'HU', 'US', 'GB', 'EUR'])
     await buttonWith(wrapper, 'Add Supplier').trigger('click')
     expect(wrapper.emitted('save')).toHaveLength(1)
     await buttonWith(wrapper, 'Cancel').trigger('click')

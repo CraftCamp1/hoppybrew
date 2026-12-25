@@ -750,12 +750,19 @@ def test_the_dashboard_s_figures_are_split_by_drink(client):
     assert result["by_type"] == [
         {
             "beverage_type": "beer", "label": "Beer", "litres_ytd": 25.0, "batches_ytd": 1,
-            "og": empty, "fg": empty, "volume": empty,
+            # Nobody typed an OG over the recipe: its estimate is the plan.
+            "og": {"sample_size": 1, "mean_delta": -0.008, "last_planned": 1.0579,
+                   "last_actual": 1.05},
+            "fg": empty, "volume": empty,
             "attenuation": {"sample_size": 0, "mean_pct": None},
         },
         {
             "beverage_type": "cider", "label": "Cider", "litres_ytd": 20.0, "batches_ytd": 1,
-            "og": empty, "fg": empty,
+            "og": {"sample_size": 1, "mean_delta": 0.0, "last_planned": 1.05,
+                   "last_actual": 1.05},
+            # As far as it fermented, not the 1.012 the sweetener made of it.
+            "fg": {"sample_size": 1, "mean_delta": 0.0, "last_planned": 1.0,
+                   "last_actual": 1.0},
             "volume": {"sample_size": 1, "mean_delta": -0.5, "last_planned": 20.0,
                        "last_actual": 19.5},
             # To the gravity before the sweetener: the sweetened FG says 76 %.

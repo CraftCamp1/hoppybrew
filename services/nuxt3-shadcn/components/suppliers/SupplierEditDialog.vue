@@ -4,6 +4,7 @@
  * supplier is the page's copy of the row, so the inputs write straight into
  * it and Save sends it.
  */
+import { ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -17,6 +18,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import SupplierDeliveryFields from '@/components/suppliers/SupplierDeliveryFields.vue'
 import { SUPPLIER_COUNTRY_OPTIONS } from '@/composables/supplierPage'
 import type { ScrapingSupplier } from '@/composables/useSupplierScraper'
 
@@ -27,11 +29,15 @@ defineProps<{
 }>()
 const emit = defineEmits<{ save: [] }>()
 const countryOptions = SUPPLIER_COUNTRY_OPTIONS
+
+/** A delivery price that cannot be stored. */
+const deliveryProblem = ref<string | null>(null)
+watch(open, () => { deliveryProblem.value = null })
 </script>
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="max-w-md">
+    <DialogContent class="max-w-md sm:max-h-[90dvh] sm:overflow-y-auto">
       <DialogHeader>
         <DialogTitle>Edit Supplier</DialogTitle>
         <DialogDescription>
@@ -80,6 +86,10 @@ const countryOptions = SUPPLIER_COUNTRY_OPTIONS
           </div>
         </div>
 
+        <SupplierDeliveryFields
+          :key="supplier.id" v-model="supplier.delivery" v-model:problem="deliveryProblem"
+          :currency="supplier.currency" />
+
         <div class="space-y-2">
           <Label for="edit-notes">Notes</Label>
           <Textarea id="edit-notes" v-model="supplier.notes" rows="2" />
@@ -95,7 +105,7 @@ const countryOptions = SUPPLIER_COUNTRY_OPTIONS
 
       <DialogFooter>
         <Button variant="outline" @click="open = false">Cancel</Button>
-        <Button @click="emit('save')">
+        <Button :disabled="!!deliveryProblem" @click="emit('save')">
           Save Changes
         </Button>
       </DialogFooter>

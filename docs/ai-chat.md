@@ -127,6 +127,8 @@ provider or address. The rest is still set in the app.
   saved until you accept it on the card.** If the recipe has changed in the meantime, the
   card says so, and you can only save the suggestion as a new recipe.
 
+- **Convert a recipe** to your size and to what you can buy. It uses the same table
+  of replacements as [Make it mine](make-it-mine.md).
 - **Look in your own [Tasting Journal](tasting-journal.md)**: what you drank and
   liked, by trip or by word. The page of a trip has a button that asks for a
   recipe like the ones you liked.
@@ -148,7 +150,7 @@ nobody else. The browser never contacts the provider.
 |---|---|
 | Your question and the recent part of the chat | Names and email addresses of users |
 | The open recipe or batch with its readings, notes and dated tastings, unless you untick it | Prices, suppliers, orders and spending |
-| What the AI looks up: recipes, batches, stock amounts, ingredients, styles, shared recipes with their author's credit | Device tokens, passwords, keys and settings |
+| What the AI looks up: recipes, batches, stock amounts, ingredients, whether one is for sale in your shops, styles, shared recipes with their author's credit | Device tokens, passwords, keys and settings |
 | What the AI looks up in your own Tasting Journal, with the places and notes you wrote | Other people's chats and Tasting Journals |
 | A photo of your Tasting Journal, when you press **Read the photo** and have agreed to this provider | The place and time stored in a photo |
 

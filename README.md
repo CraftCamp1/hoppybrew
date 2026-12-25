@@ -43,6 +43,9 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
 - **Recipes**: fermentables, hops, yeast, extras, mash, water and fermentation,
   with OG, FG, ABV, IBU and colour calculated as you edit. Scale a recipe to a
   new batch size, and see how well it matches a beer style.
+- **Make it mine**: turn a recipe into one you can buy and brew: your size, what
+  your shops sell, the price with delivery, and how the taste changes. See
+  [Make it mine](#make-it-mine).
 - **Shared recipes**: browse a public collection of beer and cider recipes,
   copy one to your own, and share yours. See [Shared recipes](#shared-recipes).
 - **AI chat** (optional, off by default): ask about your recipes, batches and
@@ -174,6 +177,19 @@ has the limits and the details.
 With the [AI chat](#ai-chat) set up, the AI can read the label or the tap list on
 a photo and suggest the name, brewery, style and ABV. It asks you before the
 first photo leaves your server, and you decide what is filled in.
+
+## Make it mine
+
+A recipe from somewhere else rarely matches what your shops sell. Open a beer
+recipe and choose **Make it mine** in its menu. Set your size, and HoppyBrew finds
+each ingredient in the catalogue of your own shops, or something close when they
+do not have it. You see what each replacement changes in the taste, compare the
+ways to buy it with delivery, and change what you like. Then you save it as your
+own recipe, with a link to the original and with your shopping list filled in.
+
+You buy the full amount unless you choose to use your own stock. Nothing is
+ordered for you, and it all works without an AI. How it decides, and how to enter
+the delivery prices of a shop, is in [docs/make-it-mine.md](docs/make-it-mine.md).
 
 ## Shared recipes
 

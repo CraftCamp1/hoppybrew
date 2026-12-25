@@ -62,6 +62,7 @@ PITCH = datetime(2026, 12, 7, 17, 45, 0, tzinfo=timezone.utc)
 # Any active user reads; only a writer changes.
 READABLE_BY_A_VIEWER = {
     "recipes",
+    "make_it_mine",
     "batches",
     "hops",
     "miscs",

@@ -783,9 +783,10 @@ def _brewed_figures(ordered: Sequence[Batch], year: int) -> dict:
     ``ordered`` is brewed batches, oldest brew first: every one of them for
     the totals, one drink's for a row of ``by_type``.
 
-    The attenuation of a back-sweetened cider is counted to the gravity
-    before the sweetener went in (``Batch.fermented_gravity``): its FG is the
-    sweetened one, and says nothing about how far it fermented.
+    The attenuation and the FG of a back-sweetened cider are counted to the
+    gravity before the sweetener went in (``Batch.fermented_gravity``): its
+    measured FG is the sweetened one, and says nothing about how far it
+    fermented.
     """
     this_year = [b for b in ordered if b.brew_date.year == year]
     og_pairs = [
@@ -793,7 +794,7 @@ def _brewed_figures(ordered: Sequence[Batch], year: int) -> dict:
         if b.recipe_og and b.measured_og
     ]
     fg_pairs = [
-        (b.recipe_fg, b.measured_fg) for b in ordered
+        (b.recipe_fg, b.fermented_gravity or b.measured_fg) for b in ordered
         if b.recipe_fg and b.measured_fg
     ]
     volume_pairs = [

@@ -16,7 +16,8 @@
  *
  * With `expected` it is the wheel of one beer: the flavours to expect are lit,
  * further out for a stronger one, the rest is faded, and a dot marks what was
- * tasted. Without it, nothing of that is drawn.
+ * tasted. Without it, nothing of that is drawn. `original` outlines a second
+ * beer over it: the one this is a version of.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { FLAVOUR_SOURCES, VERDICTS, flavourByKey } from '@/lib/flavours'
@@ -33,6 +34,8 @@ const props = defineProps<{
   expected?: Readonly<Record<string, FlavourStrength>> | null
   /** Flavours to mark as tasted. Read only with `expected`. */
   tasted?: readonly string[] | null
+  /** The flavours of the beer this one is made from. Read only with `expected`. */
+  original?: Readonly<Record<string, FlavourStrength>> | null
 }>()
 const emit = defineEmits<{ select: [key: string] }>()
 /** The source that fills the circle, or null for the whole wheel. */
@@ -112,6 +115,8 @@ interface Segment {
   mark: { x: number; y: number; angle: number } | null
   /** The lit part of an expected flavour. */
   lit: { path: string; fill: string } | null
+  /** The outline of the same flavour in the original. */
+  was: string | null
   faded: boolean
   tasted: { x: number; y: number } | null
 }
@@ -127,7 +132,9 @@ function describe(node: WheelNode): { name: string; line: string; verdict: strin
     const flavour = flavourByKey(node.key)
     if (props.expected) {
       const strength = props.expected[node.key]
-      const said = strength ? `Expected: ${STRENGTH_LABEL[strength].toLowerCase()}` : 'Not expected'
+      const word = (one: FlavourStrength | undefined) => (one ? STRENGTH_LABEL[one].toLowerCase() : 'not expected')
+      if (props.original) return { name: node.name, line: flavour?.like ?? '', verdict: `Yours: ${word(strength)}. Original: ${word(props.original[node.key])}` }
+      const said = strength ? `Expected: ${word(strength)}` : 'Not expected'
       return { name: node.name, line: flavour?.like ?? '', verdict: isTasted(node.key) ? `${said}. You tasted it` : said }
     }
     return { name: node.name, line: flavour?.like ?? '', verdict: node.verdict ? VERDICTS[node.verdict].label : '' }
@@ -150,6 +157,7 @@ const segments = computed<Segment[]>(() =>
     if ((zoom.value && outer - inner < 2) || at.end - at.start < 0.0005) return []
     const selected = node.ring === 'flavour' && node.key === props.selected
     const strength = node.ring === 'flavour' ? props.expected?.[node.key] : undefined
+    const before = node.ring === 'flavour' && props.expected ? props.original?.[node.key] : undefined
     const faded = !!props.expected && (node.ring === 'flavour' ? !strength : !under(node).some((flavour) => props.expected?.[flavour.key]))
     // A lit flavour is lit from the inside out over a faded segment.
     const base = !!props.expected && (faded || node.ring === 'flavour')
@@ -164,6 +172,7 @@ const segments = computed<Segment[]>(() =>
         fill,
         ink: base ? inkOverLit(isDark.value) : inkOn(fill),
         lit: strength ? { path: arcPath(at, inner, litOuter(inner, outer, strengthLevel(strength))), fill: litFill(node.sourceKey, isDark.value) } : null,
+        was: before ? arcPath(at, inner, litOuter(inner, outer, strengthLevel(before))) : null,
         faded,
         tasted: node.ring === 'flavour' && isTasted(node.key) ? spot : null,
         // Names while the wheel turns would jump about; they come back after.
@@ -350,6 +359,10 @@ function onFocus(event: FocusEvent, node: WheelNode) {
           <circle v-if="segment.tasted" :cx="segment.tasted.x" :cy="segment.tasted.y" r="8" class="fill-foreground" data-testid="flavour-tasted" />
         </g>
 
+        <!-- Over every segment, or a neighbour would cover half the line. -->
+        <template v-if="original">
+          <path v-for="segment in segments.filter(({ was }) => was)" :key="segment.node.id" :d="segment.was!" class="pointer-events-none fill-none stroke-foreground" stroke-width="3" stroke-linejoin="round" data-testid="flavour-original" />
+        </template>
         <path v-if="outline" :d="outline" class="pointer-events-none fill-none stroke-foreground" stroke-width="4" stroke-linejoin="round" data-testid="flavour-wheel-focus" />
 
         <!-- The middle: a hint, or what fills the circle and the way back. -->
@@ -417,6 +430,10 @@ function onFocus(event: FocusEvent, node: WheelNode) {
       <span v-if="tasted?.length" class="inline-flex items-center gap-1.5">
         <span class="h-2.5 w-2.5 rounded-full bg-foreground" aria-hidden="true" />
         you tasted it
+      </span>
+      <span v-if="original" class="inline-flex items-center gap-1.5">
+        <span class="h-2.5 w-4 rounded-sm border-2 border-foreground" aria-hidden="true" />
+        the original
       </span>
     </p>
     <p v-else class="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground" data-testid="flavour-wheel-key">

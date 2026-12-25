@@ -91,10 +91,10 @@ export function batchFlavourInput(batch: object, temperature: number | null = nu
   return {
     beverageType: text(from.beverage_type) ?? text(recipe.beverage_type),
     litres: first(from.fermenter_volume_l, from.batch_size),
-    og: first(from.measured_og, brewed('og'), from.og, recipe.og),
-    fg: first(finishing.gravity_after, from.measured_fg, brewed('fg'), from.fg, recipe.fg),
+    og: first(from.measured_og, brewed('og'), from.og, recipe.og, recipe.est_og),
+    fg: first(finishing.gravity_after, from.measured_fg, brewed('fg'), from.fg, recipe.fg, recipe.est_fg),
     fgBeforeSweetening: finishing.gravity_after == null && rows(from.inventory_fermentables).some((row) => isBackSweetenRow(row as { stage?: string | null })),
-    abv: first(finishing.final_abv, from.measured_abv, brewed('abv'), from.abv, recipe.abv),
+    abv: first(finishing.final_abv, from.measured_abv, brewed('abv'), from.abv, recipe.abv, recipe.est_abv),
     ibu: num(brewed('ibu')) ?? num(from.ibu) ?? num(recipe.ibu),
     fermentationTemperature: temperature,
     fermentables: fermentables(from.inventory_fermentables),

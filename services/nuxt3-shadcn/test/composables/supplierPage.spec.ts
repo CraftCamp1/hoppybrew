@@ -66,7 +66,7 @@ describe('defaultScraperConfig', () => {
 
 describe('options', () => {
   it('lists six countries, Slovakia first', () => {
-    expect(SUPPLIER_COUNTRY_OPTIONS.map((o) => o.value)).toEqual(['SK', 'CZ', 'DE', 'BE', 'US', 'GB'])
+    expect(SUPPLIER_COUNTRY_OPTIONS.map((o) => o.value)).toEqual(['SK', 'CZ', 'DE', 'BE', 'AT', 'HU', 'US', 'GB'])
     expect(SUPPLIER_COUNTRY_OPTIONS[0].label).toBe('🇸🇰 Slovakia')
   })
 

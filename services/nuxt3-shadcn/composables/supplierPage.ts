@@ -70,6 +70,8 @@ export const SUPPLIER_COUNTRY_OPTIONS = [
   { value: 'CZ', label: '🇨🇿 Czech Republic' },
   { value: 'DE', label: '🇩🇪 Germany' },
   { value: 'BE', label: '🇧🇪 Belgium' },
+  { value: 'AT', label: '🇦🇹 Austria' },
+  { value: 'HU', label: '🇭🇺 Hungary' },
   { value: 'US', label: '🇺🇸 United States' },
   { value: 'GB', label: '🇬🇧 United Kingdom' },
 ]

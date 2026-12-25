@@ -7,6 +7,8 @@ It is there to learn from: see what to expect, taste, compare.
 
 It is on the Conditioning page as the **Flavour** view, and folded under
 **Expected flavours** on Planning, on a completed batch and on a recipe. A
+[recipe made from another one](make-it-mine.md) is compared with its original, on
+that page and in Planning. A
 packaged batch also has a slider from the day it was packaged to six months:
 [how the flavours change](#a-forecast-over-time).
 
@@ -30,7 +32,8 @@ without Vue in `lib/flavours/expected/`.
 | What was tasted, and the comparison | `tasted.ts` |
 | The view, for a batch or a recipe | `components/flavour/ExpectedFlavours.vue` |
 | The forecast over it, and its slider | `components/flavour/FlavourAge.vue`, `AgeSlider.vue` |
-| The wheel; `expected` and `tasted` are optional | `components/flavour/FlavourWheel.vue` |
+| Two beers compared | `../compare.ts`, `components/flavour/FlavourComparison.vue` |
+| The wheel; `expected`, `tasted` and `original` are optional | `components/flavour/FlavourWheel.vue` |
 
 The lists are only downloaded when the view is opened (`defineAsyncComponent`
 in each page that has it). Keep it that way.

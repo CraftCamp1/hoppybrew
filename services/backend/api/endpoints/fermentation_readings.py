@@ -269,7 +269,7 @@ def get_fermentation_chart_data(batch_id: int, db: Session = Depends(get_db)):
     # and the recipe's only when none was recorded. The recipe's alone put a
     # beer that came in 8 points high on the chart as weaker than it is.
     recipe = batch.recipe
-    original_gravity = batch.measured_og or (recipe.og if recipe and recipe.og else None)
+    original_gravity = batch.measured_og or ((recipe.og or recipe.est_og) if recipe else None)
 
     # Get readings ordered by timestamp
     readings = (

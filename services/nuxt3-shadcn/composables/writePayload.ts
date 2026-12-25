@@ -83,6 +83,7 @@ export const WRITE_SCHEMA_KEYS = {
     'contact_phone',
     'is_active',
     'notes',
+    'delivery',
   ],
   // PUT /suppliers/{id}/scraper-config
   ScraperConfigUpdate: [

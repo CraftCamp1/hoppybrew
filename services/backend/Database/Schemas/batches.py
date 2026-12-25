@@ -68,6 +68,11 @@ class BatchRecipeRef(BaseModel):
     og: Optional[float] = None
     fg: Optional[float] = None
     abv: Optional[float] = None
+    # A recipe written in the app has these instead: ``og``, ``fg`` and ``abv``
+    # are only what somebody typed over them.
+    est_og: Optional[float] = None
+    est_fg: Optional[float] = None
+    est_abv: Optional[float] = None
     ibu: Optional[float] = None
     est_color: Optional[float] = None
     style_id: Optional[int] = None

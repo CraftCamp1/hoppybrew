@@ -260,6 +260,10 @@ def with_relationships(query):
         # query plus one per distinct owner, and serialising ``owner`` would
         # lazy-load on a row already handed to pydantic (#444).
         joinedload(models.Recipes.owner),
+        # "Made from": its name and id only, for the same reason.
+        joinedload(models.Recipes.made_from).load_only(
+            models.Recipes.id, models.Recipes.name
+        ),
         selectinload(models.Recipes.hops),
         selectinload(models.Recipes.fermentables),
         selectinload(models.Recipes.yeasts),
@@ -851,6 +855,7 @@ def create_recipe(
     *,
     shared_source: Optional[dict] = None,
     computed: bool = False,
+    made_from_id: Optional[int] = None,
 ):
     """Create a recipe and its ingredient rows, owned by ``owner_id``.
 
@@ -858,6 +863,8 @@ def create_recipe(
     ``computed`` asks for every figure to be worked out from the ingredients
     (:func:`compute_figures`) in the same transaction; both are for
     ``modules/shared_recipes.py`` and neither can come from a request body.
+    ``made_from_id`` is the recipe this one is a version of, for an AI's change
+    that was saved as a new recipe.
 
     ``owner_id`` is taken from the token by the router and never from the body
     -- it is not on ``RecipeBase`` (#444). Returns the recipe, eager-loaded.
@@ -883,6 +890,7 @@ def create_recipe(
         owner_id=owner_id,
         est_color_source=colour_source_for(recipe.est_color, COLOUR_SOURCE_ENTERED),
         shared_source=shared_source,
+        made_from_recipe_id=made_from_id,
     )
     try:
         db.add(db_recipe)
@@ -1049,6 +1057,8 @@ CLONE_SKIPPED_RECIPE_COLUMNS = frozenset({
     "name",              # "<name> (copy)"
     "is_batch",          # a recipe, never a batch working copy
     "origin_recipe_id",  # see clone_recipe's docstring
+    # A copy is not "my version of" anything until the brewer makes it one.
+    "made_from_recipe_id",
     # The clone belongs to whoever cloned it, not to whoever owned the
     # original (#444). This has to be skipped explicitly: ``column_values``
     # copies every mapped column it is not told to leave out, so a new column

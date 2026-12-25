@@ -289,3 +289,27 @@ def test_saving_a_profile_does_not_store_the_measured_figures(client, db_session
 
     assert response.status_code == 200, response.text
     assert not hasattr(models.EquipmentProfiles, "measured_from_brews")
+
+
+def test_a_recipe_with_only_estimates_still_gives_its_batch_a_plan(client, db_session):
+    """Every recipe written in the app: nobody typed an OG, so ``og`` is empty."""
+    batch = create_batch(client, db_session)
+    recipe = db_session.get(models.Batches, batch["id"]).recipe
+    recipe.og = recipe.fg = recipe.abv = None
+    recipe.est_og, recipe.est_fg, recipe.est_abv = 1.060, 1.012, 6.3
+    db_session.commit()
+
+    body = client.get(f"/batches/{batch['id']}").json()
+    assert body["planned_og_basis"]["og"] == 1.060
+    planned = body["recipe"]
+    assert (planned["og"], planned["est_og"], planned["est_fg"], planned["est_abv"]) == (
+        None, 1.060, 1.012, 6.3,
+    )
+    client.post(f"/batches/{batch['id']}/fermentation/readings", json={
+        "timestamp": "2026-12-10T10:00:00Z", "gravity": 1.030, "temperature": 20,
+    })
+    chart = client.get(f"/batches/{batch['id']}/fermentation/chart-data").json()
+    assert chart["abv"][0] > 3
+
+    planned = {row["key"]: row["planned"] for row in body["as_brewed"]["figures"]}
+    assert (planned["og"], planned["fg"]) == (1.060, 1.012)

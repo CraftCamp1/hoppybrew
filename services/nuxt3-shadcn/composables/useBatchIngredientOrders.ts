@@ -92,6 +92,18 @@ export function packagesNote(suggestion: PackageSuggestion | null, amount: numbe
   return ` Packages: ${describePackages(suggestion)} (${source}).`
 }
 
+/** What stock does not cover of a row. */
+const shortOf = (row: OrderRow) =>
+  Math.max(0, (Number(row.amount) || 0) - (Number(row.stockAmount) || 0))
+
+/**
+ * What an order starts from: all the batch needs, whatever is in stock. What
+ * is on the shelf may be meant for another brew, and a recipe's own small
+ * packages are easier to keep apart; ordering only what is missing is one
+ * press away. Stock below zero is owed as well.
+ */
+const wantedOf = (row: OrderRow) => Math.max(Number(row.amount) || 0, shortOf(row))
+
 /** One order dialog's state, the same for all three ingredients. */
 function useOrderDialog<Row extends OrderRow>(
   rows: Ref<Row[]>,
@@ -109,9 +121,7 @@ function useOrderDialog<Row extends OrderRow>(
 
   const row = computed<Row | undefined>(() => (idx.value >= 0 ? rows.value[idx.value] : undefined))
   const unit = computed(() => unitOf(row.value))
-  const shortfall = computed(() =>
-    row.value ? Math.max(0, (Number(row.value.amount) || 0) - (Number(row.value.stockAmount) || 0)) : 0
-  )
+  const shortfall = computed(() => (row.value ? shortOf(row.value) : 0))
 
   const selectedProduct = computed<SupplierProductLite | null>(() => {
     const id = supplierProductId.value
@@ -124,19 +134,35 @@ function useOrderDialog<Row extends OrderRow>(
     return searchSupplierProducts(String(row.value.name || ''), category)
   })
 
-  const suggestion = computed<PackageSuggestion | null>(() => {
-    if (!row.value) return null
-    return suggestPackages({
-      product: selectedProduct.value,
-      catalog: supplierCatalogProducts.value,
-      shortfall: shortfall.value,
-      unit: unit.value,
-      fallback: fallbackOf(row.value),
-    })
-  })
+  const packagesFor = (needed: number): PackageSuggestion | null =>
+    row.value
+      ? suggestPackages({
+          product: selectedProduct.value,
+          catalog: supplierCatalogProducts.value,
+          shortfall: needed,
+          unit: unit.value,
+          fallback: fallbackOf(row.value),
+        })
+      : null
+
+  /** The packages for all the batch needs: what the dialog starts from. */
+  const suggestion = computed(() => (row.value ? packagesFor(wantedOf(row.value)) : null))
+
+  /**
+   * The packages for only what stock does not cover, or "covered" when it
+   * covers everything; null when that is no different from the full amount.
+   */
+  const shortSuggestion = computed(() =>
+    row.value && shortfall.value < wantedOf(row.value) ? packagesFor(shortfall.value) : null
+  )
+
+  /** The suggestion the amount in the dialog belongs to, for its price. */
+  const chosen = computed(() =>
+    isSuggestedAmount(shortSuggestion.value, amount.value) ? shortSuggestion.value : suggestion.value
+  )
 
   const estimatedCost = computed(() =>
-    orderEstimate(selectedProduct.value, suggestion.value, amount.value, unit.value)
+    orderEstimate(selectedProduct.value, chosen.value, amount.value, unit.value)
   )
 
   // Load the catalogue and pre-select the best-ranked match.
@@ -162,8 +188,7 @@ function useOrderDialog<Row extends OrderRow>(
     const target = rows.value[index]
     if (!target) return
     idx.value = index
-    const short = Math.max(0, (Number(target.amount) || 0) - (Number(target.stockAmount) || 0))
-    amount.value = fallbackOf(target).amount(short)
+    amount.value = fallbackOf(target).amount(wantedOf(target))
     supplierProductId.value = ''
     open.value = true
   }
@@ -176,6 +201,8 @@ function useOrderDialog<Row extends OrderRow>(
     selectedProduct,
     matches,
     suggestion,
+    shortSuggestion,
+    chosen,
     estimatedCost,
     unit,
     openFor,
@@ -232,7 +259,7 @@ export function useBatchIngredientOrders(
     if (!ferm) return
     const selectedProduct = fermentable.selectedProduct.value
     const quantity = fermentable.amount.value
-    const estimated = orderEstimate(selectedProduct, fermentable.suggestion.value, quantity, 'kg')
+    const estimated = orderEstimate(selectedProduct, fermentable.chosen.value, quantity, 'kg')
     orderDialogLoading.value = true
 
     let result: { id?: number } | null | undefined
@@ -249,7 +276,7 @@ export function useBatchIngredientOrders(
         estimated_cost: estimated != null ? estimated.amount : undefined,
         notes:
           `Required: ${ferm.amount}kg, In stock: ${ferm.stockAmount}kg` +
-          packagesNote(fermentable.suggestion.value, quantity),
+          packagesNote(fermentable.chosen.value, quantity),
       })
     } catch (error) {
       // It used to mark the malt on order and close anyway ("for demo purposes").
@@ -283,7 +310,7 @@ export function useBatchIngredientOrders(
     if (!row) return
     const selectedProduct = hop.selectedProduct.value
     const quantity = hop.amount.value
-    const estimated = orderEstimate(selectedProduct, hop.suggestion.value, quantity, 'g')
+    const estimated = orderEstimate(selectedProduct, hop.chosen.value, quantity, 'g')
 
     let result: { id?: number } | null | undefined
     try {
@@ -298,7 +325,7 @@ export function useBatchIngredientOrders(
         estimated_cost: estimated != null ? estimated.amount : undefined,
         notes:
           `Required: ${row.amount}g, In stock: ${row.stockAmount}g` +
-          packagesNote(hop.suggestion.value, quantity),
+          packagesNote(hop.chosen.value, quantity),
       })
     } catch (error) {
       // It went to the console only, and the dialog just stayed open.
@@ -326,7 +353,7 @@ export function useBatchIngredientOrders(
     const unit = String(row.unit || '')
     const selectedProduct = misc.selectedProduct.value
     const quantity = misc.amount.value
-    const estimated = orderEstimate(selectedProduct, misc.suggestion.value, quantity, unit)
+    const estimated = orderEstimate(selectedProduct, misc.chosen.value, quantity, unit)
 
     let result: { id?: number } | null | undefined
     try {
@@ -341,7 +368,7 @@ export function useBatchIngredientOrders(
         estimated_cost: estimated != null ? estimated.amount : undefined,
         notes:
           `Required: ${row.amount}${unit}, In stock: ${row.stockAmount}${unit}` +
-          packagesNote(misc.suggestion.value, quantity),
+          packagesNote(misc.chosen.value, quantity),
       })
     } catch (error) {
       // It went to the console only, and the dialog just stayed open.
@@ -370,6 +397,7 @@ export function useBatchIngredientOrders(
     fermentableEstimatedCost: fermentable.estimatedCost,
     fermentableSupplierMatches: fermentable.matches,
     fermentablePackageSuggestion: fermentable.suggestion,
+    fermentableShortSuggestion: fermentable.shortSuggestion,
     addSingleFermentableToShoppingList,
     confirmAddToShoppingList,
     hopOrderDialogOpen: hop.open,
@@ -380,6 +408,7 @@ export function useBatchIngredientOrders(
     hopEstimatedCost: hop.estimatedCost,
     hopSupplierMatches: hop.matches,
     hopPackageSuggestion: hop.suggestion,
+    hopShortSuggestion: hop.shortSuggestion,
     openHopOrderDialog: hop.openFor,
     confirmAddHopToShoppingList,
     miscOrderDialogOpen: misc.open,
@@ -390,6 +419,7 @@ export function useBatchIngredientOrders(
     miscEstimatedCost: misc.estimatedCost,
     miscSupplierMatches: misc.matches,
     miscPackageSuggestion: misc.suggestion,
+    miscShortSuggestion: misc.shortSuggestion,
     openMiscOrderDialog: misc.openFor,
     confirmAddMiscToShoppingList,
   }

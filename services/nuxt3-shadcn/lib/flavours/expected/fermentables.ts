@@ -53,7 +53,7 @@ export const FERMENTABLES: readonly FermentableKind[] = [
 
   // --- Dark sugars ---------------------------------------------------------------
   { aliases: ['d 180', 'd 240', 'dark candi', 'candi dark', 'dark belgian candi', 'candi sugar dark', 'candi syrup dark', 'dark candy', 'candy dark', 'candi syrup d 180'], gives: { raisin: 0.5, caramel: 0.3, treacle: 0.1 } },
-  { aliases: ['d 90', 'd 45', 'amber candi', 'candi amber', 'candi sugar amber', 'candi syrup amber'], gives: { caramel: 0.3, raisin: 0.15 } },
+  { aliases: ['d 90', 'd 45', 'amber candi', 'candi amber', 'candi sugar amber', 'candi syrup amber', 'candied syrup', 'candi syrup amber to dark'], gives: { caramel: 0.3, raisin: 0.15 } },
   { aliases: ['molasses', 'treacle', 'melasse', 'blackstrap'], gives: { treacle: 0.8 } },
   { aliases: ['muscovado', 'brown sugar', 'demerara', 'turbinado', 'panela', 'piloncillo', 'jaggery', 'rapadura', 'golden syrup', 'invert no 2', 'invert no 3', 'invert no 4', 'cassonade'], gives: { caramel: 0.12, treacle: 0.12 } },
   { aliases: ['maple syrup', 'maple'], gives: { caramel: 0.1 } },

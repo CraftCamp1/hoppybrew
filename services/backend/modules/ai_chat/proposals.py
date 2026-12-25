@@ -743,6 +743,7 @@ def accept(
                 # A changed copy of a shared recipe is still an adaptation of it.
                 shared_source=source.shared_source if source else None,
                 computed=proposal.kind == "new",
+                made_from_id=source.id if source else None,
             )
     except Exception:
         db.rollback()

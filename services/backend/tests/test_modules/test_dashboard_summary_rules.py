@@ -572,9 +572,10 @@ def test_figures_are_split_by_drink_once_there_is_more_than_one():
         "beverage_type": "cider", "label": "Cider",
         "litres_ytd": 20, "batches_ytd": 1,
         "og": {"sample_size": 1, "mean_delta": 0.0, "last_planned": 1.050, "last_actual": 1.050},
-        "fg": {"sample_size": 1, "mean_delta": 0.012, "last_planned": 1.000, "last_actual": 1.012},
+        # To the gravity before the sweetener, which is no part of the plan.
+        "fg": {"sample_size": 1, "mean_delta": 0.0, "last_planned": 1.000, "last_actual": 1.000},
         "volume": {"sample_size": 1, "mean_delta": -1.0, "last_planned": 20, "last_actual": 19},
-        # To the gravity before the sweetener, not the sweetened FG's 76 %.
+        # The same: the sweetened FG says 76 %.
         "attenuation": {"sample_size": 1, "mean_pct": 100.0},
     }
     # The totals are every drink's, as they were.

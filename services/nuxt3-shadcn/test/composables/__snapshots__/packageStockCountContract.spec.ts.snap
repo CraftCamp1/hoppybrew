@@ -806,7 +806,7 @@ exports[`packageSuggestion: exports > exports the same constants 1`] = `
     1000,
   ],
   "MAX_COMBINATION_STEPS": 20000,
-  "misc_rule": "the shortfall as it is",
+  "misc_rule": "the amount as it is",
 }
 `;
 
@@ -2274,7 +2274,7 @@ exports[`packageSuggestion: suggestions and how they read > suggestPackages, des
       null,
       null,
     ],
-    "source": "Fallback: the shortfall as it is — the supplier lists no package size for Lactic acid 100 ml",
+    "source": "Fallback: the amount as it is — the supplier lists no package size for Lactic acid 100 ml",
     "suggested": [
       false,
       false,
@@ -2288,7 +2288,7 @@ exports[`packageSuggestion: suggestions and how they read > suggestPackages, des
     "suggestion": {
       "kind": "fallback",
       "reason": "the supplier lists no package size for Lactic acid 100 ml",
-      "rule": "the shortfall as it is",
+      "rule": "the amount as it is",
       "shortfall": 2,
       "total": 2,
       "unit": "tsp",
@@ -2365,7 +2365,7 @@ exports[`packageSuggestion: suggestions and how they read > suggestPackages, des
       null,
       null,
     ],
-    "source": "Fallback: the shortfall as it is — the supplier lists no package size for US-05 3 x 11,5g",
+    "source": "Fallback: the amount as it is — the supplier lists no package size for US-05 3 x 11,5g",
     "suggested": [
       false,
       false,
@@ -2379,7 +2379,7 @@ exports[`packageSuggestion: suggestions and how they read > suggestPackages, des
     "suggestion": {
       "kind": "fallback",
       "reason": "the supplier lists no package size for US-05 3 x 11,5g",
-      "rule": "the shortfall as it is",
+      "rule": "the amount as it is",
       "shortfall": 20,
       "total": 20,
       "unit": "g",

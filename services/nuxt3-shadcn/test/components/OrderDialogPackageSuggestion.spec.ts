@@ -192,12 +192,27 @@ describe('the fermentable order dialog', () => {
     expect(wrapper.emitted('update:amount')!.at(-1)).toEqual([1.5])
   })
 
-  it('names the 0.5 kg rounding on its quick button', () => {
+  it('offers only what is missing beside the full amount', async () => {
+    const short = suggestPackages({
+      product: DEXTRIN[0] as PackagedProduct,
+      catalog: DEXTRIN as PackagedProduct[],
+      shortfall: 0.4,
+      unit: 'kg',
+      fallback: FERMENTABLE_FALLBACK,
+    })
     const wrapper = mount(FermentableOrderDialog, {
       ...stubs,
-      props: { ...common, loading: false, rows: [fermRow], index: 0, amount: 1.5, supplierProductId: 'none', matches: [], suggestion: null },
+      props: {
+        ...common, loading: false, rows: [{ ...fermRow, stockAmount: 0.8 }], index: 0, amount: 1.5, supplierProductId: '155',
+        matches: [], suggestion, shortSuggestion: short,
+      },
     })
-    expect(wrapper.text()).toContain('Shortfall, rounded to 0.5 kg (1.5kg)')
+    expect(wrapper.get('[data-testid="package-suggestion-short"]').text()).toBe('1 × 500 g · €1.50')
+    await wrapper.get('[data-testid="package-suggestion-use-short"]').trigger('click')
+    expect(wrapper.emitted('update:amount')!.at(-1)).toEqual([0.5])
+
+    await wrapper.setProps({ shortSuggestion: { kind: 'covered', shortfall: 0, unit: 'kg' } })
+    expect(wrapper.get('[data-testid="package-suggestion-in-stock"]').text()).toContain('You have enough in stock')
   })
 })
 

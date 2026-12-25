@@ -289,6 +289,11 @@ describe('reading a record', () => {
     ])
   })
 
+  it('goes by the estimates of a recipe nobody typed figures over', () => {
+    const recipe = { og: null, fg: null, abv: null, est_og: 1.074, est_fg: 1.015, est_abv: 7.8, ibu: 34 }
+    expect(batchFlavourInput({ batch_size: 25, recipe })).toMatchObject({ og: 1.074, fg: 1.015, abv: 7.8, ibu: 34 })
+  })
+
   it('takes what was measured in a batch before what was planned', () => {
     const batch = {
       beverage_type: 'beer', batch_size: 20, fermenter_volume_l: 18, measured_og: 1.06, measured_fg: null, recipe: { og: 1.05, fg: 1.01, abv: 5, ibu: 30 },

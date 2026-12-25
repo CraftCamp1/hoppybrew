@@ -47,6 +47,7 @@ from modules import (
     tasting_service,
 )
 from modules import shared_recipe_format as fmt
+from modules.make_it_mine import service as make_it_mine
 from modules.ai_chat import proposals
 from modules.ai_chat.providers import ToolSpec
 
@@ -533,6 +534,53 @@ def search_ingredients(db: Session, context: Context, data: SearchIngredients) -
     return _page([_library_row(data.kind, row) for row in rows], 12)
 
 
+class WhatCanBeBought(_Input):
+    recipe_id: int
+
+
+def what_can_be_bought(db: Session, context: Context, data: WhatCanBeBought) -> Any:
+    """Which ingredients are for sale here, and what can stand in for the rest.
+
+    Whether some shop has it, never which shop or at what price.
+    """
+    try:
+        plan = make_it_mine.plan_for(db, data.recipe_id)
+    except recipe_service.RecipeError as exc:
+        raise ToolRefused(str(exc)) from None
+
+    def entry(option: Any) -> Dict[str, Any]:
+        groups = [plan.groups[part.group] for part in option.parts]
+        return {
+            "for_sale": all(
+                group.grocery or any(offer.in_stock for offer in group.offers) for group in groups
+            ),
+            **_some({"in_stock": [
+                _some({"name": item.name, "amount": _round(item.amount, 3), "unit": item.unit})
+                for group in groups for item in group.stock
+            ]}),
+        }
+
+    return {"ingredients": [
+        _some({
+            "name": need.name, "kind": need.kind,
+            "known_to_the_app": plan.groups[need.options[0].parts[0].group].known,
+            **entry(need.options[0]),
+            "replacements": [
+                _some({
+                    "use": [
+                        _some({"name": plan.groups[part.group].name,
+                               "times_the_amount": part.factor if part.factor != 1 else None})
+                        for part in option.parts
+                    ],
+                    "how_near": option.fit, "note": option.note, **entry(option),
+                })
+                for option in need.options[1:]
+            ],
+        })
+        for need in plan.needs
+    ]}
+
+
 class SearchStyles(_Input):
     query: str = Field(min_length=2, max_length=100, description="Words of the name, or a code")
     beverage_type: Literal["beer", "cider"] = "beer"
@@ -747,6 +795,10 @@ _TOOLS = (
     Tool("search_ingredients", "Searching the ingredient library",
          "Technical data of an ingredient: colour, yield, alpha acid, attenuation, temperatures.",
          SearchIngredients, search_ingredients),
+    Tool("what_can_be_bought", "Comparing with what can be bought",
+         "For each ingredient of a beer recipe: is it for sale in a shop the brewer uses, is it in stock, and "
+         "what can replace it (close or makeshift). Use it to convert a recipe to what the brewer can get.",
+         WhatCanBeBought, what_can_be_bought),
     Tool("search_styles", "Searching the styles",
          "Styles and their ranges [lowest, highest]. Three or fewer matches come with a description.",
          SearchStyles, search_styles),

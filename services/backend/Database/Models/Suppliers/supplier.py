@@ -56,6 +56,10 @@ class ScrapingSupplier(Base):
 
     # Metadata
     notes = Column(Text, nullable=True)  # Admin notes about the supplier
+    # What a parcel costs from this shop (``0108``), as a person read it on the
+    # shop's own page: ``Database.Schemas.make_it_mine.DeliveryTerms``, in the
+    # shop's currency. NULL: nobody has entered it.
+    delivery = Column(JSON(none_as_null=True), nullable=True)
     created_at = Column(UTCDateTime(), server_default=func.now(), nullable=False)
     updated_at = Column(UTCDateTime(), server_default=func.now(),
                         onupdate=func.now(), nullable=False)
@@ -84,6 +88,7 @@ class ScrapingSupplier(Base):
             "is_active": self.is_active,
             "last_scraped_at": self.last_scraped_at.isoformat() if self.last_scraped_at else None,
             "notes": self.notes,
+            "delivery": self.delivery,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
             "product_count": len(self.products) if self.products else 0,

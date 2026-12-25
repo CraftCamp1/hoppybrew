@@ -198,7 +198,7 @@
 		
     <!-- What these ingredients should taste of, folded -->
     <ExpectedFlavoursFold hint="What these ingredients should taste of.">
-      <BatchFlavourView :batch="batch" />
+      <PlanningFlavourView :batch="batch" />
     </ExpectedFlavoursFold>
 
     <!-- Batch Notes -->
@@ -263,7 +263,7 @@ import type { BatchStatus, BatchUpdate } from '@/composables/useBatches'
 import { beverageHasFigure, beverageTypeDefinition, type PlanningCard } from '@/lib/beverageTypes'
 import { batchMustRows, isLitres } from '@/lib/must'
 
-const BatchFlavourView = defineAsyncComponent(() => import('~/components/batch/BatchFlavourView.vue'))
+const PlanningFlavourView = defineAsyncComponent(() => import('~/components/batch/planning/PlanningFlavourView.vue'))
 
 const props = defineProps<{
   batch: PlanningBatch

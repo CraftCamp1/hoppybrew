@@ -122,14 +122,15 @@ export const FERMENTABLE_FALLBACK: FallbackRule = {
   rule: 'rounded up to 0.5 kg',
 }
 
-/** Misc: the shortfall as it is. */
+/** Misc: the amount as it is. */
 export const miscFallback = (required: number): FallbackRule => ({
   amount: (shortfall) => (shortfall > 0 ? shortfall : Math.max(1, required || 1)),
-  rule: 'the shortfall as it is',
+  rule: 'the amount as it is',
 })
 
 /**
- * What to order of `product` to cover `shortfall` (in `unit`).
+ * What to order of `product` to cover `shortfall` (in `unit`): what stock does
+ * not cover, or the whole of what a batch needs when the order is for that.
  *
  * The cheapest combination of the sizes the supplier sells it in when any of
  * them has a size; else the fixed `fallback` rule, saying why.

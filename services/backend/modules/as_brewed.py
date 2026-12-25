@@ -15,6 +15,9 @@ Every figure is a row with the recipe's planned value beside it and a status:
 ``not_recorded``  a measurement it needs is missing, so there is no figure.
                   Never the recipe's number passed off as a result.
 
+The plan is the recipe copy's ``og`` and ``fg`` when somebody typed them, else
+its ``est_og`` and ``est_fg``: a recipe written in the app has only those.
+
 How each one moves
 ------------------
 
@@ -45,12 +48,9 @@ A drink that is not made from wort
 A cider (``beverage_types.is_wort_based`` says which types) has no hops, no
 grain and no kettle, so it has the first four rows only -- OG, FG, ABV and
 apparent attenuation -- and ``basis`` is always null
-(:func:`derive_juice_as_brewed`). Two things differ in how they are worked
+(:func:`derive_juice_as_brewed`). One thing differs in how they are worked
 out:
 
-- **The plan** is the recipe copy's ``og`` and ``fg``, else its ``est_og`` and
-  ``est_fg``: a cider recipe's own figures are the must estimate
-  (``modules/must.py``) unless somebody typed others.
 - **The expected FG is the recipe's FG itself**, not an attenuation applied to
   the measured OG. Juice and sugar ferment out whatever the must started at;
   what is left is what the recipe's non-fermentable rows put in, and that does
@@ -463,19 +463,19 @@ def derive_for_batch(batch: Any) -> Dict[str, Any]:
     :func:`derive_juice_as_brewed` instead.
     """
     recipe = getattr(batch, "recipe", None)
+    # The recipe's own figure when it is one, else its estimate: a recipe
+    # written in the app has no typed OG or FG.
+    recipe_og = _gravity(getattr(recipe, "og", None)) or getattr(recipe, "est_og", None)
+    recipe_fg = (
+        _final_gravity(getattr(recipe, "fg", None)) or getattr(recipe, "est_fg", None)
+    )
     if not beverage_types.is_wort_based(getattr(batch, "beverage_type", None)):
         return derive_juice_as_brewed(
             measured_og=getattr(batch, "measured_og", None),
             measured_fg=getattr(batch, "measured_fg", None),
             measured_abv=getattr(batch, "measured_abv", None),
-            # The recipe's own figure when it is one, else the must estimate.
-            recipe_og=(
-                _gravity(getattr(recipe, "og", None)) or getattr(recipe, "est_og", None)
-            ),
-            recipe_fg=(
-                _final_gravity(getattr(recipe, "fg", None))
-                or getattr(recipe, "est_fg", None)
-            ),
+            recipe_og=recipe_og,
+            recipe_fg=recipe_fg,
             back_sweetening=must.back_sweetening_for_batch(batch),
         )
     equipment = getattr(batch, "equipment_profile", None)
@@ -491,8 +491,8 @@ def derive_for_batch(batch: Any) -> Dict[str, Any]:
         measured_og=getattr(batch, "measured_og", None),
         measured_fg=getattr(batch, "measured_fg", None),
         measured_abv=getattr(batch, "measured_abv", None),
-        recipe_og=getattr(recipe, "og", None),
-        recipe_fg=getattr(recipe, "fg", None),
+        recipe_og=recipe_og,
+        recipe_fg=recipe_fg,
         recipe_ibu=getattr(recipe, "ibu", None),
         batch_size_l=getattr(recipe, "batch_size", None),
         post_boil_l=getattr(batch, "post_boil_volume_l", None),

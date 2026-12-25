@@ -170,6 +170,8 @@ export interface Recipe {
    * water. Read-only; no request takes it.
    */
   shared_source?: SharedRecipeSource | null
+  /** The recipe this one was made from with "Make it mine". Read-only. */
+  made_from?: { id: number; name?: string | null } | null
 }
 
 export interface RecipeCreate {

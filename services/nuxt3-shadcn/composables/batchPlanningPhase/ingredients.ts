@@ -17,6 +17,19 @@ import { storedColourToEbc } from '@/lib/colour'
 import { beverageHasPlanningCard, isWortBased } from '@/lib/beverageTypes'
 import type { PlanningPhaseEmit, PlanningPhaseProps, usePlanningPhaseBasics } from './basics'
 
+const rounded = (value: number | null | undefined, digits: number) => Number((value ?? 0).toFixed(digits))
+
+/** The planned figures of a beer: what somebody typed on the recipe, else its estimates. */
+export const wortRecipeStats = (recipe: PlanningPhaseProps['batch']['recipe']) => ({
+  abv: recipe?.abv || rounded(recipe?.est_abv, 2) || 6.0,
+  ibu: rounded(recipe?.ibu, 1) || 45,
+  og: recipe?.og || recipe?.est_og || 1.064,
+  fg: recipe?.fg || recipe?.est_fg || 1.012,
+  // EBC, like the style range it is drawn against (`color_*_ebc`). The
+  // recipe's `est_color` is SRM, so it is converted (#427).
+  color: Math.round(storedColourToEbc(recipe?.est_color || recipe?.srm) ?? 12),
+})
+
 export function usePlanningPhaseIngredients(
   props: PlanningPhaseProps,
   emit: PlanningPhaseEmit,
@@ -96,17 +109,7 @@ export function usePlanningPhaseIngredients(
   // read here; nothing is made up for a figure the plan does not have.
   const plannedFigure = (key: string) =>
     props.batch.as_brewed?.figures?.find((figure) => figure.key === key)?.planned ?? 0
-  const recipeStats = computed(() => isWortBased(props.batch.beverage_type) ? ({
-    abv: props.batch.recipe?.abv || 6.0,
-    ibu: props.batch.recipe?.ibu || 45,
-    og: props.batch.recipe?.og || 1.064,
-    fg: props.batch.recipe?.fg || 1.012,
-    // EBC, like the style range it is drawn against (`color_*_ebc`). The
-    // recipe's `est_color` is SRM, so it is converted (#427).
-    color: Math.round(
-      storedColourToEbc(props.batch.recipe?.est_color || props.batch.recipe?.srm) ?? 12
-    ),
-  }) : ({
+  const recipeStats = computed(() => isWortBased(props.batch.beverage_type) ? wortRecipeStats(props.batch.recipe) : ({
     abv: props.batch.recipe?.abv || plannedFigure('abv'),
     ibu: 0,
     og: props.batch.recipe?.og || plannedFigure('og'),

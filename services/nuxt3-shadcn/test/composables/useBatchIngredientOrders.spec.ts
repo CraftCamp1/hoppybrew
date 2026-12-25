@@ -88,6 +88,28 @@ describe('the fermentable order dialog state', () => {
     )
   })
 
+  it('starts from all the batch needs, and prices only what is missing when that is chosen', async () => {
+    const { orders, fermentablesData, hopsData } = setup()
+    fermentablesData.value[0].stockAmount = 0.8
+    orders.addSingleFermentableToShoppingList(0)
+    await flushPromises()
+    await nextTick()
+    expect(orders.orderDialogAmount.value).toBeCloseTo(1.5)
+    expect(orders.fermentableShortSuggestion.value).toMatchObject({ kind: 'supplier', total: 0.5 })
+    orders.orderDialogAmount.value = 0.5
+    expect(orders.fermentableEstimatedCost.value?.amount).toBeCloseTo(1.5)
+
+    // Enough on the shelf still orders the batch its own; stock below zero is owed too.
+    hopsData.value[0].stockAmount = 80
+    orders.openHopOrderDialog(0)
+    expect(orders.hopOrderDialogAmount.value).toBe(50)
+    expect(orders.hopShortSuggestion.value).toMatchObject({ kind: 'covered' })
+    hopsData.value[0].stockAmount = -40
+    orders.openHopOrderDialog(0)
+    expect(orders.hopOrderDialogAmount.value).toBe(100)
+    expect(orders.hopShortSuggestion.value).toBeNull()
+  })
+
   it('leaves a typed amount alone and estimates it per unit', async () => {
     const { orders } = setup()
     orders.addSingleFermentableToShoppingList(0)

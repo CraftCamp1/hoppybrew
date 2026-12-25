@@ -55,6 +55,11 @@ const recipeTypes = RECIPE_DETAIL_TYPES
       <p v-if="recipe.style" class="text-lg text-muted-foreground">
         {{ typeof recipe.style === 'object' ? recipe.style.name : recipe.style }}
       </p>
+      <!-- Saved with "Make it mine": the recipe it was made from -->
+      <p v-if="recipe.made_from" class="text-sm text-muted-foreground" data-testid="recipe-made-from">
+        Made from
+        <NuxtLink :to="`/recipes/${recipe.made_from.id}`" class="text-foreground underline underline-offset-4">{{ recipe.made_from.name || 'another recipe' }}</NuxtLink>
+      </p>
       <!-- Who this recipe belongs to (#444). Not the same as `brewer`
            below, which is the BeerXML credit for whoever wrote it. -->
       <div class="flex flex-wrap items-center gap-2">

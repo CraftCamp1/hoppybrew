@@ -4,7 +4,7 @@
  * the supplier product.
  *
  * The size buttons are the sizes the supplier sells the picked hop in, with
- * the cheapest set that covers the shortfall suggested above them (#39); the
+ * the cheapest set that covers the batch suggested above them (#39); the
  * standard 50-1000 g sizes are only the fallback when it lists none.
  *
  * Extracted from BatchPlanningPhase.vue (#66). Presentational: the dialog's
@@ -45,6 +45,8 @@ const props = defineProps<{
   supplierName: (id: number) => string
   /** The packages to buy; null before a row is picked. */
   suggestion: Suggestion | null
+  /** The packages for only what stock does not cover; null when that is the same. */
+  shortSuggestion?: Suggestion | null
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
@@ -95,7 +97,8 @@ const sizeButtons = computed<readonly number[]>(() => supplierSizes.value ?? HOP
           </div>
         </div>
 
-        <PackageSuggestion :suggestion="suggestion" :amount="amount" @use="amount = $event" />
+        <PackageSuggestion
+          :suggestion="suggestion" :short="shortSuggestion" :amount="amount" @use="amount = $event" />
 
         <!-- Package size selection -->
         <div class="space-y-2">

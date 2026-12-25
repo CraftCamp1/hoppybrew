@@ -246,12 +246,18 @@ export interface Batch {
   // Lightweight recipe reference (name + style) for display on cards.
   recipe?: {
     id?: number
+    /** The recipe this copy was taken from. */
+    origin_recipe_id?: number | null
     name?: string | null
     // The recipe copy's figures and style (`BatchRecipeRef`), which the
     // planning card compares against the style guide.
     og?: number | null
     fg?: number | null
     abv?: number | null
+    /** What a recipe written in the app has when nobody typed the three above. */
+    est_og?: number | null
+    est_fg?: number | null
+    est_abv?: number | null
     ibu?: number | null
     est_color?: number | null
     style_id?: number | null

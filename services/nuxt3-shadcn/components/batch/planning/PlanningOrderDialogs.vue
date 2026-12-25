@@ -11,6 +11,7 @@
     :catalog-error="supplierCatalogError"
     :matches="fermentableSupplierMatches"
     :suggestion="fermentablePackageSuggestion"
+    :short-suggestion="fermentableShortSuggestion"
     :estimated-cost="fermentableEstimatedCost"
     :selected-product="selectedFermentableSupplierProduct"
     :supplier-name="getSupplierNameById"
@@ -28,6 +29,7 @@
     :catalog-error="supplierCatalogError"
     :matches="hopSupplierMatches"
     :suggestion="hopPackageSuggestion"
+    :short-suggestion="hopShortSuggestion"
     :estimated-cost="hopEstimatedCost"
     :selected-product="selectedHopSupplierProduct"
     :supplier-name="getSupplierNameById"
@@ -45,6 +47,7 @@
     :catalog-error="supplierCatalogError"
     :matches="miscSupplierMatches"
     :suggestion="miscPackageSuggestion"
+    :short-suggestion="miscShortSuggestion"
     :estimated-cost="miscEstimatedCost"
     :selected-product="selectedMiscSupplierProduct"
     :supplier-name="getSupplierNameById"
@@ -90,6 +93,7 @@ const {
   fermentableEstimatedCost,
   fermentableSupplierMatches,
   fermentablePackageSuggestion,
+  fermentableShortSuggestion,
   confirmAddToShoppingList,
   hopOrderDialogOpen,
   hopOrderDialogIdx,
@@ -99,6 +103,7 @@ const {
   hopEstimatedCost,
   hopSupplierMatches,
   hopPackageSuggestion,
+  hopShortSuggestion,
   confirmAddHopToShoppingList,
   miscOrderDialogOpen,
   miscOrderDialogIdx,
@@ -108,6 +113,7 @@ const {
   miscEstimatedCost,
   miscSupplierMatches,
   miscPackageSuggestion,
+  miscShortSuggestion,
   confirmAddMiscToShoppingList,
 } = props.orders
 const { supplierCatalogLoading, supplierCatalogError, getSupplierNameById } = props.catalog

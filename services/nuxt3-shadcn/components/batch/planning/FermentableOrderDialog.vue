@@ -4,8 +4,9 @@
  * supplier product.
  *
  * The amount starts at the cheapest set of the packages the supplier sells
- * that covers the shortfall, shown with its cost and source (#39); the
- * shortfall rounded up to 0.5 kg is only the fallback when it lists none.
+ * that covers the whole batch, shown with its cost and source (#39); rounded
+ * up to 0.5 kg is only the fallback when it lists none. Only what is missing
+ * is a press away.
  *
  * Extracted from BatchPlanningPhase.vue (#66). Presentational: the dialog's
  * state lives in `useBatchIngredientOrders` in the parent and comes in as
@@ -25,7 +26,6 @@ import {
 import PackageSuggestion from '~/components/batch/planning/PackageSuggestion.vue'
 import SupplierProductPicker from '~/components/batch/planning/SupplierProductPicker.vue'
 import {
-  FERMENTABLE_FALLBACK,
   type PackageSuggestion as Suggestion,
 } from '@/composables/packageSuggestion'
 import type { FermentablePlanningRow } from '@/composables/useBatchIngredientRows'
@@ -45,6 +45,8 @@ defineProps<{
   supplierName: (id: number) => string
   /** The packages to buy; null before a row is picked. */
   suggestion: Suggestion | null
+  /** The packages for only what stock does not cover; null when that is the same. */
+  shortSuggestion?: Suggestion | null
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
@@ -55,9 +57,6 @@ const emit = defineEmits<{
   confirm: []
 }>()
 
-/** The shortfall rounded up to 0.5 kg: the fallback rule's amount. */
-const roundedShortfall = (row: FermentablePlanningRow | undefined) =>
-  FERMENTABLE_FALLBACK.amount((row?.amount ?? 0) - (row?.stockAmount ?? 0))
 </script>
 
 <template>
@@ -93,7 +92,8 @@ const roundedShortfall = (row: FermentablePlanningRow | undefined) =>
           </div>
         </div>
 
-        <PackageSuggestion :suggestion="suggestion" :amount="amount" @use="amount = $event" />
+        <PackageSuggestion
+          :suggestion="suggestion" :short="shortSuggestion" :amount="amount" @use="amount = $event" />
 
         <!-- Order amount input -->
         <div class="space-y-2">
@@ -127,13 +127,6 @@ const roundedShortfall = (row: FermentablePlanningRow | undefined) =>
 
         <!-- Quick amount buttons -->
         <div class="flex flex-wrap gap-2">
-          <Button 
-            variant="outline" 
-            size="sm"
-            @click="amount = roundedShortfall(rows[index])"
-          >
-            Shortfall, rounded to 0.5 kg ({{ roundedShortfall(rows[index]) }}kg)
-          </Button>
           <Button 
             variant="outline" 
             size="sm"

@@ -921,25 +921,25 @@ def planned_og_basis_for_batch(batch: Any) -> Dict[str, Optional[float]]:
     """:func:`planned_og_basis` for an ORM ``Batches`` row: its recipe copy and bill.
 
     A batch of a drink not made from wort (a cider) has no efficiency to
-    re-work an OG at: ``efficiency_pct`` and ``kettle_sugar_share`` are None
-    and ``og`` is the recipe copy's ``og``, else its ``est_og`` (the must
-    estimate). Its bill is not read.
+    re-work an OG at: ``efficiency_pct`` and ``kettle_sugar_share`` are None.
+    Its bill is not read. ``og`` is the recipe copy's ``og``, else its
+    ``est_og``: a recipe nobody typed an OG over has only the estimate.
     """
     recipe = getattr(batch, "recipe", None)
+    og = None
+    for column in ("og", "est_og"):
+        value = getattr(recipe, column, None)
+        if value is not None and 1.0 < value < 1.2:
+            og = value
+            break
     if not beverage_types.is_wort_based(getattr(batch, "beverage_type", None)):
-        og = None
-        for column in ("og", "est_og"):
-            value = getattr(recipe, column, None)
-            if value is not None and 1.0 < value < 1.2:
-                og = value
-                break
         return {
             "og": og,
             "efficiency_pct": None,
             "kettle_sugar_share": None,
         }
     return planned_og_basis(
-        getattr(recipe, "og", None),
+        og,
         getattr(recipe, "efficiency", None),
         batch_grain_bill(batch),
     )
