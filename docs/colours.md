@@ -5,9 +5,13 @@ A page says `bg-warn` or `text-hop`; which colour that is, in the dark and in
 the light theme, is decided in one place:
 [`assets/css/tailwind.css`](../services/nuxt3-shadcn/assets/css/tailwind.css).
 
-The idea is stout and foam, lit by the beer. The dark theme is a stout, the
-light theme is its foam, and the colour comes from what you brew. Both themes
-are first-class: every rule below holds in both.
+The idea is a cellar: deep blue in the dark theme, a cool light blue in the
+light one. Blue is what beer is not, so gold, copper and hop green stand out
+on it. Both themes are first-class: every rule below holds in both.
+
+Never tint everything one way. The palette before this one had its pages, its
+text and its colours all in brown and gold, and looked like a screen with a
+night filter on.
 
 ## The names
 
@@ -19,7 +23,7 @@ are first-class: every rule below holds in both.
 | `primary` | Pils: the one thing to press, and what is chosen |
 | `here` | Amber: where you are (the menu, "now" in a chart) |
 | `good`, `warn`, `bad`, `neutral` | How it is going |
-| `stage-brewing`, `stage-fermenting`, `stage-conditioning`, `stage-packaging`, `stage-complete` | The stage of a batch, everywhere it is shown |
+| `stage-planning`, `stage-brewing`, `stage-fermenting`, `stage-conditioning`, `stage-packaging`, `stage-complete` | The stage of a batch, everywhere it is shown |
 | `malt`, `hop`, `yeast`, `water`, `extra` | The ingredients |
 | `temperature`, `ph` | What is measured. Gravity uses `malt`, pressure uses `water` |
 
@@ -42,6 +46,17 @@ Each meaning has three forms:
 `test/theme/` checks the contrasts and looks for raw colours, so a mistake
 fails the tests.
 
+## Where colour goes
+
+Surfaces and text stay calm; colour sits on what it says something about:
+
+- the icons of the menu and of a card's heading,
+- a phase, in the colour of its stage,
+- a figure and its line: gravity, temperature, bitterness,
+- the beer itself, as a glass in its own colour.
+
+Two or three colours on a card are enough.
+
 ## The colour of beer
 
 `lib/beerColor.ts` has the only table from SRM to a colour on screen. The glass,
@@ -52,7 +67,7 @@ the styles, the malt swatches and the light below all use it.
 A batch fades from the colour of its beer to the colour of its stage
 (`batchLight`), and a recipe card glows in the colour of its beer (`glassLight`,
 both in `composables/beerLight.ts`). A stout glows garnet, as it does in front
-of a lamp. The light belongs on calm, large areas: never behind a chart, a
+of a lamp. The quiet text on it is a stronger shade (`--light-text`). The light belongs on calm, large areas: never behind a chart, a
 table or a form. It does not move, and it is off on paper and for readers who
 ask their device for more contrast.
 

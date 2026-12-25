@@ -12,6 +12,17 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Changed
+
+- **Livelier colours.** The brown and cream of 2.13.0 looked like a screen with a
+  night filter on. The dark theme is now a deep blue and the light theme a cool
+  light blue, so that gold, copper and hop green stand out.
+- **Colour in more places.** On the dashboard each phase has the colour of its
+  stage, each beer is a glass in its own colour, and temperature has its own
+  colour next to gravity. The icons of the menu are coloured too.
+- Planning has its own colour, a pale blue, instead of the grey of an archived
+  batch.
+
 ## [2.13.0] - 2026-12-25
 
 New colours for the app, the website and the recipe site, and Mistral for the AI

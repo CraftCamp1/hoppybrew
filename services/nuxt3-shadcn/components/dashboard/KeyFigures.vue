@@ -85,7 +85,7 @@ const readyDate = computed(() =>
         <CardTitle class="text-sm font-medium text-muted-foreground">Brewed in {{ f.year }}</CardTitle>
       </CardHeader>
       <CardContent>
-        <p class="text-2xl font-semibold" data-testid="figure-litres">{{ f.litres_ytd }} L</p>
+        <p class="text-2xl font-semibold text-good" data-testid="figure-litres">{{ f.litres_ytd }} L</p>
         <p class="text-xs text-muted-foreground">{{ sample(f.batches_ytd) }}</p>
         <p
           v-if="byType.length"
@@ -103,7 +103,7 @@ const readyDate = computed(() =>
           :decimals="0"
           unit=" L"
           :height="28"
-          color-class="text-muted-foreground"
+          color-class="text-[hsl(var(--good))]"
         />
       </CardContent>
     </Card>
@@ -114,7 +114,7 @@ const readyDate = computed(() =>
       </CardHeader>
       <CardContent data-testid="figure-next-ready">
         <template v-if="f.next_ready">
-          <p class="text-2xl font-semibold">{{ readyDate }}</p>
+          <p class="text-2xl font-semibold text-stage-conditioning">{{ readyDate }}</p>
           <p class="text-xs text-muted-foreground">
             <NuxtLink :to="`/batches/${f.next_ready.batch_id}`" class="hover:underline">{{ f.next_ready.batch_name }}</NuxtLink>
             · in {{ f.next_ready.days_until }} day{{ f.next_ready.days_until === 1 ? '' : 's' }}

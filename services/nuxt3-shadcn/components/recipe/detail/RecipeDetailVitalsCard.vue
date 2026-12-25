@@ -41,7 +41,7 @@ const storedColour = computed(() => props.recipe.est_color ?? props.recipe.color
   <Card>
     <CardHeader>
       <CardTitle class="flex items-center gap-2">
-        <Icon name="lucide:bar-chart-3" class="w-5 h-5" />
+        <Icon name="lucide:bar-chart-3" class="w-5 h-5 text-extra" />
         Vital Statistics
       </CardTitle>
     </CardHeader>

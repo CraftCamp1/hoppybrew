@@ -14,7 +14,7 @@ defineProps<{ priceHistory: PriceRecord[] }>()
   <Card>
     <CardHeader>
       <CardTitle class="flex items-center gap-2">
-        <Icon name="lucide:trending-up" class="w-5 h-5" />
+        <Icon name="lucide:trending-up" class="w-5 h-5 text-here" />
         Price History
       </CardTitle>
       <CardDescription>Track price changes over time</CardDescription>

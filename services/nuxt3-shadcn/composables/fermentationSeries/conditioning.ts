@@ -345,8 +345,8 @@ export const CO2_SERIES_NAME = 'Carbonation (estimate)'
  * lines apart. The first is the palette's own.
  */
 const KEG_SHADES = {
-  light: [METRIC_COLORS.ph, '#7f8f25', '#2b3300'],
-  dark: [METRIC_COLORS_DARK.ph, '#e3f2c6', '#728f42'],
+  light: [METRIC_COLORS.ph, '#2f9f7c', '#063d2d'],
+  dark: [METRIC_COLORS_DARK.ph, '#eefff8', '#36a87c'],
 }
 
 /**

@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * "Lit by the beer": every colour of the app, by what it means.
+ * "Cellar": every colour of the app, by what it means.
  * docs/colours.md explains the names; test/theme/ checks the contrasts and
  * that no page picks a raw Tailwind colour instead.
  *
@@ -16,207 +16,216 @@
 @layer base {
   :root {
     /* Surfaces, from the page up. */
-    --background: 43.4 61.7% 90.8%; /* #f6eed9 */
-    --card: 42.9 100% 98.6%; /* #fffdf8 */
-    --popover: 42.9 100% 98.6%; /* #fffdf8 */
-    --muted: 41.7 56.2% 87.5%; /* #f1e6cd */
-    --secondary: 41.7 56.2% 87.5%; /* #f1e6cd */
-    --accent: 41.5 57.8% 82.4%; /* #ecdcb8 */
+    --background: 208 60% 95.1%; /* #ebf3fa */
+    --card: 0 0% 100%; /* #ffffff */
+    --popover: 0 0% 100%; /* #ffffff */
+    --muted: 210 52.4% 91.8%; /* #dfeaf5 */
+    --secondary: 210 52.4% 91.8%; /* #dfeaf5 */
+    --accent: 210 57.1% 89%; /* #d3e3f3 */
 
     /* Text on them. */
-    --foreground: 30 44.8% 11.4%; /* #2a1d10 */
-    --card-foreground: 30 44.8% 11.4%; /* #2a1d10 */
-    --popover-foreground: 30 44.8% 11.4%; /* #2a1d10 */
-    --secondary-foreground: 30 44.8% 11.4%; /* #2a1d10 */
-    --accent-foreground: 30 44.8% 11.4%; /* #2a1d10 */
-    --muted-foreground: 38.2 28.2% 30.6%; /* #645438 */
+    --foreground: 211.2 47.2% 10.4%; /* #0e1a27 */
+    --card-foreground: 211.2 47.2% 10.4%; /* #0e1a27 */
+    --popover-foreground: 211.2 47.2% 10.4%; /* #0e1a27 */
+    --secondary-foreground: 211.2 47.2% 10.4%; /* #0e1a27 */
+    --accent-foreground: 211.2 47.2% 10.4%; /* #0e1a27 */
+    --muted-foreground: 210 22.1% 33.7%; /* #435669 */
 
     /* Lines. `--input` is the edge of a field, at 3:1 on a card (WCAG 1.4.11);
        `--border` only divides. */
-    --border: 41.1 43.5% 75.7%; /* #dccba6 */
-    --input: 38.7 26.5% 45.9%; /* #947e56 */
+    --border: 209.1 41.2% 83.3%; /* #c3d5e6 */
+    --input: 210 19% 52.5%; /* #6f869d */
 
     /* Pils: what you press. `-text` is for words and icons in this colour,
        `-line` for edges and focus rings. */
-    --primary: 44.6 72.5% 60%; /* #e3bd4f */
-    --primary-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --primary-text: 43.8 51.3% 29.8%; /* #735e25 */
-    --primary-line: 45.3 60.2% 38.4%; /* #9d8027 */
-    --ring: 45.3 60.2% 38.4%; /* #9d8027 */
+    --primary: 43.7 100% 56.1%; /* #ffc21f */
+    --primary-foreground: 43.8 100% 5.1%; /* #1a1300 */
+    --primary-text: 41.8 100% 25.9%; /* #845c00 */
+    --primary-line: 41.8 100% 32.9%; /* #a87500 */
+    --ring: 41.8 100% 32.9%; /* #a87500 */
 
     /* IPA: where you are (the open page in the menu). */
-    --here: 29.6 67% 54.9%; /* #d98b3f */
-    --here-text: 31.5 75.9% 31%; /* #8b5213 */
+    --here: 31.5 89.4% 52%; /* #f28a17 */
+    --here-text: 30.2 87.6% 31.6%; /* #97510a */
 
     /* The fill of a destructive button, under a white label. Its text
        colour is the one of `bad`. */
-    --destructive: 4.7 72.3% 38.2%; /* #a8261b */
+    --destructive: 3.2 71.6% 41.4%; /* #b5261e */
     --destructive-foreground: 0 0% 100%; /* #ffffff */
-    --destructive-text: 4.7 73.8% 35%; /* #9b2217 */
+    --destructive-text: 3.3 68.3% 37.1%; /* #9f251e */
 
     /* Signals. Always with a word or an icon. */
-    --good: 80 53.5% 25.3%; /* #4c631e */
+    --good: 135.3 60.3% 30.6%; /* #1f7d37 */
     --good-foreground: 0 0% 100%; /* #ffffff */
-    --good-text: 80 56.1% 24.1%; /* #49601b */
-    --warn: 17.9 66% 36.9%; /* #9c4520 */
+    --good-text: 134.8 60.3% 27.6%; /* #1c7131 */
+    --warn: 21.6 87.8% 38.4%; /* #b84a0c */
     --warn-foreground: 0 0% 100%; /* #ffffff */
-    --warn-text: 17.6 65.2% 34.9%; /* #93411f */
-    --bad: 4.7 72.3% 38.2%; /* #a8261b */
+    --warn-text: 20.9 86.8% 35.7%; /* #aa430c */
+    --bad: 3.2 71.6% 41.4%; /* #b5261e */
     --bad-foreground: 0 0% 100%; /* #ffffff */
-    --bad-text: 4.7 73.8% 35%; /* #9b2217 */
-    --neutral: 34.3 20.8% 39.6%; /* #7a6850 */
+    --bad-text: 3.3 68.3% 37.1%; /* #9f251e */
+    --neutral: 210 20.2% 40.8%; /* #53687d */
     --neutral-foreground: 0 0% 100%; /* #ffffff */
-    --neutral-text: 33.7 24% 33.5%; /* #6a5841 */
+    --neutral-text: 208.5 19.8% 39.6%; /* #516679 */
 
     /* The stages of a batch. */
-    --stage-brewing: 19.8 39.9% 41.8%; /* #955c40 */
+    --stage-planning: 217.8 71.1% 38%; /* #1c4fa6 */
+    --stage-planning-foreground: 0 0% 100%; /* #ffffff */
+    --stage-planning-text: 217.8 71.1% 38%; /* #1c4fa6 */
+    --stage-brewing: 22.6 92.1% 39.6%; /* #c24e08 */
     --stage-brewing-foreground: 0 0% 100%; /* #ffffff */
-    --stage-brewing-text: 19.5 45.9% 35.5%; /* #844c31 */
-    --stage-fermenting: 306.9 31.7% 32.2%; /* #6c3866 */
+    --stage-brewing-text: 21.5 91% 34.9%; /* #aa4208 */
+    --stage-fermenting: 274.6 79.7% 51.8%; /* #9322e6 */
     --stage-fermenting-foreground: 0 0% 100%; /* #ffffff */
-    --stage-fermenting-text: 306.9 31.7% 32.2%; /* #6c3866 */
-    --stage-conditioning: 192.8 71.8% 32%; /* #17738c */
-    --stage-conditioning-foreground: 0 0% 100%; /* #ffffff */
-    --stage-conditioning-text: 194.3 56% 29.4%; /* #216175 */
-    --stage-packaging: 11.8 60.9% 18%; /* #4a1d12 */
+    --stage-fermenting-text: 274.5 80.2% 50.6%; /* #901ce6 */
+    --stage-conditioning: 185.3 88% 32.5%; /* #0a8f9c */
+    --stage-conditioning-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --stage-conditioning-text: 187 84.8% 25.9%; /* #0a6d7a */
+    --stage-packaging: 38.4 63.4% 30%; /* #7d5a1c */
     --stage-packaging-foreground: 0 0% 100%; /* #ffffff */
-    --stage-packaging-text: 11.8 60.9% 18%; /* #4a1d12 */
-    --stage-complete: 71.3 75.8% 17.8%; /* #43500b */
+    --stage-packaging-text: 38.4 63.4% 30%; /* #7d5a1c */
+    --stage-complete: 109.7 64.4% 17.6%; /* #1a4a10 */
     --stage-complete-foreground: 0 0% 100%; /* #ffffff */
-    --stage-complete-text: 71.3 75.8% 17.8%; /* #43500b */
+    --stage-complete-text: 109.7 64.4% 17.6%; /* #1a4a10 */
 
     /* Ingredients, as on the flavour wheel. `extra` is fruit, spice and the rest. */
-    --malt: 41.3 50.2% 42.5%; /* #a38136 */
-    --malt-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --malt-text: 41.9 56.5% 28.8%; /* #735a20 */
-    --hop: 68.3 93.5% 18.2%; /* #4e5a03 */
+    --malt: 41.1 100% 34.9%; /* #b27a00 */
+    --malt-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --malt-text: 41.5 100% 25.5%; /* #825a00 */
+    --hop: 86.9 88.9% 21.2%; /* #3b6606 */
     --hop-foreground: 0 0% 100%; /* #ffffff */
-    --hop-text: 68.3 93.5% 18.2%; /* #4e5a03 */
-    --yeast: 292.2 27.3% 38.8%; /* #77487e */
+    --hop-text: 86.9 88.9% 21.2%; /* #3b6606 */
+    --yeast: 281.6 63.2% 41.6%; /* #8427ad */
     --yeast-foreground: 0 0% 100%; /* #ffffff */
-    --yeast-text: 292.2 27.3% 38.8%; /* #77487e */
-    --water: 214.7 45.1% 55.7%; /* #5b86c1 */
-    --water-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --water-text: 214.6 47.8% 39.8%; /* #355e96 */
-    --extra: 338.3 38.8% 47.5%; /* #a84a6c */
+    --yeast-text: 281.6 63.2% 41.6%; /* #8427ad */
+    --water: 213.6 71.2% 52.4%; /* #2f7bdc */
+    --water-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --water-text: 214.1 67.6% 42.4%; /* #2362b5 */
+    --extra: 336 66.3% 48.8%; /* #cf2a6c */
     --extra-foreground: 0 0% 100%; /* #ffffff */
-    --extra-text: 337.7 41.3% 40.8%; /* #933d5d */
+    --extra-text: 337 62.7% 44.1%; /* #b72a60 */
 
     /* Readings. Gravity is `malt` (the sugar) and pressure is `water`. */
-    --temperature: 3 35.7% 43.3%; /* #964b47 */
+    --temperature: 346.5 64.5% 48.6%; /* #cc2c50 */
     --temperature-foreground: 0 0% 100%; /* #ffffff */
-    --temperature-text: 3.1 37.9% 40.4%; /* #8e4440 */
-    --ph: 68.3 93.5% 18.2%; /* #4e5a03 */
+    --temperature-text: 348.9 61.4% 44.7%; /* #b82c46 */
+    --ph: 162.4 80.7% 26.5%; /* #0d7a5a */
     --ph-foreground: 0 0% 100%; /* #ffffff */
-    --ph-text: 68.3 93.5% 18.2%; /* #4e5a03 */
+    --ph-text: 160.6 79.2% 24.5%; /* #0d7050 */
 
     /* How strong the light of the beer and of the stage is on a batch's
        header (composables/beerLight.ts). */
-    --light-beer: 0.18;
-    --light-stage: 0.16;
-    --shadow-colour: 74 46 18;
+    --light-beer: 0.28;
+    --light-stage: 0.24;
+    /* The quiet text on that light. */
+    --light-text: 210 27.9% 23.9%; /* #2c3d4e */
+    --shadow-colour: 20 40 70;
 
     --radius: 0.5rem;
   }
 
   .dark {
     /* Surfaces, from the page up. */
-    --background: 30 26.7% 5.9%; /* #130f0b */
-    --card: 30 26.1% 9%; /* #1d1711 */
-    --popover: 30 26.1% 9%; /* #1d1711 */
-    --muted: 28.2 26.2% 12.7%; /* #292018 */
-    --secondary: 28.2 26.2% 12.7%; /* #292018 */
-    --accent: 28.7 27.1% 16.7%; /* #362a1f */
+    --background: 212.7 52.4% 8.2%; /* #0a1420 */
+    --card: 209 44.6% 12.7%; /* #12212f */
+    --popover: 209 44.6% 12.7%; /* #12212f */
+    --muted: 209.3 44.1% 18.2%; /* #1a2f43 */
+    --secondary: 209.3 44.1% 18.2%; /* #1a2f43 */
+    --accent: 207.7 41.3% 24.7%; /* #254159 */
 
     /* Text on them. */
-    --foreground: 37.5 59.3% 89.4%; /* #f4e8d4 */
-    --card-foreground: 37.5 59.3% 89.4%; /* #f4e8d4 */
-    --popover-foreground: 37.5 59.3% 89.4%; /* #f4e8d4 */
-    --secondary-foreground: 37.5 59.3% 89.4%; /* #f4e8d4 */
-    --accent-foreground: 37.5 59.3% 89.4%; /* #f4e8d4 */
-    --muted-foreground: 35.5 27.7% 65.3%; /* #bfab8e */
+    --foreground: 210 71.4% 97.3%; /* #f3f8fd */
+    --card-foreground: 210 71.4% 97.3%; /* #f3f8fd */
+    --popover-foreground: 210 71.4% 97.3%; /* #f3f8fd */
+    --secondary-foreground: 210 71.4% 97.3%; /* #f3f8fd */
+    --accent-foreground: 210 71.4% 97.3%; /* #f3f8fd */
+    --muted-foreground: 209.2 29.3% 73.9%; /* #a9bdd0 */
 
     /* Lines. `--input` is the edge of a field, at 3:1 on a card (WCAG 1.4.11);
        `--border` only divides. */
-    --border: 31.2 25.3% 19.4%; /* #3e3225 */
-    --input: 34.9 20.8% 40.6%; /* #7d6b52 */
+    --border: 208.4 40.1% 26.9%; /* #294660 */
+    --input: 208.9 22.8% 48.2%; /* #5f7c97 */
 
     /* Pils: what you press. `-text` is for words and icons in this colour,
        `-line` for edges and focus rings. */
-    --primary: 44.8 73.4% 63.1%; /* #e6c35c */
-    --primary-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --primary-text: 44.8 73.4% 63.1%; /* #e6c35c */
-    --primary-line: 44.8 73.4% 63.1%; /* #e6c35c */
-    --ring: 44.8 73.4% 63.1%; /* #e6c35c */
+    --primary: 44.1 100% 60%; /* #ffc933 */
+    --primary-foreground: 43.8 100% 5.1%; /* #1a1300 */
+    --primary-text: 44.1 100% 60%; /* #ffc933 */
+    --primary-line: 44.1 100% 60%; /* #ffc933 */
+    --ring: 44.1 100% 60%; /* #ffc933 */
 
     /* IPA: where you are (the open page in the menu). */
-    --here: 29.6 67% 54.9%; /* #d98b3f */
-    --here-text: 29.6 67% 54.9%; /* #d98b3f */
+    --here: 31.9 100% 59%; /* #ff9d2e */
+    --here-text: 31.9 100% 59%; /* #ff9d2e */
 
     /* The fill of a destructive button, under a white label. Its text
        colour is the one of `bad`. */
-    --destructive: 5.7 62.4% 33.3%; /* #8a2a20 */
+    --destructive: 4 63.7% 46.5%; /* #c2352b */
     --destructive-foreground: 0 0% 100%; /* #ffffff */
-    --destructive-text: 6.1 85.6% 72.7%; /* #f58a7e */
+    --destructive-text: 2.5 100% 76.5%; /* #ff8c87 */
 
     /* Signals. Always with a word or an icon. */
-    --good: 69.1 38.2% 59.4%; /* #b3bf70 */
-    --good-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --good-text: 69.1 38.2% 59.4%; /* #b3bf70 */
-    --warn: 22.9 69.2% 60.6%; /* #e08a55 */
-    --warn-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --warn-text: 22.9 69.2% 60.6%; /* #e08a55 */
-    --bad: 6.1 85.6% 72.7%; /* #f58a7e */
-    --bad-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --bad-text: 6.1 85.6% 72.7%; /* #f58a7e */
-    --neutral: 35.1 17.3% 53.5%; /* #9d8c74 */
-    --neutral-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --neutral-text: 35.1 19.2% 58.2%; /* #a99880 */
+    --good: 132 64.1% 61.8%; /* #5fdc78 */
+    --good-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --good-text: 132 64.1% 61.8%; /* #5fdc78 */
+    --warn: 28.5 100% 64.5%; /* #ffa04a */
+    --warn-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --warn-text: 28.5 100% 64.5%; /* #ffa04a */
+    --bad: 4.4 100% 73.5%; /* #ff8278 */
+    --bad-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --bad-text: 2.5 100% 76.5%; /* #ff8c87 */
+    --neutral: 210 22.8% 63.9%; /* #8ea3b8 */
+    --neutral-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --neutral-text: 217.1 21.2% 68.6%; /* #9eabc0 */
 
     /* The stages of a batch. */
-    --stage-brewing: 20.8 45.2% 54.9%; /* #c07c58 */
-    --stage-brewing-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --stage-brewing-text: 20.9 52.5% 60.4%; /* #cf8a65 */
-    --stage-fermenting: 266.1 50% 70.2%; /* #ae8dd9 */
-    --stage-fermenting-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --stage-fermenting-text: 266.1 50% 70.2%; /* #ae8dd9 */
-    --stage-conditioning: 181.3 41.9% 42.5%; /* #3f989a */
-    --stage-conditioning-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --stage-conditioning-text: 181.3 36.6% 48.2%; /* #4ea6a8 */
-    --stage-packaging: 39.5 46.3% 83.9%; /* #e9dcc3 */
-    --stage-packaging-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --stage-packaging-text: 39.5 46.3% 83.9%; /* #e9dcc3 */
-    --stage-complete: 92.3 36.8% 58.4%; /* #92bc6e */
-    --stage-complete-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --stage-complete-text: 92.3 36.8% 58.4%; /* #92bc6e */
+    --stage-planning: 218.5 84.1% 87.6%; /* #c5d8fa */
+    --stage-planning-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --stage-planning-text: 218.5 84.1% 87.6%; /* #c5d8fa */
+    --stage-brewing: 19.2 97.9% 63.1%; /* #fd8045 */
+    --stage-brewing-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --stage-brewing-text: 19.2 97.6% 66.7%; /* #fd8c57 */
+    --stage-fermenting: 262.5 94.4% 71.8%; /* #a673fb */
+    --stage-fermenting-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --stage-fermenting-text: 264.6 92.6% 78.8%; /* #c097fb */
+    --stage-conditioning: 187.2 62.7% 49.4%; /* #2fbacd */
+    --stage-conditioning-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --stage-conditioning-text: 187.2 62.7% 49.4%; /* #2fbacd */
+    --stage-packaging: 42.1 100% 81.6%; /* #ffe3a1 */
+    --stage-packaging-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --stage-packaging-text: 42.1 100% 81.6%; /* #ffe3a1 */
+    --stage-complete: 95.3 71.8% 59.6%; /* #8be24e */
+    --stage-complete-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --stage-complete-text: 95.3 71.8% 59.6%; /* #8be24e */
 
     /* Ingredients, as on the flavour wheel. `extra` is fruit, spice and the rest. */
-    --malt: 35 59.8% 37.1%; /* #976826 */
-    --malt-foreground: 0 0% 100%; /* #ffffff */
-    --malt-text: 34 46.1% 52%; /* #bd8c4c */
-    --hop: 77 29.1% 49.8%; /* #8fa45a */
-    --hop-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --hop-text: 77 29.4% 50.6%; /* #91a65c */
-    --yeast: 288.4 23.5% 47.6%; /* #8b5d96 */
-    --yeast-foreground: 0 0% 100%; /* #ffffff */
-    --yeast-text: 289 31.9% 63.1%; /* #b483bf */
-    --water: 212.2 58.1% 63.5%; /* #6c9ed8 */
-    --water-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --water-text: 212.2 59.3% 64.3%; /* #6ea0da */
-    --extra: 339.1 45.2% 61.4%; /* #c9708f */
-    --extra-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --extra-text: 339.3 53.6% 67.1%; /* #d87e9d */
+    --malt: 37.2 88.2% 56.7%; /* #f2a82f */
+    --malt-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --malt-text: 37.2 88.2% 56.7%; /* #f2a82f */
+    --hop: 90 83.1% 69.8%; /* #b2f272 */
+    --hop-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --hop-text: 90 83.1% 69.8%; /* #b2f272 */
+    --yeast: 269.8 83.4% 69.2%; /* #b06ff2 */
+    --yeast-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --yeast-text: 269.7 77.8% 77.1%; /* #c497f2 */
+    --water: 210.4 100% 71.8%; /* #6fb6ff */
+    --water-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --water-text: 210.4 100% 71.8%; /* #6fb6ff */
+    --extra: 339.6 91.9% 66.1%; /* #f8598f */
+    --extra-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --extra-text: 335.6 89% 75.1%; /* #f887b5 */
 
     /* Readings. Gravity is `malt` (the sugar) and pressure is `water`. */
-    --temperature: 2.1 48.3% 65.9%; /* #d2817e */
-    --temperature-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --temperature-text: 2.8 51.5% 67.6%; /* #d78682 */
-    --ph: 83.3 42.1% 62.7%; /* #a9c878 */
-    --ph-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
-    --ph-text: 83.3 42.1% 62.7%; /* #a9c878 */
+    --temperature: 350.9 100% 68.8%; /* #ff6078 */
+    --temperature-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --temperature-text: 354.5 100% 76.5%; /* #ff8792 */
+    --ph: 152.4 83.6% 76.1%; /* #8ff5c6 */
+    --ph-foreground: 212.3 37.1% 6.9%; /* #0b1118 */
+    --ph-text: 152.4 83.6% 76.1%; /* #8ff5c6 */
 
-    --light-beer: 0.2;
-    --light-stage: 0.18;
+    --light-beer: 0.34;
+    --light-stage: 0.3;
+    --light-text: 208.4 42.2% 91.2%; /* #dfe9f2 */
     --shadow-colour: 0 0 0;
   }
 

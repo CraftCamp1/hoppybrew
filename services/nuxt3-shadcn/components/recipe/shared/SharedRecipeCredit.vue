@@ -38,7 +38,7 @@ const linkClass =
   <Card data-testid="shared-recipe-credit">
     <CardHeader class="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
       <CardTitle class="flex items-center gap-2">
-        <Icon name="lucide:users" class="h-5 w-5" aria-hidden="true" />
+        <Icon name="lucide:users" class="h-5 w-5 text-stage-conditioning" aria-hidden="true" />
         {{ copy ? 'From the shared recipes' : 'About this recipe' }}
       </CardTitle>
       <Button v-if="canRate" variant="outline" size="sm" class="px-4 pointer-coarse:h-10" data-testid="rate-it" @click="rating = true">

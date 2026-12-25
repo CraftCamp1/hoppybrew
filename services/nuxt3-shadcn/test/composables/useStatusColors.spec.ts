@@ -3,7 +3,7 @@ import useStatusColors, { getBatchStatusColor } from '@/composables/useStatusCol
 import { labelContrast } from '../theme/classColours'
 
 const FILLS = {
-  planning: 'bg-neutral',
+  planning: 'bg-stage-planning',
   brewing: 'bg-stage-brewing',
   fermenting: 'bg-stage-fermenting',
   conditioning: 'bg-stage-conditioning',
@@ -24,8 +24,8 @@ describe('getBatchStatusColor', () => {
   })
 
   it('falls back to neutral for unknown or empty statuses', () => {
-    expect(getBatchStatusColor('not-a-status')).toBe(getBatchStatusColor('planning'))
-    expect(getBatchStatusColor('')).toBe(getBatchStatusColor('planning'))
+    expect(getBatchStatusColor('not-a-status')).toBe(getBatchStatusColor('archived'))
+    expect(getBatchStatusColor('')).toBe(getBatchStatusColor('archived'))
   })
 })
 

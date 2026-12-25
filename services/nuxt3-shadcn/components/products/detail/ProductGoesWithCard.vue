@@ -29,7 +29,7 @@ const price = (item: GoesWithProduct) =>
   <Card v-if="loading || error || items.length" data-testid="goes-with">
     <CardHeader class="pb-3">
       <CardTitle class="flex items-center gap-2 text-base">
-        <Icon name="lucide:puzzle" class="w-5 h-5" />
+        <Icon name="lucide:puzzle" class="w-5 h-5 text-yeast" />
         Goes with
       </CardTitle>
     </CardHeader>

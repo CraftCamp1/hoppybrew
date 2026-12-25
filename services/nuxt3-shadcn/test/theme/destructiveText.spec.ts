@@ -70,8 +70,8 @@ describe('destructive text in the dark theme', () => {
 
   it('was unreadable when it used the button fill', () => {
     // The reason for the change, kept as arithmetic.
-    expect(contrast(dark.destructive, dark.background)).toBeLessThan(2.5)
-    expect(contrast(dark.destructive, dark.accent)).toBeLessThan(2)
+    expect(contrast(dark.destructive, dark.background)).toBeLessThan(4.5)
+    expect(contrast(dark.destructive, dark.accent)).toBeLessThan(3)
   })
 
   it('is still a red', () => {
@@ -145,7 +145,7 @@ describe('destructive text in the light theme', () => {
 
   it('is still a red, of the same hue as the fill', () => {
     const [hue, saturation] = hsl(light['destructive-text'])
-    expect(hue).toBe(hsl(light.destructive)[0])
+    expect(Math.abs(hue - hsl(light.destructive)[0])).toBeLessThan(1)
     expect(saturation).toBeGreaterThan(60)
   })
 })

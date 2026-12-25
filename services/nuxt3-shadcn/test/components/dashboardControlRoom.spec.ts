@@ -150,12 +150,15 @@ describe('Vessel tile', () => {
     expect(wrapper.text()).toContain('Not reporting')
   })
 
-  it('draws its sparklines in the fermenter colour the batch chart uses', () => {
+  it('draws gravity in the fermenter colour the batch chart uses, and temperature in its own', () => {
     const first = mount(VesselTile, { props: { vessel: vessel(), colorIndex: 0 }, global })
     const second = mount(VesselTile, { props: { vessel: vessel(), colorIndex: 1 }, global })
     expect(first.html()).toContain('text-[hsl(var(--malt))]')
     expect(first.html()).not.toContain('text-[hsl(var(--water))]')
     expect(second.html()).toContain('text-[hsl(var(--water))]')
+    for (const tile of [first, second]) {
+      expect(tile.findAll('[data-testid="sparkline"]')[1].html()).toContain('text-[hsl(var(--temperature))]')
+    }
   })
 
   it('without a plan or OG it says so instead of showing zeros', () => {
@@ -267,6 +270,27 @@ describe('Pipeline, next up, figures, health', () => {
     const old = { id: 3, name: 'Old Ale', batch_number: 1, litres: 20, brew_date: '2026-12-06' }
     expect(marks(mount(PipelineBoard, { props: lane([pale]) as never, global }))).toEqual([])
     expect(marks(mount(PipelineBoard, { props: lane([old, pale]) as never, global }))).toEqual([])
+  })
+
+  it('shows a beer with a colour as a glass, and a phase in the colour of its stage', () => {
+    const batch = { batch_number: 1, litres: 20, brew_date: '2026-12-06' }
+    const wrapper = mount(PipelineBoard, {
+      props: {
+        lanes: [
+          {
+            status: 'fermenting', label: 'Fermenting', litres: 40,
+            batches: [
+              { ...batch, id: 1, name: 'Stout', beverage_type: 'beer', est_color: 36 },
+              { ...batch, id: 2, name: 'House Cider', beverage_type: 'cider', est_color: null },
+            ],
+          },
+        ],
+      } as never,
+      global,
+    })
+    expect(wrapper.findAll('[data-testid="pipeline-glass"]')).toHaveLength(1)
+    expect(wrapper.find('[data-testid="pipeline-type-cider"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="lane-fermenting"]').classes()).toContain('border-t-stage-fermenting')
   })
 
   it('does not repeat a batch number the name already ends with (2.1.1)', () => {

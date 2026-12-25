@@ -19,16 +19,16 @@ const props = defineProps<{ vessel: DashboardVessel; now?: number; colorIndex?: 
 // The fermentation chart's per-fermenter colours (SOURCE_COLORS in
 // useFermentationSeries), spelled out as literal classes so Tailwind keeps them.
 // The line colour itself, not `text-malt`, which is the shade for words.
-// Both sparklines take the vessel's colour: the tile is one fermenter, and its
-// labels say which line is gravity and which is temperature.
+// Gravity takes the vessel's colour; temperature is the colour of temperature
+// everywhere, so the two lines of a tile are told apart at a glance.
 const SLOT_CLASSES = [
   'text-[hsl(var(--malt))]',
   'text-[hsl(var(--water))]',
   'text-[hsl(var(--hop))]',
 ]
-const lineClass = computed(
-  () => SLOT_CLASSES[Math.min(props.colorIndex ?? 0, SLOT_CLASSES.length - 1)]
-)
+const slot = computed(() => Math.min(props.colorIndex ?? 0, SLOT_CLASSES.length - 1))
+const lineClass = computed(() => SLOT_CLASSES[slot.value])
+const gravityClass = computed(() => ['text-malt', 'text-water', 'text-hop'][slot.value])
 
 const v = computed(() => props.vessel)
 // The last gauge reading in psi and bar, the preferred unit first.
@@ -132,7 +132,7 @@ const nextStepText = computed(() => {
       <div class="grid grid-cols-2 gap-3">
         <div>
           <p class="text-xs text-muted-foreground">Gravity</p>
-          <p class="text-2xl font-semibold tabular-nums" data-testid="vessel-gravity">
+          <p class="text-2xl font-semibold tabular-nums" :class="gravityClass" data-testid="vessel-gravity">
             {{ fmt(v.gravity, 3) }}
           </p>
           <p class="text-xs text-muted-foreground">
@@ -145,7 +145,7 @@ const nextStepText = computed(() => {
         </div>
         <div>
           <p class="text-xs text-muted-foreground">Temperature</p>
-          <p class="text-2xl font-semibold tabular-nums" data-testid="vessel-temperature">
+          <p class="text-2xl font-semibold tabular-nums text-temperature" data-testid="vessel-temperature">
             {{ fmt(v.temperature_c, 1, ' °C') }}
           </p>
           <p class="text-xs" :class="deltaClass" data-testid="vessel-delta">
@@ -168,7 +168,7 @@ const nextStepText = computed(() => {
           label="Temperature, last 48 hours"
           :decimals="1"
           unit=" °C"
-          :color-class="lineClass"
+          color-class="text-[hsl(var(--temperature))]"
         />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">

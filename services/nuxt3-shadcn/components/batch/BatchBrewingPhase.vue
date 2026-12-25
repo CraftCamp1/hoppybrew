@@ -39,7 +39,7 @@
     <Card data-testid="brew-log">
       <CardHeader>
         <CardTitle class="flex items-center gap-2">
-          <Icon name="mdi:note-text" class="h-5 w-5" />
+          <Icon name="mdi:note-text" class="h-5 w-5 text-yeast" />
           Brew Log
         </CardTitle>
         <CardDescription>

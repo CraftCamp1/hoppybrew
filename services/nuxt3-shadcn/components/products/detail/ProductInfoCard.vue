@@ -29,7 +29,7 @@ const { formatPrice } = useSupplierScraper()
   <Card>
     <CardHeader>
       <CardTitle class="flex items-center gap-2">
-        <Icon name="lucide:info" class="w-5 h-5" />
+        <Icon name="lucide:info" class="w-5 h-5 text-water" />
         Product Information
       </CardTitle>
     </CardHeader>

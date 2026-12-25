@@ -8,12 +8,14 @@
  *
  * Once the board holds more than one drink, each batch carries the icon of
  * what it makes (docs/beverage-types.md); a board of beer alone looks as it
- * did.
+ * did. A beer whose recipe has a colour shows as a glass of that colour, and a
+ * phase wears the colour of its stage (docs/colours.md).
  */
 import { computed } from 'vue'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import type { PipelineLane } from '@/composables/useDashboardSummary'
 import { batchNumberSuffix } from '@/composables/useBatchLabel'
+import BeerGlass from '@/components/BeerGlass.vue'
 import { beverageTypeDefinition, beverageTypesInUse } from '@/lib/beverageTypes'
 
 const props = defineProps<{ lanes: PipelineLane[] }>()
@@ -24,6 +26,16 @@ const litres = computed(() => props.lanes.reduce((sum, lane) => sum + (lane.litr
 const showType = computed(
   () => beverageTypesInUse(props.lanes.flatMap((lane) => lane.batches)).length > 1
 )
+
+/** Written out in full because Tailwind reads the class names from the source. */
+const LANE_CLASSES: Record<string, { box: string; label: string }> = {
+  planning: { box: 'border-stage-planning/40 border-t-stage-planning bg-stage-planning/10', label: 'text-stage-planning' },
+  brewing: { box: 'border-stage-brewing/40 border-t-stage-brewing bg-stage-brewing/10', label: 'text-stage-brewing' },
+  fermenting: { box: 'border-stage-fermenting/40 border-t-stage-fermenting bg-stage-fermenting/10', label: 'text-stage-fermenting' },
+  conditioning: { box: 'border-stage-conditioning/40 border-t-stage-conditioning bg-stage-conditioning/10', label: 'text-stage-conditioning' },
+}
+const laneClasses = (status: string) => LANE_CLASSES[status] ?? { box: '', label: 'text-muted-foreground' }
+
 const fmtLitres = (value: number) => `${Number.isInteger(value) ? value : value.toFixed(1)} L`
 </script>
 
@@ -31,7 +43,7 @@ const fmtLitres = (value: number) => `${Number.isInteger(value) ? value : value.
   <Card data-testid="pipeline">
     <CardHeader class="pb-2">
       <CardTitle class="flex items-center gap-ha-sm text-ha-lg">
-        <Icon name="mdi:timeline" class="h-5 w-5" /> In progress
+        <Icon name="mdi:timeline" class="h-5 w-5 text-here" /> In progress
       </CardTitle>
       <CardDescription>
         <template v-if="total">{{ total }} batch{{ total === 1 ? '' : 'es' }} · {{ fmtLitres(litres) }}</template>
@@ -43,12 +55,12 @@ const fmtLitres = (value: number) => `${Number.isInteger(value) ? value : value.
         <section
           v-for="lane in lanes"
           :key="lane.status"
-          class="rounded-md border p-2"
-          :class="lane.batches.length ? '' : 'opacity-60'"
+          class="rounded-md border border-t-[3px] p-2"
+          :class="laneClasses(lane.status).box"
           :data-testid="`lane-${lane.status}`"
         >
           <header class="mb-1 flex items-baseline justify-between gap-1">
-            <h3 class="text-xs font-medium uppercase tracking-wide text-muted-foreground">{{ lane.label }}</h3>
+            <h3 class="text-xs font-semibold uppercase tracking-wide" :class="laneClasses(lane.status).label">{{ lane.label }}</h3>
             <span class="text-xs tabular-nums text-muted-foreground">{{ lane.batches.length ? fmtLitres(lane.litres) : '—' }}</span>
           </header>
           <!-- grid-cols-1 is minmax(0, 1fr): an implicit `auto` column grew to
@@ -61,10 +73,19 @@ const fmtLitres = (value: number) => `${Number.isInteger(value) ? value : value.
                 class="block truncate rounded px-1 py-0.5 pointer-coarse:py-2.5 text-sm hover:bg-muted/50"
                 :title="batch.name"
               >
+                <BeerGlass
+                  v-if="batch.est_color"
+                  :srm="batch.est_color"
+                  :size="16"
+                  class="mr-1 align-text-bottom"
+                  role="img"
+                  :aria-label="beverageTypeDefinition(batch.beverage_type).label"
+                  data-testid="pipeline-glass"
+                />
                 <Icon
-                  v-if="showType"
+                  v-else-if="showType"
                   :name="beverageTypeDefinition(batch.beverage_type).icon"
-                  class="mr-1 inline h-3.5 w-3.5 align-text-bottom text-muted-foreground"
+                  class="mr-1 inline h-4 w-4 align-text-bottom text-malt"
                   role="img"
                   :aria-label="beverageTypeDefinition(batch.beverage_type).label"
                   :title="beverageTypeDefinition(batch.beverage_type).label"

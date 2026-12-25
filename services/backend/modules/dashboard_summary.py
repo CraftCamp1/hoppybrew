@@ -225,6 +225,8 @@ class Batch:
     fermented_gravity: Optional[float] = None
     # What the batch makes (docs/beverage-types.md).
     beverage_type: str = DEFAULT_BEVERAGE_TYPE
+    # The recipe's colour in SRM, for the glass on the board.
+    est_color: Optional[float] = None
 
 
 @dataclass
@@ -750,6 +752,7 @@ def pipeline(batches: Iterable[Batch]) -> List[dict]:
                         # What it makes: the board marks each batch once it
                         # holds more than one drink (docs/beverage-types.md).
                         "beverage_type": b.beverage_type,
+                        "est_color": b.est_color,
                     }
                     for b in members
                 ],

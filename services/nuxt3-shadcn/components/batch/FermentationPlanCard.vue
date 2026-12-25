@@ -126,7 +126,7 @@ const savePitchTime = () => {
     <Card data-testid="fermentation-now">
       <CardHeader>
         <CardTitle class="flex items-center gap-2">
-          <Icon name="mdi:clock-outline" class="h-5 w-5" />
+          <Icon name="mdi:clock-outline" class="h-5 w-5 text-stage-fermenting" />
           Now
         </CardTitle>
         <CardDescription v-if="plan?.profile">
@@ -238,7 +238,7 @@ const savePitchTime = () => {
     <Card v-if="steps.length" data-testid="fermentation-plan">
       <CardHeader>
         <CardTitle class="flex items-center gap-2">
-          <Icon name="mdi:chart-timeline-variant" class="h-5 w-5" />
+          <Icon name="mdi:chart-timeline-variant" class="h-5 w-5 text-stage-fermenting" />
           Fermentation plan
         </CardTitle>
         <CardDescription>

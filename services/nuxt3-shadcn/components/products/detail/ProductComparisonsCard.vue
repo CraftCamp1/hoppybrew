@@ -35,7 +35,7 @@ const shown = computed(() => props.matches.slice(0, props.limit))
   <Card data-testid="same-product-elsewhere">
     <CardHeader class="pb-3">
       <CardTitle class="flex items-center gap-2 text-base">
-        <Icon name="lucide:store" class="w-5 h-5" />
+        <Icon name="lucide:store" class="w-5 h-5 text-water" />
         Same product at other shops
       </CardTitle>
     </CardHeader>

@@ -23,7 +23,7 @@ defineProps<{
   <Card>
     <CardHeader>
       <CardTitle class="flex items-center gap-2">
-        <Icon name="lucide:package" class="w-5 h-5" />
+        <Icon name="lucide:package" class="w-5 h-5 text-hop" />
         Inventory
       </CardTitle>
       <CardDescription>Your on-hand inventory and expiry information</CardDescription>

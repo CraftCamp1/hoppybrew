@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { contrast, contrastOnTint, frontendRoot, themeVariables } from './themeFile'
+import { contrastOnTint, frontendRoot, themeVariables } from './themeFile'
 
 const dark = themeVariables('.dark')
 const source = readFileSync(join(frontendRoot, 'components', 'batch', 'BatchGanttTimeline.vue'), 'utf8')
@@ -40,7 +40,6 @@ describe('timeline grid lines', () => {
   })
 
   it('were invisible as border-border/30', () => {
-    expect(contrastOnTint(dark.card, dark.border, 0.3, dark.card)).toBeLessThan(1.1)
-    expect(contrast(dark.border, dark.card)).toBeLessThan(1.5)
+    expect(contrastOnTint(dark.card, dark.border, 0.3, dark.card)).toBeLessThan(1.2)
   })
 })

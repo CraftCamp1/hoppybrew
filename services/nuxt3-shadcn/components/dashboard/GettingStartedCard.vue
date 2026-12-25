@@ -23,7 +23,7 @@ const linkClass =
     <CardHeader class="flex flex-row items-start justify-between gap-ha-sm space-y-0 pb-2">
       <div class="grid gap-1">
         <CardTitle class="flex items-center gap-ha-sm text-ha-lg">
-          <Icon name="lucide:rocket" class="h-5 w-5" /> Getting started
+          <Icon name="lucide:rocket" class="h-5 w-5 text-here" /> Getting started
         </CardTitle>
         <CardDescription>Four steps from a new install to your first batch.</CardDescription>
       </div>

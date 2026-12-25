@@ -87,7 +87,7 @@ const stats = computed(() => {
 // The status tiles of the stats row, in workflow order. Each one filters the
 // list to its status; the Total tile after them clears the filter.
 const statusTiles: { status: Exclude<BatchStatus, 'archived'>; label: string; icon: string; tone: string }[] = [
-    { status: 'planning', label: 'Planning', icon: 'lucide:clipboard-list', tone: 'bg-neutral/15 text-neutral' },
+    { status: 'planning', label: 'Planning', icon: 'lucide:clipboard-list', tone: 'bg-stage-planning/15 text-stage-planning' },
     { status: 'brewing', label: 'Brewing', icon: 'lucide:flame', tone: 'bg-stage-brewing/15 text-stage-brewing' },
     { status: 'fermenting', label: 'Fermenting', icon: 'lucide:test-tubes', tone: 'bg-stage-fermenting/15 text-stage-fermenting' },
     { status: 'conditioning', label: 'Conditioning', icon: 'lucide:snowflake', tone: 'bg-stage-conditioning/15 text-stage-conditioning' },

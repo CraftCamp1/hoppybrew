@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { SRM_COLOURS, beerGlowColour, getBeerHexFromColor, maltSwatch } from '@/lib/beerColor'
 import { PALETTE, palette } from '@/lib/palette'
 import { batchLight, glassLight } from '@/composables/beerLight'
-import { contrast, contrastOnTint, frontendRoot, hsl, rgb, themeVariables } from './themeFile'
+import { contrast, contrastOnTint, frontendRoot, hsl, luminance, luminanceOfRgb, rgb, themeVariables } from './themeFile'
 
 const THEMES = { light: themeVariables(':root'), dark: themeVariables('.dark') }
 const NAMES = ['light', 'dark'] as const
@@ -17,7 +17,7 @@ const SURFACES = ['background', 'card', 'muted', 'accent']
 
 const MEANINGS = [
   'good', 'warn', 'bad', 'neutral',
-  'stage-brewing', 'stage-fermenting', 'stage-conditioning', 'stage-packaging', 'stage-complete',
+  'stage-planning', 'stage-brewing', 'stage-fermenting', 'stage-conditioning', 'stage-packaging', 'stage-complete',
   'malt', 'hop', 'yeast', 'water', 'extra', 'temperature', 'ph',
 ]
 
@@ -85,6 +85,28 @@ describe('the light of the beer', () => {
     const { backgroundImage } = batchLight(4, 'fermenting')
     expect(backgroundImage).toContain('rgb(255 191 66 / calc(var(--light-beer) * 1))')
     expect(backgroundImage).toContain('hsl(var(--stage-fermenting) / var(--light-stage))')
+  })
+
+  // The worst case: the strongest light, right under the text.
+  it.each(NAMES)('leaves the quiet text on it readable in the %s theme', (name) => {
+    const theme = THEMES[name]
+    const over = (hex: string, strength: string, surface: string) => {
+      const under = rgb(hsl(theme[surface]))
+      return channels(hex).map((c, i) => Number(strength) * (c / 255) + (1 - Number(strength)) * under[i]) as [number, number, number]
+    }
+    const reads = (light: [number, number, number]) => {
+      const [high, low] = [luminanceOfRgb(light), luminance(hsl(theme['light-text']))].sort((a, b) => b - a)
+      return (high + 0.05) / (low + 0.05)
+    }
+    const stages = palette(name === 'dark')
+    for (const surface of ['background', 'card']) {
+      for (let srm = 1; srm <= 40; srm++) {
+        expect(reads(over(beerGlowColour(srm), theme['light-beer'], surface)), `SRM ${srm}`).toBeGreaterThanOrEqual(4.5)
+      }
+      for (const key of ['stagePlanning', 'stageBrewing', 'stageFermenting', 'stageConditioning', 'stagePackaging', 'stageComplete', 'neutral'] as const) {
+        expect(reads(over(stages[key], theme['light-stage'], surface)), key).toBeGreaterThanOrEqual(4.5)
+      }
+    }
   })
 
   it('is only the stage without a colour, and nothing on a card', () => {

@@ -8,7 +8,7 @@
             ? 'bg-here/20 text-foreground font-medium shadow-[inset_3px_0_0_hsl(var(--here))]'
             : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
     ]" :title="rail ? title : undefined" :aria-label="rail ? title : undefined">
-        <Icon :name="icon" class="w-4 h-4 shrink-0" />
+        <Icon :name="icon" class="w-4 h-4 shrink-0" :class="tone" />
         <span v-if="!rail" class="truncate">{{ title }}</span>
     </NuxtLink>
 </template>
@@ -20,6 +20,8 @@ const props = defineProps<{
     title: string
     path: string
     icon: string
+    /** The colour of the icon, e.g. `text-hop` (docs/colours.md). */
+    tone?: string
 }>()
 
 const route = useRoute()

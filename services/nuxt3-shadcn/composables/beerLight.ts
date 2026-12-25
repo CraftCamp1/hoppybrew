@@ -12,14 +12,20 @@ import { beerGlowColour } from '@/lib/beerColor'
 
 type Srm = number | string | null | undefined
 
-/** The CSS variable of each status; planning, archived and unknown are neutral. */
+/** The CSS variable of each status; archived and unknown are neutral. */
 const STAGE_VARIABLE: Record<string, string> = {
+  planning: '--stage-planning',
   brewing: '--stage-brewing',
   fermenting: '--stage-fermenting',
   conditioning: '--stage-conditioning',
   packaging: '--stage-packaging',
   complete: '--stage-complete',
 }
+
+type Light = { backgroundImage: string; '--muted-foreground': string }
+
+/** The quiet text is stronger where there is light behind it. */
+const READABLE = { '--muted-foreground': 'var(--light-text)' }
 
 const toNumber = (srm: Srm): number | null => {
   const value = typeof srm === 'string' ? parseFloat(srm) : srm
@@ -37,16 +43,17 @@ const beer = (srm: Srm, strength = '1'): string =>
  * From the beer on the left to the stage on the right. Without a colour on
  * record (a cider, an old import) only the stage gives light.
  */
-export function batchLight(srm: Srm, status?: string | null): { backgroundImage: string } {
+export function batchLight(srm: Srm, status?: string | null): Light {
   const stage = `hsl(var(${STAGE_VARIABLE[status ?? ''] ?? '--neutral'}) / var(--light-stage))`
   const from = toNumber(srm) ? beer(srm) : 'transparent'
-  return { backgroundImage: `linear-gradient(100deg, ${from}, transparent 52%, ${stage})` }
+  return { ...READABLE, backgroundImage: `linear-gradient(100deg, ${from}, transparent 52%, ${stage})` }
 }
 
 /** The glow under a glass on a recipe card; nothing without a colour. */
-export function glassLight(srm: Srm): { backgroundImage: string } | undefined {
+export function glassLight(srm: Srm): Light | undefined {
   if (!toNumber(srm)) return undefined
   return {
+    ...READABLE,
     backgroundImage: `radial-gradient(ellipse 85% 75% at 50% 108%, ${beer(srm)}, ${beer(srm, '0.35')} 60%, transparent)`,
   }
 }

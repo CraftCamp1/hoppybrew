@@ -20,7 +20,7 @@ const { getCountryFlag } = useSupplierScraper()
   <Card>
     <CardHeader>
       <CardTitle class="flex items-center gap-2">
-        <Icon name="lucide:store" class="w-5 h-5" />
+        <Icon name="lucide:store" class="w-5 h-5 text-water" />
         Supplier Information
       </CardTitle>
     </CardHeader>

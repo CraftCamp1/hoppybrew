@@ -20,6 +20,7 @@ const MEANINGS = [
   'warn',
   'bad',
   'neutral',
+  'stage-planning',
   'stage-brewing',
   'stage-fermenting',
   'stage-conditioning',

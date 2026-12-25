@@ -246,7 +246,7 @@ onBeforeUnmount(() => {
       <!-- 2. Live vessels -->
       <section v-if="summary.vessels.length" class="grid gap-ha-sm" data-testid="vessels">
         <h2 class="flex items-center gap-ha-sm text-ha-lg font-semibold">
-          <Icon name="mdi:flask" class="h-5 w-5" /> Fermenting now
+          <Icon name="mdi:flask" class="h-5 w-5 text-stage-fermenting" /> Fermenting now
         </h2>
         <div class="grid gap-ha-sm md:grid-cols-2 xl:grid-cols-3">
           <VesselTile

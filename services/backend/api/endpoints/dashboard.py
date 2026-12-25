@@ -62,6 +62,7 @@ def _batch(b) -> ds.Batch:
         name=b.batch_name,
         status=(b.status or "").lower(),
         beverage_type=b.beverage_type or ds.DEFAULT_BEVERAGE_TYPE,
+        est_color=recipe.est_color if recipe is not None else None,
         fermented_gravity=sweetening.gravity_before if sweetening is not None else None,
         batch_size=b.batch_size,
         brew_date=ds._as_date(b.brew_date),

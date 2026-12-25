@@ -323,6 +323,15 @@ def test_pipeline_says_what_each_batch_makes():
     }
 
 
+def test_pipeline_has_the_colour_of_each_beer():
+    lanes = ds.pipeline([
+        ds.Batch(34, "Autumn's Amber", "fermenting", est_color=12.5),
+        ds.Batch(35, "House Cider", "fermenting", beverage_type="cider"),
+    ])
+    fermenting = next(lane for lane in lanes if lane["status"] == "fermenting")
+    assert {b["id"]: b["est_color"] for b in fermenting["batches"]} == {34: 12.5, 35: None}
+
+
 def test_figures_count_finished_batches_but_state_sample_sizes():
     batches = [
         ds.Batch(34, "Autumn's Amber", "fermenting", batch_size=50, brew_date=date(2026, 12, 6),

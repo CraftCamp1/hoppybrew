@@ -115,6 +115,7 @@ class PipelineBatch(BaseModel):
     litres: Optional[float] = None
     brew_date: Optional[Date] = None
     beverage_type: str = "beer"
+    est_color: Optional[float] = Field(None, description="The recipe's colour in SRM")
 
 
 class PipelineLane(BaseModel):

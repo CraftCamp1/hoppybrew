@@ -26,7 +26,7 @@ const dayLabel = (iso: string) =>
   <Card data-testid="upcoming">
     <CardHeader class="pb-2">
       <CardTitle class="flex items-center gap-ha-sm text-ha-lg">
-        <Icon name="mdi:calendar" class="h-5 w-5" /> Next up
+        <Icon name="mdi:calendar" class="h-5 w-5 text-water" /> Next up
       </CardTitle>
       <CardDescription>The next 14 days</CardDescription>
     </CardHeader>

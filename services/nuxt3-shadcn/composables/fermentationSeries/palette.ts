@@ -21,7 +21,7 @@ export const SOURCE_COLORS = {
 
 /**
  * Colour per metric, used when only one source is drawn: gravity is the malt
- * that is being eaten, temperature brick, pressure blue, pH green.
+ * that is being eaten, temperature red, pressure blue, pH green.
  */
 export const METRIC_COLORS = {
   gravity: light.malt,

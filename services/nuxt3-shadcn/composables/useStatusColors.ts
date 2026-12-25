@@ -9,7 +9,7 @@ const NEUTRAL = 'bg-neutral text-neutral-foreground hover:bg-neutral/90'
 
 /** Fill and label together: the label is dark on one stage and white on another. */
 const STATUS_CLASSES: Record<string, string> = {
-  planning: NEUTRAL,
+  planning: 'bg-stage-planning text-stage-planning-foreground hover:bg-stage-planning/90',
   brewing: 'bg-stage-brewing text-stage-brewing-foreground hover:bg-stage-brewing/90',
   fermenting: 'bg-stage-fermenting text-stage-fermenting-foreground hover:bg-stage-fermenting/90',
   conditioning: 'bg-stage-conditioning text-stage-conditioning-foreground hover:bg-stage-conditioning/90',

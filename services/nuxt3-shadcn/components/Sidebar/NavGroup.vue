@@ -11,7 +11,7 @@
                 hasActiveChild ? 'text-foreground font-medium' : 'text-muted-foreground'
             ]">
             <div class="flex items-center gap-3">
-                <Icon :name="icon" class="w-4 h-4 shrink-0" />
+                <Icon :name="icon" class="w-4 h-4 shrink-0" :class="tone" />
                 <span>{{ title }}</span>
             </div>
             <Icon
@@ -35,6 +35,8 @@ import {
 const props = defineProps<{
     title: string
     icon: string
+    /** The colour of the icon, e.g. `text-hop` (docs/colours.md). */
+    tone?: string
     defaultOpen?: boolean
 }>()
 

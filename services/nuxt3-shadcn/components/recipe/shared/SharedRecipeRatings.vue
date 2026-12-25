@@ -33,7 +33,7 @@ const spread = computed(() => {
   <Card v-if="rating || canRate" data-testid="shared-recipe-ratings">
     <CardHeader class="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
       <CardTitle class="flex items-center gap-2">
-        <Icon name="lucide:star" class="h-5 w-5" aria-hidden="true" />
+        <Icon name="lucide:star" class="h-5 w-5 text-malt" aria-hidden="true" />
         Ratings
       </CardTitle>
       <Button v-if="canRate" variant="outline" size="sm" class="px-4 pointer-coarse:h-10" data-testid="rate-it" @click="open = true">

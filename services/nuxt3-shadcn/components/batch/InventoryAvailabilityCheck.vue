@@ -2,7 +2,7 @@
   <Card v-if="availability.length > 0" class="mt-4">
     <CardHeader>
       <CardTitle class="flex items-center gap-2">
-        <Icon name="mdi:package-variant" class="h-5 w-5" />
+        <Icon name="mdi:package-variant" class="h-5 w-5 text-hop" />
         Inventory Availability
       </CardTitle>
       <CardDescription>

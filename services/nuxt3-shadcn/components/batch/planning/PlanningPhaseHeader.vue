@@ -1,5 +1,5 @@
 <template>
-  <Card class="border-neutral/40 bg-neutral/5">
+  <Card class="border-stage-planning/40 bg-stage-planning/5">
     <CardContent class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="font-medium">{{ isPlanning ? 'Planning phase' : 'Editing an in-progress batch' }}</p>

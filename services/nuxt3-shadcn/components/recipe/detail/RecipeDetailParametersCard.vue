@@ -51,7 +51,7 @@ const hasValue = (value: number | string | null | undefined): boolean => numberO
   <Card>
     <CardHeader>
       <CardTitle class="flex items-center gap-2">
-        <Icon name="lucide:settings" class="w-5 h-5" />
+        <Icon name="lucide:settings" class="w-5 h-5 text-stage-conditioning" />
         Brew Parameters
       </CardTitle>
     </CardHeader>

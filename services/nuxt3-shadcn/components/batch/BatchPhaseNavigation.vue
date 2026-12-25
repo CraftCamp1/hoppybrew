@@ -178,10 +178,10 @@ const getPhaseTooltip = (phaseKey: BatchStatus) => {
  */
 const PHASE_CLASSES: Record<string, { current: string; done: string; ring: string; bar: string }> = {
   planning: {
-    current: 'bg-neutral border-neutral text-neutral-foreground',
-    done: 'bg-card border-neutral text-neutral',
-    ring: 'ring-neutral/40',
-    bar: 'bg-neutral',
+    current: 'bg-stage-planning border-stage-planning text-stage-planning-foreground',
+    done: 'bg-card border-stage-planning text-stage-planning',
+    ring: 'ring-stage-planning/40',
+    bar: 'bg-stage-planning',
   },
   brewing: {
     current: 'bg-stage-brewing border-stage-brewing text-stage-brewing-foreground',

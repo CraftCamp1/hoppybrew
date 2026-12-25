@@ -29,8 +29,8 @@ export const SOURCE_HUES: Readonly<Record<string, Hue>> = {
 
 /** What the outer rings are mixed with: the card they lie on, light and dark. */
 const SURFACE: Hue = hue('card')
-/** The text inside a segment: the darkest brown or the card's cream. */
-export const INK = { dark: '#1d1206', light: '#fffdf8' } as const
+/** The text inside a segment: near-black or white. */
+export const INK = { dark: '#0b1118', light: '#ffffff' } as const
 
 const channels = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16))
 
@@ -76,11 +76,11 @@ export function segmentFill(sourceKey: string, ring: keyof typeof SHARE, groupIn
  * of a segment that is lit, and a segment that is not. One kind of ink reads
  * on both in each theme, because a name can lie over the edge between them.
  */
-const LIT_SHARE = 0.5
+const LIT_SHARE = { light: 0.5, dark: 0.4 } as const
 const FADED_SHARE = 0.1
 export function litFill(sourceKey: string, isDark: boolean): string {
   const theme = isDark ? 'dark' : 'light'
-  return mix(SOURCE_HUES[sourceKey]?.[theme] ?? PALETTE[theme].neutral, SURFACE[theme], LIT_SHARE)
+  return mix(SOURCE_HUES[sourceKey]?.[theme] ?? PALETTE[theme].neutral, SURFACE[theme], LIT_SHARE[theme])
 }
 export function fadedFill(sourceKey: string, isDark: boolean): string {
   const theme = isDark ? 'dark' : 'light'
