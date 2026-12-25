@@ -12,6 +12,10 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-25
+
+The AI chat can choose the profiles of a batch.
+
 **Database:** a new empty column, `ai_proposals.batch_id`. The upgrade adds it by
 itself.
 
@@ -20,12 +24,16 @@ itself.
 - **The AI chat can choose the profiles of a batch.** Open the batch and ask for its
   mash, target water or fermentation profile. A card shows which of your profiles it
   suggests and why, and **Apply to this batch** sets them. Nothing changes before
-  you press it.
+  you press it (#125).
 
 ### Fixed
 
 - **Make it mine failed with an error for many recipes**: whenever a yeast without a
-  stated attenuation was among the possible replacements, such as for US-05.
+  stated attenuation was among the possible replacements, such as for US-05 (#125).
+
+### Internal
+
+- Two frontend tests now also work on Windows (#117). Thanks to @CraftCamp1.
 
 ## [2.15.0] - 2026-12-25
 
