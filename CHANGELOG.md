@@ -12,6 +12,8 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-12-25
+
 ### Added
 
 - **HoppyBrew in Slovak and Czech.** Choose your language in **Settings → Language**.
