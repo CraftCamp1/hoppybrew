@@ -92,7 +92,7 @@ export const expiresSoon = (nearestExpiry: string, now = Date.now()) =>
 // Format helpers
 export const formatStockQuantity = (qty?: number, unit?: string) => {
   if (qty === undefined || qty === null) return '–'
-  return `${qty.toLocaleString()} ${unit || ''}`
+  return `${qty.toLocaleString(uiLocale())} ${unit || ''}`
 }
 
 /** `useCurrency().formatPrice`: a price in its own currency, shown in the app's. */

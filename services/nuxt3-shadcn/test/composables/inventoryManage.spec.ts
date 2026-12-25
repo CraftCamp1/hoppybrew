@@ -3,6 +3,7 @@
  * pages/inventory/manage.vue unchanged, pinned here on their own.
  */
 import { describe, expect, it, vi } from 'vitest'
+import { setLanguage } from '@/lib/translate'
 
 import { calendarDay } from '@/composables/calendarDay'
 import {
@@ -80,6 +81,12 @@ describe('the item search', () => {
 })
 
 describe('formatting', () => {
+  it('uses the selected decimal separator for stock quantities', ({ onTestFinished }) => {
+    onTestFinished(() => setLanguage('en'))
+    setLanguage('cs')
+    expect(formatStockQuantity(1.5, 'kg')).toBe('1,5 kg')
+  })
+
   it('prints a dash for what is missing', () => {
     expect(formatStockQuantity(undefined, 'g')).toBe('–')
     expect(formatStockQuantity(0, 'g')).toBe('0 g')
