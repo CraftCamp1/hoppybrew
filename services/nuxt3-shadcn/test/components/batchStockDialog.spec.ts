@@ -64,6 +64,9 @@ describe('on Start Brew Day', () => {
     const row = wrapper.get('[data-testid="batch-stock-row"]')
     expect((row.get('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true)
     expect(row.text()).toContain('5 kg from Maltings Pale 5 kg')
+    state.rows[0]!.itemId = 2
+    await wrapper.vm.$nextTick()
+    expect(row.text()).toContain('5 kg from Old sack of barley')
     // Nothing to fill in until "Change".
     expect(wrapper.find('select').exists()).toBe(false)
     await button('Start Brew Day')!.trigger('click')
