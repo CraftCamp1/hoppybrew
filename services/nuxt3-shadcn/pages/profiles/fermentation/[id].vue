@@ -317,7 +317,6 @@ onMounted(fetchProfile)
         <CardContent>
           <ProfileTemperatureChart
             :steps="chartSteps"
-            color="#f97316"
             time-unit="days"
             :height="220"
           />

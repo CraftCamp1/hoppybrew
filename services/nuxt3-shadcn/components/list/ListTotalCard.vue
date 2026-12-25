@@ -14,7 +14,7 @@ const props = withDefaults(
   defineProps<{
     label: string
     icon: string
-    /** Classes for the icon, e.g. 'text-yellow-500'. */
+    /** Classes for the icon, e.g. 'text-warn'. */
     iconClass?: string
     count: number
     /** Pre-formatted, e.g. "48,00 €". */

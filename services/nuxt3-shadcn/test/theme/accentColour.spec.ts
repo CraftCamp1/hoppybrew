@@ -12,12 +12,12 @@
  *  - the accent is neither the primary nor the secondary colour;
  *  - text is readable on it: the accent foreground, and the muted foreground
  *    the dialog close button puts on it, both at WCAG AA (4.5:1);
- *  - it is visibly not the primary: at least 2:1 apart, where the old value
- *    was 1:1.
+ *  - it is visibly not the primary: a sand beside a pils, so far less
+ *    saturated in the light theme and far darker in the dark one.
  */
 import { describe, expect, it } from 'vitest'
 
-import { contrast, themeVariables } from './themeFile'
+import { contrast, hsl, rgb, themeVariables } from './themeFile'
 
 describe.each([
   ['light', ':root'],
@@ -29,7 +29,11 @@ describe.each([
     expect(theme.accent).toBeDefined()
     expect(theme.accent).not.toBe(theme.primary)
     expect(theme.accent).not.toBe(theme.secondary)
-    expect(contrast(theme.accent, theme.primary)).toBeGreaterThan(2)
+    const spread = (value: string) => {
+      const channels = rgb(hsl(value))
+      return Math.max(...channels) - Math.min(...channels)
+    }
+    expect(spread(theme.accent)).toBeLessThan(spread(theme.primary) / 2)
   })
 
   it('carries readable text', () => {

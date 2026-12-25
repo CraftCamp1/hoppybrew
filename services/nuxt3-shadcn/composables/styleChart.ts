@@ -11,6 +11,7 @@
  * Nothing here touches Vue or the network.
  */
 import { averageSrmColour, styleChartColour, styleSrmBounds } from '@/composables/beerStyleColour'
+import { NO_COLOUR } from '@/lib/beerColor'
 import { recipeDisplayAbv } from '@/composables/recipeAbv'
 import { beverageHasFigure, beverageTypeOf, type BeverageType } from '@/lib/beverageTypes'
 import { STYLE_FAMILIES, styleFamilyOf, styleKey, widerStyleKeys, type StyleFamily } from '@/lib/styleFamilies'
@@ -267,7 +268,7 @@ function familyColour(styles: BeerStyle[]): string {
     .filter((style) => styleChartColour(style) !== null)
     .sort((a, b) => (styleSrmBounds(a).minSrm ?? 0) - (styleSrmBounds(b).minSrm ?? 0))
   const middle = known[Math.floor(known.length / 2)]
-  return middle ? averageSrmColour(middle) : '#888888'
+  return middle ? averageSrmColour(middle) : NO_COLOUR
 }
 
 /** The chart: a group for each family that has a style, each in the order the styles came in. */

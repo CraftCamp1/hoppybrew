@@ -135,7 +135,6 @@ onMounted(fetchProfile)
       <CardContent>
         <ProfileTemperatureChart
           :steps="chartSteps"
-          color="#ef4444"
           time-unit="min"
           :height="220"
         />

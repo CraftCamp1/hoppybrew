@@ -36,14 +36,14 @@ export const refusedAsStatus = onRefused((error): never => {
 
 // Category icons mapping
 const CATEGORY_ICONS: Record<string, { icon: string; color: string }> = {
-  malt: { icon: 'lucide:wheat', color: 'text-amber-600 dark:text-amber-400' },
-  fermentable: { icon: 'lucide:wheat', color: 'text-amber-600 dark:text-amber-400' },
-  hop: { icon: 'lucide:hop', color: 'text-green-600 dark:text-green-400' },
-  hops: { icon: 'lucide:hop', color: 'text-green-600 dark:text-green-400' },
-  yeast: { icon: 'lucide:circle-dot', color: 'text-purple-600 dark:text-purple-400' },
-  misc: { icon: 'lucide:flask-conical', color: 'text-teal-600 dark:text-teal-400' },
-  adjunct: { icon: 'lucide:package', color: 'text-orange-600 dark:text-orange-400' },
-  equipment: { icon: 'lucide:wrench', color: 'text-gray-600 dark:text-gray-400' },
+  malt: { icon: 'lucide:wheat', color: 'text-malt' },
+  fermentable: { icon: 'lucide:wheat', color: 'text-malt' },
+  hop: { icon: 'lucide:hop', color: 'text-hop' },
+  hops: { icon: 'lucide:hop', color: 'text-hop' },
+  yeast: { icon: 'lucide:circle-dot', color: 'text-yeast' },
+  misc: { icon: 'lucide:flask-conical', color: 'text-extra' },
+  adjunct: { icon: 'lucide:package', color: 'text-extra' },
+  equipment: { icon: 'lucide:wrench', color: 'text-muted-foreground' },
   default: { icon: 'lucide:package', color: 'text-muted-foreground' },
 }
 
@@ -62,14 +62,14 @@ export const productCategoryIcon = (category: string | undefined) => {
 /** The tinted tile behind a category icon, picked by the icon's colour. */
 export const productCategoryIconBackground = (category: string | undefined): string => {
   const color = productCategoryIcon(category).color
-  return color.includes('amber')
-    ? 'bg-amber-100 dark:bg-amber-900/30'
-    : color.includes('green')
-      ? 'bg-green-100 dark:bg-green-900/30'
-      : color.includes('purple')
-        ? 'bg-purple-100 dark:bg-purple-900/30'
-        : color.includes('teal')
-          ? 'bg-teal-100 dark:bg-teal-900/30'
+  return color.includes('malt')
+    ? 'bg-malt/15'
+    : color.includes('hop')
+      ? 'bg-hop/15'
+      : color.includes('yeast')
+        ? 'bg-yeast/15'
+        : color.includes('extra')
+          ? 'bg-extra/15'
           : 'bg-muted'
 }
 

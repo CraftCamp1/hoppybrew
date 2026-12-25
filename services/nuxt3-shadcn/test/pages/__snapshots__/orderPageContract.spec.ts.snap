@@ -8,7 +8,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -67,7 +67,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -84,7 +84,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -101,7 +101,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -118,7 +118,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -206,7 +206,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/4" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -265,7 +265,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -282,7 +282,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -299,7 +299,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -316,7 +316,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -448,7 +448,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 9</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 9</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/4" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -507,7 +507,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -524,7 +524,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -541,7 +541,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -558,7 +558,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -686,7 +686,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 9</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 9</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/4" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -745,7 +745,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -762,7 +762,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -779,7 +779,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -796,7 +796,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -948,7 +948,7 @@ exports[`the order page, as it was before the split > loads and shows the order 
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -1007,7 +1007,7 @@ exports[`the order page, as it was before the split > loads and shows the order 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1024,7 +1024,7 @@ exports[`the order page, as it was before the split > loads and shows the order 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1041,7 +1041,7 @@ exports[`the order page, as it was before the split > loads and shows the order 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1058,7 +1058,7 @@ exports[`the order page, as it was before the split > loads and shows the order 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -1143,7 +1143,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -1202,7 +1202,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1219,7 +1219,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1236,7 +1236,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1253,7 +1253,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -1330,7 +1330,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-purple-600 text-white">Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -1391,7 +1391,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1408,7 +1408,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1425,7 +1425,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1442,7 +1442,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -1577,7 +1577,7 @@ exports[`the order page, as it was before the split > opens the file picker from
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -1636,7 +1636,7 @@ exports[`the order page, as it was before the split > opens the file picker from
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1653,7 +1653,7 @@ exports[`the order page, as it was before the split > opens the file picker from
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1670,7 +1670,7 @@ exports[`the order page, as it was before the split > opens the file picker from
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1687,7 +1687,7 @@ exports[`the order page, as it was before the split > opens the file picker from
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -1800,7 +1800,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -1859,7 +1859,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1876,7 +1876,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1893,7 +1893,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -1910,7 +1910,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -2000,7 +2000,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -2059,7 +2059,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2076,7 +2076,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2093,7 +2093,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2110,7 +2110,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -2200,7 +2200,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -2259,7 +2259,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2276,7 +2276,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2293,7 +2293,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -2311,7 +2311,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -2414,7 +2414,7 @@ exports[`the order page, as it was before the split > receives an item with no s
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -2473,7 +2473,7 @@ exports[`the order page, as it was before the split > receives an item with no s
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2490,7 +2490,7 @@ exports[`the order page, as it was before the split > receives an item with no s
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2507,7 +2507,7 @@ exports[`the order page, as it was before the split > receives an item with no s
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2524,7 +2524,7 @@ exports[`the order page, as it was before the split > receives an item with no s
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -2614,7 +2614,7 @@ exports[`the order page, as it was before the split > receives an item with no s
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -2673,7 +2673,7 @@ exports[`the order page, as it was before the split > receives an item with no s
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2690,7 +2690,7 @@ exports[`the order page, as it was before the split > receives an item with no s
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2707,7 +2707,7 @@ exports[`the order page, as it was before the split > receives an item with no s
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2724,7 +2724,7 @@ exports[`the order page, as it was before the split > receives an item with no s
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -2841,7 +2841,7 @@ exports[`the order page, as it was before the split > says so when marking as sh
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 2 Dec 2026</span></p>
     </div>
@@ -2900,7 +2900,7 @@ exports[`the order page, as it was before the split > says so when marking as sh
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2917,7 +2917,7 @@ exports[`the order page, as it was before the split > says so when marking as sh
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -2934,7 +2934,7 @@ exports[`the order page, as it was before the split > says so when marking as sh
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -3031,7 +3031,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -3090,7 +3090,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3107,7 +3107,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3124,7 +3124,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3141,7 +3141,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -3224,7 +3224,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -3283,7 +3283,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3300,7 +3300,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3317,7 +3317,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3334,7 +3334,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -3423,7 +3423,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -3482,7 +3482,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-blue-600 text-white">Wanted</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-neutral text-neutral-foreground">Wanted</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1">
               <!-- Revert button — step status back one level -->
@@ -3502,7 +3502,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3519,7 +3519,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3536,7 +3536,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -3625,7 +3625,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -3684,7 +3684,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-blue-600 text-white">Wanted</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-neutral text-neutral-foreground">Wanted</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1">
               <!-- Revert button — step status back one level -->
@@ -3704,7 +3704,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3721,7 +3721,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3738,7 +3738,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -3822,7 +3822,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-purple-600 text-white">Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -3883,7 +3883,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3900,7 +3900,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3917,7 +3917,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -3934,7 +3934,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -4014,7 +4014,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-green-700 text-white">Received</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-good text-good-foreground">Received</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -4075,7 +4075,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -4093,7 +4093,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -4111,7 +4111,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -4129,7 +4129,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -4214,7 +4214,7 @@ exports[`the order page, as it was before the split > shows an order with nothin
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-amber-700 text-white">Ordered</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-malt text-malt-foreground">Ordered</span>
       </div>
       <p class="text-muted-foreground text-sm"><span>–</span>
         <!--v-if-->
@@ -4309,7 +4309,7 @@ exports[`the order page, as it was before the split > shows an order with nothin
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-amber-700 text-white">Ordered</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-malt text-malt-foreground">Ordered</span>
       </div>
       <p class="text-muted-foreground text-sm"><span>–</span>
         <!--v-if-->
@@ -4403,7 +4403,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -4462,7 +4462,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -4479,7 +4479,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -4496,7 +4496,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -4513,7 +4513,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -4578,7 +4578,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -4637,7 +4637,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -4654,7 +4654,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -4671,7 +4671,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -4688,7 +4688,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -4789,7 +4789,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -4848,7 +4848,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -4865,7 +4865,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -4882,7 +4882,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -4899,7 +4899,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -4983,7 +4983,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -5042,7 +5042,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5059,7 +5059,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5076,7 +5076,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5093,7 +5093,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -5184,7 +5184,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -5243,7 +5243,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5260,7 +5260,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5277,7 +5277,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5294,7 +5294,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -5371,7 +5371,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -5430,7 +5430,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5447,7 +5447,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5464,7 +5464,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5481,7 +5481,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->
@@ -5572,7 +5572,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   <div class="flex items-center gap-3"><button data-variant="ghost" data-size="icon"><i class="icon w-5 h-5" data-icon="lucide:arrow-left"></i></button>
     <div class="flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-violet-600 text-white">Partially Shipped</span>
+        <h1 class="text-2xl font-bold tracking-tight">Order #ORD 7/b</h1><span class="badge bg-water text-water-foreground">Partially Shipped</span>
       </div>
       <p class="text-muted-foreground text-sm"><a href="/suppliers/3" class="hover:text-primary hover:underline">Made-up Malts</a><span> · Ordered 1 Dec 2026</span></p>
     </div>
@@ -5631,7 +5631,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">40,00&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5648,7 +5648,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">9,90&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-amber-700 text-white">Ordered</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-malt text-malt-foreground">Ordered</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="ghost" data-size="sm" title="Mark this item shipped individually"><i class="icon w-4 h-4" data-icon="lucide:truck"></i></button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to wanted" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5665,7 +5665,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">12,50&nbsp;€
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-purple-600 text-white">Shipped</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-water text-water-foreground">Shipped</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><button data-variant="outline" data-size="sm"><i class="icon w-4 h-4 mr-1" data-icon="lucide:circle-check"></i> Receive </button><!-- Revert button — step status back one level --><button data-variant="ghost" data-size="sm" title="Revert to ordered" class="text-muted-foreground hover:text-foreground"><i class="icon w-4 h-4" data-icon="lucide:rotate-ccw"></i></button>
               <!--v-if-->
@@ -5682,7 +5682,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
           <div class="text-right max-sm:p-0 max-sm:text-left max-sm:whitespace-nowrap">–
             <!--v-if-->
           </div>
-          <div class="max-sm:p-0"><span class="badge bg-green-700 text-white">Received</span></div>
+          <div class="max-sm:p-0"><span class="badge bg-good text-good-foreground">Received</span></div>
           <div class="text-right max-sm:p-0 max-sm:ml-auto">
             <div class="flex items-center justify-end gap-1"><span class="text-xs text-muted-foreground">Done</span><!-- Revert button — step status back one level -->
               <!--v-if-->

@@ -21,6 +21,7 @@ import { useBeerStyles } from '@/composables/useBeerStyles'
 import { formatDate } from '@/lib/dates'
 import type { BeerStyle, StyleGuidelineSource } from '~/types/beer-style'
 import { ebcToSrmOrNull as ebcToSrm } from '@/lib/colour'
+import { NO_COLOUR, srmColour } from '@/lib/beerColor'
 import { errorMessage } from '@/lib/errors'
 import { safeExternalUrl } from '@/lib/safeUrl'
 
@@ -43,24 +44,6 @@ const sourceName = ref('')
 // The badge is coloured by the source's abbreviation ("BA"), not by the name
 // it shows ("Brewers Association 2026"): see composables/styleSource.ts.
 const sourceAbbr = ref('')
-
-// SRM color mapping
-const srmColors: Record<number, string> = {
-    1: '#FFE699', 2: '#FFD878', 3: '#FFCA5A', 4: '#FFBF42', 5: '#FBB123',
-    6: '#F8A600', 7: '#F39C00', 8: '#EA8F00', 9: '#E58500', 10: '#DE7C00',
-    11: '#D77200', 12: '#CF6900', 13: '#CB6200', 14: '#C35900', 15: '#BB5100',
-    16: '#B54C00', 17: '#B04500', 18: '#A63E00', 19: '#A13700', 20: '#9B3200',
-    21: '#952D00', 22: '#8E2900', 23: '#882300', 24: '#821E00', 25: '#7B1A00',
-    26: '#771900', 27: '#701400', 28: '#6A0E00', 29: '#660D00', 30: '#5E0B00',
-    31: '#5A0A02', 32: '#560A05', 33: '#520907', 34: '#4C0505', 35: '#470606',
-    36: '#440607', 37: '#3F0708', 38: '#3B0607', 39: '#3A070B', 40: '#36080A',
-}
-
-const getSrmColor = (srm: number | null | undefined): string => {
-    if (srm === null || srm === undefined) return '#888888'
-    const clampedSrm = Math.max(1, Math.min(40, Math.round(srm)))
-    return srmColors[clampedSrm] || '#36080A'
-}
 
 // Glass type mapping based on beer style name/category
 const getGlassType = (styleName: string, category?: string): string => {
@@ -170,14 +153,14 @@ const recommendedGlass = computed(() => {
 
 // Get array of SRM colors for the style's range
 const colorRangeGlasses = computed(() => {
-    if (!style.value) return [{ color: '#888888', srm: null }]
+    if (!style.value) return [{ color: NO_COLOUR, srm: null }]
 
     const minSrm = style.value.color_min_srm ?? (style.value.color_min_ebc ? ebcToSrm(style.value.color_min_ebc) : null)
     const maxSrm = style.value.color_max_srm ?? (style.value.color_max_ebc ? ebcToSrm(style.value.color_max_ebc) : null)
 
     // If no color data, show single grey glass
     if (minSrm === null && maxSrm === null) {
-        return [{ color: '#888888', srm: null }]
+        return [{ color: NO_COLOUR, srm: null }]
     }
 
     // If only one value, use it for both
@@ -189,24 +172,24 @@ const colorRangeGlasses = computed(() => {
     if (range <= 3) {
         // Narrow range: show 1 glass with average color
         const avgSrm = Math.round((effectiveMin + effectiveMax) / 2)
-        return [{ color: getSrmColor(avgSrm), srm: avgSrm }]
+        return [{ color: srmColour(avgSrm), srm: avgSrm }]
     } else if (range <= 10) {
         // Medium range: show 3 glasses
         const midSrm = Math.round((effectiveMin + effectiveMax) / 2)
         return [
-            { color: getSrmColor(effectiveMin), srm: Math.round(effectiveMin) },
-            { color: getSrmColor(midSrm), srm: midSrm },
-            { color: getSrmColor(effectiveMax), srm: Math.round(effectiveMax) }
+            { color: srmColour(effectiveMin), srm: Math.round(effectiveMin) },
+            { color: srmColour(midSrm), srm: midSrm },
+            { color: srmColour(effectiveMax), srm: Math.round(effectiveMax) }
         ]
     } else {
         // Wide range: show 5 glasses
         const step = range / 4
         return [
-            { color: getSrmColor(effectiveMin), srm: Math.round(effectiveMin) },
-            { color: getSrmColor(effectiveMin + step), srm: Math.round(effectiveMin + step) },
-            { color: getSrmColor(effectiveMin + step * 2), srm: Math.round(effectiveMin + step * 2) },
-            { color: getSrmColor(effectiveMin + step * 3), srm: Math.round(effectiveMin + step * 3) },
-            { color: getSrmColor(effectiveMax), srm: Math.round(effectiveMax) }
+            { color: srmColour(effectiveMin), srm: Math.round(effectiveMin) },
+            { color: srmColour(effectiveMin + step), srm: Math.round(effectiveMin + step) },
+            { color: srmColour(effectiveMin + step * 2), srm: Math.round(effectiveMin + step * 2) },
+            { color: srmColour(effectiveMin + step * 3), srm: Math.round(effectiveMin + step * 3) },
+            { color: srmColour(effectiveMax), srm: Math.round(effectiveMax) }
         ]
     }
 })
@@ -307,8 +290,8 @@ async function setFactCheck(status: 'draft' | 'verified' | 'disputed') {
 }
 
 function factCheckBadgeClass(status?: string): string {
-    if (status === 'verified') return 'bg-green-600 text-white'
-    if (status === 'disputed') return 'bg-red-600 text-white'
+    if (status === 'verified') return 'bg-good text-good-foreground'
+    if (status === 'disputed') return 'bg-bad text-bad-foreground'
     return 'bg-muted text-muted-foreground'
 }
 
@@ -403,7 +386,6 @@ const descriptionSections = computed(() => {
                             <BeverageTypeBadge v-if="showBeverageType" :type="style.beverage_type" />
                             <Badge
                                 :class="styleSourceColor(sourceAbbr)"
-                                class="text-white"
                                 data-testid="style-source-badge"
                             >
                                 {{ sourceName }}

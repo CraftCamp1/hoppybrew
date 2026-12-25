@@ -37,7 +37,7 @@ const emit = defineEmits<{
   <!-- Low Inventory Alert -->
   <Card v-if="dashboard?.low_stock_items?.length">
     <CardHeader>
-      <CardTitle class="flex items-center gap-2 text-red-600">
+      <CardTitle class="flex items-center gap-2 text-destructive">
         <Icon name="lucide:triangle-alert" class="h-5 w-5" />
         Low Inventory Items
       </CardTitle>
@@ -59,7 +59,7 @@ const emit = defineEmits<{
             <TableCell>
               <Badge variant="outline">{{ item.category }}</Badge>
             </TableCell>
-            <TableCell class="text-right text-red-600 font-bold">
+            <TableCell class="text-right text-destructive font-bold">
               {{ formatStockQuantity(item.current_stock, item.current_stock_unit) }}
             </TableCell>
             <TableCell class="text-right">
@@ -80,7 +80,7 @@ const emit = defineEmits<{
   <!-- Expiring Soon -->
   <Card v-if="dashboard?.expiring_soon_items?.length">
     <CardHeader>
-      <CardTitle class="flex items-center gap-2 text-yellow-600">
+      <CardTitle class="flex items-center gap-2 text-warn">
         <Icon name="lucide:calendar" class="h-5 w-5" />
         Expiring Soon
       </CardTitle>
@@ -98,7 +98,7 @@ const emit = defineEmits<{
         <TableBody>
           <TableRow v-for="item in dashboard.expiring_soon_items" :key="item.id">
             <TableCell class="font-medium">{{ item.name }}</TableCell>
-            <TableCell class="text-yellow-600 font-medium">
+            <TableCell class="text-warn font-medium">
               {{ formatStockDate(item.nearest_expiry) }}
             </TableCell>
             <TableCell class="text-right">

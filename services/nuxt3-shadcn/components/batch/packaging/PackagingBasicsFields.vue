@@ -46,7 +46,7 @@ defineProps<{
     <select
       id="pkg-type"
       v-model="form.package_type"
-      class="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+      class="flex h-11 w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm"
     >
       <option value="">Choose...</option>
       <option value="keg">Keg</option>

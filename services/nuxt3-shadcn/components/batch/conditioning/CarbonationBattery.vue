@@ -63,16 +63,16 @@ const open = computed(() => pinned.value || hovering.value)
 const toneOf = (tone: CarbonationHeadline['tone'] | undefined) => {
   switch (tone) {
     case 'ready':
-      return 'text-emerald-700 dark:text-emerald-400'
+      return 'text-good'
     case 'warn':
-      return 'text-amber-700 dark:text-amber-400'
+      return 'text-warn'
     default:
-      return 'text-teal-700 dark:text-teal-400'
+      return 'text-water'
   }
 }
 const toneClass = computed(() => toneOf(headline.value?.tone))
 const outlookClass = (tone: CarbonationHeadline['tone'] | undefined) =>
-  tone === 'warn' ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'
+  tone === 'warn' ? 'text-warn' : 'text-muted-foreground'
 </script>
 
 <template>

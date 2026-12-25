@@ -28,7 +28,7 @@
         >
           Tasting Notes
         </h4>
-        <div class="p-4 bg-amber-100/20 dark:bg-amber-900/20 rounded-lg">
+        <div class="p-4 bg-muted/50 rounded-lg">
           <p
             class="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed"
           >
@@ -48,7 +48,7 @@
                   class="h-4 w-4"
                   :class="
                     i <= (recipe.taste_rating || 0)
-                      ? 'text-yellow-400 [&_*]:fill-current'
+                      ? 'text-primary [&_*]:fill-current'
                       : 'text-muted-foreground/30'
                   "
                 />
@@ -68,7 +68,7 @@
         >
           Carbonation
         </h4>
-        <div class="p-3 bg-blue-100/20 dark:bg-blue-900/20 rounded-lg">
+        <div class="p-3 bg-muted/50 rounded-lg">
           <p class="text-sm text-muted-foreground">
             {{ recipe.carbonation_used }}
           </p>
@@ -85,7 +85,7 @@
             Gravity
           </h4>
           <div
-            class="p-3 bg-green-100/20 dark:bg-green-900/20 rounded-lg space-y-1"
+            class="p-3 bg-muted/50 rounded-lg space-y-1"
           >
             <div
               v-if="recipe.est_og || recipe.og"
@@ -126,7 +126,7 @@
             Fermentation
           </h4>
           <div
-            class="p-3 bg-purple-100/20 dark:bg-purple-900/20 rounded-lg space-y-1"
+            class="p-3 bg-muted/50 rounded-lg space-y-1"
           >
             <div
               v-if="recipe.fermentation_stages"

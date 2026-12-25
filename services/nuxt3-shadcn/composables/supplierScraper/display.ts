@@ -13,11 +13,11 @@ export function supplierDisplayHelpers() {
   
   const getMatchStatusColor = (status: string): string => {
     const colors: Record<string, string> = {
-      'pending': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-      'matched': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      'no_match': 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
-      'low_confidence': 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
-      'manually_linked': 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      'pending': 'bg-warn/15 text-foreground',
+      'matched': 'bg-good/15 text-foreground',
+      'no_match': 'bg-muted text-foreground',
+      'low_confidence': 'bg-warn/15 text-foreground',
+      'manually_linked': 'bg-neutral/15 text-foreground',
     }
     return colors[status] || colors['pending']
   }

@@ -13,6 +13,7 @@
   <div
     class="bg-background border-b sticky top-12 lg:top-0 [@media(max-height:500px)]:static z-20"
     :data-compact="compact ? 'true' : 'false'"
+    :style="batchLight(batch.recipe?.est_color, batch.status)"
     data-testid="batch-header"
   >
     <!-- Main Header Row -->
@@ -50,7 +51,7 @@
             </h1>
             <Badge
               :class="getBatchStatusColor(batch.status)"
-              class="text-white text-xs shrink-0"
+              class="text-xs shrink-0"
             >
               {{ formatStatus(batch.status) }}
             </Badge>
@@ -148,6 +149,7 @@
 </template>
 
 <script setup lang="ts">
+import { batchLight } from '@/composables/beerLight'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { Button } from '@/components/ui/button'

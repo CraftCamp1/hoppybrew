@@ -2020,12 +2020,12 @@ exports[`useSupplierScraper > sends the same request from every function and lea
   "display": {
     "result": {
       "colors": [
-        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-        "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-        "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
-        "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
-        "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+        "bg-warn/15 text-foreground",
+        "bg-good/15 text-foreground",
+        "bg-muted text-foreground",
+        "bg-warn/15 text-foreground",
+        "bg-neutral/15 text-foreground",
+        "bg-warn/15 text-foreground",
       ],
       "flags": [
         "🇸🇰",

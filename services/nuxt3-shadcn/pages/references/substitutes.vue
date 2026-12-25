@@ -313,8 +313,8 @@ const allManufacturers = computed(() => {
                 <CardContent class="pt-6">
                     <div class="flex items-center gap-3">
                         <div
-                            class="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900 flex items-center justify-center">
-                            <Icon name="lucide:layers" class="w-5 h-5 text-amber-600" />
+                            class="w-10 h-10 rounded-full bg-malt/15 flex items-center justify-center">
+                            <Icon name="lucide:layers" class="w-5 h-5 text-malt" />
                         </div>
                         <div>
                             <p class="text-2xl font-bold">{{ groups.length }}</p>
@@ -327,8 +327,8 @@ const allManufacturers = computed(() => {
                 <CardContent class="pt-6">
                     <div class="flex items-center gap-3">
                         <div
-                            class="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
-                            <Icon name="lucide:building-2" class="w-5 h-5 text-green-600" />
+                            class="w-10 h-10 rounded-full bg-neutral/15 flex items-center justify-center">
+                            <Icon name="lucide:building-2" class="w-5 h-5 text-neutral" />
                         </div>
                         <div>
                             <p class="text-2xl font-bold">{{ allManufacturers.length }}</p>
@@ -341,8 +341,8 @@ const allManufacturers = computed(() => {
                 <CardContent class="pt-6">
                     <div class="flex items-center gap-3">
                         <div
-                            class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
-                            <Icon name="lucide:git-compare" class="w-5 h-5 text-blue-600" />
+                            class="w-10 h-10 rounded-full bg-neutral/15 flex items-center justify-center">
+                            <Icon name="lucide:git-compare" class="w-5 h-5 text-neutral" />
                         </div>
                         <div>
                             <p class="text-2xl font-bold">{{groups.reduce((sum, g) => sum + (g.entry_count || 0), 0)}}
@@ -359,8 +359,8 @@ const allManufacturers = computed(() => {
                 <CardContent class="pt-6">
                     <div class="flex items-center gap-3">
                         <div
-                            class="w-10 h-10 shrink-0 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center">
-                            <Icon name="lucide:wheat" class="w-5 h-5 text-purple-600" />
+                            class="w-10 h-10 shrink-0 rounded-full bg-malt/15 flex items-center justify-center">
+                            <Icon name="lucide:wheat" class="w-5 h-5 text-malt" />
                         </div>
                         <div class="min-w-0">
                             <p class="text-2xl font-bold capitalize truncate" :title="selectedType">{{ selectedType }}</p>
@@ -403,7 +403,7 @@ const allManufacturers = computed(() => {
                             <TableRow v-for="group in groups" :key="group.id" class="hover:bg-muted/50">
                                 <TableCell class="font-medium sticky left-0 bg-background">
                                     <div class="flex items-center gap-2">
-                                        <Icon name="lucide:wheat" class="w-4 h-4 text-amber-600" />
+                                        <Icon name="lucide:wheat" class="w-4 h-4 text-malt" />
                                         {{ group.name }}
                                     </div>
                                 </TableCell>
@@ -413,7 +413,7 @@ const allManufacturers = computed(() => {
                                     </Badge>
                                 </TableCell>
                                 <TableCell v-for="mfr in allManufacturers" :key="mfr" class="text-center">
-                                    <span v-if="group.manufacturer_list?.includes(mfr)" class="text-green-600">
+                                    <span v-if="group.manufacturer_list?.includes(mfr)" class="text-good">
                                         ✓
                                     </span>
                                     <span v-else class="text-muted-foreground">
@@ -470,7 +470,7 @@ const allManufacturers = computed(() => {
                         <div class="flex items-start justify-between">
                             <div>
                                 <CardTitle class="flex items-center gap-2">
-                                    <Icon name="lucide:wheat" class="w-5 h-5 text-amber-600" />
+                                    <Icon name="lucide:wheat" class="w-5 h-5 text-malt" />
                                     {{ group.name }}
                                 </CardTitle>
                                 <CardDescription v-if="group.description">
@@ -490,7 +490,7 @@ const allManufacturers = computed(() => {
                                 :key="entry.id"
                                 class="flex items-center gap-2 text-sm"
                             >
-                                <Icon name="lucide:check-circle" class="w-4 h-4 shrink-0 text-green-600" />
+                                <Icon name="lucide:check-circle" class="w-4 h-4 shrink-0 text-good" />
                                 <span class="min-w-0 flex-1 break-words">
                                     <span v-if="entry.manufacturer" class="font-medium">{{ entry.manufacturer }}</span>
                                     <span v-if="entry.manufacturer && entry.name"> &middot; </span>
@@ -517,7 +517,7 @@ const allManufacturers = computed(() => {
                         <div v-else class="space-y-2">
                             <div v-for="mfr in group.manufacturer_list" :key="mfr"
                                 class="flex items-center gap-2 text-sm">
-                                <Icon name="lucide:check-circle" class="w-4 h-4 text-green-600" />
+                                <Icon name="lucide:check-circle" class="w-4 h-4 text-good" />
                                 <span>{{ mfr }}</span>
                             </div>
                             <div v-if="group.manufacturer_list?.length === 0" class="text-sm text-muted-foreground">

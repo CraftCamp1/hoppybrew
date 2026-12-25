@@ -95,7 +95,7 @@ const hopTimeLabel = computed(() =>
 
 const INPUT = 'h-11 text-base sm:text-sm'
 const SELECT =
-  'flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'flex h-11 w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-base sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 const id = (field: string) => `ingredient-${props.kind}-${field}`
 </script>
@@ -166,7 +166,7 @@ const id = (field: string) => `ingredient-${props.kind}-${field}`
               </label>
               <p
                 v-if="form.hasPreservatives" role="alert" data-testid="ingredient-preservative-warning"
-                class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+                class="rounded-md border border-warn/40 bg-warn/10 p-3 text-sm text-foreground">
                 {{ PRESERVATIVE_WARNING }}
               </p>
             </div>

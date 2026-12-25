@@ -77,12 +77,12 @@ export default defineNuxtConfig({
   // Branded head: apple-touch-icon + favicons + theme-color so the installed app,
   // Safari home-screen icon, and Android browser chrome all show the hop mug
   // (the icon set is rendered from documents/images/brand/icon*.svg, the same
-  // mug the nav shows; the splash background matches the icon's dark green).
+  // mug the nav shows; the bars and the splash screen are the menu's stout).
   app: {
     head: {
       title: 'HoppyBrew',
       meta: [
-        { name: 'theme-color', content: '#0ea2e7' },
+        { name: 'theme-color', content: '#1d1711' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'apple-mobile-web-app-title', content: 'HoppyBrew' },
@@ -110,8 +110,8 @@ export default defineNuxtConfig({
       short_name: 'HoppyBrew',
       description: 'Homebrewing recipes, batches, inventory, profiles and tools.',
       lang: 'en',
-      theme_color: '#0ea2e7',
-      background_color: '#1f3d2b',
+      theme_color: '#1d1711',
+      background_color: '#1d1711',
       display: 'standalone',
       orientation: 'portrait',
       start_url: '/',

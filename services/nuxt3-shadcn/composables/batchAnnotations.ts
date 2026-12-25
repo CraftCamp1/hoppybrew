@@ -23,7 +23,7 @@
  * tracker.
  */
 import { sourceColors, type ReadingSource } from '@/composables/useFermentationSeries'
-import { DARK_SURFACE } from '@/composables/chartSurface'
+import { palette, PALETTE, withOpacity } from '@/lib/palette'
 import { bandsToMarkArea, linesToMarkLine, type ChartBand, type ChartLine } from '@/lib/chartParts'
 import type { ChartApi, ChartClickEvent, ChartItem } from '@/lib/echarts'
 import { refusedAs, requestApiJson, sendApiRequest } from '@/composables/useApi'
@@ -62,8 +62,11 @@ export const USER_ANNOTATION_KINDS = ANNOTATION_KINDS.filter(
 export const kindLabel = (kind: AnnotationKind) =>
   ANNOTATION_KINDS.find((k) => k.key === kind)?.label ?? kind
 
-/** Whole-batch notes: slate, readable on both surfaces, never a fermenter's hue. */
-export const NEUTRAL_NOTE_COLOR = { light: '#475569', dark: '#cbd5e1' } as const
+/** Whole-batch notes: the text's own brown, never a fermenter's hue. */
+export const NEUTRAL_NOTE_COLOR = {
+  light: PALETTE.light.mutedForeground,
+  dark: PALETTE.dark.mutedForeground,
+} as const
 
 const ms = (iso: string | null | undefined): number | null => {
   if (!iso) return null
@@ -86,12 +89,8 @@ export function annotationColor(
   return sourceColors(sources, dark).get(`device-${note.device_id}`) ?? neutral
 }
 
-/** `#rrggbb` to `rgba(r, g, b, alpha)`, for a window's light band. */
-export function tint(hex: string, alpha: number): string {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
-  if (!m) return `rgba(100, 116, 139, ${alpha})`
-  return `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})`
-}
+/** A colour for a window's light band. */
+export const tint = withOpacity
 
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -163,7 +162,7 @@ export function annotationOverlay(
       noteId: note.id,
       color,
       // The ring around a marker is the card's colour (#695).
-      itemStyle: { color, borderColor: dark ? DARK_SURFACE.popover : '#ffffff', borderWidth: 1 },
+      itemStyle: { color, borderColor: palette(dark).card, borderWidth: 1 },
       title: note.title,
       body: note.body ?? '',
       kind: note.kind,

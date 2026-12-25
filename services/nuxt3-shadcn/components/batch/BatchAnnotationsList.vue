@@ -12,7 +12,7 @@
             id="notes-fermenter"
             v-model="filter.fermenter"
             data-testid="notes-fermenter-filter"
-            class="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            class="h-9 rounded-md border border-input bg-card dark:bg-secondary px-2 text-sm"
           >
             <option value="all">All</option>
             <option value="batch">Whole batch</option>
@@ -25,7 +25,7 @@
             id="notes-kind"
             v-model="filter.kind"
             data-testid="notes-kind-filter"
-            class="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            class="h-9 rounded-md border border-input bg-card dark:bg-secondary px-2 text-sm"
           >
             <option value="all">All</option>
             <option v-for="k in ANNOTATION_KINDS" :key="k.key" :value="k.key">{{ k.label }}</option>

@@ -14,10 +14,10 @@
       <div v-if="loading" class="text-center py-8">
         <p>Loading devices...</p>
       </div>
-      <div v-else-if="error" class="text-center py-8 text-red-600">
+      <div v-else-if="error" class="text-center py-8 text-destructive">
         <p>Error: {{ error }}</p>
       </div>
-      <div v-else-if="devices.length === 0" class="text-center py-8 text-gray-500 dark:text-gray-400">
+      <div v-else-if="devices.length === 0" class="text-center py-8 text-muted-foreground">
         <p>No devices configured. Add your first device to get started.</p>
       </div>
       <div v-else class="space-y-4">

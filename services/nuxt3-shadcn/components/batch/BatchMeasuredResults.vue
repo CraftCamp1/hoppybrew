@@ -234,7 +234,7 @@ const achievedCo2 = computed(() => {
     <Card v-if="hasData">
       <CardHeader class="pb-3">
         <CardTitle class="flex items-center gap-2 text-lg">
-          <Icon name="mdi:beaker-check-outline" class="h-5 w-5 text-emerald-600" />
+          <Icon name="mdi:beaker-check-outline" class="h-5 w-5 text-stage-fermenting" />
           Measured Results
         </CardTitle>
         <CardDescription>Actual values recorded for this batch.</CardDescription>
@@ -263,7 +263,7 @@ const achievedCo2 = computed(() => {
   <Card v-else-if="section === 'packaging'" data-testid="packaging-record">
     <CardHeader class="pb-3">
       <CardTitle class="flex items-center gap-2 text-lg">
-        <Icon name="mdi:bottle-wine-outline" class="h-5 w-5 text-purple-600" />
+        <Icon name="mdi:bottle-wine-outline" class="h-5 w-5 text-stage-packaging" />
         Packaging
       </CardTitle>
       <CardDescription>

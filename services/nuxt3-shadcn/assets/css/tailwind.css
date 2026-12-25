@@ -2,111 +2,239 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * "Lit by the beer": every colour of the app, by what it means.
+ * docs/colours.md explains the names; test/theme/ checks the contrasts and
+ * that no page picks a raw Tailwind colour instead.
+ *
+ * Each meaning has up to three values: the plain one (a dot, a line, a solid
+ * label, a tint such as `bg-warn/10`), `-foreground` (the label on a solid
+ * fill) and `-text` (words in that colour: `text-warn` reads it, see
+ * tailwind.config.js). `-text` reaches 4.5:1 on every surface and on a 15%
+ * tint of its own colour.
+ */
 @layer base {
   :root {
-    --background: 0 0% 98%;
-    --foreground: 0 0% 13%;
+    /* Surfaces, from the page up. */
+    --background: 43.4 61.7% 90.8%; /* #f6eed9 */
+    --card: 42.9 100% 98.6%; /* #fffdf8 */
+    --popover: 42.9 100% 98.6%; /* #fffdf8 */
+    --muted: 41.7 56.2% 87.5%; /* #f1e6cd */
+    --secondary: 41.7 56.2% 87.5%; /* #f1e6cd */
+    --accent: 41.5 57.8% 82.4%; /* #ecdcb8 */
 
-    --muted: 0 0% 95%;
-    --muted-foreground: 0 0% 40%;
+    /* Text on them. */
+    --foreground: 30 44.8% 11.4%; /* #2a1d10 */
+    --card-foreground: 30 44.8% 11.4%; /* #2a1d10 */
+    --popover-foreground: 30 44.8% 11.4%; /* #2a1d10 */
+    --secondary-foreground: 30 44.8% 11.4%; /* #2a1d10 */
+    --accent-foreground: 30 44.8% 11.4%; /* #2a1d10 */
+    --muted-foreground: 38.2 28.2% 30.6%; /* #645438 */
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 13%;
+    /* Lines. `--input` is the edge of a field, at 3:1 on a card (WCAG 1.4.11);
+       `--border` only divides. */
+    --border: 41.1 43.5% 75.7%; /* #dccba6 */
+    --input: 38.7 26.5% 45.9%; /* #947e56 */
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 13%;
+    /* Pils: what you press. `-text` is for words and icons in this colour,
+       `-line` for edges and focus rings. */
+    --primary: 44.6 72.5% 60%; /* #e3bd4f */
+    --primary-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --primary-text: 43.8 51.3% 29.8%; /* #735e25 */
+    --primary-line: 45.3 60.2% 38.4%; /* #9d8027 */
+    --ring: 45.3 60.2% 38.4%; /* #9d8027 */
 
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
+    /* IPA: where you are (the open page in the menu). */
+    --here: 29.6 67% 54.9%; /* #d98b3f */
+    --here-text: 31.5 75.9% 31%; /* #8b5213 */
 
-    --primary: 199 89% 48%;
-    --primary-foreground: 0 0% 100%;
+    /* The fill of a destructive button, under a white label. Its text
+       colour is the one of `bad`. */
+    --destructive: 4.7 72.3% 38.2%; /* #a8261b */
+    --destructive-foreground: 0 0% 100%; /* #ffffff */
+    --destructive-text: 4.7 73.8% 35%; /* #9b2217 */
 
-    --secondary: 0 0% 95%;
-    --secondary-foreground: 0 0% 13%;
+    /* Signals. Always with a word or an icon. */
+    --good: 80 53.5% 25.3%; /* #4c631e */
+    --good-foreground: 0 0% 100%; /* #ffffff */
+    --good-text: 80 56.1% 24.1%; /* #49601b */
+    --warn: 17.9 66% 36.9%; /* #9c4520 */
+    --warn-foreground: 0 0% 100%; /* #ffffff */
+    --warn-text: 17.6 65.2% 34.9%; /* #93411f */
+    --bad: 4.7 72.3% 38.2%; /* #a8261b */
+    --bad-foreground: 0 0% 100%; /* #ffffff */
+    --bad-text: 4.7 73.8% 35%; /* #9b2217 */
+    --neutral: 34.3 20.8% 39.6%; /* #7a6850 */
+    --neutral-foreground: 0 0% 100%; /* #ffffff */
+    --neutral-text: 33.7 24% 33.5%; /* #6a5841 */
 
-    /* A hover/focus surface, not a brand colour (#405). It used to equal
-       --primary, so a hovered outline or ghost button was pixel-identical to
-       a primary one -- and on a touch screen the hover sticks to the last
-       thing tapped. A pale tint of the primary hue: unlike --primary (solid,
-       white text) and unlike --secondary (plain grey). Text on it is the
-       normal foreground; --muted-foreground still passes 4.5:1. */
-    --accent: 199 40% 91%;
-    --accent-foreground: 0 0% 13%;
+    /* The stages of a batch. */
+    --stage-brewing: 19.8 39.9% 41.8%; /* #955c40 */
+    --stage-brewing-foreground: 0 0% 100%; /* #ffffff */
+    --stage-brewing-text: 19.5 45.9% 35.5%; /* #844c31 */
+    --stage-fermenting: 306.9 31.7% 32.2%; /* #6c3866 */
+    --stage-fermenting-foreground: 0 0% 100%; /* #ffffff */
+    --stage-fermenting-text: 306.9 31.7% 32.2%; /* #6c3866 */
+    --stage-conditioning: 192.8 71.8% 32%; /* #17738c */
+    --stage-conditioning-foreground: 0 0% 100%; /* #ffffff */
+    --stage-conditioning-text: 194.3 56% 29.4%; /* #216175 */
+    --stage-packaging: 11.8 60.9% 18%; /* #4a1d12 */
+    --stage-packaging-foreground: 0 0% 100%; /* #ffffff */
+    --stage-packaging-text: 11.8 60.9% 18%; /* #4a1d12 */
+    --stage-complete: 71.3 75.8% 17.8%; /* #43500b */
+    --stage-complete-foreground: 0 0% 100%; /* #ffffff */
+    --stage-complete-text: 71.3 75.8% 17.8%; /* #43500b */
 
-    /* The fill of a destructive button or badge, under a white label (#719):
-       red-700. It was red-500 (0 84% 60%), and the white label 3.8:1. Now
-       6.4:1 at rest, and at least 4.6:1 in the hover states laid over any
-       light surface (`hover:bg-destructive/90` on a button, `/80` on a
-       badge). */
-    --destructive: 0 74% 42%;
-    --destructive-foreground: 0 0% 100%;
-    /* The colour of destructive text: tailwind.config.js points
-       `text-destructive` here instead of at --destructive.
+    /* Ingredients, as on the flavour wheel. `extra` is fruit, spice and the rest. */
+    --malt: 41.3 50.2% 42.5%; /* #a38136 */
+    --malt-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --malt-text: 41.9 56.5% 28.8%; /* #735a20 */
+    --hop: 68.3 93.5% 18.2%; /* #4e5a03 */
+    --hop-foreground: 0 0% 100%; /* #ffffff */
+    --hop-text: 68.3 93.5% 18.2%; /* #4e5a03 */
+    --yeast: 292.2 27.3% 38.8%; /* #77487e */
+    --yeast-foreground: 0 0% 100%; /* #ffffff */
+    --yeast-text: 292.2 27.3% 38.8%; /* #77487e */
+    --water: 214.7 45.1% 55.7%; /* #5b86c1 */
+    --water-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --water-text: 214.6 47.8% 39.8%; /* #355e96 */
+    --extra: 338.3 38.8% 47.5%; /* #a84a6c */
+    --extra-foreground: 0 0% 100%; /* #ffffff */
+    --extra-text: 337.7 41.3% 40.8%; /* #933d5d */
 
-       The old red-500 fill was too pale as text on a light surface: 3.8:1
-       on a card, 3.6:1 on --background, 3.4:1 on --muted, 3.1:1 on --accent
-       and 2.6-3.3:1 on the red-tinted boxes (`bg-destructive/10`, `/15`),
-       where WCAG AA asks for 4.5:1. So text has its own darker red of the
-       same hue: 7.4:1 on a card, 7.1:1 on --background, 6.6:1 on --muted,
-       6.1:1 on --accent and never below 4.7:1 on a tinted box (the darker
-       fill since #719 makes the tints a touch darker too). The fill,
-       borders and rings keep --destructive. (.dark needs the opposite: a
-       lighter red than its fill.) */
-    --destructive-text: 0 75% 38%;
+    /* Readings. Gravity is `malt` (the sugar) and pressure is `water`. */
+    --temperature: 3 35.7% 43.3%; /* #964b47 */
+    --temperature-foreground: 0 0% 100%; /* #ffffff */
+    --temperature-text: 3.1 37.9% 40.4%; /* #8e4440 */
+    --ph: 68.3 93.5% 18.2%; /* #4e5a03 */
+    --ph-foreground: 0 0% 100%; /* #ffffff */
+    --ph-text: 68.3 93.5% 18.2%; /* #4e5a03 */
 
-    --ring: 199 89% 48%;
+    /* How strong the light of the beer and of the stage is on a batch's
+       header (composables/beerLight.ts). */
+    --light-beer: 0.18;
+    --light-stage: 0.16;
+    --shadow-colour: 74 46 18;
 
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 222 16% 9%;
-    --foreground: 0 0% 95%;
+    /* Surfaces, from the page up. */
+    --background: 30 26.7% 5.9%; /* #130f0b */
+    --card: 30 26.1% 9%; /* #1d1711 */
+    --popover: 30 26.1% 9%; /* #1d1711 */
+    --muted: 28.2 26.2% 12.7%; /* #292018 */
+    --secondary: 28.2 26.2% 12.7%; /* #292018 */
+    --accent: 28.7 27.1% 16.7%; /* #362a1f */
 
-    --muted: 222 16% 15%;
-    --muted-foreground: 0 0% 60%;
+    /* Text on them. */
+    --foreground: 37.5 59.3% 89.4%; /* #f4e8d4 */
+    --card-foreground: 37.5 59.3% 89.4%; /* #f4e8d4 */
+    --popover-foreground: 37.5 59.3% 89.4%; /* #f4e8d4 */
+    --secondary-foreground: 37.5 59.3% 89.4%; /* #f4e8d4 */
+    --accent-foreground: 37.5 59.3% 89.4%; /* #f4e8d4 */
+    --muted-foreground: 35.5 27.7% 65.3%; /* #bfab8e */
 
-    --popover: 222 16% 12%;
-    --popover-foreground: 0 0% 95%;
+    /* Lines. `--input` is the edge of a field, at 3:1 on a card (WCAG 1.4.11);
+       `--border` only divides. */
+    --border: 31.2 25.3% 19.4%; /* #3e3225 */
+    --input: 34.9 20.8% 40.6%; /* #7d6b52 */
 
-    --card: 222 16% 12%;
-    --card-foreground: 0 0% 95%;
+    /* Pils: what you press. `-text` is for words and icons in this colour,
+       `-line` for edges and focus rings. */
+    --primary: 44.8 73.4% 63.1%; /* #e6c35c */
+    --primary-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --primary-text: 44.8 73.4% 63.1%; /* #e6c35c */
+    --primary-line: 44.8 73.4% 63.1%; /* #e6c35c */
+    --ring: 44.8 73.4% 63.1%; /* #e6c35c */
 
-    --border: 222 16% 20%;
-    --input: 222 16% 20%;
+    /* IPA: where you are (the open page in the menu). */
+    --here: 29.6 67% 54.9%; /* #d98b3f */
+    --here-text: 29.6 67% 54.9%; /* #d98b3f */
 
-    /* The theme blue, with a dark label (#694). A white label on it was
-       2.9:1 -- every primary button, the active menu entry, default badges
-       and Sign in. White would need a fill so dark it stops looking like the
-       theme blue, so the dark theme keeps the blue (same hue and saturation
-       as light mode, a touch lighter) and writes on it in the page's own
-       near-black: 7.2:1 at rest, 6.0:1 on a hovered button (bg-primary/90),
-       5.1:1 on a hovered badge (/80). Blue text on the dark surfaces gains
-       too: 5.1:1 even on the hovered row (--accent). */
-    --primary: 199 89% 52%;
-    --primary-foreground: 222 16% 9%;
+    /* The fill of a destructive button, under a white label. Its text
+       colour is the one of `bad`. */
+    --destructive: 5.7 62.4% 33.3%; /* #8a2a20 */
+    --destructive-foreground: 0 0% 100%; /* #ffffff */
+    --destructive-text: 6.1 85.6% 72.7%; /* #f58a7e */
 
-    --secondary: 222 16% 15%;
-    --secondary-foreground: 0 0% 95%;
+    /* Signals. Always with a word or an icon. */
+    --good: 69.1 38.2% 59.4%; /* #b3bf70 */
+    --good-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --good-text: 69.1 38.2% 59.4%; /* #b3bf70 */
+    --warn: 22.9 69.2% 60.6%; /* #e08a55 */
+    --warn-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --warn-text: 22.9 69.2% 60.6%; /* #e08a55 */
+    --bad: 6.1 85.6% 72.7%; /* #f58a7e */
+    --bad-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --bad-text: 6.1 85.6% 72.7%; /* #f58a7e */
+    --neutral: 35.1 17.3% 53.5%; /* #9d8c74 */
+    --neutral-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --neutral-text: 35.1 19.2% 58.2%; /* #a99880 */
 
-    /* Hover/focus surface (#405, see :root): one step lighter than the
-       cards and a little bluer than --secondary. */
-    --accent: 212 24% 20%;
-    --accent-foreground: 0 0% 95%;
+    /* The stages of a batch. */
+    --stage-brewing: 20.8 45.2% 54.9%; /* #c07c58 */
+    --stage-brewing-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --stage-brewing-text: 20.9 52.5% 60.4%; /* #cf8a65 */
+    --stage-fermenting: 266.1 50% 70.2%; /* #ae8dd9 */
+    --stage-fermenting-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --stage-fermenting-text: 266.1 50% 70.2%; /* #ae8dd9 */
+    --stage-conditioning: 181.3 41.9% 42.5%; /* #3f989a */
+    --stage-conditioning-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --stage-conditioning-text: 181.3 36.6% 48.2%; /* #4ea6a8 */
+    --stage-packaging: 39.5 46.3% 83.9%; /* #e9dcc3 */
+    --stage-packaging-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --stage-packaging-text: 39.5 46.3% 83.9%; /* #e9dcc3 */
+    --stage-complete: 92.3 36.8% 58.4%; /* #92bc6e */
+    --stage-complete-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --stage-complete-text: 92.3 36.8% 58.4%; /* #92bc6e */
 
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 0 0% 100%;
-    /* --destructive is the fill of a destructive button, under a white label,
-       so it has to be a dark red (white on it is 9.9:1). Used as text on
-       these dark surfaces that same red was 1.3-1.8:1. No single value does
-       both jobs -- text needs a luminance above 0.31 to reach 4.5:1 on
-       --accent, a white label needs the fill below 0.18 -- so destructive
-       text has its own, lighter red: 6.6:1 on --background, 6.2:1 on a card,
-       5.7:1 on --muted and 4.7:1 on --accent (the hovered menu row). */
-    --destructive-text: 0 91% 71%;
+    /* Ingredients, as on the flavour wheel. `extra` is fruit, spice and the rest. */
+    --malt: 35 59.8% 37.1%; /* #976826 */
+    --malt-foreground: 0 0% 100%; /* #ffffff */
+    --malt-text: 34 46.1% 52%; /* #bd8c4c */
+    --hop: 77 29.1% 49.8%; /* #8fa45a */
+    --hop-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --hop-text: 77 29.4% 50.6%; /* #91a65c */
+    --yeast: 288.4 23.5% 47.6%; /* #8b5d96 */
+    --yeast-foreground: 0 0% 100%; /* #ffffff */
+    --yeast-text: 289 31.9% 63.1%; /* #b483bf */
+    --water: 212.2 58.1% 63.5%; /* #6c9ed8 */
+    --water-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --water-text: 212.2 59.3% 64.3%; /* #6ea0da */
+    --extra: 339.1 45.2% 61.4%; /* #c9708f */
+    --extra-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --extra-text: 339.3 53.6% 67.1%; /* #d87e9d */
 
-    --ring: 199 89% 48%;
+    /* Readings. Gravity is `malt` (the sugar) and pressure is `water`. */
+    --temperature: 2.1 48.3% 65.9%; /* #d2817e */
+    --temperature-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --temperature-text: 2.8 51.5% 67.6%; /* #d78682 */
+    --ph: 83.3 42.1% 62.7%; /* #a9c878 */
+    --ph-foreground: 31.3 65.7% 6.9%; /* #1d1206 */
+    --ph-text: 83.3 42.1% 62.7%; /* #a9c878 */
+
+    --light-beer: 0.2;
+    --light-stage: 0.18;
+    --shadow-colour: 0 0 0;
+  }
+
+  /* Asked for more contrast, or on paper: no light, only the words. */
+  @media (prefers-contrast: more) {
+    :root,
+    .dark {
+      --light-beer: 0;
+      --light-stage: 0;
+    }
+  }
+
+  @media print {
+    :root,
+    .dark {
+      --light-beer: 0;
+      --light-stage: 0;
+    }
   }
 }
 
@@ -124,7 +252,7 @@
   .dark select {
     background-color: hsl(var(--muted));
     color: hsl(var(--foreground));
-    border-color: hsl(var(--border));
+    border-color: hsl(var(--input));
   }
 
   /* Ensure placeholder text is visible */

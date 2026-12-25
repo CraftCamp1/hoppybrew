@@ -203,14 +203,14 @@ const handleUnlink = () => {
             <!-- Current link status -->
             <div
                 v-if="linkedItem"
-                class="flex-shrink-0 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                class="flex-shrink-0 p-3 bg-good/10 border border-good/40 rounded-lg">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <Icon name="lucide:link" class="w-4 h-4 text-green-600 dark:text-green-400" />
-                        <span class="text-sm font-medium text-green-700 dark:text-green-300">Currently linked to:</span>
+                        <Icon name="lucide:link" class="w-4 h-4 text-good" />
+                        <span class="text-sm font-medium text-good">Currently linked to:</span>
                     </div>
                     <Button
-                        variant="ghost" size="sm" class="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                        variant="ghost" size="sm" class="text-destructive hover:text-destructive hover:bg-bad/10"
                         @click="handleUnlink">
                         <Icon name="lucide:unlink" class="w-4 h-4 mr-1" />
                         Unlink
@@ -242,7 +242,7 @@ const handleUnlink = () => {
             <!-- Error state -->
 	            <div v-else-if="error" class="flex-1 flex items-center justify-center py-8">
 	                <div class="text-center">
-	                    <Icon name="lucide:alert-circle" class="w-10 h-10 mx-auto text-red-500 mb-2" />
+	                    <Icon name="lucide:alert-circle" class="w-10 h-10 mx-auto text-destructive mb-2" />
 	                    <p class="text-sm text-muted-foreground">{{ error }}</p>
 	                    <Button variant="outline" size="sm" class="mt-2" @click="fetchInventoryItems">Retry</Button>
 	                </div>

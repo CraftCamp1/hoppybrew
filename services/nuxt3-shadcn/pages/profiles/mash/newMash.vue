@@ -308,7 +308,7 @@ const cancel = () => {
               <textarea
                 id="notes"
                 v-model="mash.notes"
-                class="flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                class="flex min-h-[100px] w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm"
                 placeholder="Add any additional notes about this mash profile..."
               />
             </div>

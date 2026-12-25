@@ -281,7 +281,7 @@ const yeasts = computed(() => {
     <CardHeader class="pb-3">
       <div class="flex items-center justify-between">
         <CardTitle class="flex items-center gap-2 text-base">
-          <Icon name="mdi:bacteria" class="h-5 w-5 text-purple-600" />
+          <Icon name="mdi:bacteria" class="h-5 w-5 text-yeast" />
           Yeast
         </CardTitle>
         <div v-if="pitching.calculator" class="flex items-center gap-1">
@@ -332,12 +332,12 @@ const yeasts = computed(() => {
     <CardContent>
       <p
         v-if="!pitching.calculator && pitching.note"
-        class="mb-4 rounded-lg bg-purple-50 p-3 text-sm text-muted-foreground dark:bg-purple-900/30"
+        class="mb-4 rounded-lg bg-yeast/10 p-3 text-sm text-muted-foreground"
         data-testid="yeast-pitching-note"
       >
         {{ pitching.note }}
       </p>
-      <div v-if="pitching.calculator" class="p-3 bg-purple-50 dark:bg-purple-900/30 rounded-lg space-y-2 mb-4" data-testid="yeast-pitch-summary">
+      <div v-if="pitching.calculator" class="p-3 bg-yeast/10 rounded-lg space-y-2 mb-4" data-testid="yeast-pitch-summary">
         <div class="flex justify-between text-sm">
           <span class="text-muted-foreground">Pitch Rate</span>
           <span class="font-medium">{{ yeastCalcSummary.pitchRate }} M cells/mL/°P</span>
@@ -348,7 +348,7 @@ const yeasts = computed(() => {
         </div>
         <div class="flex justify-between text-sm">
           <span class="text-muted-foreground">Packages Needed</span>
-          <span class="font-semibold text-purple-700 dark:text-purple-400">{{ yeastCalcSummary.packagesNeeded }}</span>
+          <span class="font-semibold text-yeast">{{ yeastCalcSummary.packagesNeeded }}</span>
         </div>
       </div>
       <div v-if="yeasts.length === 0" class="text-sm text-muted-foreground">

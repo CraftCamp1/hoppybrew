@@ -141,8 +141,8 @@ function badgeOf(key: string): { text: string; tone: 'done' | 'wait' | 'muted' }
   return step?.optional ? { text: 'optional', tone: 'muted' } : null
 }
 const BADGE_TONES = {
-  done: 'bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-300',
-  wait: 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200',
+  done: 'bg-good/15 text-foreground',
+  wait: 'bg-warn/15 text-foreground',
   muted: 'bg-muted text-muted-foreground',
 }
 

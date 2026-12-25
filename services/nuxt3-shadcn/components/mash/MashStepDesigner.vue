@@ -247,18 +247,17 @@ const onStepDialogCloseAutoFocus = async (event: Event) => {
     ?.focus()
 }
 
-// Get step type color. Light pills in light mode; in dark mode a dark fill
-// under pale text, 8:1 or more (#685, found by the #180 audit).
+// The step type's pill: a tint of its colour under the text's own (#685).
 const getStepTypeColor = (type: string) => {
   switch (type) {
     case 'Infusion':
-      return 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-900 dark:text-blue-100 dark:border-blue-700'
+      return 'bg-water/15 text-foreground border-water/40'
     case 'Temperature':
-      return 'bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-900 dark:text-orange-100 dark:border-orange-700'
+      return 'bg-temperature/15 text-foreground border-temperature/40'
     case 'Decoction':
-      return 'bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-900 dark:text-purple-100 dark:border-purple-700'
+      return 'bg-malt/15 text-foreground border-malt/40'
     default:
-      return 'bg-gray-100 text-gray-800 border-gray-300 dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600'
+      return 'bg-muted text-foreground border-input'
   }
 }
 </script>
@@ -448,7 +447,7 @@ const getStepTypeColor = (type: string) => {
             <select
               id="stepType"
               v-model="editingStep.type"
-              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              class="flex h-10 w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm"
             >
               <option
                 v-for="type in stepTypes"
@@ -515,7 +514,7 @@ const getStepTypeColor = (type: string) => {
             <textarea
               id="stepDescription"
               v-model="editingStep.description"
-              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm"
               placeholder="Additional notes about this step..."
             />
           </div>

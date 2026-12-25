@@ -78,7 +78,7 @@ describe('BrewDayBoilTimeline', () => {
     expect(wrapper.text()).toContain('now')
     const icons = wrapper.findAll('icon-stub')
     expect(icons[0].attributes('class')).toContain('text-muted-foreground/40')
-    expect(icons[1].attributes('class')).toContain('text-orange-500')
+    expect(icons[1].attributes('class')).toContain('text-extra')
   })
 })
 

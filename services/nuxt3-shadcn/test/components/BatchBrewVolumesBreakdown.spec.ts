@@ -136,7 +136,7 @@ describe('BatchBrewVolumes: where the liquid went', () => {
     expect(went.find('[data-testid="brew-went-end"]').text()).toContain('Packaged')
     expect(went.find('[data-testid="brew-went-end"]').text()).toContain('21 L · 58.3 %')
     // Each bar is as wide as its share.
-    const bar = went.find('[data-testid="brew-went-mash.rest"] .bg-sky-500')
+    const bar = went.find('[data-testid="brew-went-mash.rest"] .bg-water')
     expect(bar.attributes('style')).toContain('width: 16.7%')
   })
 

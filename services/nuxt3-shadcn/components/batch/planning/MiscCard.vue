@@ -145,7 +145,7 @@ async function addMisc() {
     <CardHeader class="pb-3">
       <div class="flex items-center justify-between gap-2">
         <CardTitle class="flex items-center gap-2 text-base">
-          <Icon name="mdi:flask" class="h-5 w-5 text-orange-600" />
+          <Icon name="mdi:flask" class="h-5 w-5 text-extra" />
           {{ options.title }}
         </CardTitle>
         <Button v-if="!readOnly" variant="ghost" size="sm" class="h-7 gap-1 text-xs" @click="showAddMisc = !showAddMisc">
@@ -209,7 +209,7 @@ async function addMisc() {
               @click="emit('pair', misc.name, 'misc', misc.supplierProductId)"
             >
               {{ misc.name }}
-              <Icon v-if="misc.supplierProductId" name="lucide:link" class="h-3 w-3 text-green-500 flex-shrink-0" />
+              <Icon v-if="misc.supplierProductId" name="lucide:link" class="h-3 w-3 text-good flex-shrink-0" />
               <Icon v-else name="lucide:link-2-off" class="h-3 w-3 text-muted-foreground/50 flex-shrink-0" />
             </button>
             <p class="text-xs text-muted-foreground">{{ misc.type }}</p>
@@ -224,14 +224,14 @@ async function addMisc() {
                 <Badge
                   v-if="misc.stockAmount >= misc.amount"
                   variant="default"
-                  class="text-xs bg-green-600"
+                  class="text-xs bg-good text-good-foreground"
                 >
                   <Icon name="mdi:check" class="h-3 w-3" />
                 </Badge>
                 <Badge
                   v-else-if="misc.onOrder"
                   variant="default"
-                  class="text-xs bg-amber-500"
+                  class="text-xs bg-neutral text-neutral-foreground"
                 >
                   <Icon name="mdi:truck-delivery" class="h-3 w-3 mr-1" />
                   Incoming
@@ -259,7 +259,7 @@ async function addMisc() {
               @click="emit('remove-order', misc._idx)"
               :title="'Remove ' + misc.name + ' from shopping list'"
             >
-              <Icon name="mdi:cart-remove" class="h-4 w-4 text-amber-500 hover:text-destructive" />
+              <Icon name="mdi:cart-remove" class="h-4 w-4 text-neutral hover:text-destructive" />
             </Button>
           </div>
         </div>

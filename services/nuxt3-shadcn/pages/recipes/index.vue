@@ -22,6 +22,8 @@ import { Button } from '@/components/ui/button'
 import { numberOrDash } from '@/composables/numberOrDash'
 import { averageRecipeAbv, recipeDisplayAbv } from '@/composables/recipeAbv'
 import { storedColourIn } from '@/lib/colour'
+import { glassLight } from '@/composables/beerLight'
+import { getBeerHexFromColor } from '@/lib/beerColor'
 import { recipeVitals } from '@/composables/recipeVitals'
 import { RECIPE_DETAIL_TYPES, recipeDetailSrmColor } from '@/composables/recipeDetail'
 import { colourUnitLabel, useColourUnit } from '@/composables/useColourUnit'
@@ -261,17 +263,6 @@ async function startBatchFromRecipe(recipe: Recipe) {
   }
 }
 
-// Colour class for the swatch, from `est_color`, which is SRM (the number
-// beside it is shown in the brewer's EBC/SRM setting: `storedColourIn`, #427).
-function getColorIntensity(color: number | undefined | null): string {
-  if (!color) return 'bg-amber-200'
-  if (color < 6) return 'bg-yellow-200'
-  if (color < 12) return 'bg-amber-300'
-  if (color < 20) return 'bg-amber-500'
-  if (color < 30) return 'bg-amber-700'
-  return 'bg-amber-900'
-}
-
 // Load recipes on mount
 onMounted(async () => {
   await fetchAll()
@@ -313,16 +304,16 @@ onMounted(async () => {
         <ListStatCard label="Total Recipes" :value="stats.total" icon="lucide:book-open" interactive
           :active="selectedType === 'all'" @select="clearFilters" />
         <ListStatCard label="All Grain" :value="stats.allGrain" icon="lucide:wheat"
-          tone="bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400" interactive
+          tone="bg-malt/15 text-malt" interactive
           :active="selectedType === 'All Grain'" @select="selectedType = 'All Grain'" />
         <ListStatCard label="Partial Mash" :value="stats.partialMash" icon="lucide:beaker"
-          tone="bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400" interactive
+          tone="bg-stage-brewing/15 text-stage-brewing" interactive
           :active="selectedType === 'Partial Mash'" @select="selectedType = 'Partial Mash'" />
         <ListStatCard label="Extract" :value="stats.extract" icon="lucide:flask-conical"
-          tone="bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400" interactive
+          tone="bg-water/15 text-water" interactive
           :active="selectedType === 'Extract'" @select="selectedType = 'Extract'" />
         <ListStatCard :label="avgAbvLabel" :value="`${formatNumber(stats.avgAbv, 1)}%`" icon="lucide:percent"
-          tone="bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400" />
+          tone="bg-yeast/15 text-yeast" />
       </div>
     </template>
 
@@ -491,7 +482,7 @@ onMounted(async () => {
               </TableCell>
               <TableCell class="text-right">
                 <div class="flex items-center justify-end gap-2">
-                  <div :class="['w-4 h-4 rounded', getColorIntensity(recipe.est_color)]" :title="`${formatNumber(storedColourIn(recipe.est_color, colourUnit), 0)} ${colourLabel}`"></div>
+                  <div class="w-4 h-4 rounded" :style="{ backgroundColor: getBeerHexFromColor(recipe.est_color) }" :title="`${formatNumber(storedColourIn(recipe.est_color, colourUnit), 0)} ${colourLabel}`"></div>
                   <span class="font-mono text-sm">{{ formatNumber(storedColourIn(recipe.est_color, colourUnit), 0) }}</span>
                 </div>
               </TableCell>
@@ -532,7 +523,7 @@ onMounted(async () => {
                       </span>
                       <span class="text-xs">{{ brewBlockedHint(recipe) }}</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem v-else @click="startBatchFromRecipe(recipe)" class="text-green-600">
+                    <DropdownMenuItem v-else @click="startBatchFromRecipe(recipe)" class="text-good">
                       <Icon name="lucide:play" class="w-4 h-4 mr-2" />
                       Start Batch
                     </DropdownMenuItem>
@@ -552,7 +543,7 @@ onMounted(async () => {
 
     <!-- Cards View -->
     <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      <Card v-for="recipe in filteredRecipes" :key="recipe.id" class="group hover:shadow-md transition-shadow cursor-pointer" @click="router.push(`/recipes/${recipe.id}`)">
+      <Card v-for="recipe in filteredRecipes" :key="recipe.id" class="group hover:shadow-md transition-shadow cursor-pointer" :style="glassLight(recipe.est_color)" @click="router.push(`/recipes/${recipe.id}`)">
         <CardHeader class="pb-3">
           <div class="flex items-start justify-between">
             <div class="flex items-center gap-3">

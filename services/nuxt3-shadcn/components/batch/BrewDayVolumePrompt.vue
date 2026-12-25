@@ -7,7 +7,7 @@
       <Label :for="inputId" class="text-sm font-medium">
         <Icon
           :name="isGravity ? 'mdi:test-tube' : 'mdi:cup-water'"
-          class="mr-1 inline h-4 w-4 text-sky-600"
+          class="mr-1 inline h-4 w-4 text-water"
         />
         {{ label ?? field.label }}
         <span class="text-xs font-normal text-muted-foreground">(optional)</span>

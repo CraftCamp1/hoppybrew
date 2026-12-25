@@ -13,17 +13,17 @@ import type { AttentionItem, Severity } from '@/composables/useDashboardSummary'
 defineProps<{ items: AttentionItem[] }>()
 
 const LOOK: Record<Severity, { icon: string; word: string; mark: string }> = {
-  critical: { icon: 'mdi:alert-circle', word: 'Critical', mark: 'text-[#dc3c3d]' },
-  warning: { icon: 'mdi:alert', word: 'Warning', mark: 'text-amber-600 dark:text-[#fbb315]' },
-  info: { icon: 'mdi:information-outline', word: 'Note', mark: 'text-[#257de0] dark:text-[#338ced]' },
+  critical: { icon: 'mdi:alert-circle', word: 'Critical', mark: 'text-bad' },
+  warning: { icon: 'mdi:alert', word: 'Warning', mark: 'text-warn' },
+  info: { icon: 'mdi:information-outline', word: 'Note', mark: 'text-water' },
 }
 </script>
 
 <template>
-  <Card data-testid="attention" class="border-amber-500/40">
+  <Card data-testid="attention" class="border-warn/40">
     <CardHeader class="pb-2">
       <CardTitle class="flex items-center gap-ha-sm text-ha-lg">
-        <Icon name="mdi:alert" class="h-5 w-5 text-amber-600 dark:text-[#fbb315]" />
+        <Icon name="mdi:alert" class="h-5 w-5 text-warn" />
         Needs attention
         <span class="text-sm font-normal text-muted-foreground">({{ items.length }})</span>
       </CardTitle>

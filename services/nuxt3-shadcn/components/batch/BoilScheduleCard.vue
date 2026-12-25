@@ -41,7 +41,7 @@ defineProps<{
     <CardHeader class="pb-3">
       <div class="flex items-center justify-between">
         <CardTitle class="flex items-center gap-2 text-base">
-          <Icon name="mdi:pot-steam" class="h-5 w-5 text-amber-600" />
+          <Icon name="mdi:pot-steam" class="h-5 w-5 text-stage-brewing" />
           Boil Schedule
         </CardTitle>
         <span class="text-xs text-muted-foreground">{{ boilTime }} min</span>
@@ -70,7 +70,7 @@ defineProps<{
                       <Icon
                         :name="item.kind === 'hop' ? 'lucide:hop' : 'mdi:flask'"
                         class="h-4 w-4"
-                        :class="item.kind === 'hop' ? 'text-green-600' : 'text-orange-600'"
+                        :class="item.kind === 'hop' ? 'text-hop' : 'text-extra'"
                       />
                     </div>
                   </TooltipTrigger>

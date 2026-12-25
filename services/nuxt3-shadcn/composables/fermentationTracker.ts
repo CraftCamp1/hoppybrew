@@ -11,10 +11,13 @@ import { toLocalInput } from '@/composables/batchAnnotations'
 import {
   MANUAL_SOURCE_NAME,
   METRIC_COLORS,
+  METRIC_COLORS_DARK,
+  TARGET_COLORS,
+  TARGET_COLORS_DARK,
   type ChartToggleKey,
 } from '@/composables/useFermentationSeries'
 import type { Device } from '@/composables/useDevices'
-import { CHART_BACKGROUND, chartSliderTheme, chartTooltipTheme } from '@/composables/chartSurface'
+import { chartAxisColours, CHART_BACKGROUND, chartSliderTheme, chartTooltipTheme } from '@/composables/chartSurface'
 import type { FermentationReading } from '@/composables/useFermentationReadings'
 import { formatDateTime } from '@/lib/dates'
 
@@ -79,9 +82,7 @@ export const deviceStatusLabel = (device: DeviceReportFields, now = Date.now()) 
 
 /** The chart's colours, light and dark, as ECharts option fragments. */
 export const chartTheme = (isDark: boolean) => {
-  const text = isDark ? '#9ca3af' : '#374151'
-  const grid = isDark ? '#374151' : '#e5e7eb'
-  const line = isDark ? '#4b5563' : '#d1d5db'
+  const { text, grid, line, legend, off } = chartAxisColours(isDark)
   return {
     chart: {
       // The card shows through, in both modes (#695: the dark plot was a
@@ -102,13 +103,12 @@ export const chartTheme = (isDark: boolean) => {
       splitLine: { lineStyle: { color: grid } },
     },
     legend: {
-      textStyle: { color: isDark ? '#d1d5db' : '#374151' },
-      inactiveColor: isDark ? '#4b5563' : '#9ca3af',
+      textStyle: { color: legend },
+      inactiveColor: off,
       pageTextStyle: { color: text },
-      pageIconColor: isDark ? '#d1d5db' : '#374151',
+      pageIconColor: legend,
       pageIconInactiveColor: line,
     },
-    // Dark mode only; light keeps ECharts' own (#695).
     tooltip: chartTooltipTheme(isDark),
     slider: chartSliderTheme(isDark),
   }
@@ -140,12 +140,13 @@ export const conditioningMetricToggles = (
 ]
 
 /** A toggle's swatch: the metric's colour with one fermenter, else neutral. */
-export const swatchColor = (key: ChartToggleKey, multiSource: boolean) => {
-  if (key === 'target') return '#94a3b8'
+export const swatchColor = (key: ChartToggleKey, multiSource: boolean, isDark = false) => {
+  const metric = isDark ? METRIC_COLORS_DARK : METRIC_COLORS
+  if (key === 'target') return (isDark ? TARGET_COLORS_DARK : TARGET_COLORS).temperature
   if (key === 'notes') return 'currentColor'
-  // The estimate's own colour (`carbonationColour`): the palette's aqua.
-  if (key === 'carbonation') return METRIC_COLORS.ph
-  return multiSource ? 'currentColor' : METRIC_COLORS[key]
+  // The estimate's own colour (`carbonationColour`).
+  if (key === 'carbonation') return metric.ph
+  return multiSource ? 'currentColor' : metric[key]
 }
 
 /** Dashes as on the chart: temperature short, the plan's target long. */

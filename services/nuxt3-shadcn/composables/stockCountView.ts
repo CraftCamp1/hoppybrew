@@ -12,12 +12,12 @@ import { formatDateTime } from '@/lib/dates'
 export const STOCK_COUNT_ROW_TONE: Record<StockCountRow['status'], string> = {
   uncounted: 'border-border',
   invalid: 'border-destructive',
-  same: 'border-green-600/60 bg-green-500/5 dark:border-green-500/50',
-  up: 'border-green-600/60 bg-green-500/5 dark:border-green-500/50',
-  down: 'border-orange-600/60 bg-orange-500/5 dark:border-orange-500/50',
+  same: 'border-good/60 bg-good/5',
+  up: 'border-good/60 bg-good/5',
+  down: 'border-warn/60 bg-warn/5',
 }
-export const STOCK_COUNT_UP_TONE = 'bg-green-500/15 text-green-800 dark:text-green-300'
-export const STOCK_COUNT_DOWN_TONE = 'bg-orange-500/15 text-orange-800 dark:text-orange-300'
+export const STOCK_COUNT_UP_TONE = 'bg-good/15 text-foreground'
+export const STOCK_COUNT_DOWN_TONE = 'bg-warn/15 text-foreground'
 
 // `color-scheme` so the browser's own parts of a select and a date box (the
 // arrow, the calendar icon, the option list) follow the dark theme too.

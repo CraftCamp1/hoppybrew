@@ -8,8 +8,9 @@
  * chart library (#695). The component keeps the library itself (see
  * test/build/chartLibrary.spec.ts).
  */
-import { CHART_BACKGROUND, CHART_TOOLTIP_FONT_SIZE, chartTooltipTheme } from '@/composables/chartSurface'
+import { chartAxisColours, CHART_BACKGROUND, CHART_TOOLTIP_FONT_SIZE, chartTooltipTheme } from '@/composables/chartSurface'
 import { dashType, linesToMarkLine, type ChartLine } from '@/lib/chartParts'
+import { palette } from '@/lib/palette'
 
 export interface ProfileStep {
   name: string
@@ -65,11 +66,8 @@ export function buildProfilePoints(steps: ProfileStep[]): ProfilePoint[] {
 
 /** Axis and legend colours, light and dark. */
 export function profileChartTheme(dark: boolean) {
-  return {
-    text: dark ? '#9ca3af' : '#374151',
-    grid: dark ? '#374151' : '#e5e7eb',
-    line: dark ? '#4b5563' : '#d1d5db',
-  }
+  const { text, grid, line, off } = chartAxisColours(dark)
+  return { text, grid, line, off }
 }
 
 /** The "now" marker, when there is one. */
@@ -127,7 +125,7 @@ export function profileTemperatureChartOptions(
       show: !!actual,
       bottom: 0,
       textStyle: axisText,
-      inactiveColor: dark ? '#4b5563' : '#9ca3af',
+      inactiveColor: th.off,
     },
     xAxis: {
       type: 'value',
@@ -194,8 +192,8 @@ export function profileTemperatureChartOptions(
               id: 'as-brewed',
               name: 'As brewed',
               data: actual.map(toItem),
-              itemStyle: { color: '#64748b' },
-              lineStyle: { color: '#64748b', width: 2.5, type: dashType('shortDash', 2.5) },
+              itemStyle: { color: palette(dark).foreground },
+              lineStyle: { color: palette(dark).foreground, width: 2.5, type: dashType('shortDash', 2.5) },
               symbol: 'diamond',
               symbolSize: 6,
               showSymbol: true,

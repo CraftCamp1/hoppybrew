@@ -7,8 +7,8 @@
       Mash Profile
     </h3>
 
-    <div class="p-4 bg-orange-100/20 dark:bg-orange-900/20 rounded-lg">
-      <h4 class="font-medium text-orange-900 dark:text-orange-200 mb-3">
+    <div class="p-4 bg-temperature/10 rounded-lg">
+      <h4 class="font-medium text-temperature mb-3">
         {{ mash.name || 'Mash Schedule' }}
       </h4>
 
@@ -22,14 +22,14 @@
           <div class="flex-1">
             <div class="flex items-center space-x-3">
               <div
-                class="text-sm font-medium text-orange-800 dark:text-orange-300"
+                class="text-sm font-medium text-temperature"
               >
                 Step {{ index + 1 }}:
                 {{ step.name || step.type || 'Mash Step' }}
               </div>
               <div
                 v-if="step.type"
-                class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 text-xs rounded"
+                class="px-2 py-1 bg-temperature/15 text-temperature text-xs rounded"
               >
                 {{ step.type }}
               </div>
@@ -78,9 +78,9 @@
       <!-- Mash Notes -->
       <div
         v-if="mash.notes"
-        class="mt-4 pt-3 border-t border-orange-200 dark:border-orange-800"
+        class="mt-4 pt-3 border-t border-temperature/40"
       >
-        <span class="text-orange-700 dark:text-orange-300 font-medium"
+        <span class="text-temperature font-medium"
           >Notes:</span
         >
         <p class="mt-1 text-muted-foreground text-sm leading-relaxed">

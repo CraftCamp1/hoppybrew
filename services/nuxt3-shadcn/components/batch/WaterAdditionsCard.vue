@@ -41,7 +41,7 @@ defineEmits<{
   <Card v-if="waterMiscs.length > 0">
     <CardHeader class="pb-3">
       <CardTitle class="flex items-center gap-2 text-base">
-        <Icon name="mdi:water" class="h-5 w-5 text-blue-500" />
+        <Icon name="mdi:water" class="h-5 w-5 text-water" />
         Water Additions
       </CardTitle>
     </CardHeader>
@@ -61,14 +61,14 @@ defineEmits<{
             <Badge
               v-if="misc.stockAmount >= misc.amount"
               variant="default"
-              class="text-xs bg-green-600"
+              class="text-xs bg-good text-good-foreground"
             >
               <Icon name="mdi:check" class="h-3 w-3" />
             </Badge>
             <Badge
               v-else-if="misc.onOrder"
               variant="default"
-              class="text-xs bg-amber-500"
+              class="text-xs bg-neutral text-neutral-foreground"
             >
               <Icon name="mdi:truck-delivery" class="h-3 w-3" />
             </Badge>
@@ -91,7 +91,7 @@ defineEmits<{
               :title="'Remove ' + misc.name + ' from shopping list'"
               @click="$emit('removeOrder', misc._idx)"
             >
-              <Icon name="mdi:cart-remove" class="h-3.5 w-3.5 text-amber-500 hover:text-destructive" />
+              <Icon name="mdi:cart-remove" class="h-3.5 w-3.5 text-neutral hover:text-destructive" />
             </Button>
           </div>
         </div>

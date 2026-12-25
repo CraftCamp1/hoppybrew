@@ -37,9 +37,12 @@ watch(open, (isOpen) => {
       scroll if the menu is taller than that.
     The root is the layout's flex/grid item, so it is the element that has to
     be sticky; a sticky child of it would only stick within its own height.
+
+    `dark` on the menu itself: it is stout in the light theme too
+    (docs/colours.md), so everything in it reads the dark colours.
   -->
   <div
-    class="z-30 bg-background lg:sticky lg:top-0 lg:h-[100dvh] lg:shrink-0"
+    class="dark z-30 bg-card text-foreground lg:sticky lg:top-0 lg:h-[100dvh] lg:shrink-0"
     :class="apiNotice.showing.value ? '' : 'sticky top-0'"
     data-testid="app-sidebar"
   >
@@ -70,7 +73,7 @@ watch(open, (isOpen) => {
         <div
           v-if="open"
           name="overlay"
-          class="bg-background fixed inset-0 z-[999] w-full h-[100dvh] overflow-y-auto lg:hidden"
+          class="dark bg-card text-foreground fixed inset-0 z-[999] w-full h-[100dvh] overflow-y-auto lg:hidden"
         >
           <button
             type="button"

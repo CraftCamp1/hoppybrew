@@ -297,7 +297,7 @@ onMounted(() => {
     <CardHeader class="pb-3">
       <div class="flex items-center justify-start gap-3">
         <CardTitle class="flex items-center gap-2 text-base">
-          <Icon name="mdi:water" class="h-5 w-5 text-cyan-600" />
+          <Icon name="mdi:water" class="h-5 w-5 text-water" />
           Water Profile
         </CardTitle>
         <Button variant="ghost" size="sm" class="h-7 px-2 text-xs" as-child>

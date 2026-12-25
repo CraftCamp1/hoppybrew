@@ -359,8 +359,7 @@ describe('4. the step badges do not change colour on hover', () => {
     const pill = [...document.body.querySelectorAll('div')].find((d) => d.textContent?.trim() === '1 step')
     expect(pill).toBeTruthy()
     expect(hoverClasses(pill!)).toEqual([])
-    expect(pill!.className).toContain('bg-green-100')
-    expect(pill!.className).toContain('dark:bg-green-900')
+    expect(pill!.className).toContain('bg-neutral/15')
   })
 
   it('the designer\'s step-type pill', async () => {
@@ -372,7 +371,7 @@ describe('4. the step badges do not change colour on hover', () => {
     const pill = [...document.body.querySelectorAll('div')].find((d) => d.textContent?.trim() === 'Infusion')
     expect(pill).toBeTruthy()
     expect(hoverClasses(pill!)).toEqual([])
-    expect(pill!.className).toContain('bg-blue-100')
+    expect(pill!.className).toContain('bg-water/15')
   })
 })
 

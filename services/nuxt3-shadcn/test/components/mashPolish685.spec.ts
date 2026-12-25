@@ -11,8 +11,7 @@
  *  3. The step designer's checks were a `window.alert`. They are shown in the
  *     dialog, which stays open.
  *  4. The step-count and step-type badges were light pills in dark mode too.
- *     Each has a dark fill now, with its text at 4.5:1 or more; light mode
- *     keeps its colours.
+ *     Each is a tint now, with its text at 4.5:1 or more in both themes.
  *
  * The real page and picker run over a stubbed `fetch`.
  */
@@ -21,10 +20,10 @@ import { resolve as resolvePath } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import colors from 'tailwindcss/colors'
 import MashTemplateSelector from '@/components/mash/MashTemplateSelector.vue'
 import MashStepDesigner from '@/components/mash/MashStepDesigner.vue'
 import NewMash from '@/pages/profiles/mash/newMash.vue'
+import { labelContrast } from '../theme/classColours'
 
 const router = vi.hoisted(() => ({ push: vi.fn(), back: vi.fn(), replace: vi.fn() }))
 vi.mock('vue-router', () => ({
@@ -262,41 +261,7 @@ describe('3. the step designer says its checks in the dialog (#685)', () => {
   })
 })
 
-// ---------------------------------------------------------------- badges
-
-const palette = colors as unknown as Record<string, Record<string, string>>
-
-const luminance = (hex: string) => {
-  const channel = (i: number) => {
-    const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-  }
-  return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2)
-}
-
-const hexOf = (cls: string, prefix: string) => {
-  const [, hue, shade] = cls.slice(prefix.length).match(/^([a-z]+)-(\d+)$/) ?? []
-  const hex = palette[hue]?.[shade]
-  if (!hex || !hex.startsWith('#')) throw new Error(`not an opaque Tailwind colour: ${cls}`)
-  return hex
-}
-
-/** WCAG contrast of the badge's text on its fill, for `dark:` or light. */
-const contrast = (classes: string[], dark: boolean) => {
-  const pick = (kind: 'bg' | 'text') => {
-    const prefix = `${dark ? 'dark:' : ''}${kind}-`
-    const found = classes.find((c) => c.startsWith(prefix) && /-\d+$/.test(c))
-    if (!found) throw new Error(`no ${prefix} class in "${classes.join(' ')}"`)
-    return hexOf(found, prefix)
-  }
-  const [a, b] = [luminance(pick('bg')), luminance(pick('text'))].sort((x, y) => y - x)
-  return (a + 0.05) / (b + 0.05)
-}
-
-const lightClasses = (classes: string[]) =>
-  classes.filter((c) => /^(bg|text|border)-[a-z]+-\d+$/.test(c)).sort()
-
-describe('4. the step-count badges in dark mode (#685, #180)', () => {
+describe('4. the step-count badges (#685, #180)', () => {
   const badges = async () => {
     wrapper = mount(MashTemplateSelector, { attachTo: document.body })
     await settle()
@@ -306,22 +271,15 @@ describe('4. the step-count badges in dark mode (#685, #180)', () => {
     })
   }
 
-  it('keeps the light colours', async () => {
-    expect((await badges()).map(lightClasses)).toEqual([
-      ['bg-green-100', 'text-green-800'],
-      ['bg-blue-100', 'text-blue-800'],
-      ['bg-purple-100', 'text-purple-800'],
-    ])
-  })
-
-  it('has a dark fill with text at 4.5:1 or more', async () => {
+  it('has text at 4.5:1 or more in both themes', async () => {
     for (const classes of await badges()) {
-      expect(contrast(classes, true)).toBeGreaterThanOrEqual(4.5)
+      expect(labelContrast(classes, 'light')).toBeGreaterThanOrEqual(4.5)
+      expect(labelContrast(classes, 'dark')).toBeGreaterThanOrEqual(4.5)
     }
   })
 })
 
-describe('4. the step-type badges in dark mode (#685, #180)', () => {
+describe('4. the step-type badges (#685, #180)', () => {
   const badges = async () => {
     wrapper = mount(MashStepDesigner, {
       attachTo: document.body,
@@ -338,21 +296,12 @@ describe('4. the step-type badges in dark mode (#685, #180)', () => {
     return [...document.querySelectorAll('[data-step-row] h4 + .rounded-full')].map((b) => [...b.classList])
   }
 
-  it('keeps the light colours', async () => {
-    expect((await badges()).map(lightClasses)).toEqual([
-      ['bg-blue-100', 'border-blue-300', 'text-blue-800'],
-      ['bg-orange-100', 'border-orange-300', 'text-orange-800'],
-      ['bg-purple-100', 'border-purple-300', 'text-purple-800'],
-      ['bg-gray-100', 'border-gray-300', 'text-gray-800'],
-    ])
-  })
-
-  it('has a dark fill with text at 4.5:1 or more', async () => {
+  it('has text at 4.5:1 or more in both themes', async () => {
     const all = await badges()
     expect(all).toHaveLength(4)
     for (const classes of all) {
-      expect(contrast(classes, true)).toBeGreaterThanOrEqual(4.5)
-      expect(classes.some((c) => c.startsWith('dark:border-'))).toBe(true)
+      expect(labelContrast(classes, 'light')).toBeGreaterThanOrEqual(4.5)
+      expect(labelContrast(classes, 'dark')).toBeGreaterThanOrEqual(4.5)
     }
   })
 })

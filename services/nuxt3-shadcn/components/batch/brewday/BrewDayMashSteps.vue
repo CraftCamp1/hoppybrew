@@ -37,12 +37,12 @@ const learnedRamp = (stepTemp: unknown) => learnedRampFor(props.learnedRamps, st
       class="flex flex-col gap-2 rounded-md bg-muted/40 px-3 py-2 sm:flex-row sm:items-center sm:justify-between"
     >
       <span class="flex items-center gap-2.5">
-        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-red-200 text-xs font-medium text-red-800 dark:bg-red-900/50 dark:text-red-200">{{ i + 1 }}</span>
+        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-temperature/15 text-xs font-medium text-foreground">{{ i + 1 }}</span>
         <span class="text-sm font-medium">{{ s.name || 'Step' }}</span>
       </span>
       <div class="flex items-center justify-end gap-2 text-sm">
         <span class="flex w-[120px] items-center justify-center gap-3">
-          <span class="font-semibold text-red-600">{{ s.step_temp }}°C</span>
+          <span class="font-semibold text-temperature">{{ s.step_temp }}°C</span>
           <span class="text-muted-foreground">{{ s.step_time }} min</span>
         </span>
         <span class="flex w-[140px] items-center gap-1">

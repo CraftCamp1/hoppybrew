@@ -58,7 +58,7 @@ const emit = defineEmits<{ start: [] }>()
       Start brew timer
     </Button>
     <span v-else class="text-sm text-muted-foreground">
-      <Icon name="mdi:check-circle" class="mr-1 inline h-4 w-4 text-green-600" />
+      <Icon name="mdi:check-circle" class="mr-1 inline h-4 w-4 text-good" />
       Timer running
     </span>
   </div>

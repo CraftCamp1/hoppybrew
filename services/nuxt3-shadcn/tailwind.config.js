@@ -11,6 +11,41 @@ const pointerCoarse = plugin(({ addVariant }) => {
   addVariant('pointer-coarse', '@media (pointer: coarse)')
 })
 
+// The colours that mean something (assets/css/tailwind.css, docs/colours.md).
+// `bg-`, `border-`, `fill-`... read the plain value; `text-` reads the `-text`
+// one, which is readable as words; `text-x-foreground` is the label on a solid
+// `bg-x`.
+const MEANINGS = [
+  'good',
+  'warn',
+  'bad',
+  'neutral',
+  'stage-brewing',
+  'stage-fermenting',
+  'stage-conditioning',
+  'stage-packaging',
+  'stage-complete',
+  'malt',
+  'hop',
+  'yeast',
+  'water',
+  'extra',
+  'temperature',
+  'ph',
+]
+const variable = (name) => `hsl(var(--${name}))`
+// `<alpha-value>` lets both `bg-warn/10` and `bg-opacity-15` work.
+const withAlpha = (name) => `hsl(var(--${name}) / <alpha-value>)`
+const meaningColours = Object.fromEntries(
+  MEANINGS.map((name) => [
+    name,
+    { DEFAULT: withAlpha(name), foreground: withAlpha(`${name}-foreground`) },
+  ])
+)
+const meaningTexts = Object.fromEntries(
+  MEANINGS.map((name) => [name, { DEFAULT: withAlpha(`${name}-text`) }])
+)
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ['class'],
@@ -27,6 +62,8 @@ module.exports = {
     },
     extend: {
       colors: {
+        ...meaningColours,
+        here: { DEFAULT: withAlpha('here') },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -66,9 +103,19 @@ module.exports = {
       // assets/css/tailwind.css). `bg-`, `border-` and
       // `text-destructive-foreground` are untouched.
       textColor: {
+        ...meaningTexts,
+        here: { DEFAULT: withAlpha('here-text') },
+        // Pils as words would vanish on the light page (1.5:1).
+        primary: { DEFAULT: variable('primary-text') },
         destructive: {
           DEFAULT: 'hsl(var(--destructive-text))',
         },
+      },
+      // The edge of what is chosen, at 3:1 on every surface.
+      borderColor: { primary: { DEFAULT: variable('primary-line') } },
+      ringColor: { primary: { DEFAULT: variable('primary-line') } },
+      boxShadow: {
+        sm: '0 1px 2px rgb(var(--shadow-colour) / 0.08), 0 4px 12px rgb(var(--shadow-colour) / 0.06)',
       },
       spacing: {
         'ha-xs': '4px',

@@ -3,7 +3,7 @@
     <header class="flex flex-col gap-4 sm:flex-row justify-between sm:items-center mb-8">
       <div>
         <h1 class="text-2xl font-semibold">Settings</h1>
-        <p class="text-gray-600 dark:text-gray-400 mt-2">
+        <p class="text-muted-foreground mt-2">
           Manage your external brewing devices and system settings
         </p>
       </div>

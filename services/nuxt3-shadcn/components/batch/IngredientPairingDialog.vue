@@ -9,7 +9,7 @@
         <DialogDescription>
           Searching supplier catalog for
           <span class="font-medium text-foreground">{{ ingredientName }}</span>
-          <span v-if="currentProductId" class="ml-2 text-green-600 dark:text-green-400">
+          <span v-if="currentProductId" class="ml-2 text-good">
             · Currently linked to product #{{ currentProductId }}
           </span>
         </DialogDescription>
@@ -20,7 +20,7 @@
         <Icon name="lucide:search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <input
           v-model="search"
-          class="w-full pl-9 pr-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+          class="w-full pl-9 pr-3 py-2 text-sm border border-input rounded-md bg-card dark:bg-secondary focus:outline-none focus:ring-2 focus:ring-ring"
           placeholder="Search products…"
           @input="onSearchInput"
         />
@@ -44,7 +44,7 @@
         >
           <!-- Currently linked badge -->
           <div v-if="currentProductId === product.id" class="flex-shrink-0">
-            <Icon name="lucide:check-circle-2" class="h-5 w-5 text-green-500" />
+            <Icon name="lucide:check-circle-2" class="h-5 w-5 text-good" />
           </div>
           <div v-else-if="selectedProductId === product.id" class="flex-shrink-0">
             <Icon name="lucide:circle-dot" class="h-5 w-5 text-primary" />
@@ -68,7 +68,7 @@
             <div v-if="product.price" class="text-sm font-medium">
               {{ product.price }} {{ product.currency }}
             </div>
-            <div class="text-xs" :class="product.in_stock ? 'text-green-600' : 'text-destructive'">
+            <div class="text-xs" :class="product.in_stock ? 'text-good' : 'text-destructive'">
               {{ product.in_stock ? 'In stock' : 'Out of stock' }}
             </div>
           </div>

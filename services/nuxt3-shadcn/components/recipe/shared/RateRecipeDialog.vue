@@ -68,7 +68,7 @@ const formUrl = computed(() =>
                 <span class="sr-only">{{ s.value }} of 5: {{ s.label }}</span>
                 <Icon
                   name="mdi:star" class="h-7 w-7" aria-hidden="true"
-                  :class="score && s.value <= score ? 'text-amber-500' : 'text-muted-foreground/40'" />
+                  :class="score && s.value <= score ? 'text-primary' : 'text-muted-foreground/40'" />
               </label>
             </div>
             <span class="text-sm text-muted-foreground" aria-hidden="true" data-testid="rate-label">{{ label }}</span>

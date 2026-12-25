@@ -60,7 +60,7 @@ const emit = defineEmits<{
             <Icon
                 v-if="groupBy === 'status'"
                 :name="statusConfig[groupItems[0]?.status]?.icon || 'lucide:package'"
-                :class="['h-5 w-5', groupBy === 'status' ? statusConfig[groupItems[0]?.status]?.color.replace('bg-', 'text-') : 'text-muted-foreground']" />
+                :class="['h-5 w-5', statusConfig[groupItems[0]?.status]?.textColor]" />
             {{ groupName }}
             <Badge variant="secondary" class="ml-2">{{ groupItems.length }}</Badge>
         </h2>

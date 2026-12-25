@@ -2,8 +2,8 @@
   <div class="bg-card rounded-lg border border-border p-6 shadow-sm">
     <div class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center">
-          <Icon name="lucide:flask-conical" class="w-5 h-5 text-teal-600 dark:text-teal-400" />
+        <div class="w-10 h-10 rounded-lg bg-extra/15 flex items-center justify-center">
+          <Icon name="lucide:flask-conical" class="w-5 h-5 text-extra" />
         </div>
         <div>
           <h3 class="text-lg font-semibold text-card-foreground">{{ title }}</h3>
@@ -14,14 +14,14 @@
       </div>
       <div class="flex items-center gap-2 flex-wrap justify-end">
         <div v-if="showLinkingControls" class="flex items-center gap-2">
-          <Badge v-if="linkedCount > 0" variant="outline" class="text-green-600 border-green-300">
+          <Badge v-if="linkedCount > 0" variant="outline" class="text-good border-good/40">
             <Icon name="lucide:link" class="w-3 h-3 mr-1" />
             {{ linkedCount }} linked
           </Badge>
           <!-- "Unlinked" only when there is stock to link to: on an install
                without stock items it pointed at nothing. -->
           <Badge
-            v-if="hasStock && unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300"
+            v-if="hasStock && unlinkedCount > 0" variant="outline" class="text-warn border-warn/40"
             title="Not linked to an inventory item" data-testid="unlinked-badge-miscs">
             <Icon name="lucide:unlink" class="w-3 h-3 mr-1" />
             {{ unlinkedCount }} unlinked
@@ -43,7 +43,7 @@
       <div v-for="(misc, index) in sortedMiscs" :key="misc.id || index"
         class="group relative flex items-stretch rounded-lg border transition-colors" :class="[
           getLinkedItem(misc)
-            ? 'border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-900/10'
+            ? 'border-good/40 bg-good/10'
             : 'border-border bg-muted/30 hover:bg-muted/50'
         ]">
         <!-- Type indicator -->
@@ -56,17 +56,17 @@
               <span class="font-medium text-card-foreground">
                 {{ misc.name || 'Unnamed Addition' }}
               </span>
-              <Badge v-if="misc.type" variant="secondary" class="text-xs bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300">
+              <Badge v-if="misc.type" variant="secondary" class="text-xs bg-extra/15 text-foreground">
                 {{ misc.type }}
               </Badge>
             </div>
 
             <!-- Linked inventory item info -->
             <div v-if="getLinkedItem(misc)" class="mt-1 flex items-center gap-2 text-xs">
-              <Icon name="lucide:link" class="w-3 h-3 text-green-600" />
+              <Icon name="lucide:link" class="w-3 h-3 text-good" />
               <NuxtLink
                 :to="`/inventory/manage?category=misc&search=${encodeURIComponent(getLinkedItem(misc)?.name || '')}`"
-                class="text-green-600 hover:underline font-medium">
+                class="text-good hover:underline font-medium">
                 {{ getLinkedItem(misc)?.name }}
               </NuxtLink>
               <span
@@ -112,7 +112,7 @@
           <!-- Link button -->
           <Button v-if="showLinkingControls" variant="ghost" size="icon"
             class="flex-shrink-0 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity"
-            :class="getLinkedItem(misc) ? 'text-green-600' : 'text-muted-foreground'" @click="openLinkDialog(misc)">
+            :class="getLinkedItem(misc) ? 'text-good' : 'text-muted-foreground'" @click="openLinkDialog(misc)">
             <Icon :name="getLinkedItem(misc) ? 'lucide:link' : 'lucide:link-2'" class="w-4 h-4" />
           </Button>
           <RecipeIngredientRowActions
@@ -224,17 +224,13 @@ const getLinkedItem = (misc: Misc | null): LinkedStockItem | undefined => {
   return undefined
 }
 
-// Get color based on misc type
+// Water salts are water, herbs are green like hops, the rest is an extra.
 const getMiscTypeColor = (type?: string): string => {
-  if (!type) return '#E5E7EB'
+  if (!type) return 'hsl(var(--border))'
   const lowerType = type.toLowerCase()
-  if (lowerType.includes('spice')) return '#F97316' // Orange
-  if (lowerType.includes('fining')) return '#06B6D4' // Cyan
-  if (lowerType.includes('water')) return '#3B82F6' // Blue
-  if (lowerType.includes('herb')) return '#22C55E' // Green
-  if (lowerType.includes('flavor')) return '#EC4899' // Pink
-  if (lowerType.includes('other')) return '#8B5CF6' // Purple
-  return '#14B8A6' // Default teal
+  if (lowerType.includes('water')) return 'hsl(var(--water))'
+  if (lowerType.includes('herb')) return 'hsl(var(--hop))'
+  return 'hsl(var(--extra))'
 }
 
 // Format amount display

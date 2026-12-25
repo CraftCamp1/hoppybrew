@@ -8,6 +8,7 @@
  * `lib/beverageTypes.ts` to the same file. A type or a step added on one side
  * only fails one of the two.
  */
+import { labelContrast } from '../theme/classColours'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -102,7 +103,9 @@ describe('every type is fully defined', () => {
     const definition = BEVERAGE_TYPE_DEFINITIONS[key]
 
     expect(definition.icon).toMatch(/^mdi:[a-z0-9-]+$/)
-    expect(definition.badgeClass).toContain('dark:')
+    for (const theme of ['light', 'dark'] as const) {
+      expect(labelContrast(definition.badgeClass, theme)).toBeGreaterThanOrEqual(4.5)
+    }
     const keys = definition.steps.map((step) => step.key)
     expect(new Set(keys).size).toBe(keys.length)
     for (const step of definition.steps) {

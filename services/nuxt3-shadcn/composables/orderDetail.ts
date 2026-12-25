@@ -40,11 +40,11 @@ export const orderItemName = (item: WantedItem) =>
     item.custom_name || item.product_name || item.stock_item_name || 'Unknown Item'
 
 export const ORDER_STATUS_CONFIG = {
-    ordered:           { label: 'Ordered',           color: 'bg-amber-700', icon: 'lucide:clock' },
-    partially_shipped: { label: 'Partially Shipped', color: 'bg-violet-600', icon: 'lucide:truck' },
-    shipped:           { label: 'Shipped',            color: 'bg-purple-600', icon: 'lucide:truck' },
-    received:          { label: 'Received',           color: 'bg-green-700',  icon: 'lucide:circle-check' },
-    cancelled:         { label: 'Cancelled',          color: 'bg-gray-500',   icon: 'lucide:circle-x' },
+    ordered:           { label: 'Ordered',           color: 'bg-malt text-malt-foreground', icon: 'lucide:clock' },
+    partially_shipped: { label: 'Partially Shipped', color: 'bg-water text-water-foreground', icon: 'lucide:truck' },
+    shipped:           { label: 'Shipped',            color: 'bg-water text-water-foreground', icon: 'lucide:truck' },
+    received:          { label: 'Received',           color: 'bg-good text-good-foreground',  icon: 'lucide:circle-check' },
+    cancelled:         { label: 'Cancelled',          color: 'bg-neutral text-neutral-foreground',   icon: 'lucide:circle-x' },
 }
 
 /**
@@ -66,11 +66,11 @@ export const orderRowDeletable = (item: WantedItem) =>
     item.status === 'received' ? item.on_stock_ledger === false : item.status === 'cancelled'
 
 export const ORDER_ITEM_STATUS_CONFIG = {
-    wanted:    { label: 'Wanted',    color: 'bg-blue-600',   icon: 'lucide:package' },
-    ordered:   { label: 'Ordered',   color: 'bg-amber-700', icon: 'lucide:clock' },
-    shipped:   { label: 'Shipped',   color: 'bg-purple-600', icon: 'lucide:truck' },
-    received:  { label: 'Received',  color: 'bg-green-700',  icon: 'lucide:circle-check' },
-    cancelled: { label: 'Cancelled', color: 'bg-gray-500',   icon: 'lucide:triangle-alert' },
+    wanted:    { label: 'Wanted',    color: 'bg-neutral text-neutral-foreground',   icon: 'lucide:package' },
+    ordered:   { label: 'Ordered',   color: 'bg-malt text-malt-foreground', icon: 'lucide:clock' },
+    shipped:   { label: 'Shipped',   color: 'bg-water text-water-foreground', icon: 'lucide:truck' },
+    received:  { label: 'Received',  color: 'bg-good text-good-foreground',  icon: 'lucide:circle-check' },
+    cancelled: { label: 'Cancelled', color: 'bg-neutral text-neutral-foreground',   icon: 'lucide:triangle-alert' },
 }
 
 // "all 2 items", "the 1 item" (#600: "all 1 items").

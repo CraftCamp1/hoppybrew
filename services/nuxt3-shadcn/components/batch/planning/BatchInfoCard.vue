@@ -54,7 +54,7 @@ const emit = defineEmits<{
     <Card>
     <CardHeader class="pb-3">
       <CardTitle class="flex items-center gap-2 text-base">
-        <Icon name="lucide:info" class="h-4 w-4 text-blue-600" />
+        <Icon name="lucide:info" class="h-4 w-4 text-muted-foreground" />
         Batch Information
       </CardTitle>
     </CardHeader>

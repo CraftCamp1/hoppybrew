@@ -56,7 +56,7 @@ defineEmits<{
     <CardHeader class="pb-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <CardTitle class="flex items-center gap-2 min-w-0">
-          <Icon name="mdi:thermometer" class="h-5 w-5 text-red-600 shrink-0" />
+          <Icon name="mdi:thermometer" class="h-5 w-5 text-temperature shrink-0" />
           Mash Profile
         </CardTitle>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -120,7 +120,7 @@ defineEmits<{
       <template v-else>
         <!-- Mash temperature profile (#99) -->
         <div class="mb-4 rounded-lg border bg-card p-2">
-          <ProfileTemperatureChart :steps="mashChartSteps" color="#ef4444" time-unit="min" :height="180" />
+          <ProfileTemperatureChart :steps="mashChartSteps" time-unit="min" :height="180" />
         </div>
 
         <div class="space-y-2">
@@ -128,11 +128,11 @@ defineEmits<{
             v-for="(step, idx) in mashSteps"
             :key="idx"
             class="flex items-center justify-between p-3 rounded-lg"
-            :class="idx === 0 ? 'bg-red-100/50 dark:bg-red-900/30' : 'bg-muted/50'"
+            :class="idx === 0 ? 'bg-temperature/10' : 'bg-muted/50'"
           >
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-full bg-red-200 dark:bg-red-800/50 flex items-center justify-center">
-                <span class="text-sm font-medium text-red-800 dark:text-red-200">{{ idx + 1 }}</span>
+              <div class="w-8 h-8 rounded-full bg-temperature/15 flex items-center justify-center">
+                <span class="text-sm font-medium text-temperature">{{ idx + 1 }}</span>
               </div>
               <div>
                 <p class="font-medium">{{ step.name }}</p>
@@ -141,7 +141,7 @@ defineEmits<{
             </div>
             <div class="flex items-center gap-4">
               <div class="text-right">
-                <p class="text-lg font-semibold text-red-700 dark:text-red-400">{{ step.temperature }}°C</p>
+                <p class="text-lg font-semibold text-temperature">{{ step.temperature }}°C</p>
                 <p class="text-xs text-muted-foreground">Target</p>
               </div>
               <div class="text-right">

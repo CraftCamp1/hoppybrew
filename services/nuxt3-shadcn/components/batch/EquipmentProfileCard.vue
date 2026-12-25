@@ -85,7 +85,7 @@ defineEmits<{ (e: 'edit'): void }>()
     <CardHeader class="pb-3">
       <div class="flex items-center justify-between">
         <CardTitle class="flex items-center gap-2 text-base">
-          <Icon name="mdi:kettle" class="h-5 w-5 text-blue-600" />
+          <Icon name="mdi:kettle" class="h-5 w-5 text-stage-brewing" />
           Equipment
         </CardTitle>
         <Button v-if="!readOnly" variant="ghost" size="sm" @click="$emit('edit')">

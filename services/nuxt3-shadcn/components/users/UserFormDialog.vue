@@ -76,7 +76,7 @@
           <p class="text-xs text-muted-foreground">
             {{ roleDescription }}
           </p>
-          <p v-if="roleLocked" class="text-sm text-amber-700">
+          <p v-if="roleLocked" class="text-sm text-warn">
             {{ LAST_ADMIN_REASON }}
           </p>
         </div>

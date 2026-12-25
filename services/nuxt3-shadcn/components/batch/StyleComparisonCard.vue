@@ -18,6 +18,7 @@ import {
   CardContent,
 } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { fullSrmGradient } from '@/composables/beerStyleColour'
 
 interface Range {
   min: number
@@ -89,7 +90,7 @@ function getOgBarWidth(): number {
     <CardHeader class="pb-3">
       <div class="flex items-center justify-between">
         <CardTitle class="flex items-center gap-2 text-base">
-          <Icon :name="icon" class="h-5 w-5 text-amber-600" />
+          <Icon :name="icon" class="h-5 w-5 text-primary" />
           Style
         </CardTitle>
         <Badge v-if="readOnly" variant="outline" class="text-xs">
@@ -111,17 +112,17 @@ function getOgBarWidth(): number {
       <!-- ABV -->
       <div v-if="shows('abv')" class="flex items-center gap-2">
         <span class="text-sm text-muted-foreground w-10">ABV</span>
-        <div class="relative flex-1 h-5 bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
+        <div class="relative flex-1 h-5 bg-muted rounded overflow-hidden">
           <div
-            class="absolute h-full bg-amber-400/60 dark:bg-amber-500/50"
+            class="absolute h-full bg-yeast/60"
             :style="{ left: `${getAbvBarLeft()}%`, width: `${getAbvBarWidth()}%` }"
           ></div>
           <div
-            class="absolute w-2 h-full bg-amber-600 dark:bg-amber-400 rounded-sm shadow-md"
+            class="absolute w-2 h-full bg-yeast rounded-sm shadow-md"
             :style="{ left: `calc(${Math.min(recipeStats.abv * 10, 98)}% - 4px)` }"
           ></div>
-          <span class="absolute left-1 top-0.5 text-[10px] font-medium text-gray-600 dark:text-gray-300">{{ styleGuide.abv.min.toFixed(1) }}%</span>
-          <span class="absolute right-1 top-0.5 text-[10px] font-medium text-gray-600 dark:text-gray-300">{{ styleGuide.abv.max.toFixed(1) }}%</span>
+          <span class="absolute left-1 top-0.5 text-[10px] font-medium text-muted-foreground">{{ styleGuide.abv.min.toFixed(1) }}%</span>
+          <span class="absolute right-1 top-0.5 text-[10px] font-medium text-muted-foreground">{{ styleGuide.abv.max.toFixed(1) }}%</span>
         </div>
         <span class="text-sm font-semibold w-14 text-right">{{ recipeStats.abv }}%</span>
       </div>
@@ -129,17 +130,17 @@ function getOgBarWidth(): number {
       <!-- IBU -->
       <div v-if="shows('ibu')" class="flex items-center gap-2">
         <span class="text-sm text-muted-foreground w-10">IBU</span>
-        <div class="relative flex-1 h-5 bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
+        <div class="relative flex-1 h-5 bg-muted rounded overflow-hidden">
           <div
-            class="absolute h-full bg-green-400/60 dark:bg-green-500/50"
+            class="absolute h-full bg-hop/60"
             :style="{ left: `${getIbuBarLeft()}%`, width: `${getIbuBarWidth()}%` }"
           ></div>
           <div
-            class="absolute w-2 h-full bg-green-600 dark:bg-green-400 rounded-sm shadow-md"
+            class="absolute w-2 h-full bg-hop rounded-sm shadow-md"
             :style="{ left: `calc(${Math.min(recipeStats.ibu, 98)}% - 4px)` }"
           ></div>
-          <span class="absolute left-1 top-0.5 text-[10px] font-medium text-gray-600 dark:text-gray-300">{{ styleGuide.ibu.min }}</span>
-          <span class="absolute right-1 top-0.5 text-[10px] font-medium text-gray-600 dark:text-gray-300">{{ styleGuide.ibu.max }}</span>
+          <span class="absolute left-1 top-0.5 text-[10px] font-medium text-muted-foreground">{{ styleGuide.ibu.min }}</span>
+          <span class="absolute right-1 top-0.5 text-[10px] font-medium text-muted-foreground">{{ styleGuide.ibu.max }}</span>
         </div>
         <span class="text-sm font-semibold w-14 text-right">{{ recipeStats.ibu }}</span>
       </div>
@@ -147,17 +148,17 @@ function getOgBarWidth(): number {
       <!-- OG -->
       <div v-if="shows('og')" class="flex items-center gap-2">
         <span class="text-sm text-muted-foreground w-10">OG</span>
-        <div class="relative flex-1 h-5 bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
+        <div class="relative flex-1 h-5 bg-muted rounded overflow-hidden">
           <div
-            class="absolute h-full bg-blue-400/60 dark:bg-blue-500/50"
+            class="absolute h-full bg-malt/60"
             :style="{ left: `${getOgBarLeft()}%`, width: `${getOgBarWidth()}%` }"
           ></div>
           <div
-            class="absolute w-2 h-full bg-blue-600 dark:bg-blue-400 rounded-sm shadow-md"
+            class="absolute w-2 h-full bg-malt rounded-sm shadow-md"
             :style="{ left: `calc(${Math.min((recipeStats.og - 1) * 1000, 98)}% - 4px)` }"
           ></div>
-          <span class="absolute left-1 top-0.5 text-[10px] font-medium text-gray-600 dark:text-gray-300">{{ styleGuide.og?.min?.toFixed(3) || '1.030' }}</span>
-          <span class="absolute right-1 top-0.5 text-[10px] font-medium text-gray-600 dark:text-gray-300">{{ styleGuide.og?.max?.toFixed(3) || '1.100' }}</span>
+          <span class="absolute left-1 top-0.5 text-[10px] font-medium text-muted-foreground">{{ styleGuide.og?.min?.toFixed(3) || '1.030' }}</span>
+          <span class="absolute right-1 top-0.5 text-[10px] font-medium text-muted-foreground">{{ styleGuide.og?.max?.toFixed(3) || '1.100' }}</span>
         </div>
         <span class="text-sm font-semibold w-14 text-right">{{ recipeStats.og }}</span>
       </div>
@@ -167,14 +168,14 @@ function getOgBarWidth(): number {
         <span class="text-sm text-muted-foreground w-10">EBC</span>
         <div
           class="relative flex-1 h-5 rounded overflow-hidden"
-          :style="{ background: 'linear-gradient(to right, #f8e473, #d4a017, #8b4513, #3d1c00)' }"
+          :style="{ background: fullSrmGradient() }"
         >
           <div
-            class="absolute w-2 h-full bg-white dark:bg-gray-200 rounded-sm shadow-md border border-gray-400"
+            class="absolute w-2 h-full bg-[#fffdf8] rounded-sm shadow-md border border-[#1d1206]"
             :style="{ left: `calc(${Math.min(recipeStats.color * 2, 98)}% - 4px)` }"
           ></div>
-          <span class="absolute left-1 top-0.5 text-[10px] font-medium text-amber-900">0</span>
-          <span class="absolute right-1 top-0.5 text-[10px] font-medium text-amber-100">50+</span>
+          <span class="absolute left-1 top-0.5 text-[10px] font-medium text-[#1d1206]">0</span>
+          <span class="absolute right-1 top-0.5 text-[10px] font-medium text-[#fffdf8]">50+</span>
         </div>
         <span class="text-sm font-semibold w-14 text-right">{{ recipeStats.color }}</span>
       </div>

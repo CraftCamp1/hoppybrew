@@ -43,8 +43,8 @@ const emit = defineEmits<{
       </Button>
       <template v-else>
         <span class="flex items-center gap-2">
-          <Icon name="mdi:timer-outline" class="h-4 w-4 text-red-600" />
-          <span class="font-mono text-lg font-semibold tabular-nums text-red-700 dark:text-red-400">{{ mashElapsed }}</span>
+          <Icon name="mdi:timer-outline" class="h-4 w-4 text-stage-brewing" />
+          <span class="font-mono text-lg font-semibold tabular-nums text-stage-brewing">{{ mashElapsed }}</span>
         </span>
         <button type="button" class="text-xs text-muted-foreground hover:text-foreground" @click="emit('reset')">reset</button>
         <BrewDaySoundOffCue v-if="soundIsOff" />
@@ -60,13 +60,13 @@ const emit = defineEmits<{
     class="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-muted/40 px-3 py-2 text-sm"
     data-testid="sparge-heat"
   >
-    <Icon name="mdi:kettle-steam-outline" class="h-4 w-4 text-orange-500" />
+    <Icon name="mdi:kettle-steam-outline" class="h-4 w-4 text-stage-brewing" />
     <span>Sparge water needs</span>
     <input
       type="number"
       min="0"
       step="5"
-      class="h-8 w-16 rounded-md border bg-background px-2 text-sm"
+      class="h-8 w-16 rounded-md border border-input bg-card dark:bg-secondary px-2 text-sm"
       :value="state.spargeHeatMinutes ?? ''"
       aria-label="Sparge water heat-up minutes"
       @input="emit('sparge-heat', ($event.target as HTMLInputElement).value)"
@@ -81,7 +81,7 @@ const emit = defineEmits<{
   <!-- Pre-filled from what we learned about this gear on past brews -->
   <p
     v-if="mash.hasLearnedProfile"
-    class="mt-3 flex items-center gap-1.5 rounded-md bg-blue-500/10 px-3 py-2 text-xs text-blue-700 dark:text-blue-400"
+    class="mt-3 flex items-center gap-1.5 rounded-md bg-neutral/10 px-3 py-2 text-xs text-neutral"
   >
     <Icon name="mdi:school-outline" class="h-3.5 w-3.5" />
     Planned ramps pre-filled from {{ mash.equipmentName }}'s learned heat profile
@@ -108,7 +108,6 @@ const emit = defineEmits<{
       :actual-steps="mash.mashActualChartSteps"
       :progress-minutes="mashElapsedMin"
       :max-temp="100"
-      color="#ef4444"
       time-unit="min"
       :height="180"
     />
@@ -124,7 +123,7 @@ const emit = defineEmits<{
       <Icon name="mdi:content-save-cog-outline" class="mr-1.5 h-4 w-4" />
       {{ mash.savingLearned ? 'Saving…' : `Save these ramps to ${mash.equipmentName}` }}
     </Button>
-    <span v-if="mash.learnedSavedAt" class="flex items-center gap-1 text-xs text-green-700 dark:text-green-400">
+    <span v-if="mash.learnedSavedAt" class="flex items-center gap-1 text-xs text-good">
       <Icon name="mdi:check-circle-outline" class="h-3.5 w-3.5" />
       Learned — next batch on {{ mash.equipmentName }} will pre-fill from this.
     </span>

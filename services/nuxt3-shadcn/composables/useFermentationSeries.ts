@@ -73,7 +73,9 @@ export type {
 export {
   SOURCE_COLORS,
   METRIC_COLORS,
+  METRIC_COLORS_DARK,
   TARGET_COLORS,
+  TARGET_COLORS_DARK,
   sourceColors,
   AXIS_IDS,
 } from './fermentationSeries/palette'

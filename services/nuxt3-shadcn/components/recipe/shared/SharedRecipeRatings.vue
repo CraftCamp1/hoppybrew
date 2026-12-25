@@ -55,7 +55,7 @@ const spread = computed(() => {
           <li v-for="row in spread" :key="row.score" class="flex items-center gap-2">
             <span class="w-3 text-right" aria-hidden="true">{{ row.score }}</span>
             <span class="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-              <span class="block h-full rounded-full bg-amber-500" :style="{ width: row.width }" />
+              <span class="block h-full rounded-full bg-primary" :style="{ width: row.width }" />
             </span>
             <span class="w-6 text-muted-foreground" aria-hidden="true">{{ row.count }}</span>
             <span class="sr-only">{{ row.score }} of 5: {{ row.count }}</span>

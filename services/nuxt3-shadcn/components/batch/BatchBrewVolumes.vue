@@ -126,7 +126,7 @@ const visible = computed(
           data-testid="brew-volumes-toggle"
           @click="toggle"
         >
-          <Icon name="mdi:water-outline" class="h-5 w-5 text-sky-600" />
+          <Icon name="mdi:water-outline" class="h-5 w-5 text-water" />
           Where the wort went
           <Icon
             name="mdi:chevron-down"
@@ -135,7 +135,7 @@ const visible = computed(
           />
         </button>
         <span v-else class="flex items-center gap-2">
-          <Icon name="mdi:water-outline" class="h-5 w-5 text-sky-600" />
+          <Icon name="mdi:water-outline" class="h-5 w-5 text-water" />
           Where the wort went
         </span>
       </CardTitle>
@@ -193,7 +193,7 @@ const visible = computed(
           <li
             v-if="losses[i]"
             class="ml-2 border-l-2 py-1.5 pl-3"
-            :class="losses[i].status === 'inconsistent' ? 'border-amber-500' : 'border-border'"
+            :class="losses[i].status === 'inconsistent' ? 'border-warn' : 'border-border'"
             :data-testid="`brew-loss-${losses[i].key}`"
             :data-status="losses[i].status"
           >
@@ -237,12 +237,12 @@ const visible = computed(
               >
                 <span class="min-w-0 text-muted-foreground">{{ part.label }}</span>
                 <span v-if="part.amount" class="shrink-0 tabular-nums">{{ part.amount }}</span>
-                <span v-else class="shrink-0 text-amber-800 dark:text-amber-300">check</span>
+                <span v-else class="shrink-0 text-warn">check</span>
               </li>
               <li
                 v-for="part in losses[i].parts.filter((p) => p.note)"
                 :key="`${part.key}-note`"
-                class="text-xs text-amber-800 dark:text-amber-300"
+                class="text-xs text-warn"
                 role="alert"
               >
                 {{ part.note }}
@@ -250,7 +250,7 @@ const visible = computed(
             </ul>
             <p
               v-if="losses[i].status === 'inconsistent'"
-              class="mt-1 flex items-start gap-1.5 rounded-md bg-amber-500/10 p-2 text-xs text-amber-800 dark:text-amber-300"
+              class="mt-1 flex items-start gap-1.5 rounded-md bg-warn/10 p-2 text-xs text-foreground"
               role="alert"
             >
               <Icon name="mdi:alert-outline" class="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -288,18 +288,18 @@ const visible = computed(
               <span v-if="row.amount" class="shrink-0 tabular-nums">
                 {{ row.amount }}<span class="text-muted-foreground"> · {{ row.share }}</span>
               </span>
-              <span v-else class="shrink-0 text-amber-800 dark:text-amber-300">check</span>
+              <span v-else class="shrink-0 text-warn">check</span>
             </div>
             <div v-if="row.pct != null" class="mt-0.5 h-1.5 w-full rounded-full bg-muted">
               <div
-                class="h-1.5 rounded-full bg-sky-500"
+                class="h-1.5 rounded-full bg-water"
                 :style="{ width: `${Math.min(100, Math.max(row.pct, 0.5))}%` }"
               />
             </div>
             <p
               v-if="row.note"
               class="text-xs"
-              :class="row.status === 'inconsistent' ? 'text-amber-800 dark:text-amber-300' : 'text-muted-foreground'"
+              :class="row.status === 'inconsistent' ? 'text-warn' : 'text-muted-foreground'"
             >
               {{ row.note }}
             </p>
@@ -313,13 +313,13 @@ const visible = computed(
             </div>
             <div v-if="went.end.pct != null" class="mt-0.5 h-2 w-full rounded-full bg-muted">
               <div
-                class="h-2 rounded-full bg-emerald-600 dark:bg-emerald-500"
+                class="h-2 rounded-full bg-good"
                 :style="{ width: `${Math.min(100, went.end.pct)}%` }"
               />
             </div>
           </li>
         </ul>
-        <p v-if="went.note" class="text-xs text-amber-800 dark:text-amber-300" role="alert">
+        <p v-if="went.note" class="text-xs text-warn" role="alert">
           {{ went.note }}
         </p>
       </section>
@@ -329,7 +329,7 @@ const visible = computed(
           v-for="row in efficiency"
           :key="row.key"
           class="rounded-lg border border-border bg-muted/30 p-3"
-          :class="row.status === 'inconsistent' ? 'border-amber-500' : ''"
+          :class="row.status === 'inconsistent' ? 'border-warn' : ''"
           :data-testid="`brew-efficiency-${row.key}`"
           :data-status="row.status"
         >
@@ -341,7 +341,7 @@ const visible = computed(
           <p
             v-if="row.note"
             class="text-xs"
-            :class="row.status === 'inconsistent' ? 'text-amber-800 dark:text-amber-300' : 'text-muted-foreground'"
+            :class="row.status === 'inconsistent' ? 'text-warn' : 'text-muted-foreground'"
           >
             {{ row.note }}
           </p>

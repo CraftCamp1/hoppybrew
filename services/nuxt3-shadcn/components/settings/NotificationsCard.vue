@@ -38,7 +38,7 @@ id="ntfy-topic" v-model="form.topic" class="h-11 font-mono text-sm"
              back, so all this can say is whether one is set. -->
         <div class="space-y-2">
           <Label for="ntfy-token">Access token</Label>
-          <p v-if="hasToken" class="text-xs text-gray-600 dark:text-gray-400" data-testid="ntfy-token-set">
+          <p v-if="hasToken" class="text-xs text-muted-foreground" data-testid="ntfy-token-set">
             A token is saved (<span class="font-mono">tk_••••••••</span>). Leave the box
             empty to keep it.
           </p>
@@ -68,7 +68,7 @@ id="ntfy-clear-token" v-model="clearToken" type="checkbox" class="rounded pointe
         </div>
 
         <p v-if="error" class="text-sm text-destructive" data-testid="ntfy-error">{{ error }}</p>
-        <p v-if="message" class="text-sm text-green-700" data-testid="ntfy-message">{{ message }}</p>
+        <p v-if="message" class="text-sm text-good" data-testid="ntfy-message">{{ message }}</p>
         <p v-if="lastLine" class="text-xs text-muted-foreground" data-testid="ntfy-last">
           {{ lastLine }}
         </p>

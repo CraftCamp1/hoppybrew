@@ -90,7 +90,7 @@
       </Table>
       <p
         v-if="lastAdminNote"
-        class="mt-4 text-sm text-amber-700"
+        class="mt-4 text-sm text-warn"
       >
         {{ lastAdminNote }}
       </p>

@@ -19,7 +19,7 @@
             id="readings-source"
             v-model="sourceFilter"
             data-testid="readings-source-filter"
-            class="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            class="h-9 rounded-md border border-input bg-card dark:bg-secondary px-2 text-sm"
           >
             <option value="all">All</option>
             <option v-for="s in sourceOptions" :key="s.key" :value="s.key">{{ s.name }}</option>
@@ -32,7 +32,7 @@
             v-model="fromFilter"
             data-testid="readings-from"
             type="datetime-local"
-            class="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            class="h-9 rounded-md border border-input bg-card dark:bg-secondary px-2 text-sm"
           />
         </div>
         <div>
@@ -42,7 +42,7 @@
             v-model="toFilter"
             data-testid="readings-to"
             type="datetime-local"
-            class="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            class="h-9 rounded-md border border-input bg-card dark:bg-secondary px-2 text-sm"
           />
         </div>
         <label class="flex items-center gap-1 pb-2">
@@ -176,9 +176,9 @@
                 <td v-else-if="column === 'pressure'" class="p-2 whitespace-nowrap" data-testid="reading-pressure-cell">{{ formatPressureFromBar(r.pressure_bar, pressureFirst) ?? '–' }}</td>
                 <td v-else-if="column === 'flags'" class="p-2">
                   <div class="flex flex-wrap gap-1">
-                    <span v-if="isFlat(r)" class="rounded bg-amber-100 px-1.5 text-xs text-amber-900 dark:bg-amber-900/40 dark:text-amber-200" title="Tilt above 80°: lying flat, not floating. Gravity not charted.">lying flat</span>
-                    <span v-if="r.raw?.calibrated" class="rounded bg-sky-100 px-1.5 text-xs text-sky-900 dark:bg-sky-900/40 dark:text-sky-200" title="Gravity calculated from the tilt with this iSpindel's calibration.">calibrated</span>
-                    <span v-if="r.excluded" class="rounded bg-slate-200 px-1.5 text-xs text-slate-800 dark:bg-slate-700 dark:text-slate-200" data-testid="flag-excluded">hidden</span>
+                    <span v-if="isFlat(r)" class="rounded bg-warn/15 px-1.5 text-xs text-foreground" title="Tilt above 80°: lying flat, not floating. Gravity not charted.">lying flat</span>
+                    <span v-if="r.raw?.calibrated" class="rounded bg-neutral/15 px-1.5 text-xs text-foreground" title="Gravity calculated from the tilt with this iSpindel's calibration.">calibrated</span>
+                    <span v-if="r.excluded" class="rounded bg-muted px-1.5 text-xs text-foreground" data-testid="flag-excluded">hidden</span>
                   </div>
                 </td>
                 <td v-else-if="column === 'notes'" class="p-2 max-w-[14rem] text-xs text-muted-foreground">{{ r.notes }}</td>
@@ -206,7 +206,7 @@
                       :disabled="busy"
                       @click="deleteIds([r.id])"
                     >
-                      <Icon name="mdi:delete" class="h-4 w-4 text-red-500" />
+                      <Icon name="mdi:delete" class="h-4 w-4 text-destructive" />
                     </Button>
                   </div>
                 </td>
@@ -330,7 +330,7 @@ const sourceName = (key: string) => {
   return props.deviceNames[id] || `Device ${id}`
 }
 
-const colorFor = (r: FermentationReading) => props.colors?.[sourceKey(r)] ?? '#94a3b8'
+const colorFor = (r: FermentationReading) => props.colors?.[sourceKey(r)] ?? 'hsl(var(--neutral))'
 
 const sourceOptions = computed(() => {
   const keys = new Set(props.readings.map(sourceKey))

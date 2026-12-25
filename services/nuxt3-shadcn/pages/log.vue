@@ -48,11 +48,11 @@ const formattedLogContent = computed(() => {
       if (line.includes('ERROR')) {
         className = 'text-destructive font-semibold'
       } else if (line.includes('WARNING')) {
-        className = 'text-orange-500 dark:text-orange-400'
+        className = 'text-warn'
       } else if (line.includes('INFO')) {
-        className = 'text-blue-500 dark:text-blue-400'
+        className = 'text-neutral'
       } else if (line.includes('DEBUG')) {
-        className = 'text-green-500 dark:text-green-400'
+        className = 'text-muted-foreground'
       }
       return `<span class="${className}">${escapeHtml(line)}</span>`
     })
@@ -201,25 +201,25 @@ onBeforeUnmount(() => {
       <!-- Log Stats -->
       <div class="flex gap-4 flex-wrap">
         <div class="flex items-center gap-2">
-          <Badge variant="outline" class="text-destructive border-red-500">
+          <Badge variant="outline" class="text-destructive border-bad">
             <Icon name="mdi:alert-circle" class="mr-1 h-3 w-3" />
             Errors
           </Badge>
         </div>
         <div class="flex items-center gap-2">
-          <Badge variant="outline" class="text-orange-500 border-orange-500">
+          <Badge variant="outline" class="text-warn border-warn">
             <Icon name="mdi:alert" class="mr-1 h-3 w-3" />
             Warnings
           </Badge>
         </div>
         <div class="flex items-center gap-2">
-          <Badge variant="outline" class="text-blue-500 border-blue-500">
+          <Badge variant="outline" class="text-neutral border-neutral">
             <Icon name="mdi:information" class="mr-1 h-3 w-3" />
             Info
           </Badge>
         </div>
         <div class="flex items-center gap-2">
-          <Badge variant="outline" class="text-green-500 border-green-500">
+          <Badge variant="outline" class="text-muted-foreground border-input">
             <Icon name="mdi:bug" class="mr-1 h-3 w-3" />
             Debug
           </Badge>
@@ -276,9 +276,9 @@ onBeforeUnmount(() => {
                 Logs are updated automatically every second. Use the Pause button
                 to stop updates while reviewing. Color coding helps identify
                 different log levels: <span class="text-destructive">errors</span>,
-                <span class="text-orange-500">warnings</span>,
-                <span class="text-blue-500">info</span>, and
-                <span class="text-green-500">debug</span> messages.
+                <span class="text-warn">warnings</span>,
+                <span class="text-neutral">info</span>, and
+                <span class="text-muted-foreground">debug</span> messages.
               </p>
             </div>
           </div>

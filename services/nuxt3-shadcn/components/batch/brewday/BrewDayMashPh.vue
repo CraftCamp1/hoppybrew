@@ -28,7 +28,7 @@ const emit = defineEmits<{
 <template>
   <div class="mt-4 border-t pt-3">
     <p class="mb-2 flex items-center gap-2 text-sm font-medium">
-      <Icon name="mdi:ph" class="h-4 w-4 text-amber-600" />
+      <Icon name="mdi:ph" class="h-4 w-4 text-ph" />
       Mash pH
     </p>
 
@@ -39,7 +39,7 @@ const emit = defineEmits<{
     >
       <span>
         Predicted from water and grain bill:
-        <strong class="text-amber-700 dark:text-amber-400" data-testid="predicted-mash-ph">{{ predictedMashPh }}</strong>
+        <strong class="text-ph" data-testid="predicted-mash-ph">{{ predictedMashPh }}</strong>
       </span>
       <span class="text-xs text-muted-foreground">
         residual alkalinity {{ residualAlkalinity }} mEq/L
@@ -73,8 +73,8 @@ const emit = defineEmits<{
       <p
         class="rounded-md px-3 py-2 text-sm"
         :class="phReadout.inRange
-          ? 'bg-green-500/10 text-green-700 dark:text-green-400'
-          : 'bg-amber-500/10 text-amber-700 dark:text-amber-400'"
+          ? 'bg-good/10 text-good'
+          : 'bg-warn/10 text-warn'"
       >
         <template v-if="phReadout.inRange">
           {{ phReadout.measured }} is within the {{ MASH_PH_MIN }}–{{ MASH_PH_MAX }} target. 👍

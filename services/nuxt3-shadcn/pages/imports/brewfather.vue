@@ -133,7 +133,7 @@ async function handleImport() {
           <AlertDescription>{{ error }}</AlertDescription>
         </Alert>
 
-        <Alert v-if="successMessage" class="border-emerald-500/40 text-emerald-500">
+        <Alert v-if="successMessage" class="border-good/40 text-good">
           <Icon name="lucide:badge-check" class="h-4 w-4" />
           <AlertTitle>Import completed</AlertTitle>
           <AlertDescription>{{ successMessage }}</AlertDescription>

@@ -94,7 +94,7 @@ const getItemImage = (item: WantedItem) =>
                         <div v-if="rowOriginalText(item)" class="text-xs text-muted-foreground">{{ rowOriginalText(item) }}</div>
                     </TableCell>
                     <TableCell class="max-sm:p-0">
-                        <Badge :class="[itemStatusConfig[item.status]?.color, 'text-white']">
+                        <Badge :class="itemStatusConfig[item.status]?.color">
                             {{ itemStatusConfig[item.status]?.label }}
                         </Badge>
                     </TableCell>

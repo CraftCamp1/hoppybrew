@@ -75,7 +75,7 @@ const emit = defineEmits<{
       </TableHeader>
       <TableBody>
         <TableRow v-for="item in items" :key="item.id"
-          :class="{ 'bg-red-50 dark:bg-red-900/10': item.is_low_stock }">
+          :class="{ 'bg-bad/10': item.is_low_stock }">
           <TableCell>
             <div class="font-medium">{{ item.name }}</div>
             <div v-if="item.subcategory" class="text-xs text-muted-foreground">
@@ -86,7 +86,7 @@ const emit = defineEmits<{
             <Badge variant="outline">{{ item.category }}</Badge>
           </TableCell>
           <TableCell class="text-right">
-            <span :class="{ 'text-red-600 font-bold': item.is_low_stock }">
+            <span :class="{ 'text-destructive font-bold': item.is_low_stock }">
               {{ formatStockQuantity(item.current_stock, item.current_stock_unit) }}
             </span>
             <div v-if="item.reorder_point" class="text-xs text-muted-foreground">
@@ -98,7 +98,7 @@ const emit = defineEmits<{
           </TableCell>
           <TableCell>
             <span v-if="item.nearest_expiry" :class="{
-              'text-red-600': expiresSoon(item.nearest_expiry)
+              'text-destructive': expiresSoon(item.nearest_expiry)
             }">
               {{ formatStockDate(item.nearest_expiry) }}
             </span>
@@ -115,11 +115,11 @@ const emit = defineEmits<{
             <div class="flex justify-end gap-1">
               <Button variant="ghost" size="sm" title="Purchase"
                 @click="emit('purchase', item)">
-                <Icon name="lucide:plus" class="h-4 w-4 text-green-600" />
+                <Icon name="lucide:plus" class="h-4 w-4 text-good" />
               </Button>
               <Button variant="ghost" size="sm" title="Use"
                 @click="emit('use', item)">
-                <Icon name="lucide:minus" class="h-4 w-4 text-blue-600" />
+                <Icon name="lucide:minus" class="h-4 w-4 text-neutral" />
               </Button>
               <Button variant="ghost" size="sm" title="Adjust"
                 @click="emit('adjust', item)">

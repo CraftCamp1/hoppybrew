@@ -54,11 +54,11 @@ const subtasksOf       = (parentId: number) => batchSubtasksOf(props.tasks, pare
 </script>
 
 <template>
-  <Card class="border-amber-500/40">
+  <Card class="border-primary">
     <CardHeader class="pb-3 border-b border-border">
       <div class="flex items-center justify-between gap-2">
         <CardTitle class="flex items-center gap-2">
-          <Icon name="mdi:checkbox-marked-circle-outline" class="h-5 w-5 text-amber-500" />
+          <Icon name="mdi:checkbox-marked-circle-outline" class="h-5 w-5 text-primary" />
           Brew Schedule
           <span v-if="totalCount > 0" class="text-sm font-normal text-muted-foreground">
             {{ completedCount }}/{{ totalCount }} done
@@ -91,7 +91,7 @@ const subtasksOf       = (parentId: number) => batchSubtasksOf(props.tasks, pare
             :class="task.completed_at ? 'opacity-60' : ''"
           >
             <button :disabled="readOnly" class="flex-shrink-0" @click="emit('toggle', task)">
-              <Icon v-if="task.completed_at" name="lucide:circle-check" class="w-5 h-5 text-green-500" />
+              <Icon v-if="task.completed_at" name="lucide:circle-check" class="w-5 h-5 text-good" />
               <Icon v-else name="lucide:circle" class="w-5 h-5 text-muted-foreground/50 hover:text-primary" />
             </button>
             <button
@@ -142,7 +142,7 @@ const subtasksOf       = (parentId: number) => batchSubtasksOf(props.tasks, pare
               :class="sub.completed_at ? 'opacity-60' : ''"
             >
               <button :disabled="readOnly" class="flex-shrink-0" @click="emit('toggle', sub)">
-                <Icon v-if="sub.completed_at" name="lucide:circle-check" class="w-4 h-4 text-green-500" />
+                <Icon v-if="sub.completed_at" name="lucide:circle-check" class="w-4 h-4 text-good" />
                 <Icon v-else name="lucide:circle" class="w-4 h-4 text-muted-foreground/40 hover:text-primary" />
               </button>
               <button

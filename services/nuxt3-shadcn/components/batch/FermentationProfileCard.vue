@@ -73,7 +73,7 @@ const pressureLines = (psi: number) => {
     <CardHeader class="pb-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <CardTitle class="flex items-center gap-2 text-base min-w-0">
-          <Icon name="lucide:timer" class="h-4 w-4 text-orange-600 shrink-0" />
+          <Icon name="lucide:timer" class="h-4 w-4 text-temperature shrink-0" />
           Fermentation Profile
         </CardTitle>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -140,7 +140,7 @@ const pressureLines = (psi: number) => {
       <template v-else>
         <!-- Fermentation temperature profile (#99) -->
         <div class="mb-4 rounded-lg border bg-card p-2">
-          <ProfileTemperatureChart :steps="fermentationChartSteps" color="#f97316" time-unit="days" :height="180" />
+          <ProfileTemperatureChart :steps="fermentationChartSteps" time-unit="days" :height="180" />
         </div>
 
         <div class="space-y-2">
@@ -150,8 +150,8 @@ const pressureLines = (psi: number) => {
             class="flex items-center justify-between gap-2 p-3 rounded-lg bg-muted/50"
           >
             <div class="flex items-center gap-3 min-w-0 flex-1">
-              <div class="w-8 h-8 shrink-0 rounded-full bg-orange-200 dark:bg-orange-800/50 flex items-center justify-center">
-                <span class="text-sm font-medium text-orange-700">{{ idx + 1 }}</span>
+              <div class="w-8 h-8 shrink-0 rounded-full bg-temperature/15 flex items-center justify-center">
+                <span class="text-sm font-medium text-temperature">{{ idx + 1 }}</span>
               </div>
               <div class="min-w-0">
                 <p class="font-medium truncate">{{ step.name }}</p>
@@ -162,7 +162,7 @@ const pressureLines = (psi: number) => {
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <div v-if="isPressurized" class="text-right">
-                <p class="text-lg font-semibold text-orange-600" :data-testid="`step-pressure-main-${idx}`">
+                <p class="text-lg font-semibold text-water" :data-testid="`step-pressure-main-${idx}`">
                   <template v-if="step.pressurePsi != null">
                     {{ pressureLines(step.pressurePsi)[0] }}
                   </template>
@@ -175,7 +175,7 @@ const pressureLines = (psi: number) => {
                 </p>
               </div>
               <div class="text-right">
-                <p class="text-lg font-semibold text-orange-600">{{ step.temperature }}°C</p>
+                <p class="text-lg font-semibold text-temperature">{{ step.temperature }}°C</p>
                 <p class="text-xs text-muted-foreground">Target</p>
               </div>
               <div class="text-right">

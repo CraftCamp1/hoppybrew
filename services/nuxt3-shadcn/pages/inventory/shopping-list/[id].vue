@@ -231,10 +231,10 @@ const timeline = computed(() => (item.value ? wantedStatusTimeline(item.value) :
 const stepReached = (state: WantedTimelineState) => state === 'done' || state === 'current'
 
 const priorityConfig: Record<string, { label: string; badge: string }> = {
-    low:    { label: 'Low',    badge: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' },
-    normal: { label: 'Normal', badge: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' },
-    high:   { label: 'High',   badge: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300' },
-    urgent: { label: 'Urgent', badge: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' },
+    low:    { label: 'Low',    badge: 'bg-muted text-muted-foreground' },
+    normal: { label: 'Normal', badge: 'bg-neutral/15 text-neutral' },
+    high:   { label: 'High',   badge: 'bg-warn/15 text-warn' },
+    urgent: { label: 'Urgent', badge: 'bg-bad/15 text-destructive' },
 }
 
 // The app's one date format, in the browser's locale (lib/dates).
@@ -374,7 +374,7 @@ v-if="idx < timeline.length - 1" class="flex-1 h-0.5 mt-[17px] mx-1 transition-c
             <Card v-if="!readOnly && item.status === 'wanted'">
                 <CardHeader class="pb-3">
                     <CardTitle class="text-base flex items-center gap-2">
-                        <Icon name="lucide:clock" class="h-4 w-4 text-yellow-500" />
+                        <Icon name="lucide:clock" class="h-4 w-4 text-malt" />
                         Mark as Ordered
                     </CardTitle>
                 </CardHeader>
@@ -417,7 +417,7 @@ v-if="idx < timeline.length - 1" class="flex-1 h-0.5 mt-[17px] mx-1 transition-c
             <Card v-if="!readOnly && item.status === 'ordered'">
                 <CardHeader class="pb-3">
                     <CardTitle class="text-base flex items-center gap-2">
-                        <Icon name="lucide:truck" class="h-4 w-4 text-purple-500" />
+                        <Icon name="lucide:truck" class="h-4 w-4 text-water" />
                         Mark as Shipped
                     </CardTitle>
                 </CardHeader>
@@ -447,7 +447,7 @@ v-if="idx < timeline.length - 1" class="flex-1 h-0.5 mt-[17px] mx-1 transition-c
             <Card v-if="canReceive">
                 <CardHeader class="pb-3">
                     <CardTitle class="text-base flex items-center gap-2">
-                        <Icon name="lucide:circle-check" class="h-4 w-4 text-green-500" />
+                        <Icon name="lucide:circle-check" class="h-4 w-4 text-good" />
                         Receive Order
                     </CardTitle>
                 </CardHeader>

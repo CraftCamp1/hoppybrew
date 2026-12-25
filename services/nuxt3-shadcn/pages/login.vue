@@ -49,7 +49,7 @@ async function submit() {
           type="text"
           autocomplete="username"
           required
-          class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          class="w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         />
       </div>
 
@@ -61,7 +61,7 @@ async function submit() {
           type="password"
           autocomplete="current-password"
           required
-          class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          class="w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         />
       </div>
 

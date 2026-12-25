@@ -3,6 +3,7 @@
  * pages/beer-styles/index.vue: colours, glasses, ranges and codes, source
  * lookups, filtering and sorting, CSV out and in, and the refresh summary.
  */
+import { NO_COLOUR } from '@/lib/beerColor'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -34,7 +35,7 @@ import { formatShortDateTime } from '@/lib/dates'
 
 describe('beer-style colour', () => {
   it('maps SRM to a colour, rounded and clamped', () => {
-    expect(srmColour(null)).toBe('#888888')
+    expect(srmColour(null)).toBe(NO_COLOUR)
     expect(srmColour(0)).toBe(SRM_COLOURS[1])
     expect(srmColour(5.4)).toBe(SRM_COLOURS[5])
     expect(srmColour(80)).toBe(SRM_COLOURS[40])
@@ -42,7 +43,7 @@ describe('beer-style colour', () => {
 
   it('fills the glass with the middle of the range, from EBC when there is no SRM', () => {
     expect(averageSrmColour({ color_min_srm: 4, color_max_srm: 8 })).toBe(SRM_COLOURS[6])
-    expect(averageSrmColour({})).toBe('#888888')
+    expect(averageSrmColour({})).toBe(NO_COLOUR)
     expect(averageSrmColour({ color_min_srm: 30 })).toBe(SRM_COLOURS[35])
     expect(averageSrmColour({ color_min_ebc: 19.7, color_max_ebc: 39.4 })).toBe(SRM_COLOURS[15])
   })

@@ -24,6 +24,7 @@ import {
 } from '~/lib/chartParts'
 import type { ChartApi, ChartClickEvent, ChartWindow } from '~/lib/echarts'
 import { CHART_TOOLTIP_FONT_SIZE, DARK_SURFACE, LIGHT_MUTED } from '~/composables/chartSurface'
+import { palette } from '~/lib/palette'
 
 /**
  * Axis labels on a phone: no smaller than this (#695: they were 10 px). The
@@ -315,7 +316,7 @@ export function buildFermentationChartOptions(
   const onPointClick = view.onPointClick
   const onZoom = view.onZoom
   const onWindowMove = view.onWindowMove
-  const crosshairColor = dark ? '#94a3b8' : '#64748b'
+  const crosshairColor = palette(dark).mutedForeground
   const xAxisTheme = theme.xAxis || {}
   const showLegend = !compact && !view.short
   // Series switched off in the legend: out of the tooltip and the axis fit.

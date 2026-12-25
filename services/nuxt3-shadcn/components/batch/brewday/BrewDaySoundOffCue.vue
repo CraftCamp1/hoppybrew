@@ -10,7 +10,7 @@
 <template>
   <span
     data-testid="sound-off-cue"
-    class="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400"
+    class="flex items-center gap-1 text-xs text-warn"
   >
     <Icon name="mdi:volume-off" class="h-3.5 w-3.5" />
     Sound is off &mdash; tap anywhere to turn it on

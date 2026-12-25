@@ -11,11 +11,11 @@ const router = useRouter()
 
 // ── Phase definitions (match calendar colours) ─────────────────────────────────
 const PHASES = [
-    { key: 'brew',  label: 'Brew Day',       startDay: 0,  endDay: 5,  bgClass: 'bg-blue-500',   hex: '#3b82f6' },
-    { key: 'ferm',  label: 'Fermentation',   startDay: 5,  endDay: 14, bgClass: 'bg-blue-300',   hex: '#93c5fd' },
-    { key: 'crash', label: 'Cold Crash',     startDay: 14, endDay: 16, bgClass: 'bg-sky-400',    hex: '#38bdf8' },
-    { key: 'cond',  label: 'Conditioning',   startDay: 16, endDay: 30, bgClass: 'bg-purple-400', hex: '#a855f7' },
-    { key: 'ready', label: 'Ready to Drink', startDay: 30, endDay: 46, bgClass: 'bg-amber-400',  hex: '#fbbf24' },
+    { key: 'brew',  label: 'Brew Day',       startDay: 0,  endDay: 5,  bgClass: 'bg-stage-brewing' },
+    { key: 'ferm',  label: 'Fermentation',   startDay: 5,  endDay: 14, bgClass: 'bg-stage-fermenting' },
+    { key: 'crash', label: 'Cold Crash',     startDay: 14, endDay: 16, bgClass: 'bg-stage-conditioning/60' },
+    { key: 'cond',  label: 'Conditioning',   startDay: 16, endDay: 30, bgClass: 'bg-stage-conditioning' },
+    { key: 'ready', label: 'Ready to Drink', startDay: 30, endDay: 46, bgClass: 'bg-stage-complete' },
 ]
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -228,9 +228,9 @@ function phaseOpacity(phaseIdx: number, batchPhaseIdx: number): string {
                                 </template>
 
                                 <!-- Today line -->
-                                <div class="absolute top-0 bottom-0 w-px bg-red-500/80 z-10"
+                                <div class="absolute top-0 bottom-0 w-px bg-bad/80 z-10"
                                     :style="{ left: todayPct + '%' }">
-                                    <div class="absolute -top-0 left-0.5 text-red-500 leading-none"
+                                    <div class="absolute -top-0 left-0.5 text-destructive leading-none"
                                         style="font-size:8px">▼</div>
                                 </div>
                             </div>
@@ -239,7 +239,7 @@ function phaseOpacity(phaseIdx: number, batchPhaseIdx: number): string {
 
                     <!-- Today label below axis -->
                     <div class="flex ml-48 mt-1 relative h-4 select-none pointer-events-none">
-                        <div class="absolute text-xs text-red-700 dark:text-red-400 -translate-x-1/2"
+                        <div class="absolute text-xs text-destructive -translate-x-1/2"
                             :style="{ left: todayPct + '%' }">
                             Today
                         </div>

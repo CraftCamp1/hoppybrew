@@ -85,7 +85,7 @@ const meta = computed(() =>
         aria-valuemax="100"
         :aria-label="`${progress}% watched`"
       >
-        <div class="h-full bg-red-600" :style="{ width: `${progress}%` }" />
+        <div class="h-full bg-primary" :style="{ width: `${progress}%` }" />
       </div>
     </div>
     <div class="mt-2 min-w-0">

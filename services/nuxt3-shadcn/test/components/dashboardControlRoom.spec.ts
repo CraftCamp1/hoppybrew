@@ -153,9 +153,9 @@ describe('Vessel tile', () => {
   it('draws its sparklines in the fermenter colour the batch chart uses', () => {
     const first = mount(VesselTile, { props: { vessel: vessel(), colorIndex: 0 }, global })
     const second = mount(VesselTile, { props: { vessel: vessel(), colorIndex: 1 }, global })
-    expect(first.html()).toContain('text-[#f47230]')
-    expect(first.html()).not.toContain('text-[#257de0]')
-    expect(second.html()).toContain('text-[#257de0]')
+    expect(first.html()).toContain('text-[hsl(var(--malt))]')
+    expect(first.html()).not.toContain('text-[hsl(var(--water))]')
+    expect(second.html()).toContain('text-[hsl(var(--water))]')
   })
 
   it('without a plan or OG it says so instead of showing zeros', () => {

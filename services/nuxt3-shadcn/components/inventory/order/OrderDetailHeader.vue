@@ -25,7 +25,7 @@ const emit = defineEmits<{ back: [] }>()
         <div class="flex-1">
             <div class="flex items-center gap-2 flex-wrap">
                 <h1 class="text-2xl font-bold tracking-tight">Order #{{ orderRef }}</h1>
-                <Badge v-if="orderStatus" :class="[statusConfig[orderStatus]?.color, 'text-white']">
+                <Badge v-if="orderStatus" :class="statusConfig[orderStatus]?.color">
                     {{ statusConfig[orderStatus]?.label }}
                 </Badge>
             </div>

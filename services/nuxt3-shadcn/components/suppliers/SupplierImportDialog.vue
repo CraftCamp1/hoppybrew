@@ -63,15 +63,15 @@ const csvFileInput = ref<HTMLInputElement | null>(null)
 
         <!-- Import Results -->
         <div v-if="importResult" class="space-y-2">
-          <div class="flex items-center gap-2 text-green-600 dark:text-green-400">
+          <div class="flex items-center gap-2 text-good">
             <Icon name="lucide:check-circle" class="w-5 h-5" />
             <span>Import completed!</span>
           </div>
           <div class="grid grid-cols-2 gap-2 text-sm">
-            <div class="bg-green-100 dark:bg-green-900/30 p-2 rounded">
+            <div class="bg-good/15 p-2 rounded">
               <span class="font-medium">{{ importResult.imported }}</span> new products
             </div>
-            <div class="bg-blue-100 dark:bg-blue-900/30 p-2 rounded">
+            <div class="bg-neutral/15 p-2 rounded">
               <span class="font-medium">{{ importResult.updated }}</span> updated
             </div>
           </div>

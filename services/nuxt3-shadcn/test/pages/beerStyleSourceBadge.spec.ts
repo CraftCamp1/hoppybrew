@@ -77,9 +77,9 @@ afterEach(() => {
 
 describe('the source badge on the style detail page', () => {
   it.each([
-    ['Brewers Association 2026', 'BA', 'bg-amber-500'],
-    ['BJCP 2021', 'BJCP', 'bg-blue-500'],
-    ['World Beer Cup 2026', 'WBC', 'bg-purple-500'],
+    ['Brewers Association 2026', 'BA', 'bg-malt'],
+    ['BJCP 2021', 'BJCP', 'bg-stage-brewing'],
+    ['World Beer Cup 2026', 'WBC', 'bg-water'],
   ])('colours %s by its abbreviation %s', async (name, abbreviation, colour) => {
     const page = await mountDetail([{ id: 8, name, abbreviation, year: 2026 }])
 
@@ -87,7 +87,7 @@ describe('the source badge on the style detail page', () => {
     // abbreviation.
     expect(badge(page).text()).toBe(name)
     expect(badge(page).classes()).toContain(colour)
-    expect(badge(page).classes()).not.toContain('bg-gray-500')
+    expect(badge(page).classes()).not.toContain('bg-neutral')
   })
 
   it('falls back to the start of the name when no abbreviation is stored', async () => {
@@ -95,15 +95,15 @@ describe('the source badge on the style detail page', () => {
       { id: 8, name: 'BJCP 2021', abbreviation: null, year: 2021 },
     ])
 
-    expect(badge(page).classes()).toContain('bg-blue-500')
+    expect(badge(page).classes()).toContain('bg-stage-brewing')
   })
 
-  it('stays grey for a source nobody has given a colour', async () => {
+  it('stays neutral for a source nobody has given a colour', async () => {
     const page = await mountDetail([
       { id: 8, name: 'House Styles', abbreviation: 'HS', year: 2026 },
     ])
 
-    expect(badge(page).classes()).toContain('bg-gray-500')
+    expect(badge(page).classes()).toContain('bg-neutral')
   })
 })
 
@@ -115,10 +115,10 @@ describe('styleSource helpers', () => {
   })
 
   it('matches the abbreviation whatever its case', () => {
-    expect(styleSourceColor('ba')).toBe('bg-amber-500')
-    expect(styleSourceColor('Bjcp')).toBe('bg-blue-500')
-    expect(styleSourceColor('WBC')).toBe('bg-purple-500')
-    expect(styleSourceColor('?')).toBe('bg-gray-500')
-    expect(styleSourceColor(null)).toBe('bg-gray-500')
+    expect(styleSourceColor('ba')).toBe('bg-malt text-malt-foreground')
+    expect(styleSourceColor('Bjcp')).toBe('bg-stage-brewing text-stage-brewing-foreground')
+    expect(styleSourceColor('WBC')).toBe('bg-water text-water-foreground')
+    expect(styleSourceColor('?')).toBe('bg-neutral text-neutral-foreground')
+    expect(styleSourceColor(null)).toBe('bg-neutral text-neutral-foreground')
   })
 })

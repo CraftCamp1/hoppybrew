@@ -25,18 +25,18 @@
         <div class="relative h-6 bg-muted rounded-full overflow-hidden">
           <!-- Style range indicator -->
           <div
-            class="absolute h-full bg-green-500/30 dark:bg-green-500/40"
+            class="absolute h-full bg-malt/30"
             :style="getRangeStyle(styleGuideline.og_min || 1.030, styleGuideline.og_max || 1.100, scales.og)"
           ></div>
           <!-- Recipe value marker -->
           <div
             v-if="recipeOG"
             class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-white shadow-md"
-            :class="isInRange(recipeOG, styleGuideline.og_min, styleGuideline.og_max) ? 'bg-green-500' : 'bg-red-500'"
+            :class="isInRange(recipeOG, styleGuideline.og_min, styleGuideline.og_max) ? 'bg-good' : 'bg-bad'"
             :style="getMarkerStyle(recipeOG, scales.og)"
           ></div>
         </div>
-        <div v-if="recipeOG" class="text-xs text-right" :class="isInRange(recipeOG, styleGuideline.og_min, styleGuideline.og_max) ? 'text-green-600' : 'text-red-600'">
+        <div v-if="recipeOG" class="text-xs text-right" :class="isInRange(recipeOG, styleGuideline.og_min, styleGuideline.og_max) ? 'text-good' : 'text-destructive'">
           Recipe: {{ recipeOG.toFixed(3) }}
         </div>
       </div>
@@ -51,17 +51,17 @@
         </div>
         <div class="relative h-6 bg-muted rounded-full overflow-hidden">
           <div
-            class="absolute h-full bg-green-500/30 dark:bg-green-500/40"
+            class="absolute h-full bg-malt/30"
             :style="getRangeStyle(styleGuideline.fg_min || 1.000, styleGuideline.fg_max || 1.030, scales.fg)"
           ></div>
           <div
             v-if="recipeFG"
             class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-white shadow-md"
-            :class="isInRange(recipeFG, styleGuideline.fg_min, styleGuideline.fg_max) ? 'bg-green-500' : 'bg-red-500'"
+            :class="isInRange(recipeFG, styleGuideline.fg_min, styleGuideline.fg_max) ? 'bg-good' : 'bg-bad'"
             :style="getMarkerStyle(recipeFG, scales.fg)"
           ></div>
         </div>
-        <div v-if="recipeFG" class="text-xs text-right" :class="isInRange(recipeFG, styleGuideline.fg_min, styleGuideline.fg_max) ? 'text-green-600' : 'text-red-600'">
+        <div v-if="recipeFG" class="text-xs text-right" :class="isInRange(recipeFG, styleGuideline.fg_min, styleGuideline.fg_max) ? 'text-good' : 'text-destructive'">
           Recipe: {{ recipeFG.toFixed(3) }}
         </div>
       </div>
@@ -76,17 +76,17 @@
         </div>
         <div class="relative h-6 bg-muted rounded-full overflow-hidden">
           <div
-            class="absolute h-full bg-blue-500/30 dark:bg-blue-500/40"
+            class="absolute h-full bg-malt/30"
             :style="getRangeStyle(styleGuideline.abv_min || 0, styleGuideline.abv_max || 15, scales.abv)"
           ></div>
           <div
             v-if="recipeABV"
             class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-white shadow-md"
-            :class="isInRange(recipeABV, styleGuideline.abv_min, styleGuideline.abv_max) ? 'bg-blue-500' : 'bg-red-500'"
+            :class="isInRange(recipeABV, styleGuideline.abv_min, styleGuideline.abv_max) ? 'bg-good' : 'bg-bad'"
             :style="getMarkerStyle(recipeABV, scales.abv)"
           ></div>
         </div>
-        <div v-if="recipeABV" class="text-xs text-right" :class="isInRange(recipeABV, styleGuideline.abv_min, styleGuideline.abv_max) ? 'text-blue-600 dark:text-blue-400' : 'text-red-600 dark:text-red-400'">
+        <div v-if="recipeABV" class="text-xs text-right" :class="isInRange(recipeABV, styleGuideline.abv_min, styleGuideline.abv_max) ? 'text-good' : 'text-destructive'">
           Recipe: {{ recipeABV.toFixed(1) }}%
         </div>
       </div>
@@ -101,17 +101,17 @@
         </div>
         <div class="relative h-6 bg-muted rounded-full overflow-hidden">
           <div
-            class="absolute h-full bg-amber-500/30 dark:bg-amber-500/40"
+            class="absolute h-full bg-malt/30"
             :style="getRangeStyle(styleGuideline.ibu_min || 0, styleGuideline.ibu_max || 100, scales.ibu)"
           ></div>
           <div
             v-if="recipeIBU"
             class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-white shadow-md"
-            :class="isInRange(recipeIBU, styleGuideline.ibu_min, styleGuideline.ibu_max) ? 'bg-amber-500' : 'bg-red-500'"
+            :class="isInRange(recipeIBU, styleGuideline.ibu_min, styleGuideline.ibu_max) ? 'bg-good' : 'bg-bad'"
             :style="getMarkerStyle(recipeIBU, scales.ibu)"
           ></div>
         </div>
-        <div v-if="recipeIBU" class="text-xs text-right" :class="isInRange(recipeIBU, styleGuideline.ibu_min, styleGuideline.ibu_max) ? 'text-amber-600' : 'text-red-600'">
+        <div v-if="recipeIBU" class="text-xs text-right" :class="isInRange(recipeIBU, styleGuideline.ibu_min, styleGuideline.ibu_max) ? 'text-good' : 'text-destructive'">
           Recipe: {{ recipeIBU.toFixed(0) }}
         </div>
       </div>
@@ -124,7 +124,7 @@
             {{ formatRange(styleGuideline.srm_min, styleGuideline.srm_max, 'number') }}
           </span>
         </div>
-        <div class="relative h-6 bg-gradient-to-r from-yellow-200 via-amber-500 to-stone-900 rounded-full overflow-hidden">
+        <div class="relative h-6 rounded-full overflow-hidden" :style="{ background: fullSrmGradient() }">
           <div
             class="absolute h-full border-2 border-white/50"
             :style="getRangeStyle(styleGuideline.srm_min || 0, styleGuideline.srm_max || 40, scales.srm)"
@@ -132,11 +132,11 @@
           <div
             v-if="recipeSRM"
             class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-white shadow-md"
-            :class="isInRange(recipeSRM, styleGuideline.srm_min, styleGuideline.srm_max) ? 'bg-white' : 'bg-red-500'"
+            :class="isInRange(recipeSRM, styleGuideline.srm_min, styleGuideline.srm_max) ? 'bg-white' : 'bg-bad'"
             :style="getMarkerStyle(recipeSRM, scales.srm)"
           ></div>
         </div>
-        <div v-if="recipeSRM" class="text-xs text-right" :class="isInRange(recipeSRM, styleGuideline.srm_min, styleGuideline.srm_max) ? 'text-orange-600' : 'text-red-600'">
+        <div v-if="recipeSRM" class="text-xs text-right" :class="isInRange(recipeSRM, styleGuideline.srm_min, styleGuideline.srm_max) ? 'text-good' : 'text-destructive'">
           Recipe: {{ recipeSRM.toFixed(1) }} SRM
         </div>
       </div>
@@ -158,6 +158,7 @@
 </template>
 
 <script setup lang="ts">
+import { fullSrmGradient } from '@/composables/beerStyleColour'
 interface StyleProfile {
   name?: string
   category?: string

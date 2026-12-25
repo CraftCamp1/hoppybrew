@@ -76,7 +76,7 @@ const sugarType = defineModel<string>('sugarType')
           <select
             id="sugarType"
             v-model="sugarType"
-            class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            class="flex h-10 w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm"
           >
             <option value="table">Table Sugar (Sucrose)</option>
             <option value="corn">Corn Sugar (Dextrose)</option>
@@ -129,7 +129,7 @@ const sugarType = defineModel<string>('sugarType')
           </p>
           <p
             v-if="note"
-            class="text-sm text-amber-600 dark:text-amber-500 max-w-prose mx-auto"
+            class="text-sm text-warn max-w-prose mx-auto"
             data-testid="priming-note"
           >
             {{ note }}

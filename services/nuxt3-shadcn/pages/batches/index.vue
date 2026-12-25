@@ -87,11 +87,11 @@ const stats = computed(() => {
 // The status tiles of the stats row, in workflow order. Each one filters the
 // list to its status; the Total tile after them clears the filter.
 const statusTiles: { status: Exclude<BatchStatus, 'archived'>; label: string; icon: string; tone: string }[] = [
-    { status: 'planning', label: 'Planning', icon: 'lucide:clipboard-list', tone: 'bg-slate-100 text-slate-600 dark:bg-slate-900/30 dark:text-slate-400' },
-    { status: 'brewing', label: 'Brewing', icon: 'lucide:flame', tone: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' },
-    { status: 'fermenting', label: 'Fermenting', icon: 'lucide:test-tubes', tone: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400' },
-    { status: 'conditioning', label: 'Conditioning', icon: 'lucide:snowflake', tone: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' },
-    { status: 'complete', label: 'Complete', icon: 'lucide:check-circle', tone: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400' },
+    { status: 'planning', label: 'Planning', icon: 'lucide:clipboard-list', tone: 'bg-neutral/15 text-neutral' },
+    { status: 'brewing', label: 'Brewing', icon: 'lucide:flame', tone: 'bg-stage-brewing/15 text-stage-brewing' },
+    { status: 'fermenting', label: 'Fermenting', icon: 'lucide:test-tubes', tone: 'bg-stage-fermenting/15 text-stage-fermenting' },
+    { status: 'conditioning', label: 'Conditioning', icon: 'lucide:snowflake', tone: 'bg-stage-conditioning/15 text-stage-conditioning' },
+    { status: 'complete', label: 'Complete', icon: 'lucide:check-circle', tone: 'bg-stage-complete/15 text-stage-complete' },
 ]
 
 // Filtered and sorted batches
@@ -308,7 +308,7 @@ onMounted(async () => {
                                 </TableCell>
                                 <TableCell @click.stop>
                                     <Badge :class="getBatchStatusColor(batch.status)"
-                                        class="text-white text-xs cursor-pointer hover:opacity-80 transition-opacity"
+                                        class="text-xs cursor-pointer hover:opacity-80 transition-opacity"
                                         :title="batch.status ? `Filter by ${batch.status.replace(/_/g, ' ')}` : undefined"
                                         @click.stop="batch.status && (filterStatus = batch.status)">
                                         {{ batch.status ? batch.status.replace(/_/g, ' ') : 'N/A' }}

@@ -165,12 +165,12 @@ onMounted(fetchReferences)
     <!-- Quick Navigation -->
     <template #notices>
       <Card
-        class="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 border-amber-200 dark:border-amber-800">
+        class="bg-malt/10 border-malt/40">
         <CardContent class="py-4">
           <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 shrink-0 rounded-lg bg-amber-100 dark:bg-amber-900 flex items-center justify-center">
-                <Icon name="lucide:git-compare" class="w-5 h-5 text-amber-600" />
+              <div class="w-10 h-10 shrink-0 rounded-lg bg-malt/15 flex items-center justify-center">
+                <Icon name="lucide:git-compare" class="w-5 h-5 text-malt" />
               </div>
               <div>
                 <h2 class="font-semibold">Ingredient Substitution Table</h2>

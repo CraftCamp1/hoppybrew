@@ -57,7 +57,7 @@ const getSupplierName = (supplierId: number) => supplierNameFor(props.suppliers,
               :checked="isProductSelected(product.id!)" :aria-label="`Select ${product.name}`"
               @update:checked="() => emit('toggle-select', product.id!)" />
           </div>
-          <Badge v-if="product.in_stock" variant="outline" class="text-green-600 border-green-600">In
+          <Badge v-if="product.in_stock" variant="outline" class="text-good border-good">In
             Stock</Badge>
           <Badge v-else variant="outline" class="text-muted-foreground">Out</Badge>
         </div>

@@ -90,13 +90,13 @@ export const formatSupplierStat = (value: number | null) =>
 export const formatSupplierDate = (dateStr?: string) => formatDateTime(dateStr, { empty: 'Never' })
 
 const SCRAPER_LOG_STATUS_CLASSES: Record<string, string> = {
-  running: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-  success: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-  partial: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-  failed: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-  interrupted: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+  running: 'bg-water/15 text-foreground',
+  success: 'bg-good/15 text-foreground',
+  partial: 'bg-warn/15 text-foreground',
+  failed: 'bg-bad/15 text-foreground',
+  interrupted: 'bg-muted text-foreground',
   // The shop is down or lists nothing; nothing was changed.
-  unavailable: 'bg-slate-200 text-slate-800 dark:bg-slate-800/60 dark:text-slate-300',
+  unavailable: 'bg-muted text-foreground',
 }
 
 /** The badge colours for a scraper log's status; an unknown one looks running. */

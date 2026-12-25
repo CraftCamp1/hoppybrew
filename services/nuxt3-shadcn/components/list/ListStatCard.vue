@@ -13,7 +13,7 @@ const props = withDefaults(
     label: string
     value: string | number
     icon: string
-    /** Classes for the icon's tile, e.g. 'bg-amber-100 text-amber-600 dark:…'. */
+    /** Classes for the icon's tile, e.g. 'bg-warn/15 text-warn dark:…'. */
     tone?: string
     /** Clickable: renders a button and emits `select`. */
     interactive?: boolean

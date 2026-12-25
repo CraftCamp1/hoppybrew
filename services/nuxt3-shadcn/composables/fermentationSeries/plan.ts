@@ -4,9 +4,10 @@
  * `composables/useFermentationSeries`).
  */
 import { ms, num } from './shared'
-import { AXIS_IDS, TARGET_COLORS } from './palette'
+import { AXIS_IDS, nowColours, TARGET_COLORS, TARGET_COLORS_DARK } from './palette'
 import { PSI_PER_BAR } from '~/lib/pressure'
 import { dashType, type ChartBand, type ChartLine } from '~/lib/chartParts'
+import { palette, withOpacity } from '~/lib/palette'
 
 // ---------------------------------------------------------------------------
 // The fermentation plan (GET /batches/{id}/fermentation/plan)
@@ -77,7 +78,7 @@ export interface PlanOverlay {
 }
 
 /** Alternating light tints, so neighbouring steps can be told apart. */
-const BAND_COLORS = ['rgba(100, 116, 139, 0.07)', 'rgba(100, 116, 139, 0.14)']
+const BAND_OPACITY = [0.07, 0.14]
 
 /**
  * What the plan adds to the combined chart: the target temperature (and
@@ -92,9 +93,10 @@ export function planOverlay(
   now = Date.now(),
   dark = false
 ): PlanOverlay {
-  // Grey on both surfaces; a step lighter on the dark one so it stays visible.
-  const targetTemperatureColor = dark ? '#94a3b8' : TARGET_COLORS.temperature
-  const targetPressureColor = dark ? '#cbd5e1' : TARGET_COLORS.pressure
+  const { temperature: targetTemperatureColor, pressure: targetPressureColor } = dark
+    ? TARGET_COLORS_DARK
+    : TARGET_COLORS
+  const nowColour = nowColours(dark)
   const empty: PlanOverlay = { series: [], plotBands: [], plotLines: [], hasPressure: false }
   if (!plan || !Array.isArray(plan.target) || plan.target.length === 0) return empty
 
@@ -164,8 +166,8 @@ export function planOverlay(
       id: `step-${s.index}`,
       from: ms(s.start)!,
       to: ms(s.end)!,
-      color: BAND_COLORS[i % BAND_COLORS.length],
-      label: { text: s.name, color: '#64748b', fontSize: 10 },
+      color: withOpacity(palette(dark).neutral, BAND_OPACITY[i % BAND_OPACITY.length]),
+      label: { text: s.name, color: palette(dark).mutedForeground, fontSize: 10 },
     }))
 
   const first = ms(plan.steps[0]?.start)
@@ -176,10 +178,10 @@ export function planOverlay(
           {
             id: 'now',
             value: now,
-            color: '#ef4444',
+            color: nowColour.line,
             width: 1,
             dash: 'dash',
-            label: { text: 'now', color: '#ef4444', fontSize: 10 },
+            label: { text: 'now', color: nowColour.text, fontSize: 10 },
           },
         ]
       : []

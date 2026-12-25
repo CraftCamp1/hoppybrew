@@ -60,7 +60,7 @@ to="/recipes"
           <Icon name="lucide:x" class="h-4 w-4 mr-2" />
           Cancel
         </Button>
-        <Button size="sm" class="bg-green-600 hover:bg-green-700" @click="emit('save')">
+        <Button size="sm" class="bg-primary hover:bg-primary/90" @click="emit('save')">
           <Icon name="lucide:save" class="h-4 w-4 mr-2" />
           Save
         </Button>

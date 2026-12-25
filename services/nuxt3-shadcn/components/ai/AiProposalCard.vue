@@ -23,7 +23,7 @@
 
     <ul v-if="proposal.warnings.length" class="space-y-1">
       <li v-for="warning in proposal.warnings" :key="warning" class="flex gap-2">
-        <Icon name="lucide:alert-triangle" class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+        <Icon name="lucide:alert-triangle" class="mt-0.5 h-4 w-4 shrink-0 text-warn" />
         <span class="min-w-0 break-words">{{ warning }}</span>
       </li>
     </ul>
@@ -67,7 +67,7 @@
       <p v-if="readOnly" class="text-xs text-muted-foreground" data-testid="ai-proposal-viewer">
         You are signed in as a viewer. Only a brewer or an administrator can save a recipe.
       </p>
-      <p v-else-if="proposal.stale" class="text-amber-700 dark:text-amber-400" :role="error ? 'alert' : undefined" data-testid="ai-proposal-stale">
+      <p v-else-if="proposal.stale" class="text-warn" :role="error ? 'alert' : undefined" data-testid="ai-proposal-stale">
         The recipe has changed since this proposal was made, so it cannot be updated with it. Save it
         as a new recipe, or ask again.
       </p>

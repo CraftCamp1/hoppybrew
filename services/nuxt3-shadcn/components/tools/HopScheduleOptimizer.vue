@@ -42,7 +42,7 @@
           </Button>
         </div>
 
-        <div v-if="hops.length === 0" class="text-center py-8 text-gray-500">
+        <div v-if="hops.length === 0" class="text-center py-8 text-muted-foreground">
           No hop additions yet. Click "Add Hop" to get started.
         </div>
 
@@ -105,7 +105,7 @@
               <select
                 :id="`hop-type-${index}`"
                 v-model="hop.type"
-                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                class="flex h-10 w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm ring-offset-background"
               >
                 <option value="Bittering">Bittering</option>
                 <option value="Aroma">Aroma</option>
@@ -117,7 +117,7 @@
               <select
                 :id="`hop-form-${index}`"
                 v-model="hop.form"
-                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                class="flex h-10 w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm ring-offset-background"
               >
                 <option value="Pellet">Pellet</option>
                 <option value="Whole">Whole</option>
@@ -161,7 +161,7 @@
         </div>
 
         <!-- IBU Contribution Chart -->
-        <div class="bg-gray-50 rounded-lg p-4">
+        <div class="bg-muted rounded-lg p-4">
           <h4 class="text-sm font-semibold mb-3">IBU Contributions</h4>
           <div class="space-y-2">
             <div
@@ -173,20 +173,20 @@
                 {{ contribution.name }}
               </div>
               <div class="flex-1">
-                <div class="h-8 bg-gray-200 rounded-full overflow-hidden">
+                <div class="h-8 bg-muted rounded-full overflow-hidden">
                   <div
-                    class="h-full bg-gradient-to-r from-green-500 to-green-600 flex items-center px-3"
+                    class="h-full bg-hop flex items-center px-3"
                     :style="{
                       width: `${(contribution.ibu / results.total_ibu) * 100}%`,
                     }"
                   >
-                    <span class="text-xs font-medium text-white">
+                    <span class="text-xs font-medium text-hop-foreground">
                       {{ contribution.ibu }} IBU
                     </span>
                   </div>
                 </div>
               </div>
-              <div class="flex-shrink-0 w-24 text-sm text-gray-600 text-right">
+              <div class="flex-shrink-0 w-24 text-sm text-muted-foreground text-right">
                 {{ contribution.utilization }}%
               </div>
             </div>
@@ -196,7 +196,7 @@
         <!-- Detailed Contributions Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-gray-100">
+            <thead class="bg-muted">
               <tr>
                 <th class="px-4 py-2 text-left">Hop</th>
                 <th class="px-4 py-2 text-center">Time</th>
@@ -210,7 +210,7 @@
               <tr
                 v-for="(contribution, index) in sortedContributions"
                 :key="index"
-                class="border-b hover:bg-gray-50"
+                class="border-b hover:bg-muted"
               >
                 <td class="px-4 py-3 font-medium">{{ contribution.name }}</td>
                 <td class="px-4 py-3 text-center">
@@ -270,7 +270,7 @@
             <div
               v-for="(sub, index) in substitutions"
               :key="index"
-              class="p-4 border rounded-lg hover:bg-gray-50"
+              class="p-4 border rounded-lg hover:bg-muted"
             >
               <div class="flex items-start justify-between">
                 <div class="flex-1">
@@ -282,10 +282,10 @@
                       {{ sub.alpha_acid_range }} AA
                     </span>
                   </div>
-                  <p class="text-sm text-gray-600 mt-1">
+                  <p class="text-sm text-muted-foreground mt-1">
                     {{ sub.characteristics }}
                   </p>
-                  <p v-if="sub.origin" class="text-xs text-gray-500 mt-1">
+                  <p v-if="sub.origin" class="text-xs text-muted-foreground mt-1">
                     Origin: {{ sub.origin }}
                   </p>
                 </div>
@@ -294,14 +294,14 @@
                     <div class="text-2xl font-bold text-primary">
                       {{ sub.similarity_score }}
                     </div>
-                    <div class="text-xs text-gray-500">Match</div>
+                    <div class="text-xs text-muted-foreground">Match</div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div v-else class="text-center py-8 text-gray-500">
+          <div v-else class="text-center py-8 text-muted-foreground">
             No substitutions found for this hop variety.
           </div>
         </DialogContent>
@@ -452,17 +452,17 @@ async function showSubstitutions(hopName: string, alphaAcid?: number) {
 }
 
 function getTypeColor(type?: string) {
-  if (!type) return 'bg-gray-100 text-gray-800'
+  if (!type) return 'bg-muted text-foreground'
 
   switch (type.toLowerCase()) {
     case 'bittering':
-      return 'bg-orange-100 text-orange-800'
+      return 'bg-stage-brewing/15 text-foreground'
     case 'aroma':
-      return 'bg-green-100 text-green-800'
+      return 'bg-hop/15 text-foreground'
     case 'dual purpose':
-      return 'bg-blue-100 text-blue-800'
+      return 'bg-neutral/15 text-foreground'
     default:
-      return 'bg-gray-100 text-gray-800'
+      return 'bg-muted text-foreground'
   }
 }
 </script>

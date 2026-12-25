@@ -3,6 +3,7 @@
  * and `withAnnotations` add to the chart options, the notes list's filter, and
  * the datetime-local conversion the note dialog uses.
  */
+import { PALETTE } from '@/lib/palette'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -115,7 +116,7 @@ describe('annotationOverlay', () => {
       title: 'Heat belt on',
       body: 'A at 17.4',
       kind: 'setup',
-      itemStyle: { color: SOURCE_COLORS.light.devices[0], borderColor: '#ffffff' },
+      itemStyle: { color: SOURCE_COLORS.light.devices[0], borderColor: PALETTE.light.card },
     })
     expect(overlay.markers[1].ends).toBe(T0 + 2.5 * HOUR)
   })

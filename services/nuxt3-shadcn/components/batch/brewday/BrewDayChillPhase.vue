@@ -42,7 +42,7 @@ const emit = defineEmits<{ 'chill-temp': [value: string] }>()
     <p
       v-if="state.chillTemp != null"
       class="pb-2 text-sm font-medium"
-      :class="chillReady ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'"
+      :class="chillReady ? 'text-good' : 'text-warn'"
     >
       {{ chillReady ? '✓ At pitching temp — transfer & pitch' : `Keep chilling (target ≤ ${CHILL_TARGET_C}°C)` }}
     </p>

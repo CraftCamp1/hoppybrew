@@ -60,11 +60,12 @@ export interface BrewStep {
 }
 
 export const BREW_STEPS: BrewStep[] = [
-  { type: 'brew-day', days: 0, label: 'Brew Day', bgClass: 'bg-blue-500', dotClass: 'bg-blue-500' },
-  { type: 'dry-hop', days: 5, label: 'Dry Hop', bgClass: 'bg-green-500', dotClass: 'bg-green-500' },
-  { type: 'cold-crash', days: 14, label: 'Cold Crash', bgClass: 'bg-sky-400', dotClass: 'bg-sky-400' },
-  { type: 'package', days: null, label: 'Package / Keg', bgClass: 'bg-purple-500', dotClass: 'bg-purple-500' },
-  { type: 'ready', days: null, label: 'Ready to Drink', bgClass: 'bg-amber-500', dotClass: 'bg-amber-500' },
+  { type: 'brew-day', days: 0, label: 'Brew Day', bgClass: 'bg-stage-brewing', dotClass: 'bg-stage-brewing' },
+  { type: 'dry-hop', days: 5, label: 'Dry Hop', bgClass: 'bg-hop', dotClass: 'bg-hop' },
+  { type: 'cold-crash', days: 14, label: 'Cold Crash', bgClass: 'bg-stage-conditioning', dotClass: 'bg-stage-conditioning' },
+  { type: 'package', days: null, label: 'Package / Keg', bgClass: 'bg-stage-packaging', dotClass: 'bg-stage-packaging' },
+  // Gold, a beer in the glass: the green of a finished batch is the dry hop's.
+  { type: 'ready', days: null, label: 'Ready to Drink', bgClass: 'bg-malt', dotClass: 'bg-malt' },
 ]
 
 /** Step type -> `batch_tasks.milestone_type`. */
@@ -185,8 +186,8 @@ export function buildBatchEvents(
         type: step.type,
         title: name,
         subtitle: task?.completed_at ? `✓ ${step.label}` : step.label,
-        bgClass: task?.completed_at ? 'bg-green-600' : step.bgClass,
-        dotClass: task?.completed_at ? 'bg-green-600' : step.dotClass,
+        bgClass: task?.completed_at ? 'bg-good' : step.bgClass,
+        dotClass: task?.completed_at ? 'bg-good' : step.dotClass,
         link: `/batches/${batch.id}`,
       })
     }
@@ -199,8 +200,8 @@ export function buildBatchEvents(
         type: 'task',
         title: name,
         subtitle: task.completed_at ? `✓ ${task.title}` : task.title,
-        bgClass: task.completed_at ? 'bg-green-600' : 'bg-slate-500',
-        dotClass: task.completed_at ? 'bg-green-600' : 'bg-slate-400',
+        bgClass: task.completed_at ? 'bg-good' : 'bg-neutral',
+        dotClass: task.completed_at ? 'bg-good' : 'bg-neutral',
         link: `/batches/${batch.id}`,
       })
     }

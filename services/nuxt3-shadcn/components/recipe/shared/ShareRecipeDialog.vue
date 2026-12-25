@@ -92,7 +92,7 @@ function saveFile() {
       <div v-else class="min-w-0 space-y-5">
         <div
           v-if="preview.written_by"
-          class="space-y-2 rounded-lg border border-amber-300 p-4 text-sm dark:border-amber-700"
+          class="space-y-2 rounded-lg border border-warn/40 p-4 text-sm"
           data-testid="share-did-you-write"
         >
           <p class="font-medium">Did you write this recipe?</p>

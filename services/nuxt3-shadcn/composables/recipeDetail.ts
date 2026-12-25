@@ -7,7 +7,7 @@
  * are auto-imported, so every name here says it belongs to the recipe page.
  */
 import { gravityBoxValue } from '@/composables/recipeVitals'
-import { getBeerHexFromColor } from '@/lib/beerColor'
+import { getBeerHexFromColor, NO_COLOUR } from '@/lib/beerColor'
 import type { BeerStyle } from '~/types/beer-style'
 import type { BrewedBatchRef, Recipe } from '~/types/recipe'
 
@@ -19,7 +19,7 @@ export const RECIPE_DETAIL_TYPES = ['All Grain', 'Partial Mash', 'Extract', 'BIA
  * the glass alike. An empty recipe used to get an amber glass (SRM 10, a
  * placeholder) next to a grey swatch, which read as a colour it does not have.
  */
-export const RECIPE_NO_COLOUR_HEX = '#A3A3A3'
+export const RECIPE_NO_COLOUR_HEX = NO_COLOUR
 
 /**
  * The one colour of a stored colour value (SRM) on the recipe pages: the

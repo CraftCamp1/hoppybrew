@@ -77,7 +77,7 @@
         <Badge
           v-for="(tag, index) in card.tags"
           :key="index"
-          class="bg-green-400"
+          class="bg-good"
           >{{ tag }}</Badge
         >
       </div>

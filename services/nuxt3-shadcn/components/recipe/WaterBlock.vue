@@ -11,45 +11,45 @@
       <div
         v-for="(profile, index) in water"
         :key="index"
-        class="p-4 bg-cyan-100/20 dark:bg-cyan-900/20 rounded-lg"
+        class="p-4 bg-water/10 rounded-lg"
       >
-        <h4 class="font-medium text-cyan-900 dark:text-cyan-200 mb-3">
+        <h4 class="font-medium text-water mb-3">
           {{ profile.name || 'Water Profile' }}
         </h4>
 
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
           <div v-if="profile.calcium">
-            <span class="text-cyan-700 dark:text-cyan-300 font-medium"
+            <span class="text-water font-medium"
               >Calcium (Ca²⁺):</span
             >
             <div class="text-card-foreground">{{ profile.calcium }} ppm</div>
           </div>
           <div v-if="profile.magnesium">
-            <span class="text-cyan-700 dark:text-cyan-300 font-medium"
+            <span class="text-water font-medium"
               >Magnesium (Mg²⁺):</span
             >
             <div class="text-card-foreground">{{ profile.magnesium }} ppm</div>
           </div>
           <div v-if="profile.sodium">
-            <span class="text-cyan-700 dark:text-cyan-300 font-medium"
+            <span class="text-water font-medium"
               >Sodium (Na⁺):</span
             >
             <div class="text-card-foreground">{{ profile.sodium }} ppm</div>
           </div>
           <div v-if="profile.chloride">
-            <span class="text-cyan-700 dark:text-cyan-300 font-medium"
+            <span class="text-water font-medium"
               >Chloride (Cl⁻):</span
             >
             <div class="text-card-foreground">{{ profile.chloride }} ppm</div>
           </div>
           <div v-if="profile.sulfate">
-            <span class="text-cyan-700 dark:text-cyan-300 font-medium"
+            <span class="text-water font-medium"
               >Sulfate (SO₄²⁻):</span
             >
             <div class="text-card-foreground">{{ profile.sulfate }} ppm</div>
           </div>
           <div v-if="profile.bicarbonate">
-            <span class="text-cyan-700 dark:text-cyan-300 font-medium"
+            <span class="text-water font-medium"
               >Bicarbonate (HCO₃⁻):</span
             >
             <div class="text-card-foreground">
@@ -57,7 +57,7 @@
             </div>
           </div>
           <div v-if="profile.ph">
-            <span class="text-cyan-700 dark:text-cyan-300 font-medium"
+            <span class="text-water font-medium"
               >pH:</span
             >
             <div class="text-card-foreground">{{ profile.ph.toFixed(2) }}</div>
@@ -67,11 +67,11 @@
         <!-- Calculated ratios -->
         <div
           v-if="profile.calcium && profile.sulfate && profile.chloride"
-          class="mt-4 pt-3 border-t border-cyan-200 dark:border-cyan-800"
+          class="mt-4 pt-3 border-t border-water/40"
         >
           <div class="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <span class="text-cyan-700 dark:text-cyan-300 font-medium"
+              <span class="text-water font-medium"
                 >Sulfate/Chloride Ratio:</span
               >
               <div class="text-card-foreground">
@@ -84,7 +84,7 @@
               </div>
             </div>
             <div>
-              <span class="text-cyan-700 dark:text-cyan-300 font-medium"
+              <span class="text-water font-medium"
                 >Total Hardness:</span
               >
               <div class="text-card-foreground">
@@ -96,9 +96,9 @@
 
         <div
           v-if="profile.notes"
-          class="mt-3 pt-3 border-t border-cyan-200 dark:border-cyan-800"
+          class="mt-3 pt-3 border-t border-water/40"
         >
-          <span class="text-cyan-700 dark:text-cyan-300 font-medium"
+          <span class="text-water font-medium"
             >Notes:</span
           >
           <p class="mt-1 text-muted-foreground text-sm leading-relaxed">

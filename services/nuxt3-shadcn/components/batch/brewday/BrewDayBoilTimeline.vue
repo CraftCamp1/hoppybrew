@@ -23,9 +23,9 @@ const leftPct = (time: number) => Math.min(96, Math.max(4, boilAdditionLeftPct(t
       <div class="absolute inset-x-0 top-7 h-0.5 bg-border"></div>
       <!-- progress fill + now marker -->
       <template v-if="progressPct != null">
-        <div class="absolute left-0 top-7 h-0.5 bg-orange-500" :style="{ width: progressPct + '%' }"></div>
-        <div class="absolute top-2 h-7 w-0.5 -translate-x-1/2 bg-orange-500" :style="{ left: progressPct + '%' }">
-          <span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[9px] font-semibold text-orange-600">now</span>
+        <div class="absolute left-0 top-7 h-0.5 bg-stage-brewing" :style="{ width: progressPct + '%' }"></div>
+        <div class="absolute top-2 h-7 w-0.5 -translate-x-1/2 bg-stage-brewing" :style="{ left: progressPct + '%' }">
+          <span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[9px] font-semibold text-stage-brewing">now</span>
         </div>
       </template>
       <!-- addition markers, clustered by time so same-time items don't overlap -->
@@ -43,7 +43,7 @@ const leftPct = (time: number) => Math.min(96, Math.max(4, boilAdditionLeftPct(t
             class="h-4 w-4"
             :class="done[add.key]
               ? 'text-muted-foreground/40'
-              : (String(add.key).startsWith('hop') ? 'text-green-600' : 'text-orange-500')"
+              : (String(add.key).startsWith('hop') ? 'text-hop' : 'text-extra')"
             :title="`${add.name} · ${add.amount} · @ ${add.time} min`"
           />
         </div>

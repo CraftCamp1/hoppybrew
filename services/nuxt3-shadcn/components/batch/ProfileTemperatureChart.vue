@@ -8,6 +8,7 @@
  * (diagonal, from the previous temperature) followed by a hold (flat), so step
  * durations and ramps are visible. Y-axis auto-scales — no hard-coded clipping.
  */
+import { palette } from '@/lib/palette'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useColorMode } from '@vueuse/core'
 import { drawChart, type DrawnChart } from '@/lib/echarts'
@@ -24,7 +25,6 @@ const props = withDefaults(
     steps: ProfileStep[]
     /** Optional "as-brewed" overlay drawn as a second dashed line. */
     actualSteps?: ProfileStep[] | null
-    color?: string
     timeUnit?: string
     tempUnit?: string
     height?: number
@@ -35,7 +35,6 @@ const props = withDefaults(
   }>(),
   {
     actualSteps: null,
-    color: '#ef4444',
     timeUnit: 'min',
     tempUnit: '°C',
     height: 200,
@@ -54,12 +53,15 @@ const actualSeriesData = computed(() =>
   props.actualSteps && props.actualSteps.length ? buildProfilePoints(props.actualSteps) : null
 )
 
+// Mash or fermentation, it is a temperature: one colour in the whole app.
+const lineColour = () => palette(colorMode.value === 'dark').temperature
+
 function buildOptions(): Record<string, unknown> {
   return profileTemperatureChartOptions(
     {
       steps: props.steps,
       actualSteps: props.actualSteps,
-      color: props.color,
+      color: lineColour(),
       timeUnit: props.timeUnit,
       tempUnit: props.tempUnit,
       progressMinutes: props.progressMinutes,
@@ -81,7 +83,7 @@ watch([seriesData, actualSeriesData, colorMode], () => render())
 watch(
   () => props.progressMinutes,
   () => {
-    chart?.setOption(profileProgressUpdate(props.progressMinutes, props.color))
+    chart?.setOption(profileProgressUpdate(props.progressMinutes, lineColour()))
   }
 )
 onBeforeUnmount(() => {

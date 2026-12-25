@@ -88,7 +88,7 @@ describe('BatchBrewScheduleCard', () => {
   it('marks a milestone with its icon, colour and tooltip, and a star for an unknown kind', () => {
     const wrapper = mountCard()
     const brew = rows(wrapper)[1].find('button[title="Brew Day"]')
-    expect(brew.classes()).toContain('text-amber-500')
+    expect(brew.classes()).toContain('text-stage-brewing')
     expect(brew.find('[data-icon]').attributes('data-icon')).toBe('mdi:fire')
     const special = rows(wrapper)[4].find('button[title="Milestone"]')
     expect(special.find('[data-icon]').attributes('data-icon')).toBe('mdi:star')

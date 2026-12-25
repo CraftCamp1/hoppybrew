@@ -111,7 +111,7 @@ describe.each([
     const trigger = buttons[0]
     expect(trigger.textContent?.trim()).toBe(label)
     // The shared Button's outline variant and default height.
-    expect(trigger.className).toContain('border-input')
+    expect(trigger.className).toContain('bg-card')
     expect(trigger.className).toContain('h-10')
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog')
   })
@@ -253,7 +253,7 @@ describe('the References page', () => {
     for (const name of ['Import References', 'Export References']) {
       const button = buttonNamed(document, name)
       expect(button, name).toBeDefined()
-      expect(button!.className).toContain('border-input')
+      expect(button!.className).toContain('bg-card')
     }
   })
 })

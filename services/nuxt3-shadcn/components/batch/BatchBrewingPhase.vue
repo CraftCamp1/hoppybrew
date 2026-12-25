@@ -51,7 +51,7 @@
         <p v-if="loading && notes.length === 0" class="py-4 text-center text-sm text-muted-foreground">
           Loading notes…
         </p>
-        <p v-else-if="loadError" class="py-2 text-sm text-red-600" data-testid="brew-log-error">
+        <p v-else-if="loadError" class="py-2 text-sm text-destructive" data-testid="brew-log-error">
           {{ loadError }}
         </p>
         <BatchAnnotationsList
@@ -73,7 +73,7 @@
             :disabled="quickNoteBusy"
             @keydown.ctrl.enter="saveQuickNote"
           />
-          <p v-if="quickNoteError" class="mt-1 text-sm text-red-600" data-testid="brew-log-quick-note-error">
+          <p v-if="quickNoteError" class="mt-1 text-sm text-destructive" data-testid="brew-log-quick-note-error">
             {{ quickNoteError }}
           </p>
           <div class="flex justify-between mt-2">

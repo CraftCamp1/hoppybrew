@@ -67,7 +67,7 @@ const sizeButtons = computed<readonly number[]>(() => supplierSizes.value ?? HOP
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
-          <Icon name="mdi:hops" class="h-5 w-5 text-green-600" />
+          <Icon name="mdi:hops" class="h-5 w-5 text-hop" />
           Add Hop to Shopping List
         </DialogTitle>
         <DialogDescription>

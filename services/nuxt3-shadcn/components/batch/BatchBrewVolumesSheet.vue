@@ -63,7 +63,7 @@
             <select
               id="vol-spilled-step"
               v-model="spillStep"
-              class="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              class="flex h-11 w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm"
               data-testid="volume-spilled_step"
             >
               <option v-for="step in SPILL_STEPS" :key="step.value" :value="step.value">

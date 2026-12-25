@@ -2,8 +2,8 @@
   <div class="bg-card rounded-lg border border-border p-6 shadow-sm">
     <div class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-          <Icon name="lucide:hop" class="w-5 h-5 text-green-600 dark:text-green-400" />
+        <div class="w-10 h-10 rounded-lg bg-hop/15 flex items-center justify-center">
+          <Icon name="lucide:hop" class="w-5 h-5 text-hop" />
         </div>
         <div>
           <h3 class="text-lg font-semibold text-card-foreground">Hops</h3>
@@ -14,14 +14,14 @@
       </div>
       <div class="flex items-center gap-2 flex-wrap justify-end">
         <div v-if="showLinkingControls" class="flex items-center gap-2">
-          <Badge v-if="linkedCount > 0" variant="outline" class="text-green-600 border-green-300">
+          <Badge v-if="linkedCount > 0" variant="outline" class="text-good border-good/40">
             <Icon name="lucide:link" class="w-3 h-3 mr-1" />
             {{ linkedCount }} linked
           </Badge>
           <!-- "Unlinked" only when there is stock to link to: on an install
                without stock items it pointed at nothing. -->
           <Badge
-            v-if="hasStock && unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300"
+            v-if="hasStock && unlinkedCount > 0" variant="outline" class="text-warn border-warn/40"
             title="Not linked to an inventory item" data-testid="unlinked-badge-hops">
             <Icon name="lucide:unlink" class="w-3 h-3 mr-1" />
             {{ unlinkedCount }} unlinked
@@ -43,7 +43,7 @@
       <div v-for="(hop, index) in sortedHops" :key="hop.id || index"
         class="group relative flex items-stretch rounded-lg border transition-colors" :class="[
           getLinkedItem(hop)
-            ? 'border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-900/10'
+            ? 'border-good/40 bg-good/10'
             : 'border-border bg-muted/30 hover:bg-muted/50'
         ]">
         <!-- Use/timing indicator -->
@@ -56,20 +56,20 @@
               <span class="font-medium text-card-foreground">
                 {{ hop.name || 'Unnamed Hop' }}
               </span>
-              <Badge v-if="hop.type" variant="secondary" class="text-xs bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">
+              <Badge v-if="hop.type" variant="secondary" class="text-xs bg-hop/15 text-foreground">
                 {{ hop.type }}
               </Badge>
-              <Badge v-if="hop.form" variant="secondary" class="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
+              <Badge v-if="hop.form" variant="secondary" class="text-xs bg-neutral/15 text-foreground">
                 {{ hop.form }}
               </Badge>
             </div>
 
             <!-- Linked inventory item info -->
             <div v-if="getLinkedItem(hop)" class="mt-1 flex items-center gap-2 text-xs">
-              <Icon name="lucide:link" class="w-3 h-3 text-green-600" />
+              <Icon name="lucide:link" class="w-3 h-3 text-good" />
               <NuxtLink
                 :to="`/inventory/manage?category=hop&search=${encodeURIComponent(getLinkedItem(hop)?.name || '')}`"
-                class="text-green-600 hover:underline font-medium">
+                class="text-good hover:underline font-medium">
                 {{ getLinkedItem(hop)?.name }}
               </NuxtLink>
               <span
@@ -113,7 +113,7 @@
           <!-- Link button -->
           <Button v-if="showLinkingControls" variant="ghost" size="icon"
             class="flex-shrink-0 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity"
-            :class="getLinkedItem(hop) ? 'text-green-600' : 'text-muted-foreground'" @click="openLinkDialog(hop)">
+            :class="getLinkedItem(hop) ? 'text-good' : 'text-muted-foreground'" @click="openLinkDialog(hop)">
             <Icon :name="getLinkedItem(hop) ? 'lucide:link' : 'lucide:link-2'" class="w-4 h-4" />
           </Button>
           <RecipeIngredientRowActions
@@ -219,16 +219,13 @@ const getLinkedItem = (hop: Hop | null): LinkedStockItem | undefined => {
   return undefined
 }
 
-// Get color based on hop use type
+// One hop green, stronger the later the hops go in: late and dry hops carry
+// the aroma. The use itself is written beside it.
 const getUseColor = (use?: string): string => {
-  if (!use) return '#E5E7EB'
+  if (!use) return 'hsl(var(--border))'
   const lowerUse = use.toLowerCase()
-  if (lowerUse.includes('first wort')) return '#10B981' // Emerald
-  if (lowerUse.includes('boil')) return '#22C55E' // Green
-  if (lowerUse.includes('aroma') || lowerUse.includes('late')) return '#84CC16' // Lime
-  if (lowerUse.includes('dry hop')) return '#A3E635' // Light lime
-  if (lowerUse.includes('whirlpool')) return '#34D399' // Emerald lighter
-  return '#86EFAC' // Default green
+  const early = lowerUse.includes('first wort') || lowerUse.includes('boil')
+  return early ? 'hsl(var(--hop) / 0.55)' : 'hsl(var(--hop))'
 }
 
 // Format amount display

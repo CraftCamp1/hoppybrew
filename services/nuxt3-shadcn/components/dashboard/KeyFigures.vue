@@ -103,7 +103,7 @@ const readyDate = computed(() =>
           :decimals="0"
           unit=" L"
           :height="28"
-          color-class="text-[#666666] dark:text-[#9c9c9c]"
+          color-class="text-muted-foreground"
         />
       </CardContent>
     </Card>

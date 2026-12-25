@@ -15,7 +15,7 @@
             <Label for="ai-provider">Provider</Label>
             <select
               id="ai-provider" v-model="form.provider" data-testid="ai-provider"
-              class="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+              class="h-11 w-full rounded-md border border-input bg-card dark:bg-secondary px-3 text-sm"
               @change="providerChanged"
             >
               <option value="">Choose one</option>
@@ -68,7 +68,7 @@
             (<span class="font-mono">{{ saved.key_hint }}</span>). A key typed here is not used.
           </p>
           <template v-else>
-            <p v-if="saved.has_key && moved" class="text-xs text-amber-700 dark:text-amber-400" data-testid="ai-key-moved">
+            <p v-if="saved.has_key && moved" class="text-xs text-warn" data-testid="ai-key-moved">
               The saved key was entered for another provider or address. Saving removes it.
             </p>
             <p v-else-if="saved.has_key" class="text-xs text-muted-foreground" data-testid="ai-key-set">
@@ -153,7 +153,7 @@
         </div>
 
         <p v-if="error" class="text-sm text-destructive" role="alert" data-testid="ai-settings-error">{{ error }}</p>
-        <p v-if="message" class="text-sm text-green-700 dark:text-green-400" role="status" data-testid="ai-settings-message">
+        <p v-if="message" class="text-sm text-good" role="status" data-testid="ai-settings-message">
           {{ message }}
         </p>
 

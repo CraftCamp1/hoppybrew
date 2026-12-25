@@ -115,12 +115,13 @@ describe('categories', () => {
 
   it('gives each category its icon and tile', () => {
     expect(productCategoryIcon('Malt').icon).toBe('lucide:wheat')
-    expect(productCategoryIconBackground('malt')).toBe('bg-amber-100 dark:bg-amber-900/30')
-    expect(productCategoryIconBackground('hops')).toBe('bg-green-100 dark:bg-green-900/30')
-    expect(productCategoryIconBackground('yeast')).toBe('bg-purple-100 dark:bg-purple-900/30')
-    expect(productCategoryIconBackground('misc')).toBe('bg-teal-100 dark:bg-teal-900/30')
-    // Orange and grey icons sit on the plain tile.
-    expect(productCategoryIconBackground('adjunct')).toBe('bg-muted')
+    expect(productCategoryIconBackground('malt')).toBe('bg-malt/15')
+    expect(productCategoryIconBackground('hops')).toBe('bg-hop/15')
+    expect(productCategoryIconBackground('yeast')).toBe('bg-yeast/15')
+    expect(productCategoryIconBackground('misc')).toBe('bg-extra/15')
+    expect(productCategoryIconBackground('adjunct')).toBe('bg-extra/15')
+    // No category of its own: the plain tile.
+    expect(productCategoryIconBackground('equipment')).toBe('bg-muted')
     expect(productCategoryIconBackground(undefined)).toBe('bg-muted')
     expect(productCategoryIcon('something else').icon).toBe('lucide:package')
   })

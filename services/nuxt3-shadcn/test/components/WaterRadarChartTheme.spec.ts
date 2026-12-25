@@ -101,7 +101,8 @@ describe('the radar chart', () => {
     expect(dots).toContain(WATER_STATUS_COLORS.dark.none)
     // The legend under the chart: same colours (the browser serialises them as rgb).
     const legend = wrapper.findAll('div.grid > span').map((s) => s.attributes('style'))
-    expect(legend.some((s) => s?.includes('rgb(248, 113, 113)'))).toBe(true)
+    const over = [1, 3, 5].map((i) => parseInt(WATER_STATUS_COLORS.dark.over.slice(i, i + 2), 16))
+    expect(legend.some((s) => s?.includes(`rgb(${over.join(', ')})`))).toBe(true)
   })
 
   it('has no background of its own: the card shows through', () => {

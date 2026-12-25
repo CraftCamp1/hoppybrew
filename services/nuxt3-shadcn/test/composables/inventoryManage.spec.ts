@@ -42,7 +42,7 @@ describe('the lists', () => {
       'fermentable', 'hop', 'yeast', 'misc', 'equipment', 'consumable', 'other',
     ])
     expect(INVENTORY_UNITS).toEqual(['g', 'kg', 'oz', 'lb', 'ml', 'L', 'pcs', 'pkg'])
-    expect(TRANSACTION_TYPES.use).toEqual({ label: 'Used', color: 'text-blue-600', icon: 'lucide:minus' })
+    expect(TRANSACTION_TYPES.use).toEqual({ label: 'Used', color: 'text-neutral', icon: 'lucide:minus' })
     expect(Object.keys(TRANSACTION_TYPES)).toHaveLength(11)
   })
 })

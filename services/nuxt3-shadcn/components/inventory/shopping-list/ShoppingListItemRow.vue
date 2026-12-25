@@ -97,7 +97,7 @@ const emit = defineEmits<{
             </Badge>
         </TableCell>
         <TableCell v-if="groupBy !== 'status'">
-            <Badge :class="[statusConfig[item.status]?.color, 'text-white']">
+            <Badge :class="statusConfig[item.status]?.color">
                 {{ statusConfig[item.status]?.label }}
             </Badge>
         </TableCell>

@@ -2,6 +2,7 @@
  * The fermentation tracker's plain helpers (#66): moved out of
  * FermentationTracker.vue unchanged, pinned here on their own.
  */
+import { PALETTE } from '@/lib/palette'
 import { describe, expect, it } from 'vitest'
 
 import { toLocalInput } from '@/composables/batchAnnotations'
@@ -23,7 +24,7 @@ import {
   swatchDash,
   toggleIn,
 } from '@/composables/fermentationTracker'
-import { METRIC_COLORS } from '@/composables/useFermentationSeries'
+import { METRIC_COLORS, METRIC_COLORS_DARK, TARGET_COLORS } from '@/composables/useFermentationSeries'
 
 const NOW = Date.parse('2026-12-10T18:00:00Z')
 
@@ -115,7 +116,9 @@ describe('the chart toolbar', () => {
   it("colours a swatch with the metric's colour only when there is one fermenter", () => {
     expect(swatchColor('gravity', false)).toBe(METRIC_COLORS.gravity)
     expect(swatchColor('gravity', true)).toBe('currentColor')
-    expect(swatchColor('target', true)).toBe('#94a3b8')
+    expect(swatchColor('target', true)).toBe(TARGET_COLORS.temperature)
+    // In the dark theme the lines have the dark colours, and so do the swatches.
+    expect(swatchColor('gravity', false, true)).toBe(METRIC_COLORS_DARK.gravity)
     expect(swatchColor('notes', false)).toBe('currentColor')
   })
 
@@ -136,13 +139,12 @@ describe('the chart toolbar', () => {
     // No background of its own: the card shows through, white or dark.
     expect(chartTheme(false).chart.backgroundColor).toBe('transparent')
     expect(chartTheme(true).chart.backgroundColor).toBe('transparent')
-    expect(chartTheme(true).legend.textStyle.color).toBe('#d1d5db')
-    expect(chartTheme(false).yAxis.axisLabel.color).toBe('#374151')
-    expect(chartTheme(true).yAxis.splitLine.lineStyle.color).toBe('#374151')
-    // The dark slider and tooltip; light keeps the library's own.
-    expect(chartTheme(true).slider).toMatchObject({ borderColor: '#2b303b' })
-    expect(chartTheme(false).slider).toEqual({})
-    expect(chartTheme(false).tooltip).toEqual({})
+    expect(chartTheme(true).legend.textStyle.color).toBe(PALETTE.dark.foreground)
+    expect(chartTheme(false).yAxis.axisLabel.color).toBe(PALETTE.light.mutedForeground)
+    expect(chartTheme(true).yAxis.splitLine.lineStyle.color).toBe(PALETTE.dark.border)
+    expect(chartTheme(true).slider).toMatchObject({ borderColor: PALETTE.dark.border })
+    expect(chartTheme(false).slider).toMatchObject({ borderColor: PALETTE.light.border })
+    expect(chartTheme(false).tooltip).toMatchObject({ backgroundColor: PALETTE.light.card })
   })
 })
 

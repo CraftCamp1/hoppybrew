@@ -73,7 +73,7 @@
             <AlertTitle>Not saved</AlertTitle>
             <AlertDescription>{{ profileError }}</AlertDescription>
           </Alert>
-          <p v-else-if="profileSaved" class="text-sm text-green-700">
+          <p v-else-if="profileSaved" class="text-sm text-good">
             Saved.
           </p>
 
@@ -134,7 +134,7 @@
             <AlertTitle>Password not changed</AlertTitle>
             <AlertDescription>{{ passwordError }}</AlertDescription>
           </Alert>
-          <p v-else-if="passwordChanged" class="text-sm text-green-700">
+          <p v-else-if="passwordChanged" class="text-sm text-good">
             Your password has been changed. Use the new one next time you sign
             in.
           </p>

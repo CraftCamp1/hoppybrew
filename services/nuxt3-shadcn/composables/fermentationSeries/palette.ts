@@ -3,44 +3,54 @@
  * `composables/useFermentationSeries`; the rules for which colour means what
  * are in its header).
  */
+import { PALETTE } from '@/lib/palette'
 import type { ReadingSource } from './sources'
 
+const { light, dark } = PALETTE
+
 /**
- * Categorical colours for sources, in fixed order (dataviz reference palette:
- * orange, blue, aqua for devices in id order, violet for "Manual"). Validated
- * with the skill's script: light on #ffffff, dark on the chart's #1f2937. The
- * light orange and aqua sit under 3:1 contrast, which the legend and the
- * readings table (identity never by colour alone) answer for.
+ * Categorical colours for sources, in fixed order: devices in id order, then
+ * "Manual". From the app's palette (docs/colours.md) and checked with it: the
+ * four stay apart on the card in both themes, for colour-blind readers too,
+ * and the legend and the readings table name every one.
  */
 export const SOURCE_COLORS = {
-  light: { devices: ['#f47230', '#257de0', '#00b894'], manual: '#6a4ce2' },
-  dark: { devices: ['#e76624', '#338ced', '#00a888'], manual: '#9887ef' },
+  light: { devices: [light.malt, light.water, light.hop], manual: light.yeast },
+  dark: { devices: [dark.malt, dark.water, dark.hop], manual: dark.yeast },
 } as const
 
 /**
- * Colour per metric, used when only one source is drawn. Same palette and
- * order, so a lone iSpindel's gravity is the blue a second fermenter would be --
- * no clash, because then there is no second fermenter.
+ * Colour per metric, used when only one source is drawn: gravity is the malt
+ * that is being eaten, temperature brick, pressure blue, pH green.
  */
 export const METRIC_COLORS = {
-  gravity: '#257de0',
-  temperature: '#f47230',
-  ph: '#00b894',
-  pressure: '#6a4ce2',
+  gravity: light.malt,
+  temperature: light.temperature,
+  ph: light.ph,
+  pressure: light.water,
 } as const
 
 export const METRIC_COLORS_DARK = {
-  gravity: '#338ced',
-  temperature: '#e76624',
-  ph: '#00a888',
-  pressure: '#9887ef',
+  gravity: dark.malt,
+  temperature: dark.temperature,
+  ph: dark.ph,
+  pressure: dark.water,
 } as const
 
-/** The plan's target lines: neutral grey, so the measured lines stay in front. */
+/** The plan's target lines: neutral, so the measured lines stay in front. */
 export const TARGET_COLORS = {
-  temperature: '#64748b',
-  pressure: '#94a3b8',
+  temperature: light.mutedForeground,
+  pressure: light.neutral,
 } as const
+
+export const TARGET_COLORS_DARK = {
+  temperature: dark.neutral,
+  pressure: dark.mutedForeground,
+} as const
+
+/** The "now" line: the amber that marks where you are in the menu too. */
+export const nowColours = (isDark: boolean) =>
+  isDark ? { line: dark.here, text: dark.hereText } : { line: light.here, text: light.hereText }
 
 /**
  * The colour of each source, keyed by `source.key`, over the full list. Devices
@@ -48,8 +58,8 @@ export const TARGET_COLORS = {
  * slot (a batch has never had more than two fermenters, and a ninth generated
  * hue is worse than a repeat that the legend disambiguates).
  */
-export function sourceColors(sources: ReadingSource[], dark = false): Map<string, string> {
-  const palette = dark ? SOURCE_COLORS.dark : SOURCE_COLORS.light
+export function sourceColors(sources: ReadingSource[], isDark = false): Map<string, string> {
+  const palette = isDark ? SOURCE_COLORS.dark : SOURCE_COLORS.light
   const colors = new Map<string, string>()
   let index = 0
   for (const source of sources) {

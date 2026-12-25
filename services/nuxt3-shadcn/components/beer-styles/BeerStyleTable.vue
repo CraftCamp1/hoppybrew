@@ -116,7 +116,7 @@ const fullSrmGradient = buildFullSrmGradient()
               <TableCell @click.stop>
                 <Badge
                   :class="styleSourceColorFor(sources, style.guideline_source_id)"
-                  class="text-white text-xs cursor-pointer hover:opacity-80 transition-opacity"
+                  class="text-xs cursor-pointer hover:opacity-80 transition-opacity"
                   :title="'Filter by ' + styleSourceNameFor(sources, style.guideline_source_id)"
                   @click="emit('filter-source', style.guideline_source_id)"
                 >

@@ -81,7 +81,7 @@ const hasAnyRange = (style: BeerStyle) =>
           <div class="flex shrink-0 flex-col items-end gap-1">
             <Badge
               :class="styleSourceColorFor(sources, style.guideline_source_id)"
-              class="text-white text-[10px] cursor-pointer hover:opacity-80 transition-opacity"
+              class="text-[10px] cursor-pointer hover:opacity-80 transition-opacity"
               :title="'Filter by ' + styleSourceNameFor(sources, style.guideline_source_id)"
               @click.stop="emit('filter-source', style.guideline_source_id)"
             >

@@ -54,7 +54,7 @@ const emit = defineEmits<{
     <CardHeader class="pb-3">
       <div class="flex items-center justify-between">
         <CardTitle class="flex items-center gap-2 text-base">
-          <Icon name="mdi:water" class="h-5 w-5 text-cyan-600" />
+          <Icon name="mdi:water" class="h-5 w-5 text-water" />
           Water
         </CardTitle>
         <div class="flex items-center gap-2">
@@ -144,7 +144,7 @@ const emit = defineEmits<{
 
         <!-- Total Water -->
         <div class="flex items-center justify-between gap-2 pt-2 border-t">
-          <span class="text-sm font-semibold text-cyan-700 dark:text-cyan-400 flex items-center gap-1">
+          <span class="text-sm font-semibold text-water flex items-center gap-1">
             Total Water
             <Tooltip>
               <TooltipTrigger asChild>
@@ -163,10 +163,10 @@ const emit = defineEmits<{
               type="number"
               step="0.5"
               min="0"
-              class="h-8 w-24 text-sm text-right font-semibold bg-cyan-50/70 dark:bg-cyan-950/30 border-cyan-200 dark:border-cyan-800 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              class="h-8 w-24 text-sm text-right font-semibold bg-water/10 border-water/40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               @input="emit('total-water-input')"
             />
-            <span class="text-sm font-semibold text-cyan-700 dark:text-cyan-400 w-6 text-right">L</span>
+            <span class="text-sm font-semibold text-water w-6 text-right">L</span>
           </div>
         </div>
 
@@ -265,7 +265,7 @@ const emit = defineEmits<{
           </div>
           <div class="flex justify-between font-medium pt-1 border-t text-sm">
             <span class="text-muted-foreground">→ Final in Fermenter:</span>
-            <span class="text-cyan-700 dark:text-cyan-400">~{{ estimatedFinalVolume }}L</span>
+            <span class="text-water">~{{ estimatedFinalVolume }}L</span>
           </div>
         </div>
       </div>

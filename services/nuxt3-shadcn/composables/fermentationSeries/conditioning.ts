@@ -22,9 +22,10 @@
 import type { ChartData } from './sources'
 import type { ChartRecord, FermentationPlan } from './plan'
 import { alignedExtent, dashType, niceExtent, type ChartLine } from '~/lib/chartParts'
+import { PALETTE } from '~/lib/palette'
 import { escapeHtml } from './tooltip'
 import { PHONE_AXIS_FONT_SIZE } from './chartOptions'
-import { AXIS_IDS, METRIC_COLORS, METRIC_COLORS_DARK } from './palette'
+import { AXIS_IDS, METRIC_COLORS, METRIC_COLORS_DARK, nowColours } from './palette'
 import { kegLitresText } from '~/lib/carbonationEstimate'
 
 // ---------------------------------------------------------------------------
@@ -242,7 +243,7 @@ export function conditioningPlan(
 // "now" and "ready" on the time axis
 // ---------------------------------------------------------------------------
 
-const READY_COLOUR = { light: '#047857', dark: '#34d399' }
+const READY_COLOUR = { light: PALETTE.light.goodText, dark: PALETTE.dark.goodText }
 
 /**
  * The vertical lines of the conditioning chart: "now", while the beer is
@@ -254,13 +255,14 @@ export function carbonationLines(
 ): ChartLine[] {
   const lines: ChartLine[] = []
   if (options.current) {
+    const nowColour = nowColours(!!options.dark)
     lines.push({
       id: 'now',
       value: options.now,
-      color: '#ef4444',
+      color: nowColour.line,
       width: 1,
       dash: 'dash',
-      label: { text: 'now', color: '#ef4444', fontSize: 10 },
+      label: { text: 'now', color: nowColour.text, fontSize: 10 },
     })
   }
   const colour = options.dark ? READY_COLOUR.dark : READY_COLOUR.light
@@ -343,13 +345,12 @@ export const CO2_SERIES_NAME = 'Carbonation (estimate)'
  * lines apart. The first is the palette's own.
  */
 const KEG_SHADES = {
-  light: [METRIC_COLORS.ph, '#075e4f', '#5fcfb9'],
-  dark: [METRIC_COLORS_DARK.ph, '#8fe8d5', '#0d7f6a'],
+  light: [METRIC_COLORS.ph, '#7f8f25', '#2b3300'],
+  dark: [METRIC_COLORS_DARK.ph, '#e3f2c6', '#728f42'],
 }
 
 /**
- * The curve's colour: the chart palette's aqua, unused on this page
- * otherwise. `index` picks the shade of a second and third fill level.
+ * The curve's colour: the pH line's green, as this page has no pH. `index` picks the shade of a second and third fill level.
  */
 export const carbonationColour = (dark = false, index = 0) => {
   const shades = dark ? KEG_SHADES.dark : KEG_SHADES.light

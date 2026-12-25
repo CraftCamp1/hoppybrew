@@ -190,9 +190,9 @@
         <CardHeader>
           <Icon
             name="mdi:alert-circle"
-            class="mx-auto h-12 w-12 text-red-500"
+            class="mx-auto h-12 w-12 text-destructive"
           />
-          <CardTitle class="text-red-600">Error Loading Batch</CardTitle>
+          <CardTitle class="text-destructive">Error Loading Batch</CardTitle>
           <CardDescription>{{ error }}</CardDescription>
         </CardHeader>
         <CardFooter class="justify-center">
@@ -208,7 +208,7 @@
     <div v-else class="flex items-center justify-center h-96" data-testid="batch-loading">
       <div class="text-center space-y-4">
         <div
-          class="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600 mx-auto"
+          class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"
         ></div>
         <p class="text-muted-foreground">Loading batch details...</p>
       </div>

@@ -66,7 +66,7 @@ const yeastType = defineModel<PitchYeastType>('yeastType')
           <select
             id="yeastType"
             v-model="yeastType"
-            class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            class="flex h-10 w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm"
           >
             <option value="ale">Ale</option>
             <option value="lager">Lager</option>

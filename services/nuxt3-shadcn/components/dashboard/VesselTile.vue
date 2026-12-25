@@ -18,12 +18,13 @@ const props = defineProps<{ vessel: DashboardVessel; now?: number; colorIndex?: 
 
 // The fermentation chart's per-fermenter colours (SOURCE_COLORS in
 // useFermentationSeries), spelled out as literal classes so Tailwind keeps them.
+// The line colour itself, not `text-malt`, which is the shade for words.
 // Both sparklines take the vessel's colour: the tile is one fermenter, and its
 // labels say which line is gravity and which is temperature.
 const SLOT_CLASSES = [
-  'text-[#f47230] dark:text-[#e76624]',
-  'text-[#257de0] dark:text-[#338ced]',
-  'text-[#00b894] dark:text-[#00a888]',
+  'text-[hsl(var(--malt))]',
+  'text-[hsl(var(--water))]',
+  'text-[hsl(var(--hop))]',
 ]
 const lineClass = computed(
   () => SLOT_CLASSES[Math.min(props.colorIndex ?? 0, SLOT_CLASSES.length - 1)]
@@ -50,9 +51,9 @@ const deltaClass = computed(() => {
   const d = v.value.temperature_delta_c
   if (d == null) return 'text-muted-foreground'
   const a = Math.abs(d)
-  if (a > 3) return 'text-[#dc3c3d]'
-  if (a > 1) return 'text-amber-600 dark:text-[#fbb315]'
-  return 'text-[#006c10] dark:text-[#53c556]'
+  if (a > 3) return 'text-bad'
+  if (a > 1) return 'text-warn'
+  return 'text-good'
 })
 
 const deltaText = computed(() => {
@@ -120,7 +121,7 @@ const nextStepText = computed(() => {
         </div>
         <span
           v-if="v.quiet"
-          class="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/50 px-2 py-0.5 text-xs text-amber-700 dark:text-[#fbb315]"
+          class="inline-flex shrink-0 items-center gap-1 rounded-full border border-warn/50 px-2 py-0.5 text-xs text-warn"
         >
           <Icon name="mdi:alert" class="h-3 w-3" /> Not reporting
         </span>
@@ -174,7 +175,7 @@ const nextStepText = computed(() => {
         <span v-if="nextStepText" data-testid="vessel-next">{{ nextStepText }}</span>
         <span class="inline-flex items-center gap-2">
           <span v-if="v.pressure_bar != null" data-testid="vessel-pressure">{{ formatPressureFromBar(v.pressure_bar, pressureFirst) }}</span>
-          <span v-if="v.battery_v != null" :class="v.battery_low ? 'text-amber-700 dark:text-[#fbb315]' : ''">
+          <span v-if="v.battery_v != null" :class="v.battery_low ? 'text-warn' : ''">
             Battery {{ v.battery_v.toFixed(2) }} V
           </span>
           <span>Seen {{ ago(v.last_seen_at) }}</span>

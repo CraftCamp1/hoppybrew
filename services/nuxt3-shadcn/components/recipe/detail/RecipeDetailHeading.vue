@@ -97,7 +97,7 @@ const recipeTypes = RECIPE_DETAIL_TYPES
             <Label for="recipe-style">Style</Label>
             <RecipeStylePicker
               id="recipe-style" v-model="styleId" :beverage-type="beverageType"
-              select-class="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base" />
+              select-class="flex h-11 w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-base" />
           </div>
           <!-- Source URL and Description used to sit here. Both removed
                (#416): neither was ever sent, and neither has a column to

@@ -31,8 +31,8 @@ own machine. There is no account to create anywhere else and no subscription.
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="documents/images/screenshots/fermentation-dark.webp"><img src="documents/images/screenshots/fermentation.webp" alt="A fermenting batch with the gravity and temperature curve from an iSpindel"></picture><br><em>A batch in fermentation, with readings from an iSpindel and the fermentation plan.</em></td>
   </tr>
   <tr>
-    <td width="50%"><img src="documents/images/screenshots/inventory.webp" alt="Inventory with total stock value, low-stock and expiry warnings, and recent purchases"><br><em>Inventory: stock value, low-stock and expiry warnings, and recent purchases.</em></td>
-    <td width="50%" align="center"><img src="documents/images/screenshots/phone-dashboard.webp" alt="The dashboard on a phone" width="45%"><br><em>On a phone. HoppyBrew can be installed as an app from the browser.</em></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="documents/images/screenshots/inventory-dark.webp"><img src="documents/images/screenshots/inventory.webp" alt="Inventory with total stock value, low-stock and expiry warnings, and recent purchases"></picture><br><em>Inventory: stock value, low-stock and expiry warnings, and recent purchases.</em></td>
+    <td width="50%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="documents/images/screenshots/phone-dashboard-dark.webp"><img src="documents/images/screenshots/phone-dashboard.webp" alt="The dashboard on a phone" width="45%"></picture><br><em>On a phone. HoppyBrew can be installed as an app from the browser.</em></td>
   </tr>
 </table>
 

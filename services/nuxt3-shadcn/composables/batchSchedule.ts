@@ -10,18 +10,18 @@ import type { BatchTask, BatchTaskCreate } from '~/composables/useBatches'
 import { beverageTypeDefinition } from '~/lib/beverageTypes'
 
 export const BATCH_MILESTONE_TYPES = [
-  { key: 'brew_day',   icon: 'mdi:fire',             label: 'Brew Day',   color: 'text-amber-500'  },
-  { key: 'dry_hop',    icon: 'mdi:leaf',              label: 'Dry Hop',    color: 'text-green-500'  },
-  { key: 'cold_crash', icon: 'mdi:snowflake',         label: 'Cold Crash', color: 'text-cyan-500'   },
-  { key: 'keg_day',    icon: 'mdi:keg',               label: 'Keg Day',    color: 'text-purple-500' },
-  { key: 'ready',      icon: 'mdi:glass-mug-variant', label: 'Ready',      color: 'text-yellow-500' },
+  { key: 'brew_day',   icon: 'mdi:fire',             label: 'Brew Day',   color: 'text-stage-brewing'  },
+  { key: 'dry_hop',    icon: 'mdi:leaf',              label: 'Dry Hop',    color: 'text-hop'  },
+  { key: 'cold_crash', icon: 'mdi:snowflake',         label: 'Cold Crash', color: 'text-stage-conditioning'   },
+  { key: 'keg_day',    icon: 'mdi:keg',               label: 'Keg Day',    color: 'text-stage-packaging' },
+  { key: 'ready',      icon: 'mdi:glass-mug-variant', label: 'Ready',      color: 'text-stage-complete' },
 ]
 
 export function batchMilestoneIcon(type: string | null) {
   return BATCH_MILESTONE_TYPES.find(m => m.key === type)?.icon ?? 'mdi:star'
 }
 export function batchMilestoneColor(type: string | null) {
-  return BATCH_MILESTONE_TYPES.find(m => m.key === type)?.color ?? 'text-amber-500'
+  return BATCH_MILESTONE_TYPES.find(m => m.key === type)?.color ?? 'text-neutral'
 }
 /** The milestone button's tooltip. */
 export function batchMilestoneLabel(type: string | null) {

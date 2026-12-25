@@ -29,7 +29,7 @@ const emit = defineEmits<{ filter: [status: 'wanted' | 'in_progress'] }>()
         <ListTotalCard
             label="Wanted"
             icon="lucide:shopping-cart"
-            icon-class="text-blue-500"
+            icon-class="text-neutral"
             :count="stats.wanted"
             :total="formatCurrency(stats.wantedIncVat)"
             :lines="shoppingListVatLines(stats.wantedExVat, stats.wantedIncVat, stats.wantedVatLabel, formatCurrency)"
@@ -40,7 +40,7 @@ const emit = defineEmits<{ filter: [status: 'wanted' | 'in_progress'] }>()
         <ListTotalCard
             label="Ordered / Shipped"
             icon="lucide:clock"
-            icon-class="text-yellow-500"
+            icon-class="text-warn"
             :count="stats.ordered + stats.shipped"
             :total="formatCurrency(stats.orderedIncVat)"
             :lines="shoppingListVatLines(stats.orderedExVat, stats.orderedIncVat, stats.orderedVatLabel, formatCurrency)"
@@ -51,7 +51,7 @@ const emit = defineEmits<{ filter: [status: 'wanted' | 'in_progress'] }>()
         <ListTotalCard
             label="Total"
             icon="lucide:dollar-sign"
-            icon-class="text-green-500"
+            icon-class="text-good"
             :count="stats.total"
             :total="formatCurrency(stats.totalIncVat)"
             :lines="shoppingListVatLines(stats.totalEstimated, stats.totalIncVat, stats.totalVatLabel, formatCurrency)" />

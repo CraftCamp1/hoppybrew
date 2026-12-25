@@ -27,6 +27,7 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import type { FermentablePlanningRow } from '@/composables/useBatchIngredientRows'
 import { storedColourToEbc } from '@/lib/colour'
+import { maltSwatch } from '@/lib/beerColor'
 import { PRESERVATIVE_WARNING, isLitres, type BatchMustRow } from '@/lib/must'
 
 const props = withDefaults(
@@ -95,32 +96,25 @@ const mustTotal = computed(() => {
 // Get stock text color class
 const getStockClass = (ferm: FermentablePlanningRow) => {
   if (ferm.stockAmount >= ferm.amount) {
-    return 'text-green-600 dark:text-green-400'
+    return 'text-good'
   }
   if (ferm.onOrder && (ferm.stockAmount + ferm.orderAmount) >= ferm.amount) {
-    return 'text-amber-600 dark:text-amber-400'
+    return 'text-neutral'
   }
-  // red-700, not red-600: a short row is tinted `bg-red-50`, and red-600 on
+  // red-700, not red-600: a short row is tinted `bg-bad/10`, and red-600 on
   // that tint is 4.4:1 (red-700 is 5.9:1).
-  return 'text-red-700 dark:text-red-400'
+  return 'text-destructive'
 }
 
 // The row's `color` is the batch fermentable's, stored in SRM; it is shown in
-// EBC, and the swatch steps are EBC, so it is converted first (#427).
+// EBC, and the swatch takes EBC, so it is converted first (#427).
 const grainEbcLabel = (stored?: number) => {
   const ebc = storedColourToEbc(stored)
   return ebc === null ? '—' : `${Math.round(ebc)} EBC`
 }
 
-const getGrainColor = (stored?: number) => {
-  const ebc = storedColourToEbc(stored) ?? 0
-  if (ebc <= 5) return '#f5e6a3'
-  if (ebc <= 15) return '#e8c35a'
-  if (ebc <= 30) return '#d4a017'
-  if (ebc <= 60) return '#a86f08'
-  if (ebc <= 120) return '#6b3a00'
-  return '#3d1c00'
-}
+const getGrainColor = (stored?: number) =>
+  maltSwatch(storedColourToEbc(stored)) ?? 'hsl(var(--border))'
 </script>
 
 <template>
@@ -128,7 +122,7 @@ const getGrainColor = (stored?: number) => {
     <CardHeader class="pb-3">
       <div class="flex items-center justify-between">
         <CardTitle class="flex items-center gap-2">
-          <Icon :name="must ? 'mdi:food-apple' : 'mdi:grain'" class="h-5 w-5 text-amber-600" />
+          <Icon :name="must ? 'mdi:food-apple' : 'mdi:grain'" class="h-5 w-5 text-malt" />
           {{ title }}
         </CardTitle>
         <div class="flex items-center gap-3">
@@ -160,9 +154,9 @@ const getGrainColor = (stored?: number) => {
               :key="idx"
               class="border-b last:border-0"
               :class="inLitres(ferm) ? {} : {
-                'bg-red-50 dark:bg-red-900/10': ferm.stockAmount < ferm.amount && !ferm.onOrder,
-                'bg-amber-50 dark:bg-amber-900/10': ferm.onOrder && (ferm.stockAmount + ferm.orderAmount) >= ferm.amount,
-                'bg-orange-50 dark:bg-orange-900/10': ferm.onOrder && (ferm.stockAmount + ferm.orderAmount) < ferm.amount
+                'bg-bad/10': ferm.stockAmount < ferm.amount && !ferm.onOrder,
+                'bg-neutral/10': ferm.onOrder && (ferm.stockAmount + ferm.orderAmount) >= ferm.amount,
+                'bg-warn/10': ferm.onOrder && (ferm.stockAmount + ferm.orderAmount) < ferm.amount
               }"
             >
               <td class="py-2">
@@ -179,7 +173,7 @@ const getGrainColor = (stored?: number) => {
                     @click="emit('pair', ferm.name, 'fermentable', ferm.supplierProductId)"
                   >
                     {{ ferm.name }}
-                    <Icon v-if="ferm.supplierProductId" name="lucide:link" class="h-3 w-3 text-green-500 flex-shrink-0" />
+                    <Icon v-if="ferm.supplierProductId" name="lucide:link" class="h-3 w-3 text-good flex-shrink-0" />
                     <Icon v-else name="lucide:link-2-off" class="h-3 w-3 text-muted-foreground/50 flex-shrink-0" />
                   </button>
                 </div>
@@ -191,7 +185,7 @@ const getGrainColor = (stored?: number) => {
                   <Badge
                     v-if="sourceOf(ferm)?.has_preservatives"
                     variant="outline"
-                    class="text-xs border-amber-400 text-amber-700 dark:text-amber-300"
+                    class="text-xs border-warn/40 text-warn"
                     :title="PRESERVATIVE_WARNING"
                     data-testid="must-row-preservatives"
                   >
@@ -234,7 +228,7 @@ const getGrainColor = (stored?: number) => {
                     {{ ferm.stockAmount }}kg
                   </span>
                   <div v-if="ferm.onOrder" class="flex items-center gap-1 mt-1">
-                    <span class="text-xs text-amber-600 dark:text-amber-400">+</span>
+                    <span class="text-xs text-neutral">+</span>
                     <!-- Saved on the shopping list when the box is left (#628). -->
                     <Input
                       v-model.number="ferm.orderAmount"
@@ -244,10 +238,10 @@ const getGrainColor = (stored?: number) => {
                       data-testid="fermentable-order-amount"
                       :aria-label="`${ferm.name} on order, in kg`"
                       :disabled="readOnly"
-                      class="h-5 w-14 text-xs text-right text-amber-600 dark:text-amber-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      class="h-5 w-14 text-xs text-right text-neutral [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       @change="emit('order-amount-commit', idx, $event)"
                     />
-                    <span class="text-xs text-amber-600 dark:text-amber-400">kg</span>
+                    <span class="text-xs text-neutral">kg</span>
                   </div>
                 </div>
               </td>
@@ -257,7 +251,7 @@ const getGrainColor = (stored?: number) => {
                   <Badge 
                     v-if="ferm.stockAmount >= ferm.amount"
                     variant="default"
-                    class="text-xs bg-green-600"
+                    class="text-xs bg-good text-good-foreground"
                   >
                     <Icon name="mdi:check" class="h-3 w-3" />
                   </Badge>
@@ -265,8 +259,8 @@ const getGrainColor = (stored?: number) => {
                   <Badge
                     v-else-if="ferm.onOrder && (ferm.stockAmount + ferm.orderAmount) >= ferm.amount"
                     variant="default"
-                    class="text-xs bg-amber-500"
-                    :class="{ 'cursor-pointer hover:bg-amber-600': !readOnly }"
+                    class="text-xs bg-neutral text-neutral-foreground"
+                    :class="{ 'cursor-pointer hover:bg-neutral/90': !readOnly }"
                     :title="readOnly ? 'On order' : 'On order — click to unmark'"
                     @click="readOnly || emit('quick-unmark', idx)"
                   >
@@ -277,8 +271,8 @@ const getGrainColor = (stored?: number) => {
                   <Badge
                     v-else-if="ferm.onOrder"
                     variant="default"
-                    class="text-xs bg-orange-500"
-                    :class="{ 'cursor-pointer hover:bg-orange-600': !readOnly }"
+                    class="text-xs bg-warn text-warn-foreground"
+                    :class="{ 'cursor-pointer hover:bg-warn/90': !readOnly }"
                     :title="readOnly ? 'On order but still short' : 'On order but still short — click to unmark'"
                     @click="readOnly || emit('quick-unmark', idx)"
                   >
@@ -290,7 +284,7 @@ const getGrainColor = (stored?: number) => {
                     v-else
                     variant="destructive"
                     class="text-xs"
-                    :class="{ 'cursor-pointer hover:bg-red-700': !readOnly }"
+                    :class="{ 'cursor-pointer hover:bg-bad/90': !readOnly }"
                     :title="readOnly ? 'Missing' : 'Missing — click to mark as ordered'"
                     @click="readOnly || emit('quick-mark', idx)"
                   >
@@ -317,7 +311,7 @@ const getGrainColor = (stored?: number) => {
                   @click="emit('remove-order', idx)"
                   :title="'Remove ' + ferm.name + ' from shopping list'"
                 >
-                  <Icon name="mdi:cart-remove" class="h-4 w-4 text-amber-600 hover:text-red-500" />
+                  <Icon name="mdi:cart-remove" class="h-4 w-4 text-neutral hover:text-destructive" />
                 </Button>
               </td>
               </template>
@@ -326,15 +320,15 @@ const getGrainColor = (stored?: number) => {
         </table>
       </div>
       <!-- Inventory Summary -->
-      <div v-if="needShoppingCount > 0" class="mt-3 p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
-        <div class="flex items-center gap-2 text-amber-700 dark:text-amber-400">
+      <div v-if="needShoppingCount > 0" class="mt-3 p-2 bg-warn/10 rounded-lg border border-warn/40">
+        <div class="flex items-center gap-2 text-warn">
           <Icon name="mdi:alert" class="h-4 w-4" />
           <span class="text-sm font-medium">Missing {{ plural(needShoppingCount, 'ingredient') }} for this batch</span>
         </div>
       </div>
       <!-- On Order Summary -->
-      <div v-if="onOrderCount > 0" class="mt-3 p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
-        <div class="flex items-center gap-2 text-amber-700 dark:text-amber-400">
+      <div v-if="onOrderCount > 0" class="mt-3 p-2 bg-neutral/10 rounded-lg border border-neutral/40">
+        <div class="flex items-center gap-2 text-neutral">
           <Icon name="mdi:truck-delivery" class="h-4 w-4" />
           <span class="text-sm font-medium">{{ plural(onOrderCount, 'item') }} on shopping list / incoming</span>
         </div>

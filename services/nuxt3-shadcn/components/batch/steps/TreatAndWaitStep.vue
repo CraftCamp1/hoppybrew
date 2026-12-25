@@ -232,8 +232,8 @@ const amountOf = (line: BrewDayMiscLine) => {
       v-if="record.wait_until"
       class="mt-3 rounded-lg border p-4 text-center"
       :class="waitRemainingMs > 0
-        ? 'border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/30'
-        : 'border-green-300 bg-green-50 dark:border-green-800 dark:bg-green-950/30'"
+        ? 'border-warn/40 bg-warn/10'
+        : 'border-good/40 bg-good/10'"
       :data-testid="`${testId}-wait`"
     >
       <template v-if="waitRemainingMs > 0">
@@ -248,7 +248,7 @@ const amountOf = (line: BrewDayMiscLine) => {
         </p>
       </template>
       <template v-else>
-        <p class="flex items-center justify-center gap-2 text-base font-semibold text-green-800 dark:text-green-300">
+        <p class="flex items-center justify-center gap-2 text-base font-semibold text-good">
           <Icon name="mdi:check-circle" class="h-5 w-5" />
           {{ texts.waitOver }}
         </p>

@@ -78,7 +78,7 @@ describe('InventoryItemsTable', () => {
   it('marks a low row and hands each action to the page', async () => {
     const wrapper = mount(InventoryItemsTable, { props: { items: [ITEM as any] }, global })
     const row = wrapper.findAll('tr')[1]
-    expect(row.classes()).toContain('bg-red-50')
+    expect(row.classes()).toContain('bg-bad/10')
     expect(row.text()).toContain('Reorder at 100 g')
     expect(row.text()).toContain('Freezer')
     for (const [title, event] of [
@@ -130,13 +130,13 @@ describe('InventoryProductPicker', () => {
 describe('InventoryDashboardStats', () => {
   it('outlines the low and expiring cards only when there is something', () => {
     const quiet = mount(InventoryDashboardStats, { props: { dashboard: null }, global })
-    expect(quiet.html()).not.toContain('border-red-500')
+    expect(quiet.html()).not.toContain('border-bad')
     const busy = mount(InventoryDashboardStats, {
       props: { dashboard: { total_items: 3, total_value: 12.5, low_stock_count: 1, expiring_soon_count: 2 } as any },
       global,
     })
-    expect(busy.html()).toContain('border-red-500')
-    expect(busy.html()).toContain('border-yellow-500')
+    expect(busy.html()).toContain('border-bad')
+    expect(busy.html()).toContain('border-warn')
     expect(busy.text()).toContain('€12.50')
   })
 })

@@ -103,7 +103,7 @@ const sorbateMissing = computed(
       </p>
       <p
         v-if="sorbateMissing"
-        class="mb-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
+        class="mb-3 rounded-md border border-warn/40 bg-warn/10 p-3 text-sm text-foreground"
         role="alert"
         data-testid="stabilise-no-sorbate"
       >

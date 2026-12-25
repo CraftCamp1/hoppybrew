@@ -60,7 +60,7 @@ const batchSizeSRM = defineModel<number>('batchSizeSrm')
               id="grainColorUnit"
               v-model="grainColorUnit"
               aria-label="Grain colour scale"
-              class="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+              class="flex h-10 rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm"
             >
               <option value="ebc">EBC</option>
               <option value="lovibond">°L</option>
@@ -116,7 +116,7 @@ const batchSizeSRM = defineModel<number>('batchSizeSrm')
           />
           <div class="flex justify-center">
             <div
-              class="w-32 h-32 rounded-lg border-2 border-gray-300"
+              class="w-32 h-32 rounded-lg border-2 border-input"
               :style="{ backgroundColor: srmColor }"
             ></div>
           </div>

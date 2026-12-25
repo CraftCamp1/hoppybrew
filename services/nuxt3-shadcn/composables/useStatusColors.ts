@@ -1,37 +1,26 @@
 /**
- * Composable for batch status color coding
- * Following Home Assistant design system principles
+ * The colour of a batch's stage: one for the list, the calendar, the timeline
+ * and the batch itself (docs/colours.md).
  */
 
 import type { BatchStatus } from './useBatches'
 
-/**
- * Get Tailwind CSS color class for a batch status badge
- * Colors follow Home Assistant design system:
- * - Slate/Gray: inactive or planning states
- * - Amber/Yellow: warnings or active work in progress
- * - Sky/Blue: informational and active states
- * - Purple: special or unique states
- * - Emerald/Green: success and completed states
- */
-export function getBatchStatusColor(status: BatchStatus | string): string {
-  // Colors matching Home Assistant design system
-  const colors: Record<string, string> = {
-    // Updated batch statuses
-    planning: 'bg-slate-500', // Gray for planning/inactive
-    // Each fill is dark enough for the white label to reach WCAG AA (4.5:1)
-    // in both themes: the dark: fills since #180, the light ones since #719
-    // (one or two shades darker than before, the same hues; "Fermenting" on
-    // sky-500 was 2.8:1).
-    brewing: 'bg-amber-700', // Amber for active brewing
-    fermenting: 'bg-sky-700', // Blue for fermentation
-    conditioning: 'bg-purple-600', // Purple for conditioning
-    packaging: 'bg-emerald-700', // Green for packaging
-    complete: 'bg-green-700', // Darker green for completion
-    archived: 'bg-gray-500 dark:bg-gray-600', // Gray for archived
-  }
+const NEUTRAL = 'bg-neutral text-neutral-foreground hover:bg-neutral/90'
 
-  return colors[status] || 'bg-slate-500' // Default to slate for unknown statuses
+/** Fill and label together: the label is dark on one stage and white on another. */
+const STATUS_CLASSES: Record<string, string> = {
+  planning: NEUTRAL,
+  brewing: 'bg-stage-brewing text-stage-brewing-foreground hover:bg-stage-brewing/90',
+  fermenting: 'bg-stage-fermenting text-stage-fermenting-foreground hover:bg-stage-fermenting/90',
+  conditioning: 'bg-stage-conditioning text-stage-conditioning-foreground hover:bg-stage-conditioning/90',
+  packaging: 'bg-stage-packaging text-stage-packaging-foreground hover:bg-stage-packaging/90',
+  complete: 'bg-stage-complete text-stage-complete-foreground hover:bg-stage-complete/90',
+  archived: NEUTRAL,
+}
+
+/** Tailwind classes for a solid status badge, label colour included. */
+export function getBatchStatusColor(status: BatchStatus | string): string {
+  return STATUS_CLASSES[status] || NEUTRAL
 }
 
 export default function useStatusColors() {

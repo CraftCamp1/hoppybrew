@@ -3,6 +3,7 @@
  * a target temperature that ramps where the profile ramps, a target pressure
  * on its own axis, one band per step and a "now" line.
  */
+import { PALETTE } from '@/lib/palette'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -41,8 +42,8 @@ describe('planOverlay', () => {
     const temperature = series.find((s) => s.id === 'target-temperature')!
     expect(temperature.name).toBe('Target temperature')
     expect(temperature.yAxisId).toBe('temperature-axis')
-    // Long dashes, grey, no points: behind the readings.
-    expect(temperature.lineStyle).toMatchObject({ color: '#64748b', width: 2, type: [16, 6] })
+    // Long dashes, neutral, no points: behind the readings.
+    expect(temperature.lineStyle).toMatchObject({ color: PALETTE.light.mutedForeground, width: 2, type: [16, 6] })
     expect(temperature.showSymbol).toBe(false)
     const values = temperature.data.map((p: [number, number]) => p[1])
     // 18 held, ramp up to 20, held, ramp down to 2, step up to 3.
@@ -101,7 +102,7 @@ describe('planOverlay', () => {
       'Keg & carbonate',
     ])
     expect(overlay.plotLines).toHaveLength(1)
-    expect(overlay.plotLines[0]).toMatchObject({ value: NOW_ON_PITCH_EVENING, color: '#ef4444', dash: 'dash' })
+    expect(overlay.plotLines[0]).toMatchObject({ value: NOW_ON_PITCH_EVENING, color: PALETTE.light.here, dash: 'dash' })
     expect(overlay.plotLines[0].label?.text).toBe('now')
   })
 

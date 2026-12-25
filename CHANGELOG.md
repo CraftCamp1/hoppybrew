@@ -21,6 +21,25 @@ and do not link to issues here.
   used to improve their models until you switch that off. The other providers
   work as before.
 
+### Changed
+
+- **New colours: stout and foam.** The dark theme is a warm brown and the light
+  theme is cream, with the same care for both. Each stage of a batch, each
+  ingredient and each kind of message has one colour that is the same on every
+  page, chart and calendar, and they can be told apart if you are colour-blind.
+- **Lit by the beer.** A batch fades from the colour of its beer to the colour
+  of its stage, and a recipe card glows in the colour of its beer.
+- **One beer colour everywhere.** The glass, the style pages, the malt swatches
+  and the recipe list used different scales, so the same beer could be lemon on
+  one page and gold on another.
+- The menu stays dark in the light theme, and "Ready to Drink" in the calendar is
+  gold.
+
+### Fixed
+
+- The bar of the installed app was still blue. The bar and the splash screen now
+  match the menu (#99).
+
 ## [2.12.0] - 2026-12-24
 
 Ratings for the shared recipes, a new logo, and a warning for a cider that was

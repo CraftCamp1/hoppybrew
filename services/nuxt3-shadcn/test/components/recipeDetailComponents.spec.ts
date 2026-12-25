@@ -374,8 +374,8 @@ describe('RecipeDetailParametersCard', () => {
     expect(text).toContain('FG (est.)1.012')
     expect(text).not.toContain('OG (est.)')
     expect(text).toContain('Color 18 EBC')
-    // The glass's shade at SRM 9 (#eaaf0f), not a second table's.
-    expect(wrapper.find('span.rounded-full').attributes('style')).toContain('background-color: rgb(234, 175, 15)')
+    // The glass's shade at SRM 9 (#e58500), not a second table's.
+    expect(wrapper.find('span.rounded-full').attributes('style')).toContain('background-color: rgb(229, 133, 0)')
   })
 
   it('prints a dash for what is not recorded, and a grey swatch', () => {
@@ -391,7 +391,7 @@ describe('RecipeDetailParametersCard', () => {
     for (const unit of ['L', 'min', '%', 'EBC']) expect(text).not.toContain(`-- ${unit}`)
     expect(text).not.toContain('NaN')
     expect(text).not.toContain('undefined')
-    expect(wrapper.find('span.rounded-full').attributes('style')).toContain('background-color: rgb(163, 163, 163)')
+    expect(wrapper.find('span.rounded-full').attributes('style')).toContain('background-color: rgb(141, 133, 119)')
   })
 
   it('edits size, time, efficiency, OG, FG and notes straight into the page\'s form', async () => {

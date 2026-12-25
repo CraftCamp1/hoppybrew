@@ -20,10 +20,10 @@ defineEmits<{ undo: [] }>()
 
 <template>
   <div
-    class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-green-300 bg-green-50 p-3 dark:border-green-800 dark:bg-green-950/30"
+    class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-good/40 bg-good/10 p-3"
     :data-testid="`${testId}-done`"
   >
-    <p class="flex items-center gap-2 text-sm font-medium text-green-800 dark:text-green-300">
+    <p class="flex items-center gap-2 text-sm font-medium text-good">
       <Icon name="mdi:check-circle" class="h-5 w-5 shrink-0" />
       <span>{{ label }}<template v-if="when"> · {{ when }}</template></span>
     </p>

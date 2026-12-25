@@ -35,7 +35,7 @@
                 role="radio"
                 :aria-checked="beverageType === choice.key"
                 class="flex min-h-11 items-center gap-2 rounded-lg border-2 px-4 text-base"
-                :class="beverageType === choice.key ? 'border-primary bg-primary/10 font-medium' : 'border-gray-300'"
+                :class="beverageType === choice.key ? 'border-primary bg-primary/10 font-medium' : 'border-input'"
                 :data-testid="`beverage-type-${choice.key}`"
                 @click="beverageType = choice.key"
               >
@@ -255,7 +255,7 @@ const router = useRouter()
 // Safari zooms the whole page in when a focused input's font is under 16px,
 // and `min-h-11` is the 44px touch target the rest of the app is moving to
 // (#303). `p-3` over the old `p-2` for the same reason.
-const INPUT_CLASS = 'border-2 border-gray-300 rounded-lg p-3 w-full min-h-11 text-base'
+const INPUT_CLASS = 'border-2 border-input rounded-lg p-3 w-full min-h-11 text-base'
 const LABEL_CLASS = 'block text-sm font-medium mb-1'
 
 // A number box binds a number once something is typed in it, and '' while it

@@ -57,7 +57,7 @@ const visible = computed(() => hasAsBrewed(props.asBrewed))
   <Card v-if="visible" data-testid="as-brewed">
     <CardHeader class="pb-3">
       <CardTitle class="flex items-center gap-2 text-lg">
-        <Icon name="mdi:beer-outline" class="h-5 w-5 text-amber-600" />
+        <Icon name="mdi:beer-outline" class="h-5 w-5 text-primary" />
         As brewed
       </CardTitle>
       <CardDescription>

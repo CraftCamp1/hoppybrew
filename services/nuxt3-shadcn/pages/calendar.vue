@@ -316,7 +316,7 @@ const selectDay = (cell: DayCell) => {
                     <span class="text-muted-foreground">{{ step.label }}</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <span class="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0 bg-orange-500"></span>
+                    <span class="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0 bg-water"></span>
                     <span class="text-muted-foreground">Delivery</span>
                 </div>
             </div>
@@ -448,7 +448,7 @@ const selectDay = (cell: DayCell) => {
                                     class="flex items-start gap-3 p-2.5 rounded-lg border hover:bg-muted/40 transition-colors cursor-pointer"
                                     @click="event.link && router.push(event.link)">
                                     <div
-                                        class="w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0 text-white"
+                                        class="w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0"
                                         :class="event.bgClass">
                                         <Icon :name="EVENT_ICONS[event.type]" class="w-4 h-4" />
                                     </div>

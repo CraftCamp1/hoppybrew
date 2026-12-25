@@ -106,11 +106,11 @@ onUnmounted(() => {
 
 /* Define styling for connected state */
 .connected {
-  background-color: green;
+  background-color: hsl(var(--good));
 }
 
 /* Define styling for disconnected state */
 .disconnected {
-  background-color: red;
+  background-color: hsl(var(--bad));
 }
 </style>

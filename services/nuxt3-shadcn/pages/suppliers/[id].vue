@@ -228,7 +228,7 @@ const statusWord = (status: string) => status.charAt(0).toUpperCase() + status.s
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-medium break-all">{{ order.ref }}</span>
-                    <Badge :class="[ORDER_STATUS_CONFIG[order.status].color, 'text-white']">
+                    <Badge :class="ORDER_STATUS_CONFIG[order.status].color">
                       {{ ORDER_STATUS_CONFIG[order.status].label }}
                     </Badge>
                   </div>

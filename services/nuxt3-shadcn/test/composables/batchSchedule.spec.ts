@@ -46,16 +46,16 @@ describe('the milestone kinds', () => {
 
   it('give a kind its icon, colour and label', () => {
     expect(batchMilestoneIcon('dry_hop')).toBe('mdi:leaf')
-    expect(batchMilestoneColor('dry_hop')).toBe('text-green-500')
+    expect(batchMilestoneColor('dry_hop')).toBe('text-hop')
     expect(batchMilestoneLabel('dry_hop')).toBe('Dry Hop')
     expect(batchMilestoneIcon('keg_day')).toBe('mdi:keg')
-    expect(batchMilestoneColor('ready')).toBe('text-yellow-500')
+    expect(batchMilestoneColor('ready')).toBe('text-stage-complete')
   })
 
-  it('fall back to a star, amber and "Milestone" for an unknown or missing kind', () => {
+  it('fall back to a star, neutral and "Milestone" for an unknown or missing kind', () => {
     for (const kind of [null, 'something_else']) {
       expect(batchMilestoneIcon(kind)).toBe('mdi:star')
-      expect(batchMilestoneColor(kind)).toBe('text-amber-500')
+      expect(batchMilestoneColor(kind)).toBe('text-neutral')
       expect(batchMilestoneLabel(kind)).toBe('Milestone')
     }
   })

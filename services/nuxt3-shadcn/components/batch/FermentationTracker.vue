@@ -99,7 +99,7 @@
          Packaging unassigns it; until then, this says where to do it. -->
     <p
       v-if="kegPhase && page.current.value && feedingDevices.length"
-      class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
+      class="rounded-md border border-warn/40 bg-warn/10 p-3 text-sm text-foreground"
       data-testid="devices-still-assigned"
     >
       Still assigned to this batch:
@@ -126,7 +126,7 @@
     <div v-else-if="loading" class="flex items-center justify-center h-64">
       <div class="text-center space-y-4">
         <div
-          class="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600 mx-auto"
+          class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"
         ></div>
         <p class="text-muted-foreground">
           {{ kegPhase ? 'Loading the readings...' : 'Loading fermentation data...' }}
@@ -140,9 +140,9 @@
         <CardHeader>
           <Icon
             name="mdi:alert-circle"
-            class="mx-auto h-12 w-12 text-red-500"
+            class="mx-auto h-12 w-12 text-destructive"
           />
-          <CardTitle class="text-red-600">Error Loading Data</CardTitle>
+          <CardTitle class="text-destructive">Error Loading Data</CardTitle>
           <CardDescription>{{ error }}</CardDescription>
         </CardHeader>
         <CardFooter class="justify-center">

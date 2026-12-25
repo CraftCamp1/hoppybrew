@@ -171,7 +171,7 @@ const supplierName = (g: GroupedProduct) =>
                     :to="`/products/${v.product_id}`"
                     class="flex min-w-0 items-center gap-1.5 text-muted-foreground hover:text-primary hover:underline">
                     <span
-                      :class="v.in_stock ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'"
+                      :class="v.in_stock ? 'bg-good' : 'bg-muted'"
                       class="inline-block h-2 w-2 shrink-0 rounded-full" aria-hidden="true"></span>
                     <span class="truncate">{{ sizeText(v) }}</span>
                     <span v-if="variantSizeLabel(v) !== '—'" class="sr-only">{{ v.in_stock ? ', in stock' : ', out of stock' }}</span>

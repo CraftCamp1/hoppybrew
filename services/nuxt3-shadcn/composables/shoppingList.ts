@@ -30,20 +30,20 @@ export type ShoppingListGroupBy = 'status' | 'category' | 'supplier' | 'none'
 
 export const SHOPPING_LIST_STATUS: Record<
   WantedItemStatus,
-  { label: string; color: string; icon: string; next: WantedItemStatus | null }
+  { label: string; color: string; textColor: string; icon: string; next: WantedItemStatus | null }
 > = {
-  wanted: { label: 'Wanted', color: 'bg-blue-600', icon: 'lucide:shopping-cart', next: 'ordered' },
-  ordered: { label: 'Ordered', color: 'bg-amber-700', icon: 'lucide:clock', next: 'shipped' },
-  shipped: { label: 'Shipped', color: 'bg-purple-600', icon: 'lucide:truck', next: 'received' },
-  received: { label: 'Received', color: 'bg-green-700', icon: 'lucide:circle-check', next: null },
-  cancelled: { label: 'Cancelled', color: 'bg-gray-500', icon: 'lucide:triangle-alert', next: null },
+  wanted: { label: 'Wanted', color: 'bg-neutral text-neutral-foreground', textColor: 'text-neutral', icon: 'lucide:shopping-cart', next: 'ordered' },
+  ordered: { label: 'Ordered', color: 'bg-malt text-malt-foreground', textColor: 'text-malt', icon: 'lucide:clock', next: 'shipped' },
+  shipped: { label: 'Shipped', color: 'bg-water text-water-foreground', textColor: 'text-water', icon: 'lucide:truck', next: 'received' },
+  received: { label: 'Received', color: 'bg-good text-good-foreground', textColor: 'text-good', icon: 'lucide:circle-check', next: null },
+  cancelled: { label: 'Cancelled', color: 'bg-neutral text-neutral-foreground', textColor: 'text-muted-foreground', icon: 'lucide:triangle-alert', next: null },
 }
 
 export const SHOPPING_LIST_PRIORITY: Record<WantedItemPriority, { label: string; color: string; badge: string }> = {
-  low: { label: 'Low', color: 'text-gray-500', badge: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' },
-  normal: { label: 'Normal', color: 'text-blue-500', badge: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' },
-  high: { label: 'High', color: 'text-orange-500', badge: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300' },
-  urgent: { label: 'Urgent', color: 'text-red-500', badge: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' },
+  low: { label: 'Low', color: 'text-muted-foreground', badge: 'bg-muted text-muted-foreground' },
+  normal: { label: 'Normal', color: 'text-neutral', badge: 'bg-neutral/15 text-neutral' },
+  high: { label: 'High', color: 'text-warn', badge: 'bg-warn/15 text-warn' },
+  urgent: { label: 'Urgent', color: 'text-destructive', badge: 'bg-bad/15 text-destructive' },
 }
 
 /**

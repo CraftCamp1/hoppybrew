@@ -48,8 +48,8 @@ const addNow = (add: { key: string; time: number }) =>
       </Button>
       <template v-else>
         <span class="flex items-center gap-2">
-          <Icon name="mdi:fire" class="h-4 w-4 text-orange-600" />
-          <span class="font-mono text-lg font-semibold tabular-nums text-orange-700 dark:text-orange-400">{{ boilElapsed }}</span>
+          <Icon name="mdi:fire" class="h-4 w-4 text-stage-brewing" />
+          <span class="font-mono text-lg font-semibold tabular-nums text-stage-brewing">{{ boilElapsed }}</span>
         </span>
         <button type="button" class="text-xs text-muted-foreground hover:text-foreground" @click="emit('reset')">reset</button>
         <!-- Same cue as the mash timer; see #324. -->
@@ -96,7 +96,7 @@ const addNow = (add: { key: string; time: number }) =>
       class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2"
       :class="[
         addNow(add)
-          ? 'bg-orange-500/15 ring-1 ring-orange-500/40'
+          ? 'bg-stage-brewing/15 ring-1 ring-stage-brewing/40'
           : 'bg-muted/40',
       ]"
     >
@@ -111,7 +111,7 @@ const addNow = (add: { key: string; time: number }) =>
         >{{ add.name }}</span>
         <span
           v-if="addNow(add)"
-          class="rounded bg-orange-500 px-1.5 py-0.5 text-[10px] font-semibold text-white"
+          class="rounded bg-stage-brewing px-1.5 py-0.5 text-[10px] font-semibold text-stage-brewing-foreground"
         >ADD NOW</span>
       </span>
       <span class="flex items-center gap-4 text-sm">

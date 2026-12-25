@@ -35,7 +35,7 @@
               <SelectItem value="other">Other (no readings)</SelectItem>
             </SelectContent>
           </Select>
-          <p class="text-xs text-gray-500 dark:text-gray-400">
+          <p class="text-xs text-muted-foreground">
             Only an iSpindel can send readings to HoppyBrew today.
           </p>
         </div>
@@ -62,7 +62,7 @@
               </SelectItem>
             </SelectContent>
           </Select>
-          <p class="text-xs text-gray-500 dark:text-gray-400">
+          <p class="text-xs text-muted-foreground">
             Readings from a device with no batch are discarded, so assign it
             before you start fermenting.
           </p>
@@ -79,7 +79,7 @@
               <SelectItem value="plato">Degrees Plato (12.0)</SelectItem>
             </SelectContent>
           </Select>
-          <p class="text-xs text-gray-500 dark:text-gray-400">
+          <p class="text-xs text-muted-foreground">
             Match this to the setting on the device itself. HoppyBrew does not
             guess: a terminal gravity of 2 degrees Plato and a specific gravity
             of 1.002 are different readings.
@@ -93,7 +93,7 @@
           <Label for="brewfather_url">Forward readings to Brewfather</Label>
           <p
             v-if="editingDevice?.has_brewfather_url"
-            class="text-xs text-gray-600 dark:text-gray-400"
+            class="text-xs text-muted-foreground"
           >
             Currently forwarding to
             <span class="font-mono">{{
@@ -107,7 +107,7 @@
             placeholder="http://log.brewfather.net/ispindel?id=..."
             :disabled="deviceForm.brewfather_clear"
           />
-          <p class="text-xs text-gray-500 dark:text-gray-400">
+          <p class="text-xs text-muted-foreground">
             Optional. Paste the iSpindel URL from Brewfather's own settings
             page (Server Address and Server URL joined together). HoppyBrew
             then passes every reading on, so Brewfather keeps its history

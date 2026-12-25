@@ -15,10 +15,10 @@
             </Badge>
             <Badge variant="outline">{{ device.device_type }}</Badge>
           </div>
-          <p v-if="device.description" class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <p v-if="device.description" class="text-sm text-muted-foreground mt-1">
             {{ device.description }}
           </p>
-          <div class="mt-3 space-y-1 text-sm text-gray-500 dark:text-gray-400">
+          <div class="mt-3 space-y-1 text-sm text-muted-foreground">
             <p>
               <span class="font-medium">Feeding batch:</span>
               {{ batchLabel(device.batch_id) }}
@@ -53,7 +53,7 @@
                readings are being discarded. -->
           <p
             v-if="device.last_seen_at && device.batch_id == null"
-            class="mt-3 text-sm text-amber-700 dark:text-amber-400"
+            class="mt-3 text-sm text-warn"
           >
             This device is reporting, but it is not assigned to a
             batch, so its readings are being discarded. Assign it to a
@@ -61,7 +61,7 @@
           </p>
           <p
             v-else-if="!device.has_token"
-            class="mt-3 text-sm text-amber-700 dark:text-amber-400"
+            class="mt-3 text-sm text-warn"
           >
             This device has no token yet, so it cannot send readings.
             Use "New token" to create one.

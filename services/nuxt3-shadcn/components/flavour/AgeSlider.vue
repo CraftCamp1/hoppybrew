@@ -80,7 +80,7 @@ const shift = (at: number) => (dayToPosition(at) < 6 ? '-10px' : dayToPosition(a
       <div class="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-muted-foreground/25" />
       <!-- The best time to drink it; the sentence below says it too. -->
       <div
-        class="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-emerald-600 dark:bg-emerald-500"
+        class="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-good"
         :style="{ left: along(best.from), right: `calc(100% - ${along(best.to ?? 180)})` }"
         data-testid="age-best-range"
       />

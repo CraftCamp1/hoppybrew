@@ -3,8 +3,7 @@
  *
  *   - The tooltip stayed white in dark mode, and the plot was #1f2937 on a
  *     #1a1d23 card. The plot is transparent now (the card shows through) and
- *     a dark tooltip is the popover's colour; light mode keeps the chart
- *     library's own tooltip and time slider, as before.
+ *     the tooltip and the time slider have the theme's own colours.
  *   - A phone's axis labels were 10 px; they are 12 px.
  *
  * The same for the profile temperature chart (mash and fermentation
@@ -20,7 +19,8 @@ import {
 } from '@/composables/useFermentationSeries'
 import { isShortChart, SHORT_CHART_HEIGHT } from '@/composables/fermentationSeries/layout'
 import { chartTheme } from '@/composables/fermentationTracker'
-import { DARK_SURFACE } from '@/composables/chartSurface'
+import { palette } from '@/lib/palette'
+import { DARK_SURFACE, LIGHT_SURFACE } from '@/composables/chartSurface'
 import { axisTitles } from './chartOptionReaders'
 import {
   profileChartBoxHeight,
@@ -59,37 +59,34 @@ describe('the fermentation chart per theme', () => {
       expect(build(true, compact).backgroundColor).toBe('transparent')
     })
 
-    it(`gives a dark tooltip the popover's colours on ${name}`, () => {
+    it(`gives the tooltip the popover's colours on ${name}`, () => {
+      for (const [dark, surface] of [[true, DARK_SURFACE], [false, LIGHT_SURFACE]] as const) {
+        const { tooltip } = build(dark, compact)
+        expect(tooltip.backgroundColor).toBe(surface.popover)
+        expect(tooltip.borderColor).toBe(surface.border)
+        expect(tooltip.textStyle).toMatchObject({ color: surface.popoverText, fontSize: 12 })
+      }
       const { tooltip } = build(true, compact)
-      expect(tooltip.backgroundColor).toBe(DARK_SURFACE.popover)
-      expect(tooltip.borderColor).toBe(DARK_SURFACE.border)
-      expect(tooltip.textStyle).toMatchObject({ color: DARK_SURFACE.popoverText, fontSize: 12 })
       // The chart's own tooltip settings are all still there.
       expect(tooltip.trigger).toBe('axis')
       expect(typeof tooltip.formatter).toBe('function')
     })
 
-    it(`leaves the light tooltip and time slider as the library draws them on ${name}`, () => {
-      const { tooltip, dataZoom } = build(false, compact)
-      expect(tooltip.backgroundColor).toBeUndefined()
-      expect(tooltip.textStyle).toEqual({ fontSize: 12 })
-      const slider = dataZoom.find((z: any) => z.type === 'slider')
-      expect(slider.fillerColor).toBeUndefined()
-      expect(slider.handleStyle).toBeUndefined()
-      expect(slider.showDetail).toBe(false)
-    })
-
-    it(`darkens the time slider, keeping what it does, on ${name}`, () => {
-      const { dataZoom } = build(true, compact)
-      const slider = dataZoom.find((z: any) => z.type === 'slider')
-      expect(slider).toMatchObject({
-        type: 'slider',
-        xAxisIndex: 0,
-        filterMode: 'none',
-        borderColor: DARK_SURFACE.border,
-        handleStyle: { color: '#374151', borderColor: '#9ca3af' },
-      })
-      expect(slider.fillerColor).toMatch(/^rgba\(148, 163, 184/)
+    it(`colours the time slider, keeping what it does, on ${name}`, () => {
+      for (const dark of [true, false]) {
+        const { dataZoom } = build(dark, compact)
+        const slider = dataZoom.find((z: any) => z.type === 'slider')
+        const colours = palette(dark)
+        expect(slider).toMatchObject({
+          type: 'slider',
+          xAxisIndex: 0,
+          filterMode: 'none',
+          showDetail: false,
+          borderColor: colours.border,
+          handleStyle: { color: colours.card, borderColor: colours.input },
+        })
+        expect(slider.fillerColor).toMatch(/^rgba\(\d+, \d+, \d+, 0\.18\)$/)
+      }
     })
   }
 
@@ -130,8 +127,8 @@ describe('the fermentation chart per theme', () => {
     const dark = fermentationTooltip(x, series, plan, dateFormat, 60, 'psi', DARK_SURFACE.muted)
     const light = fermentationTooltip(x, series, plan, dateFormat)
     expect(dark).toContain(`color:${DARK_SURFACE.muted}`)
-    expect(dark).not.toContain('#64748b')
-    expect(light).toContain('color:#64748b')
+    expect(dark).not.toContain(LIGHT_SURFACE.muted)
+    expect(light).toContain(`color:${LIGHT_SURFACE.muted}`)
   })
 })
 
@@ -142,8 +139,8 @@ describe('the fermentation chart per viewport', () => {
       expect(xAxis.axisLabel.fontSize).toBe(12)
       for (const axis of yAxis) expect(axis.axisLabel.fontSize).toBe(12)
       // The theme's label colour survives.
-      expect(xAxis.axisLabel.color).toBe(dark ? '#9ca3af' : '#374151')
-      expect(yAxis[0].axisLabel.color).toBe(dark ? '#9ca3af' : '#374151')
+      expect(xAxis.axisLabel.color).toBe(palette(dark).mutedForeground)
+      expect(yAxis[0].axisLabel.color).toBe(palette(dark).mutedForeground)
     }
   })
 
@@ -200,12 +197,12 @@ describe('the profile temperature chart', () => {
     expect(options(true).backgroundColor).toBe('transparent')
   })
 
-  it("gives a dark tooltip the popover's colours and leaves the light one alone", () => {
+  it("gives its tooltip the popover's colours", () => {
     expect(options(true).tooltip).toMatchObject({
       backgroundColor: DARK_SURFACE.popover,
       textStyle: { color: DARK_SURFACE.popoverText },
     })
-    expect(options(false).tooltip.backgroundColor).toBeUndefined()
+    expect(options(false).tooltip.backgroundColor).toBe(LIGHT_SURFACE.popover)
   })
 
   it('draws the steps as before: ramp, then hold', () => {

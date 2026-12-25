@@ -31,7 +31,7 @@ const props = withDefaults(
     unit?: string
     height?: number
   }>(),
-  { colorClass: 'text-[#257de0] dark:text-[#338ced]', decimals: 1, unit: '', height: 40 }
+  { colorClass: 'text-[hsl(var(--malt))]', decimals: 1, unit: '', height: 40 }
 )
 
 const WIDTH = 160
@@ -140,7 +140,7 @@ const fmtTime = (t: number) =>
         v-if="targetLine"
         :d="targetLine"
         fill="none"
-        class="text-[#666666] dark:text-[#9c9c9c]"
+        class="text-muted-foreground"
         stroke="currentColor"
         stroke-width="1"
         stroke-dasharray="3 3"
@@ -170,7 +170,7 @@ const fmtTime = (t: number) =>
         :x2="x(hover.time)"
         y1="0"
         :y2="height"
-        class="text-[#c2c2c2] dark:text-[#474747]"
+        class="text-input"
         stroke="currentColor"
         stroke-width="1"
         vector-effect="non-scaling-stroke"

@@ -5,7 +5,7 @@
         :to="path" class="flex items-center gap-3 text-sm rounded-md transition-colors pointer-coarse:min-h-10" :class="[
         rail ? 'justify-center px-0 py-1.5' : 'px-3 py-2',
         isActive
-            ? 'bg-primary text-primary-foreground font-medium'
+            ? 'bg-here/20 text-foreground font-medium shadow-[inset_3px_0_0_hsl(var(--here))]'
             : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
     ]" :title="rail ? title : undefined" :aria-label="rail ? title : undefined">
         <Icon :name="icon" class="w-4 h-4 shrink-0" />

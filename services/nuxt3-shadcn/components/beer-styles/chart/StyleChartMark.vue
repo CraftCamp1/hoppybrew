@@ -11,7 +11,7 @@ defineProps<{ mine: boolean }>()
 <template>
   <span
     class="block shrink-0 ring-2 ring-card"
-    :class="mine ? 'h-2.5 w-2.5 rounded-full bg-[#0d8fd1]' : 'h-[9px] w-[9px] rotate-45 rounded-[1px] bg-[#d6336c]'"
+    :class="mine ? 'h-2.5 w-2.5 rounded-full bg-water' : 'h-[9px] w-[9px] rotate-45 rounded-[1px] bg-extra'"
     aria-hidden="true"
   ></span>
 </template>

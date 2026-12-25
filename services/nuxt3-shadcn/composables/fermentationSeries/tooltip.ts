@@ -6,6 +6,7 @@
 import { ms } from './shared'
 import type { FermentationPlan, PlanStep } from './plan'
 import { formatPressureFromBar, type PressureUnit } from '~/lib/pressure'
+import { LIGHT_MUTED } from '~/composables/chartSurface'
 
 // ---------------------------------------------------------------------------
 // Tooltip
@@ -172,7 +173,7 @@ export function fermentationTooltip(
   noteWidth = 60,
   pressureFirst: PressureUnit = 'psi',
   /** Secondary text (step notes, a reading's own time): lighter in dark mode. */
-  muted = '#64748b'
+  muted: string = LIGHT_MUTED
 ): string {
   const parts = [`<span style="font-size:11px">${escapeHtml(dateFormat('%e %b %Y, %H:%M', x))}</span>`]
   const step = stepAt(plan, x)

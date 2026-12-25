@@ -51,7 +51,7 @@ const storedAs = computed(() => {
                     <Label>Order Reference</Label>
                     <Input v-model="editForm.order_reference" placeholder="e.g. INV-24021270" />
                     <p class="text-xs text-muted-foreground mt-1">Changing this renames the order and updates the URL</p>
-                    <p v-if="storedAs" class="text-xs text-amber-600 mt-1" data-testid="order-reference-stored-as">
+                    <p v-if="storedAs" class="text-xs text-warn mt-1" data-testid="order-reference-stored-as">
                         / \ ? # and % cannot be in a reference: it is saved as “{{ storedAs }}”.
                     </p>
                 </div>

@@ -62,7 +62,7 @@ describe('CarbonationBattery', () => {
     expect(wrapper.attributes('data-outcome')).toBe('short')
     const outlook = wrapper.get('[data-testid="carbonation-outlook"]')
     expect(outlook.text()).toBe('at 7.25 psi and 3 °C it settles at 2.0 vol, short of the target')
-    expect(outlook.classes().join(' ')).toContain('amber')
+    expect(outlook.classes().join(' ')).toContain('text-warn')
   })
 
   it('explains itself while hovered or after a tap, and not otherwise', async () => {
@@ -130,7 +130,7 @@ describe('CarbonationBattery', () => {
       ])
       const outlook = wrapper.get('[data-testid="carbonation-outlook"]')
       expect(outlook.text()).toBe('at 7.25 psi and 3 °C it settles at 2.0 vol, short of the target')
-      expect(outlook.classes().join(' ')).toContain('amber')
+      expect(outlook.classes().join(' ')).toContain('text-warn')
     })
 
     it('explains the kegs in the popover', async () => {

@@ -15,7 +15,7 @@ export const badgeVariants = cva(
           'border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80',
         outline: 'text-foreground',
         warning:
-          'border-transparent bg-yellow-500 text-white hover:bg-yellow-600',
+          'border-transparent bg-warn text-warn-foreground hover:bg-warn/90',
       },
     },
     defaultVariants: {

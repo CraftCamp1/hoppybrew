@@ -168,7 +168,7 @@ const getSupplierName = (supplierId: number) => supplierNameFor(props.suppliers,
                       <div class="inline-block">
                         <Badge
                           v-if="product.in_stock" variant="default"
-                          class="bg-green-700 hover:bg-green-800 cursor-help">
+                          class="bg-good hover:bg-good/90 cursor-help">
                           <Icon name="lucide:check" class="w-3 h-3 mr-1" />
                           In Stock
                         </Badge>

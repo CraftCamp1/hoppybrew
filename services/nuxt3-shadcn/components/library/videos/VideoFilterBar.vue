@@ -76,7 +76,7 @@ const clearAll = () => {
 }
 
 const selectClass =
-  'flex h-10 w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+  'flex h-10 w-full min-w-0 rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 const chipClass = (on: boolean) =>
   `inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors ${
     on ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-accent'

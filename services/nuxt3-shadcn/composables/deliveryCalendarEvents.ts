@@ -61,8 +61,8 @@ export function buildDeliveryEvents(items: DeliveryRow[]): CalendarEvent[] {
       title: received && ref ? `${name} delivered` : name,
       subtitle: `${count}${first.supplier_name ? ` · ${first.supplier_name}` : ''}`,
       // Orange either way, as in the legend; the title says it came in.
-      bgClass: 'bg-orange-500',
-      dotClass: 'bg-orange-500',
+      bgClass: 'bg-water',
+      dotClass: 'bg-water',
       link: ref ? orderPath(ref, first.ordered_from_supplier_id ?? null) : '/inventory/shopping-list',
     })
   }

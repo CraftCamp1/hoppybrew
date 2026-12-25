@@ -21,7 +21,7 @@ defineProps<{
 <template>
   <div class="mt-4 border-t pt-3">
     <p class="mb-2 flex items-center gap-2 text-sm font-medium">
-      <Icon name="mdi:receipt-text-outline" class="h-4 w-4 text-amber-600" />
+      <Icon name="mdi:receipt-text-outline" class="h-4 w-4 text-stage-brewing" />
       Brew bill
     </p>
     <div class="grid gap-4 sm:grid-cols-2">

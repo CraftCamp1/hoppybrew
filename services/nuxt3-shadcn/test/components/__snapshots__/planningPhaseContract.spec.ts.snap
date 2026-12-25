@@ -900,7 +900,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -1104,7 +1104,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -1270,7 +1270,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -1901,7 +1901,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -2532,7 +2532,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -3163,7 +3163,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -3395,7 +3395,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -3648,7 +3648,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -3823,7 +3823,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -3998,7 +3998,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -4217,7 +4217,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -4404,7 +4404,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -4591,7 +4591,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -4885,7 +4885,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -5135,7 +5135,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -5394,7 +5394,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -5658,7 +5658,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -5925,7 +5925,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -6182,7 +6182,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -6392,7 +6392,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -6701,7 +6701,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -7032,7 +7032,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -7189,7 +7189,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -7331,7 +7331,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -7658,7 +7658,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -7898,7 +7898,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -8163,7 +8163,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -8469,7 +8469,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -8800,7 +8800,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -9058,7 +9058,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -9200,7 +9200,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -9445,7 +9445,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -9696,7 +9696,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -9892,7 +9892,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -10041,7 +10041,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -10260,7 +10260,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -10409,7 +10409,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -10564,7 +10564,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -10706,7 +10706,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Mash at 67 instead"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -10848,7 +10848,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Mash at 67 instead"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -11720,7 +11720,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -12073,7 +12073,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -12235,7 +12235,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -12568,7 +12568,7 @@ exports[`BatchPlanningPhase contract > loads and wires every card as before 1`] 
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -13503,7 +13503,7 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea readonly="" placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -13643,7 +13643,7 @@ exports[`BatchPlanningPhase contract > offers a viewer nothing to change, as bef
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea readonly="" placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="viewer notes"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -13709,7 +13709,7 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value="Keep the mash at 66"></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->
@@ -14267,7 +14267,7 @@ exports[`BatchPlanningPhase contract > reports a refused save and an empty batch
   <div data-stub="ExpectedFlavoursFold"></div><!-- Batch Notes -->
   <div class="card">
     <div class="pb-3">
-      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-gray-600"></span> Planning Notes </div>
+      <div class="flex items-center gap-2"><span data-icon="mdi:note-text" class="h-5 w-5 text-muted-foreground"></span> Planning Notes </div>
     </div>
     <div><textarea placeholder="Add any planning notes, modifications, or reminders for brew day..." data-testid="batch-notes" class="min-h-[100px]" value=""></textarea></div>
   </div><!-- Ingredient Pairing Dialog -->

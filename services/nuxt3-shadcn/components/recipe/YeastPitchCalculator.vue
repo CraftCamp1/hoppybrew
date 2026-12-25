@@ -116,11 +116,11 @@
           >
             <div class="flex items-center justify-between">
               <span class="text-muted-foreground">Packs Needed:</span>
-              <span class="font-bold text-2xl" :class="packages > 2 ? 'text-amber-600' : 'text-green-600'" data-testid="pitch-packs">
+              <span class="font-bold text-2xl" :class="packages > 2 ? 'text-warn' : 'text-good'" data-testid="pitch-packs">
                 {{ answer ? answer.packages : '-' }}
               </span>
             </div>
-            <p v-if="packages > 2" class="text-xs text-amber-600 mt-1">
+            <p v-if="packages > 2" class="text-xs text-warn mt-1">
               Consider making a yeast starter to reduce cost
             </p>
           </div>
@@ -133,7 +133,7 @@
           >
             <div class="text-sm">
               <span class="text-muted-foreground">With 1 pack + starter:</span>
-              <span class="ml-2 font-medium text-blue-600 dark:text-blue-400" data-testid="pitch-starter">
+              <span class="ml-2 font-medium text-yeast" data-testid="pitch-starter">
                 {{ starterLitres }} L starter recommended
               </span>
             </div>

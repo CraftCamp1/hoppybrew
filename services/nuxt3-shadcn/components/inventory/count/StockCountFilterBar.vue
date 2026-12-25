@@ -33,7 +33,7 @@ const onlyUncounted = defineModel<boolean>('onlyUncounted', { required: true })
         role="switch"
         :aria-checked="onlyUncounted"
         class="inline-flex h-11 shrink-0 items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors"
-        :class="onlyUncounted ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-background hover:bg-accent'"
+        :class="onlyUncounted ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-card dark:bg-secondary hover:bg-accent'"
         data-testid="count-only-uncounted"
         @click="onlyUncounted = !onlyUncounted">
         <Icon v-if="onlyUncounted" name="lucide:check" class="h-4 w-4" />

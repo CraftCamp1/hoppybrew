@@ -37,8 +37,8 @@
                screen said. -->
           <div
             v-if="!urlInfo.reachableByDevice"
-            class="rounded-md border border-amber-300 bg-amber-50 p-3
-                   text-sm text-amber-900"
+            class="rounded-md border border-warn/40 bg-warn/10 p-3
+                   text-sm text-warn"
           >
             <p class="font-medium">
               Do not use the address above unless a device can reach it
@@ -64,11 +64,11 @@
               server.
             </p>
           </div>
-          <p v-else-if="urlInfo.configured" class="text-xs text-gray-500 dark:text-gray-400">
+          <p v-else-if="urlInfo.configured" class="text-xs text-muted-foreground">
             This is the address set on this server for devices
             (<span class="font-mono">DEVICE_INGEST_BASE_URL</span>).
           </p>
-          <p v-else class="text-xs text-gray-500 dark:text-gray-400">
+          <p v-else class="text-xs text-muted-foreground">
             This is the server's address on your home network, which is what
             the device needs. A public address behind a sign-in proxy would
             not work: a device cannot sign in to it.
@@ -86,7 +86,7 @@
           />
         </div>
 
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-muted-foreground">
           On an iSpindel: Service Type "HTTP", Server URL as above, and the
           token in the Token field. Nothing else needs to change.
         </p>

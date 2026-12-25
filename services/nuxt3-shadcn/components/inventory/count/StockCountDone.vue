@@ -26,7 +26,7 @@ const emit = defineEmits<{ again: [] }>()
 <template>
   <section class="space-y-4" data-testid="count-done">
     <div class="flex items-start gap-3">
-      <Icon name="lucide:circle-check" class="mt-0.5 h-7 w-7 shrink-0 text-green-600 dark:text-green-400" />
+      <Icon name="lucide:circle-check" class="mt-0.5 h-7 w-7 shrink-0 text-good" />
       <div>
         <h2 class="text-lg font-semibold">Stock count saved</h2>
         <p class="mt-1 text-sm text-muted-foreground" data-testid="count-done-summary">

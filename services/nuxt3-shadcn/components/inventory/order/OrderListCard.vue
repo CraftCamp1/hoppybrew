@@ -36,7 +36,7 @@ defineProps<{
                             class="text-lg font-semibold after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2">
                             {{ order.ref }}
                         </NuxtLink>
-                        <Badge :class="[statusColor, 'text-white']">
+                        <Badge :class="statusColor">
                             {{ statusLabel }}
                         </Badge>
                     </div>

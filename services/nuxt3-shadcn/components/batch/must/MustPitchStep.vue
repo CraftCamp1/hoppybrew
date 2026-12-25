@@ -49,7 +49,7 @@ defineEmits<{ done: []; undo: [] }>()
   <!-- The Campden wait is still running: sulphite holds the pitched yeast back too -->
   <div
     v-if="!record && waitRemainingMs > 0"
-    class="mb-3 flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200"
+    class="mb-3 flex gap-2 rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm text-foreground"
     role="alert"
     data-testid="must-pitch-wait-warning"
   >

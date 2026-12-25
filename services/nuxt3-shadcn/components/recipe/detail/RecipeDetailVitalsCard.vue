@@ -60,13 +60,13 @@ const storedColour = computed(() => props.recipe.est_color ?? props.recipe.color
           <div class="text-sm text-muted-foreground mt-1">FG<span v-if="vitals.fg.estimated" :title="estimateNote" data-testid="vital-fg-est"> (est.)</span></div>
         </div>
         <div class="text-center p-4 bg-muted/30 rounded-lg" data-testid="vital-abv">
-          <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+          <div class="text-3xl font-bold text-yeast">
             {{ numberOrDash(recipeDisplayAbv(recipe), 1) }}<span v-if="recipeDisplayAbv(recipe) !== null" class="text-lg">%</span>
           </div>
           <div class="text-sm text-muted-foreground mt-1">ABV<span v-if="vitals.abv.estimated" :title="estimateNote" data-testid="vital-abv-est"> (est.)</span></div>
         </div>
         <div v-if="hasIbu" class="text-center p-4 bg-muted/30 rounded-lg" data-testid="vital-ibu">
-          <div class="text-3xl font-bold text-amber-600">
+          <div class="text-3xl font-bold text-hop">
             {{ numberOrDash(recipe.ibu, 0) }}
           </div>
           <div class="text-sm text-muted-foreground mt-1">IBU</div>

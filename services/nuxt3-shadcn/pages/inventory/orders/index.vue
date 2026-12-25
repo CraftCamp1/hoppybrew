@@ -64,11 +64,11 @@ const showCancelled = ref(false)
 const orderTotals = computed(() => orderListTotals(orders.value))
 
 const statusConfig = {
-    ordered:            { label: 'Ordered',            color: 'bg-amber-700', textColor: 'text-yellow-600', icon: 'lucide:clock' },
-    partially_shipped:  { label: 'Partially Shipped',  color: 'bg-violet-600', textColor: 'text-purple-600', icon: 'lucide:truck' },
-    shipped:            { label: 'Shipped',             color: 'bg-purple-600', textColor: 'text-purple-600', icon: 'lucide:truck' },
-    received:           { label: 'Received',            color: 'bg-green-700',  textColor: 'text-green-600',  icon: 'lucide:circle-check' },
-    cancelled:          { label: 'Cancelled',           color: 'bg-gray-500',   textColor: 'text-gray-600',   icon: 'lucide:circle-x' },
+    ordered:            { label: 'Ordered',            color: 'bg-malt text-malt-foreground', textColor: 'text-malt', icon: 'lucide:clock' },
+    partially_shipped:  { label: 'Partially Shipped',  color: 'bg-water text-water-foreground', textColor: 'text-water', icon: 'lucide:truck' },
+    shipped:            { label: 'Shipped',             color: 'bg-water text-water-foreground', textColor: 'text-water', icon: 'lucide:truck' },
+    received:           { label: 'Received',            color: 'bg-good text-good-foreground',  textColor: 'text-good',  icon: 'lucide:circle-check' },
+    cancelled:          { label: 'Cancelled',           color: 'bg-neutral text-neutral-foreground',   textColor: 'text-muted-foreground',   icon: 'lucide:circle-x' },
 } satisfies Record<VirtualOrder['status'], unknown>
 
 // The shopping list's: euros, "–" for nothing.
@@ -113,14 +113,14 @@ const formatDate = (date?: string) => formatAppDate(date)
                 <ListTotalCard
                     label="Pending"
                     icon="lucide:clock"
-                    icon-class="text-yellow-500"
+                    icon-class="text-malt"
                     :count="orderTotals.pendingCount"
                     :total="formatCurrency(orderTotals.pendingIncVat)"
                     :lines="vatLines(orderTotals.pendingIncVat, orderTotals.pendingExVat, orderTotals.pendingVatLabel)" />
                 <ListTotalCard
                     label="Received"
                     icon="lucide:circle-check"
-                    icon-class="text-green-500"
+                    icon-class="text-good"
                     :count="orderTotals.receivedCount"
                     :total="formatCurrency(orderTotals.receivedIncVat)"
                     :lines="vatLines(orderTotals.receivedIncVat, orderTotals.receivedExVat, orderTotals.receivedVatLabel)" />

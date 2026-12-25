@@ -63,7 +63,7 @@ const emit = defineEmits<{
           <li v-for="row in summary" :key="row.key" class="flex flex-wrap items-center gap-x-2">
             <span
               class="inline-block h-2.5 w-2.5 rounded-full"
-              :style="{ backgroundColor: colors[row.key] ?? '#94a3b8' }"
+              :style="{ backgroundColor: colors[row.key] ?? 'hsl(var(--neutral))' }"
               aria-hidden="true"
             ></span>
             <span class="font-medium">{{ row.name }}</span>

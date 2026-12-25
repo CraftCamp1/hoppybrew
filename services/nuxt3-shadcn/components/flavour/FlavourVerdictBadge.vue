@@ -6,9 +6,9 @@ import { VERDICTS, type FlavourVerdict } from '@/lib/flavours'
 defineProps<{ verdict: FlavourVerdict }>()
 
 const TONE: Record<FlavourVerdict, string> = {
-  welcome: 'border-green-300 bg-green-50 text-green-900 dark:border-green-800 dark:bg-green-900/30 dark:text-green-200',
-  depends: 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-200',
-  fault: 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-900/30 dark:text-red-200',
+  welcome: 'border-good/40 bg-good/10 text-foreground',
+  depends: 'border-warn/40 bg-warn/10 text-foreground',
+  fault: 'border-bad/40 bg-bad/10 text-foreground',
 }
 </script>
 

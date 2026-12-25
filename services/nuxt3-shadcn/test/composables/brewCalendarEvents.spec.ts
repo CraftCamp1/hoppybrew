@@ -250,7 +250,7 @@ describe('buildBatchEvents (GitHub #400)', () => {
 
     const packageEvent = events.find((e) => e.type === 'package')!
     expect(packageEvent.subtitle).toBe('✓ Package / Keg')
-    expect(packageEvent.bgClass).toBe('bg-green-600')
+    expect(packageEvent.bgClass).toBe('bg-good')
   })
 
   it('declares no brew-date fallback for package and ready', () => {

@@ -151,7 +151,7 @@ const fixed = (value: number | null | undefined, digits: number) =>
       >
         <span
           class="inline-block h-2.5 w-2.5 rounded-full"
-          :style="{ backgroundColor: colors[s.key] ?? '#94a3b8' }"
+          :style="{ backgroundColor: colors[s.key] ?? 'hsl(var(--neutral))' }"
           aria-hidden="true"
         ></span>
         <span class="text-muted-foreground">{{ s.name }}</span>

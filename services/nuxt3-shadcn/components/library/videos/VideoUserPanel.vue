@@ -97,7 +97,7 @@ const toggleClass = (on: boolean) =>
           v-for="stars in 5"
           :key="stars"
           type="button"
-          class="rounded p-1.5 pointer-coarse:min-h-10 pointer-coarse:min-w-10 text-amber-500 hover:bg-accent disabled:opacity-50"
+          class="rounded p-1.5 pointer-coarse:min-h-10 pointer-coarse:min-w-10 text-primary hover:bg-accent disabled:opacity-50"
           :aria-label="`${stars} star${stars === 1 ? '' : 's'}`"
           :aria-pressed="state.rating === stars"
           :disabled="busy"

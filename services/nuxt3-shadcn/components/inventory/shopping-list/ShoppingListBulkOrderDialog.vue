@@ -97,7 +97,7 @@ const emit = defineEmits<{ save: [] }>()
                 <div
                     v-if="selectedCount > wantedItems.length"
                     class="text-xs text-muted-foreground flex items-center gap-1">
-                    <Icon name="lucide:triangle-alert" class="w-3 h-3 text-yellow-500" />
+                    <Icon name="lucide:triangle-alert" class="w-3 h-3 text-warn" />
                     {{ plural(selectedCount - wantedItems.length, 'non-wanted item') }} will be skipped
                 </div>
                 <div>

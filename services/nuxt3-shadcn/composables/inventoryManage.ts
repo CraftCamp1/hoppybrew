@@ -34,17 +34,17 @@ export const INVENTORY_UNITS = ['g', 'kg', 'oz', 'lb', 'ml', 'L', 'pcs', 'pkg']
 
 // Transaction type display
 export const TRANSACTION_TYPES: Record<string, { label: string; color: string; icon: string }> = {
-  purchase: { label: 'Purchase', color: 'text-green-600', icon: 'lucide:plus' },
-  use: { label: 'Used', color: 'text-blue-600', icon: 'lucide:minus' },
-  sample: { label: 'Sample', color: 'text-purple-600', icon: 'lucide:minus' },
-  waste: { label: 'Waste', color: 'text-red-600', icon: 'lucide:minus' },
-  adjust_up: { label: 'Adjustment +', color: 'text-green-600', icon: 'lucide:trending-up' },
-  adjust_down: { label: 'Adjustment -', color: 'text-orange-600', icon: 'lucide:trending-down' },
-  transfer_in: { label: 'Transfer In', color: 'text-cyan-600', icon: 'lucide:plus' },
-  transfer_out: { label: 'Transfer Out', color: 'text-cyan-600', icon: 'lucide:minus' },
-  return: { label: 'Return', color: 'text-yellow-600', icon: 'lucide:refresh-cw' },
-  gift_in: { label: 'Gift In', color: 'text-pink-600', icon: 'lucide:plus' },
-  gift_out: { label: 'Gift Out', color: 'text-pink-600', icon: 'lucide:minus' },
+  purchase: { label: 'Purchase', color: 'text-good', icon: 'lucide:plus' },
+  use: { label: 'Used', color: 'text-neutral', icon: 'lucide:minus' },
+  sample: { label: 'Sample', color: 'text-neutral', icon: 'lucide:minus' },
+  waste: { label: 'Waste', color: 'text-destructive', icon: 'lucide:minus' },
+  adjust_up: { label: 'Adjustment +', color: 'text-good', icon: 'lucide:trending-up' },
+  adjust_down: { label: 'Adjustment -', color: 'text-warn', icon: 'lucide:trending-down' },
+  transfer_in: { label: 'Transfer In', color: 'text-neutral', icon: 'lucide:plus' },
+  transfer_out: { label: 'Transfer Out', color: 'text-neutral', icon: 'lucide:minus' },
+  return: { label: 'Return', color: 'text-neutral', icon: 'lucide:refresh-cw' },
+  gift_in: { label: 'Gift In', color: 'text-neutral', icon: 'lucide:plus' },
+  gift_out: { label: 'Gift Out', color: 'text-neutral', icon: 'lucide:minus' },
 }
 
 /** `?category=` as the old per-ingredient pages and links spell it. */

@@ -18,7 +18,8 @@ import * as tooltip from '@/composables/fermentationSeries/tooltip'
 import * as chartOptions from '@/composables/fermentationSeries/chartOptions'
 import * as preferences from '@/composables/fermentationSeries/preferences'
 
-/** The runtime exports of useFermentationSeries.ts before the split. */
+/** The runtime exports of useFermentationSeries.ts: as before the split, and
+ * the dark palettes. */
 const PUBLIC_NAMES = [
   'AXIS_IDS',
   'COMPACT_CHART_WIDTH',
@@ -28,9 +29,11 @@ const PUBLIC_NAMES = [
   'FERMENTATION_VIEWS',
   'MANUAL_SOURCE_NAME',
   'METRIC_COLORS',
+  'METRIC_COLORS_DARK',
   'RANGE_PRESETS',
   'SOURCE_COLORS',
   'TARGET_COLORS',
+  'TARGET_COLORS_DARK',
   'TOOLTIP_READING_WINDOW_MS',
   'buildFermentationChartOptions',
   'chartAxes',

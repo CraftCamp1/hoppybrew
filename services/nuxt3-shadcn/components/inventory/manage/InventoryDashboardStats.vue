@@ -32,7 +32,7 @@ defineProps<{
     <Card>
       <CardHeader class="pb-2">
         <CardTitle class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <Icon name="lucide:dollar-sign" class="h-4 w-4 text-green-500" />
+          <Icon name="lucide:dollar-sign" class="h-4 w-4 text-good" />
           Total Value
         </CardTitle>
       </CardHeader>
@@ -40,26 +40,26 @@ defineProps<{
         <div class="text-2xl font-bold">{{ formatCost(dashboard?.total_value) }}</div>
       </CardContent>
     </Card>
-    <Card :class="{ 'border-red-500': (dashboard?.low_stock_count || 0) > 0 }">
+    <Card :class="{ 'border-bad': (dashboard?.low_stock_count || 0) > 0 }">
       <CardHeader class="pb-2">
         <CardTitle class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <Icon name="lucide:triangle-alert" class="h-4 w-4 text-red-500" />
+          <Icon name="lucide:triangle-alert" class="h-4 w-4 text-destructive" />
           Low Inventory
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div class="text-2xl font-bold text-red-600">{{ dashboard?.low_stock_count || 0 }}</div>
+        <div class="text-2xl font-bold text-destructive">{{ dashboard?.low_stock_count || 0 }}</div>
       </CardContent>
     </Card>
-    <Card :class="{ 'border-yellow-500': (dashboard?.expiring_soon_count || 0) > 0 }">
+    <Card :class="{ 'border-warn': (dashboard?.expiring_soon_count || 0) > 0 }">
       <CardHeader class="pb-2">
         <CardTitle class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <Icon name="lucide:calendar" class="h-4 w-4 text-yellow-500" />
+          <Icon name="lucide:calendar" class="h-4 w-4 text-warn" />
           Expiring Soon
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div class="text-2xl font-bold text-yellow-600">{{ dashboard?.expiring_soon_count || 0
+        <div class="text-2xl font-bold text-warn">{{ dashboard?.expiring_soon_count || 0
           }}</div>
       </CardContent>
     </Card>

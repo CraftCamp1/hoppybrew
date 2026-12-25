@@ -15,12 +15,12 @@ export interface ProductCategoryIcon {
 }
 
 const CATEGORY_ICONS: Record<string, ProductCategoryIcon> = {
-  malt: { icon: 'lucide:wheat', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-100 dark:bg-amber-900/30' },
-  hop: { icon: 'lucide:hop', color: 'text-green-600 dark:text-green-400', bg: 'bg-green-100 dark:bg-green-900/30' },
-  hops: { icon: 'lucide:hop', color: 'text-green-600 dark:text-green-400', bg: 'bg-green-100 dark:bg-green-900/30' },
-  yeast: { icon: 'lucide:circle-dot', color: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-100 dark:bg-purple-900/30' },
-  misc: { icon: 'lucide:flask-conical', color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-100 dark:bg-teal-900/30' },
-  adjunct: { icon: 'lucide:package', color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-100 dark:bg-orange-900/30' },
+  malt: { icon: 'lucide:wheat', color: 'text-malt', bg: 'bg-malt/15' },
+  hop: { icon: 'lucide:hop', color: 'text-hop', bg: 'bg-hop/15' },
+  hops: { icon: 'lucide:hop', color: 'text-hop', bg: 'bg-hop/15' },
+  yeast: { icon: 'lucide:circle-dot', color: 'text-yeast', bg: 'bg-yeast/15' },
+  misc: { icon: 'lucide:flask-conical', color: 'text-extra', bg: 'bg-extra/15' },
+  adjunct: { icon: 'lucide:package', color: 'text-extra', bg: 'bg-extra/15' },
   default: { icon: 'lucide:package', color: 'text-muted-foreground', bg: 'bg-muted' },
 }
 

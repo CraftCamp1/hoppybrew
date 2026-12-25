@@ -92,7 +92,7 @@
           Written by HoppyBrew. Its time and title follow the batch; add your own
           text, or delete it to hide it.
         </p>
-        <p v-if="error || localError" class="text-sm text-red-600" data-testid="note-error">{{ error || localError }}</p>
+        <p v-if="error || localError" class="text-sm text-destructive" data-testid="note-error">{{ error || localError }}</p>
 
         <DialogFooter class="gap-2 sm:justify-between">
           <Button
@@ -168,7 +168,7 @@ const emit = defineEmits<{
 }>()
 
 const selectClass =
-  'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60'
+  'flex h-10 w-full rounded-md border border-input bg-card dark:bg-secondary px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60'
 
 const blank = () => ({
   title: '',

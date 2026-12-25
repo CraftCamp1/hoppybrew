@@ -263,7 +263,7 @@ useHead({
       <RecipeDetailVitalsCard :recipe="recipe" />
 
       <!-- A juice with a preservative: said at the top, where the figures are -->
-      <Alert v-if="preservativeJuices.length" data-testid="recipe-preservative-warning" class="border-amber-300 dark:border-amber-700">
+      <Alert v-if="preservativeJuices.length" data-testid="recipe-preservative-warning" class="border-warn/40">
         <Icon name="lucide:alert-triangle" class="w-4 h-4" />
         <AlertTitle>{{ preservativeJuices.map((juice) => juice.name || 'A juice').join(', ') }}</AlertTitle>
         <AlertDescription>{{ PRESERVATIVE_WARNING }}</AlertDescription>

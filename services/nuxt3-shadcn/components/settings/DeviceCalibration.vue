@@ -41,7 +41,7 @@
               <td class="text-right">
                 <button
                   type="button"
-                  class="text-red-600 hover:underline disabled:opacity-50"
+                  class="text-destructive hover:underline disabled:opacity-50"
                   :disabled="busy"
                   :aria-label="`Remove the point at ${point.angle.toFixed(2)} degrees`"
                   @click="removePoint(index)"
@@ -116,8 +116,8 @@
       </div>
     </template>
 
-    <p v-if="message" class="text-xs text-green-700" data-testid="calibration-message">{{ message }}</p>
-    <p v-if="error" class="text-xs text-red-600" data-testid="calibration-error">{{ error }}</p>
+    <p v-if="message" class="text-xs text-good" data-testid="calibration-message">{{ message }}</p>
+    <p v-if="error" class="text-xs text-destructive" data-testid="calibration-error">{{ error }}</p>
   </div>
 </template>
 

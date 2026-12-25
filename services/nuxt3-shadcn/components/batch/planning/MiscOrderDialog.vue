@@ -56,7 +56,7 @@ const emit = defineEmits<{
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
-          <Icon name="mdi:flask" class="h-5 w-5 text-orange-600" />
+          <Icon name="mdi:flask" class="h-5 w-5 text-extra" />
           Add Misc Item to Shopping List
         </DialogTitle>
         <DialogDescription>

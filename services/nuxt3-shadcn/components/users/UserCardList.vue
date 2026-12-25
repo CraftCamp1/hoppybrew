@@ -34,7 +34,7 @@
             <dd>{{ createdLabel(row) }}</dd>
           </div>
         </dl>
-        <p v-if="guardNote(row)" class="text-sm text-amber-700">
+        <p v-if="guardNote(row)" class="text-sm text-warn">
           {{ guardNote(row) }}
         </p>
         <div class="grid grid-cols-2 gap-2 pt-1">

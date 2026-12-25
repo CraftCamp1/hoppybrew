@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import type { Batch } from '@/composables/useBatches'
+import { batchLight } from '@/composables/beerLight'
 import { daysInCurrentPhase } from '@/composables/useBatchPhase'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 
@@ -77,7 +78,7 @@ function handleDelete() {
 
 <template>
   <Card class="flex flex-col h-full">
-    <CardHeader class="px-4 pt-4 pb-2">
+    <CardHeader class="rounded-t-lg px-4 pt-4 pb-2" :style="batchLight(glassSrm, batch.status)">
       <div class="flex items-start justify-between gap-2 min-w-0">
         <div class="flex items-center gap-2 flex-1 min-w-0">
           <BeerGlass :srm="glassSrm" :size="40" class="shrink-0" />
@@ -103,7 +104,7 @@ function handleDelete() {
       <div class="flex items-center gap-2 mt-2">
         <Badge
           :class="getBatchStatusColor(batch.status)"
-          class="text-white text-xs cursor-pointer hover:opacity-80 transition-opacity"
+          class="text-xs cursor-pointer hover:opacity-80 transition-opacity"
           :title="batch.status ? `Filter by ${batch.status.replace(/_/g, ' ')}` : undefined"
           @click.stop="handleStatusClick"
         >

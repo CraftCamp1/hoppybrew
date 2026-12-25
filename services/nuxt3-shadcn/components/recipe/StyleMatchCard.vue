@@ -204,11 +204,11 @@ function headlineScore(m: StyleMatch): number {
 
 // Get text color class based on match percentage
 function getMatchTextColor(score: number): string {
-    if (score >= 90) return 'text-green-600 dark:text-green-400'
-    if (score >= 75) return 'text-lime-600 dark:text-lime-400'
-    if (score >= 60) return 'text-yellow-600 dark:text-yellow-400'
-    if (score >= 40) return 'text-orange-600 dark:text-orange-400'
-    return 'text-red-600 dark:text-red-400'
+    if (score >= 90) return 'text-good'
+    if (score >= 75) return 'text-good'
+    if (score >= 60) return 'text-warn'
+    if (score >= 40) return 'text-warn'
+    return 'text-destructive'
 }
 
 // Confidence rating → label + badge styling (issue #47).
@@ -227,13 +227,13 @@ function ratingLabel(m: StyleMatch): string {
 function ratingBadgeClass(rating?: MatchRating): string {
     switch (rating) {
         case 'excellent':
-            return 'bg-green-600 dark:bg-green-700 text-white'
+            return 'bg-good text-good-foreground'
         case 'good':
-            return 'bg-lime-600 dark:bg-lime-700 text-white'
+            return 'bg-good text-good-foreground'
         case 'fair':
-            return 'bg-yellow-500 text-black'
+            return 'bg-warn text-warn-foreground'
         case 'weak':
-            return 'bg-orange-500 dark:bg-orange-700 text-white'
+            return 'bg-warn text-warn-foreground'
         default:
             return 'bg-muted text-muted-foreground'
     }
@@ -406,13 +406,13 @@ const declaredFitNote = computed(() => {
                         </div>
                         <p v-if="declaredMatch.category" class="text-sm text-muted-foreground">{{ declaredMatch.category }}</p>
                         <p v-if="declaredFitNote" class="text-xs mt-0.5 flex items-center gap-1"
-                            :class="isLowConfidence(declaredMatch) ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'">
+                            :class="isLowConfidence(declaredMatch) ? 'text-warn' : 'text-muted-foreground'">
                             <Icon v-if="isLowConfidence(declaredMatch)" name="lucide:alert-triangle" class="w-3 h-3" />
                             {{ declaredFitNote }}
                         </p>
                         <p v-for="(r, i) in (declaredMatch.character?.reasons || [])" :key="i"
                             class="text-[11px] mt-0.5 flex items-center gap-1"
-                            :class="reasonIsPositive(r) ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">
+                            :class="reasonIsPositive(r) ? 'text-good' : 'text-warn'">
                             <Icon :name="reasonIsPositive(r) ? 'lucide:check' : 'lucide:alert-triangle'" class="w-3 h-3 shrink-0" />
                             {{ r }}
                         </p>
@@ -437,7 +437,7 @@ const declaredFitNote = computed(() => {
                         </div>
                         <p v-if="topMatch.category" class="text-sm text-muted-foreground">{{ topMatch.category }}</p>
                         <p v-if="isLowConfidence(topMatch)"
-                            class="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1 mt-0.5">
+                            class="text-xs text-warn flex items-center gap-1 mt-0.5">
                             <Icon name="lucide:alert-triangle" class="w-3 h-3" />
                             Low confidence — few parameters compared or a broad style range
                         </p>
@@ -473,7 +473,7 @@ const declaredFitNote = computed(() => {
                                     {{ ratingLabel(match) }}
                                 </Badge>
                                 <Icon v-if="isLowConfidence(match)" name="lucide:alert-triangle"
-                                    class="w-3 h-3 text-amber-500" title="Low confidence" />
+                                    class="w-3 h-3 text-warn" title="Low confidence" />
                             </div>
                             <div :class="['font-bold', getMatchTextColor(headlineScore(match))]">
                                 {{ headlineScore(match).toFixed(0) }}%
@@ -490,7 +490,7 @@ const declaredFitNote = computed(() => {
                         <div v-if="match.character?.reasons?.length" class="mb-3 space-y-0.5">
                             <p v-for="(r, i) in match.character.reasons" :key="i"
                                 class="text-[11px] flex items-center gap-1"
-                                :class="reasonIsPositive(r) ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">
+                                :class="reasonIsPositive(r) ? 'text-good' : 'text-warn'">
                                 <Icon :name="reasonIsPositive(r) ? 'lucide:check' : 'lucide:alert-triangle'" class="w-3 h-3 shrink-0" />
                                 {{ r }}
                             </p>
@@ -503,7 +503,7 @@ const declaredFitNote = computed(() => {
                             <!-- OG -->
                             <div class="text-center" :title="formatDeviation(match.parameters.og)">
                                 <div class="font-medium">OG</div>
-                                <div :class="match.parameters.og?.in_range ? 'text-green-600' : 'text-orange-600'"
+                                <div :class="match.parameters.og?.in_range ? 'text-good' : 'text-warn'"
                                     class="font-mono">
                                     {{ match.parameters.og?.score?.toFixed(0) || '—' }}%
                                 </div>
@@ -512,7 +512,7 @@ const declaredFitNote = computed(() => {
                             <!-- FG -->
                             <div class="text-center" :title="formatDeviation(match.parameters.fg)">
                                 <div class="font-medium">FG</div>
-                                <div :class="match.parameters.fg?.in_range ? 'text-green-600' : 'text-orange-600'"
+                                <div :class="match.parameters.fg?.in_range ? 'text-good' : 'text-warn'"
                                     class="font-mono">
                                     {{ match.parameters.fg?.score?.toFixed(0) || '—' }}%
                                 </div>
@@ -521,7 +521,7 @@ const declaredFitNote = computed(() => {
                             <!-- ABV -->
                             <div class="text-center" :title="formatDeviation(match.parameters.abv)">
                                 <div class="font-medium">ABV</div>
-                                <div :class="match.parameters.abv?.in_range ? 'text-green-600' : 'text-orange-600'"
+                                <div :class="match.parameters.abv?.in_range ? 'text-good' : 'text-warn'"
                                     class="font-mono">
                                     {{ match.parameters.abv?.score?.toFixed(0) || '—' }}%
                                 </div>
@@ -530,7 +530,7 @@ const declaredFitNote = computed(() => {
                             <!-- IBU -->
                             <div v-if="showIbu" class="text-center" :title="formatDeviation(match.parameters.ibu)">
                                 <div class="font-medium">IBU</div>
-                                <div :class="match.parameters.ibu?.in_range ? 'text-green-600' : 'text-orange-600'"
+                                <div :class="match.parameters.ibu?.in_range ? 'text-good' : 'text-warn'"
                                     class="font-mono">
                                     {{ match.parameters.ibu?.score?.toFixed(0) || '—' }}%
                                 </div>
@@ -539,7 +539,7 @@ const declaredFitNote = computed(() => {
                             <!-- EBC/Color -->
                             <div v-if="showColour" class="text-center" :title="formatDeviation(match.parameters.color)">
                                 <div class="font-medium">EBC</div>
-                                <div :class="match.parameters.color?.in_range ? 'text-green-600' : 'text-orange-600'"
+                                <div :class="match.parameters.color?.in_range ? 'text-good' : 'text-warn'"
                                     class="font-mono">
                                     {{ match.parameters.color?.score?.toFixed(0) || '—' }}%
                                 </div>

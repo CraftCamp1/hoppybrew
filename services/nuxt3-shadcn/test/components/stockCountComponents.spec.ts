@@ -29,7 +29,7 @@ describe('StockCountRow', () => {
     expect(wrapper.find('[data-testid="count-on-hand"]').text()).toBe('25 kg')
     expect(wrapper.find('[data-testid="count-status"]').text()).toMatch(/1 kg$/)
     expect(wrapper.attributes('data-status')).toBe('down')
-    expect(wrapper.classes()).toContain('border-orange-600/60')
+    expect(wrapper.classes()).toContain('border-warn/60')
     expect(wrapper.find('[data-testid="count-clear"]').exists()).toBe(true)
   })
 

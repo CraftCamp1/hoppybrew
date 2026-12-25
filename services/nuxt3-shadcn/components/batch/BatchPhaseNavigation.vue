@@ -6,11 +6,11 @@
            circle centres. Hidden on mobile, where the steps wrap onto 2 rows so
            a single straight track no longer lines up. -->
       <div
-        class="absolute top-6 -translate-y-1/2 h-0.5 bg-gray-200 dark:bg-gray-600 hidden sm:block"
+        class="absolute top-6 -translate-y-1/2 h-0.5 bg-border hidden sm:block"
         :style="{ left: trackInset, right: trackInset }"
       />
       <div
-        class="absolute top-6 -translate-y-1/2 h-0.5 bg-green-600 transition-all duration-300 hidden sm:block"
+        class="absolute top-6 -translate-y-1/2 h-0.5 bg-stage-complete transition-all duration-300 hidden sm:block"
         :style="{ left: trackInset, width: progressWidth }"
       />
       <!-- 3 columns (2 rows) on mobile so the 5 labels have room; 5 across on ≥sm -->
@@ -31,7 +31,6 @@
             <Icon
               :name="phase.icon"
               class="h-6 w-6"
-              :class="getPhaseIconColor(phase.key)"
             />
           </div>
 
@@ -63,9 +62,10 @@
         </span>
       </div>
       <div class="flex items-center gap-2">
-        <div class="w-24 bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+        <div class="w-24 bg-muted rounded-full h-2">
           <div 
-            class="bg-amber-500 h-2 rounded-full transition-all duration-300" 
+            class="h-2 rounded-full transition-all duration-300"
+            :class="PHASE_CLASSES[currentPhaseKey]?.bar ?? 'bg-neutral'"
             :style="{ width: `${getProgressPercentage()}%` }"
           ></div>
         </div>
@@ -168,43 +168,64 @@ const getPhaseTooltip = (phaseKey: BatchStatus) => {
   }
 }
 
-// Colours (#719): labels at WCAG AA (4.5:1) on the card in both themes, the
-// icons 3:1 on their circle. In light mode the -500/-600 shades were 2.5-3.3:1
-// as text and white on green-500 / amber-500 under 2.5:1, so the finished and
-// current circles are one shade darker and the labels two.
-const getPhaseIconClass = (phaseKey: BatchStatus) => {
-  // Viewing phase gets a blue highlight
-  if (isViewingPhase(phaseKey)) {
-    return 'bg-blue-500 border-blue-500 text-white ring-4 ring-blue-500/20'
-  }
-  if (isPhaseCompleted(phaseKey)) {
-    return 'bg-green-600 border-green-600 text-white'
-  } else if (isCurrentPhase(phaseKey)) {
-    return 'bg-amber-600 border-amber-600 text-white ring-4 ring-amber-600/20'
-  } else {
-    return 'bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:border-gray-400'
-  }
+/**
+ * Each phase in the colour of its own stage (docs/colours.md), as on the batch
+ * list and the timeline. The current one is filled, a finished one is a tint
+ * of itself, one still to come is plain. Looking at a phase is a ring around
+ * it, not a colour: a fermenting batch stays fermenting while you read the
+ * brew day. Written out in full because Tailwind reads the class names from
+ * the source.
+ */
+const PHASE_CLASSES: Record<string, { current: string; done: string; ring: string; bar: string }> = {
+  planning: {
+    current: 'bg-neutral border-neutral text-neutral-foreground',
+    done: 'bg-card border-neutral text-neutral',
+    ring: 'ring-neutral/40',
+    bar: 'bg-neutral',
+  },
+  brewing: {
+    current: 'bg-stage-brewing border-stage-brewing text-stage-brewing-foreground',
+    done: 'bg-card border-stage-brewing text-stage-brewing',
+    ring: 'ring-stage-brewing/40',
+    bar: 'bg-stage-brewing',
+  },
+  fermenting: {
+    current: 'bg-stage-fermenting border-stage-fermenting text-stage-fermenting-foreground',
+    done: 'bg-card border-stage-fermenting text-stage-fermenting',
+    ring: 'ring-stage-fermenting/40',
+    bar: 'bg-stage-fermenting',
+  },
+  conditioning: {
+    current: 'bg-stage-conditioning border-stage-conditioning text-stage-conditioning-foreground',
+    done: 'bg-card border-stage-conditioning text-stage-conditioning',
+    ring: 'ring-stage-conditioning/40',
+    bar: 'bg-stage-conditioning',
+  },
+  complete: {
+    current: 'bg-stage-complete border-stage-complete text-stage-complete-foreground',
+    done: 'bg-card border-stage-complete text-stage-complete',
+    ring: 'ring-stage-complete/40',
+    bar: 'bg-stage-complete',
+  },
 }
 
-const getPhaseIconColor = (phaseKey: BatchStatus) => {
-  if (isViewingPhase(phaseKey) || isPhaseCompleted(phaseKey) || isCurrentPhase(phaseKey)) {
-    return 'text-white'
-  } else {
-    return 'text-gray-500 dark:text-gray-400'
-  }
+const getPhaseIconClass = (phaseKey: BatchStatus) => {
+  const classes = PHASE_CLASSES[phaseKey] ?? PHASE_CLASSES.planning
+  const fill = isCurrentPhase(phaseKey)
+    ? classes.current
+    : isPhaseCompleted(phaseKey)
+      ? classes.done
+      : 'bg-muted border-input text-muted-foreground hover:bg-accent'
+  // Without a phase picked, the page shows the current one.
+  const viewing = props.viewingPhase ? isViewingPhase(phaseKey) : isCurrentPhase(phaseKey)
+  return viewing ? `${fill} ring-4 ${classes.ring}` : fill
 }
 
 const getPhaseTextClass = (phaseKey: BatchStatus) => {
-  if (isViewingPhase(phaseKey)) {
-    return 'text-blue-600 dark:text-blue-400 font-semibold'
+  if (isViewingPhase(phaseKey) || isCurrentPhase(phaseKey)) {
+    return 'text-foreground font-semibold'
   }
-  if (isPhaseCompleted(phaseKey)) {
-    return 'text-green-700 dark:text-green-500'
-  } else if (isCurrentPhase(phaseKey)) {
-    return 'text-amber-700 dark:text-amber-500'
-  } else {
-    return 'text-gray-600 dark:text-gray-400'
-  }
+  return isPhaseCompleted(phaseKey) ? 'text-foreground' : 'text-muted-foreground'
 }
 
 // Inset (from each side) of the connector track so it starts/ends at the
@@ -212,7 +233,7 @@ const getPhaseTextClass = (phaseKey: BatchStatus) => {
 // ((i + 0.5) / N) of the row width, so the first/last centres are 50/N % in.
 const trackInset = computed(() => `${50 / phases.value.length}%`)
 
-// Green progress runs from the first circle centre to the current phase's
+// The progress line runs from the first circle centre to the current phase's
 // centre: width = (currentIndex / N) of the row.
 const progressWidth = computed(() => {
   const idx = Math.max(0, getCurrentPhaseIndex())

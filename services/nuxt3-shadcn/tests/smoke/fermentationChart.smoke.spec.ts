@@ -21,7 +21,12 @@
  * the <svg>, and the tooltip is a div of its own beside it.
  */
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test'
+import { PALETTE } from '../../lib/palette'
 import { seedSession, stubNetwork } from './stubApi'
+
+/** `#rrggbb` as the browser reports a computed colour. */
+const asRgb = (hex: string) =>
+  `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
 
 const NOW = Date.parse('2026-12-09T20:00:00Z')
 const PITCH = Date.parse('2026-12-07T17:45:00Z')
@@ -279,10 +284,10 @@ for (const vp of VIEWPORTS) {
         const tipFill = await tip.evaluate((el) => getComputedStyle(el).backgroundColor)
         const tipText = await tip.evaluate((el) => getComputedStyle(el).color)
         if (dark) {
-          expect.soft(tipFill).toBe('rgb(26, 29, 35)')
-          expect.soft(tipText).toBe('rgb(242, 242, 242)')
+          expect.soft(tipFill).toBe(asRgb(PALETTE.dark.card))
+          expect.soft(tipText).toBe(asRgb(PALETTE.dark.foreground))
         } else {
-          expect.soft(tipFill).toBe('rgb(255, 255, 255)')
+          expect.soft(tipFill).toBe(asRgb(PALETTE.light.card))
         }
 
         if (shots) await page.screenshot({ path: `${shots}/${vp.name}-${theme}-tooltip.png` })
@@ -343,8 +348,8 @@ test.describe('profile temperature chart, phone-sideways 844x390 dark', () => {
     await page.mouse.move(marker.x, marker.y)
     const tip = chart.locator(TOOLTIP)
     await expect(tip).toBeVisible()
-    expect.soft(await tip.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(26, 29, 35)')
-    expect.soft(await tip.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(242, 242, 242)')
+    expect.soft(await tip.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(asRgb(PALETTE.dark.card))
+    expect.soft(await tip.evaluate((el) => getComputedStyle(el).color)).toBe(asRgb(PALETTE.dark.foreground))
     const shots = process.env.FERMENTATION_SHOTS
     if (shots) await page.screenshot({ path: `${shots}/profile-sideways-dark-tooltip.png` })
   })

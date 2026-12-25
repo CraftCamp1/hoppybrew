@@ -184,11 +184,11 @@ describe('the juice and sugars card', () => {
     const [juice, , sugar] = wrapper.findAll('tbody tr')
 
     expect(juice.get('[data-testid="must-row-untracked"]').text()).toBe('not tracked in stock')
-    expect(juice.classes().join(' ')).not.toMatch(/bg-red|bg-amber|bg-orange/)
+    expect(juice.classes().join(' ')).not.toMatch(/bg-(bad|warn)/)
     expect(juice.findAll('button').filter((b) => /shopping list/.test(b.attributes('title') ?? ''))).toHaveLength(0)
     // The sugar is weighed and kept in stock, like a malt.
     expect(sugar.find('[data-testid="must-row-untracked"]').exists()).toBe(false)
-    expect(sugar.classes().join(' ')).toMatch(/bg-red/)
+    expect(sugar.classes().join(' ')).toMatch(/bg-bad/)
   })
 
   it('is the malt card it always was without the must props', () => {

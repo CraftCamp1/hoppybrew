@@ -116,7 +116,7 @@ const emit = defineEmits<{
           <span
             v-for="device in feedingDevices"
             :key="device.id"
-            :class="deviceIsLate(device) ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'"
+            :class="deviceIsLate(device) ? 'text-warn' : 'text-muted-foreground'"
           >
             <Icon :name="deviceIcon(device)" class="mr-1 inline h-3.5 w-3.5" />
             <span class="font-medium">{{ device.name }}</span>

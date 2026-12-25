@@ -33,7 +33,7 @@ const emit = defineEmits<{
 <template>
   <div class="mt-4 border-t pt-3">
     <p class="mb-1 flex items-center gap-2 text-sm font-medium">
-      <Icon name="mdi:rotate-3d-variant" class="h-4 w-4 text-cyan-600" />
+      <Icon name="mdi:rotate-3d-variant" class="h-4 w-4 text-stage-brewing" />
       Whirlpool / hopstand
       <span class="text-xs font-normal text-muted-foreground">(optional)</span>
     </p>
@@ -83,12 +83,12 @@ const emit = defineEmits<{
         </Button>
         <template v-else>
           <span class="flex items-center gap-2">
-            <Icon name="mdi:timer-outline" class="h-4 w-4" :class="done ? 'text-green-600' : 'text-cyan-600'" />
+            <Icon name="mdi:timer-outline" class="h-4 w-4" :class="done ? 'text-good' : 'text-stage-brewing'" />
             <span
               class="font-mono text-lg font-semibold tabular-nums"
-              :class="done ? 'text-green-700 dark:text-green-400' : 'text-cyan-700 dark:text-cyan-400'"
+              :class="done ? 'text-good' : 'text-stage-brewing'"
             >{{ elapsed }}</span>
-            <span v-if="done" class="text-xs font-medium text-green-600">done — ready to chill</span>
+            <span v-if="done" class="text-xs font-medium text-good">done — ready to chill</span>
           </span>
           <button type="button" class="text-xs text-muted-foreground hover:text-foreground" @click="emit('reset')">reset</button>
         </template>
@@ -106,7 +106,7 @@ const emit = defineEmits<{
             :checked="!!state.whirlpoolHopsDone[add.key]"
             @update:checked="(v) => (state.whirlpoolHopsDone[add.key] = !!v)"
           />
-          <Icon name="lucide:hop" class="h-4 w-4" :class="state.whirlpoolHopsDone[add.key] ? 'text-muted-foreground/40' : 'text-cyan-600'" />
+          <Icon name="lucide:hop" class="h-4 w-4" :class="state.whirlpoolHopsDone[add.key] ? 'text-muted-foreground/40' : 'text-hop'" />
           <span class="text-sm font-medium" :class="state.whirlpoolHopsDone[add.key] ? 'text-muted-foreground line-through' : ''">{{ add.name }}</span>
         </span>
         <span class="text-sm font-medium tabular-nums">{{ add.amount }}</span>

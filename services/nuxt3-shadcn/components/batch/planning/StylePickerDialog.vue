@@ -220,7 +220,7 @@ function scrollToStyle(el: HTMLElement) {
             :ref="el => { if (el && index === highlightedStyleIndex) scrollToStyle(el as HTMLElement) }"
             class="px-3 py-2 rounded-lg border cursor-pointer transition-colors"
             :class="[
-              selectedStyle?.id === style.id ? 'border-amber-500 bg-amber-50 dark:bg-amber-950' : 'hover:bg-muted/50 border-transparent',
+              selectedStyle?.id === style.id ? 'border-primary bg-primary/10' : 'hover:bg-muted/50 border-transparent',
               index === highlightedStyleIndex ? 'ring-2 ring-primary' : '',
               !hasCompleteData(style) ? 'opacity-60' : ''
             ]"
@@ -232,7 +232,7 @@ function scrollToStyle(el: HTMLElement) {
               <div class="flex-1 min-w-0">
                 <div class="text-sm font-medium truncate flex items-center gap-1">
                   {{ style.name }}
-                  <Icon v-if="!hasCompleteData(style)" name="lucide:alert-circle" class="h-3 w-3 text-amber-500 flex-shrink-0" title="Incomplete data" />
+                  <Icon v-if="!hasCompleteData(style)" name="lucide:alert-circle" class="h-3 w-3 text-warn flex-shrink-0" title="Incomplete data" />
                 </div>
                 <div class="text-xs text-muted-foreground">
                   {{ formatRange(style.abv_min, style.abv_max, '%') }} ABV
@@ -242,7 +242,7 @@ function scrollToStyle(el: HTMLElement) {
               </div>
               <Badge
                 :variant="(style.matchScore ?? 0) >= 80 ? 'default' : (style.matchScore ?? 0) >= 50 ? 'secondary' : 'outline'"
-                :class="(style.matchScore ?? 0) >= 80 ? 'bg-green-600' : (style.matchScore ?? 0) >= 50 ? 'bg-amber-500' : ''"
+                :class="(style.matchScore ?? 0) >= 80 ? 'bg-good' : (style.matchScore ?? 0) >= 50 ? 'bg-warn' : ''"
                 class="flex-shrink-0"
               >
                 {{ style.matchScore?.toFixed(0) || '?' }}%
@@ -267,7 +267,7 @@ function scrollToStyle(el: HTMLElement) {
                   <span v-if="detailStyle.subcategory" class="text-xs text-muted-foreground">{{ detailStyle.subcategory }}</span>
                   <Badge
                     :variant="(detailStyle.matchScore ?? 0) >= 80 ? 'default' : (detailStyle.matchScore ?? 0) >= 50 ? 'secondary' : 'outline'"
-                    :class="(detailStyle.matchScore ?? 0) >= 80 ? 'bg-green-600' : (detailStyle.matchScore ?? 0) >= 50 ? 'bg-amber-500' : ''"
+                    :class="(detailStyle.matchScore ?? 0) >= 80 ? 'bg-good' : (detailStyle.matchScore ?? 0) >= 50 ? 'bg-warn' : ''"
                   >
                     {{ detailStyle.matchScore?.toFixed(0) || '?' }}% match
                   </Badge>

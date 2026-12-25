@@ -39,7 +39,7 @@ const icon = computed(() =>
 <template>
   <p
     class="flex items-center gap-1.5 text-xs text-muted-foreground"
-    :class="{ 'text-red-600 dark:text-red-400': run.status === 'failed' }"
+    :class="{ 'text-destructive': run.status === 'failed' }"
     :title="run.status === 'success' ? summary : undefined"
     data-testid="beer-style-refresh-status"
   >
@@ -47,7 +47,7 @@ const icon = computed(() =>
       :name="icon"
       class="h-3.5 w-3.5 shrink-0"
       :class="{
-        'text-green-600': run.status === 'success',
+        'text-good': run.status === 'success',
         'animate-spin': run.status === 'running' || run.status === 'queued',
       }"
       aria-hidden="true"

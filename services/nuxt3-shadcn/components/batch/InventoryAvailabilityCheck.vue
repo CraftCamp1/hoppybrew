@@ -12,11 +12,11 @@
     <CardContent>
       <div v-if="loading" class="flex items-center justify-center py-4">
         <div
-          class="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"
+          class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"
         ></div>
       </div>
 
-      <div v-else-if="error" class="text-sm text-red-600">
+      <div v-else-if="error" class="text-sm text-destructive">
         {{ error }}
       </div>
 
@@ -26,10 +26,10 @@
           :key="`${item.inventory_item_type}-${item.inventory_item_id}`"
           class="flex items-center justify-between p-3 rounded-lg border"
           :class="{
-            'bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800': item.warning_level === 'out_of_stock',
-            'bg-yellow-50 dark:bg-yellow-900/30 border-yellow-200 dark:border-yellow-800':
+            'bg-bad/10 border-bad/40': item.warning_level === 'out_of_stock',
+            'bg-warn/10 border-warn/40':
               item.warning_level === 'low_stock',
-            'bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800':
+            'bg-good/10 border-good/40':
               item.is_available && !item.warning_level,
           }"
         >
@@ -38,9 +38,9 @@
               :name="getItemIcon(item.inventory_item_type)"
               class="h-5 w-5"
               :class="{
-                'text-red-600 dark:text-red-400': item.warning_level === 'out_of_stock',
-                'text-yellow-600 dark:text-yellow-400': item.warning_level === 'low_stock',
-                'text-green-600 dark:text-green-400': item.is_available && !item.warning_level,
+                'text-destructive': item.warning_level === 'out_of_stock',
+                'text-warn': item.warning_level === 'low_stock',
+                'text-good': item.is_available && !item.warning_level,
               }"
             />
             <div>
@@ -60,9 +60,9 @@
 
       <div
         v-if="hasOutOfStock"
-        class="mt-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg"
+        class="mt-4 p-3 bg-bad/10 border border-bad/40 rounded-lg"
       >
-        <p class="text-sm text-red-800 dark:text-red-300 font-medium">
+        <p class="text-sm text-destructive font-medium">
           ⚠️ Some ingredients are out of stock. You may need to adjust the
           recipe or restock inventory.
         </p>

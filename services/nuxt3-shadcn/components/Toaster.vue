@@ -21,12 +21,12 @@ const icons: Record<ToastVariant, string> = {
 // (destructive token for errors, yellow for warnings, primary for info).
 const variantClass: Record<ToastVariant, string> = {
   success:
-    'border-l-4 border-l-green-600 [&_[data-toast-icon]]:text-green-600',
+    'border-l-4 border-l-good [&_[data-toast-icon]]:text-good',
   error:
     'border-l-4 border-l-destructive [&_[data-toast-icon]]:text-destructive',
   info: 'border-l-4 border-l-primary [&_[data-toast-icon]]:text-primary',
   warning:
-    'border-l-4 border-l-yellow-600 [&_[data-toast-icon]]:text-yellow-600',
+    'border-l-4 border-l-warn [&_[data-toast-icon]]:text-warn',
 }
 
 // Errors/warnings are announced assertively; success/info politely.

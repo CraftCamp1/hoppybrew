@@ -260,7 +260,7 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     label: 'Beer',
     icon: 'mdi:beer',
     badgeClass:
-      'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
+      'border-malt/40 bg-malt/10 text-foreground',
     creatable: true,
     brewable: true,
     brewHint: '',
@@ -348,7 +348,7 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     label: 'Cider',
     icon: 'mdi:food-apple',
     badgeClass:
-      'border-lime-300 bg-lime-50 text-lime-800 dark:border-lime-700 dark:bg-lime-950/40 dark:text-lime-300',
+      'border-hop/40 bg-hop/10 text-foreground',
     creatable: true,
     brewable: true,
     brewHint: '',

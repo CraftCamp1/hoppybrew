@@ -41,12 +41,12 @@ const emit = defineEmits<{
 // Get stock class for hops
 function getHopStockClass(hop: HopPlanningRow) {
   if (hop.stockAmount >= hop.amount) {
-    return 'text-green-600 dark:text-green-400 font-medium'
+    return 'text-good font-medium'
   } else if (hop.onOrder && (hop.stockAmount + hop.orderAmount) >= hop.amount) {
-    return 'text-amber-600 dark:text-amber-400'
+    return 'text-neutral'
   } else {
     // red-700 for the same reason as getStockClass: the row is tinted.
-    return 'text-red-700 dark:text-red-400'
+    return 'text-destructive'
   }
 }
 
@@ -65,7 +65,7 @@ const getHopUseBadgeVariant = (use: string) => {
     <CardHeader class="pb-3">
       <div class="flex items-center justify-between">
         <CardTitle class="flex items-center gap-2">
-          <Icon name="lucide:hop" class="h-5 w-5 text-green-600" />
+          <Icon name="lucide:hop" class="h-5 w-5 text-hop" />
           Hops
         </CardTitle>
         <div class="flex items-center gap-3">
@@ -96,10 +96,10 @@ const getHopUseBadgeVariant = (use: string) => {
               :key="idx"
               class="border-b last:border-0"
               :class="{
-                'bg-green-100/50 dark:bg-green-900/30': hop.use === 'Dry Hop' && hop.stockAmount >= hop.amount,
-                'bg-red-50 dark:bg-red-900/10': hop.stockAmount < hop.amount && !hop.onOrder,
-                'bg-amber-50 dark:bg-amber-900/10': hop.onOrder && (hop.stockAmount + hop.orderAmount) >= hop.amount,
-                'bg-orange-50 dark:bg-orange-900/10': hop.onOrder && (hop.stockAmount + hop.orderAmount) < hop.amount
+                'bg-hop/10': hop.use === 'Dry Hop' && hop.stockAmount >= hop.amount,
+                'bg-bad/10': hop.stockAmount < hop.amount && !hop.onOrder,
+                'bg-neutral/10': hop.onOrder && (hop.stockAmount + hop.orderAmount) >= hop.amount,
+                'bg-warn/10': hop.onOrder && (hop.stockAmount + hop.orderAmount) < hop.amount
               }"
             >
               <td class="py-2 font-medium">
@@ -110,7 +110,7 @@ const getHopUseBadgeVariant = (use: string) => {
                   @click="emit('pair', hop.name, 'hop', hop.supplierProductId)"
                 >
                   {{ hop.name }}
-                  <Icon v-if="hop.supplierProductId" name="lucide:link" class="h-3 w-3 text-green-500 flex-shrink-0" />
+                  <Icon v-if="hop.supplierProductId" name="lucide:link" class="h-3 w-3 text-good flex-shrink-0" />
                   <Icon v-else name="lucide:link-2-off" class="h-3 w-3 text-muted-foreground/50 flex-shrink-0" />
                 </button>
               </td>
@@ -148,8 +148,8 @@ const getHopUseBadgeVariant = (use: string) => {
                     {{ hop.stockAmount }}g
                   </span>
                   <div v-if="hop.onOrder" class="flex items-center gap-1 mt-1">
-                    <span class="text-xs text-amber-600 dark:text-amber-400">+</span>
-                    <span class="text-xs text-amber-600 dark:text-amber-400">{{ hop.orderAmount }}g</span>
+                    <span class="text-xs text-neutral">+</span>
+                    <span class="text-xs text-neutral">{{ hop.orderAmount }}g</span>
                   </div>
                 </div>
               </td>
@@ -159,7 +159,7 @@ const getHopUseBadgeVariant = (use: string) => {
                   <Badge
                     v-if="hop.stockAmount >= hop.amount"
                     variant="default"
-                    class="text-xs bg-green-600"
+                    class="text-xs bg-good text-good-foreground"
                   >
                     <Icon name="mdi:check" class="h-3 w-3" />
                   </Badge>
@@ -167,7 +167,7 @@ const getHopUseBadgeVariant = (use: string) => {
                   <Badge
                     v-else-if="hop.onOrder && (hop.stockAmount + hop.orderAmount) >= hop.amount"
                     variant="default"
-                    class="text-xs bg-amber-500"
+                    class="text-xs bg-neutral text-neutral-foreground"
                   >
                     <Icon name="mdi:truck-delivery" class="h-3 w-3 mr-1" />
                     Incoming
@@ -176,7 +176,7 @@ const getHopUseBadgeVariant = (use: string) => {
                   <Badge
                     v-else-if="hop.onOrder"
                     variant="default"
-                    class="text-xs bg-orange-500"
+                    class="text-xs bg-warn text-warn-foreground"
                   >
                     -{{ hop.amount - hop.stockAmount - hop.orderAmount }}g
                   </Badge>
@@ -209,7 +209,7 @@ const getHopUseBadgeVariant = (use: string) => {
                   @click="emit('remove-order', idx)"
                   :title="'Remove ' + hop.name + ' from shopping list'"
                 >
-                  <Icon name="mdi:cart-remove" class="h-4 w-4 text-amber-500 hover:text-destructive" />
+                  <Icon name="mdi:cart-remove" class="h-4 w-4 text-neutral hover:text-destructive" />
                 </Button>
               </td>
             </tr>
@@ -218,9 +218,9 @@ const getHopUseBadgeVariant = (use: string) => {
       </div>
 
       <!-- Shopping list summary for hops -->
-      <div v-if="onOrderCount > 0" class="mt-3 p-2 bg-amber-100/50 dark:bg-amber-900/20 rounded-md flex items-center gap-2">
-        <Icon name="mdi:truck-delivery" class="h-4 w-4 text-amber-600" />
-        <span class="text-sm text-amber-700 dark:text-amber-400">{{ plural(onOrderCount, 'item') }} on shopping list / incoming</span>
+      <div v-if="onOrderCount > 0" class="mt-3 p-2 bg-neutral/10 rounded-md flex items-center gap-2">
+        <Icon name="mdi:truck-delivery" class="h-4 w-4 text-neutral" />
+        <span class="text-sm text-neutral">{{ plural(onOrderCount, 'item') }} on shopping list / incoming</span>
       </div>
     </CardContent>
   </Card>

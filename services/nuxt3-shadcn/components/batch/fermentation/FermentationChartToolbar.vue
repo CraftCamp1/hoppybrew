@@ -7,6 +7,7 @@
  * Extracted from FermentationTracker.vue (#66). The state belongs to
  * `useFermentationChart` in the tracker; every button is an event.
  */
+import { useColorMode } from '@vueuse/core'
 import { Button } from '@/components/ui/button'
 import {
   RANGE_PRESETS,
@@ -16,6 +17,8 @@ import {
   type ReadingSource,
 } from '@/composables/useFermentationSeries'
 import { swatchColor, swatchDash } from '@/composables/fermentationTracker'
+
+const colorMode = useColorMode()
 
 withDefaults(
   defineProps<{
@@ -130,7 +133,7 @@ const emit = defineEmits<{
             y1="6"
             x2="19"
             y2="6"
-            :stroke="swatchColor(toggle.key, multiSource)"
+            :stroke="swatchColor(toggle.key, multiSource, colorMode === 'dark')"
             :stroke-width="toggle.key === 'gravity' || toggle.key === 'carbonation' ? 2.5 : 2"
             :stroke-dasharray="swatchDash(toggle.key)"
           />
@@ -140,14 +143,14 @@ const emit = defineEmits<{
             y="2"
             width="8"
             height="8"
-            :fill="swatchColor(toggle.key, multiSource)"
+            :fill="swatchColor(toggle.key, multiSource, colorMode === 'dark')"
           />
           <path
             v-else-if="toggle.key === 'pressure'"
             d="M10 1 L15 6 L10 11 L5 6 Z"
-            :fill="swatchColor(toggle.key, multiSource)"
+            :fill="swatchColor(toggle.key, multiSource, colorMode === 'dark')"
           />
-          <path v-else d="M10 2 L15 10 L5 10 Z" :fill="swatchColor(toggle.key, multiSource)" />
+          <path v-else d="M10 2 L15 10 L5 10 Z" :fill="swatchColor(toggle.key, multiSource, colorMode === 'dark')" />
         </svg>
         {{ toggle.label }}
       </Button>

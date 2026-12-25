@@ -69,7 +69,7 @@ const emit = defineEmits<{
                 <div class="flex flex-wrap gap-1.5">
                     <Badge variant="outline">{{ item.category || 'Other' }}</Badge>
                     <Badge :class="priorityConfig[item.priority]?.badge">{{ priorityConfig[item.priority]?.label }}</Badge>
-                    <Badge :class="[statusConfig[item.status]?.color, 'text-white']">{{ statusConfig[item.status]?.label }}</Badge>
+                    <Badge :class="statusConfig[item.status]?.color">{{ statusConfig[item.status]?.label }}</Badge>
                 </div>
                 <div class="flex items-center justify-between text-sm">
                     <span class="text-muted-foreground">{{ item.quantity }} {{ item.unit || '' }}</span>

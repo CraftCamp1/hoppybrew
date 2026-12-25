@@ -106,7 +106,7 @@
                 !cell.currentMonth ? 'text-muted-foreground/30' : '',
                 cell.isToday ? 'ring-1 ring-primary' : '',
                 cell.isSelected ? 'bg-primary text-primary-foreground' : 'hover:bg-muted/60',
-                cell.hasConflict && !cell.isSelected ? 'bg-amber-500/10' : '',
+                cell.hasConflict && !cell.isSelected ? 'bg-warn/10' : '',
               ]"
               :title="cell.taskTitles.join(', ') || undefined"
               @click="selectDay(cell.dateStr)"
@@ -166,11 +166,11 @@ import type { BatchTask, BatchTaskUpdate } from '@/composables/useBatches'
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 const MILESTONE_TYPES = [
-  { key: 'brew_day',   icon: 'mdi:fire',             label: 'Brew Day',   color: 'text-amber-500',  dot: 'bg-amber-500'  },
-  { key: 'dry_hop',    icon: 'mdi:leaf',              label: 'Dry Hop',    color: 'text-green-500',  dot: 'bg-green-500'  },
-  { key: 'cold_crash', icon: 'mdi:snowflake',         label: 'Cold Crash', color: 'text-cyan-500',   dot: 'bg-cyan-500'   },
-  { key: 'keg_day',    icon: 'mdi:keg',               label: 'Keg Day',    color: 'text-purple-500', dot: 'bg-purple-500' },
-  { key: 'ready',      icon: 'mdi:glass-mug-variant', label: 'Ready',      color: 'text-yellow-500', dot: 'bg-yellow-500' },
+  { key: 'brew_day',   icon: 'mdi:fire',             label: 'Brew Day',   color: 'text-stage-brewing',  dot: 'bg-stage-brewing'  },
+  { key: 'dry_hop',    icon: 'mdi:leaf',              label: 'Dry Hop',    color: 'text-hop',  dot: 'bg-hop'  },
+  { key: 'cold_crash', icon: 'mdi:snowflake',         label: 'Cold Crash', color: 'text-stage-conditioning',   dot: 'bg-stage-conditioning'   },
+  { key: 'keg_day',    icon: 'mdi:keg',               label: 'Keg Day',    color: 'text-stage-packaging', dot: 'bg-stage-packaging' },
+  { key: 'ready',      icon: 'mdi:glass-mug-variant', label: 'Ready',      color: 'text-stage-complete', dot: 'bg-stage-complete' },
 ]
 
 const MONTHS = ['January','February','March','April','May','June',
@@ -246,7 +246,7 @@ function selectDay(dateStr: string) {
 // ── Calendar cells ─────────────────────────────────────────────────────────────
 
 function taskDotColor(task: BatchTask) {
-  return MILESTONE_TYPES.find(m => m.key === task.milestone_type)?.dot ?? 'bg-slate-400'
+  return MILESTONE_TYPES.find(m => m.key === task.milestone_type)?.dot ?? 'bg-muted'
 }
 
 function toStr(d: Date) {

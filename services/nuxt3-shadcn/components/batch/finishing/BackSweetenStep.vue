@@ -245,7 +245,7 @@ const stabiliseCountdown = computed(() => formatCountdown(props.stabiliseRemaini
 
   <p
     v-if="stabiliseCountdown"
-    class="mb-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
+    class="mb-3 rounded-md border border-warn/40 bg-warn/10 p-3 text-sm text-foreground"
     data-testid="back-sweeten-wait"
   >
     The stabiliser wait still runs: {{ stabiliseCountdown }} left. Sweeten once it is over.
@@ -254,7 +254,7 @@ const stabiliseCountdown = computed(() => formatCountdown(props.stabiliseRemaini
   <!-- A fermentable sweetener and no stabilise step, or one without sorbate: the yeast can start again -->
   <p
     v-if="finishing?.warning"
-    class="mb-3 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
+    class="mb-3 flex items-start gap-2 rounded-md border border-warn/40 bg-warn/10 p-3 text-sm text-foreground"
     role="alert"
     data-testid="back-sweeten-warning"
   >
@@ -464,7 +464,7 @@ const stabiliseCountdown = computed(() => formatCountdown(props.stabiliseRemaini
           </div>
           <div
             v-if="helperPlan"
-            class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-green-300 bg-green-50 p-3 text-sm dark:border-green-800 dark:bg-green-950/30"
+            class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-good/40 bg-good/10 p-3 text-sm"
             :class="helperLoading ? 'opacity-60' : ''"
             :aria-busy="helperLoading"
             data-testid="back-sweeten-helper-result"

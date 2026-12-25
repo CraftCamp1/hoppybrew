@@ -60,7 +60,7 @@ const categoryIcon = computed(() => productDetailCategoryIcon(props.product.cate
                 }}</span>
               <div
                 v-if="priceChange" class="flex items-center gap-1"
-                :class="priceChange.isIncrease ? 'text-red-500' : 'text-green-500'">
+                :class="priceChange.isIncrease ? 'text-destructive' : 'text-good'">
                 <Icon
                   :name="priceChange.isIncrease ? 'lucide:trending-up' : 'lucide:trending-down'"
                   class="w-4 h-4" />
@@ -70,7 +70,7 @@ const categoryIcon = computed(() => productDetailCategoryIcon(props.product.cate
             </div>
             <Badge
               v-if="product.in_stock" variant="default"
-              class="bg-green-700 hover:bg-green-800">
+              class="bg-good hover:bg-good/90">
               <Icon name="lucide:check" class="w-3 h-3 mr-1" />
               In Stock
             </Badge>

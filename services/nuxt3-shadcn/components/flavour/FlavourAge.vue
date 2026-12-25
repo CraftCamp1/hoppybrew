@@ -85,7 +85,7 @@ const keptAt = computed(() => {
     </p>
 
     <p class="text-sm" data-testid="age-best">
-      <span class="mr-1.5 inline-block h-1.5 w-4 rounded-full bg-emerald-600 align-middle dark:bg-emerald-500" aria-hidden="true" />{{ bestText(forecast.kind, forecast.best) }} {{ firstWeeksText(forecast.kind, day) }}
+      <span class="mr-1.5 inline-block h-1.5 w-4 rounded-full bg-good align-middle" aria-hidden="true" />{{ bestText(forecast.kind, forecast.best) }} {{ firstWeeksText(forecast.kind, day) }}
     </p>
 
     <ul v-if="changes.length" class="space-y-1 text-sm" data-testid="age-changes">

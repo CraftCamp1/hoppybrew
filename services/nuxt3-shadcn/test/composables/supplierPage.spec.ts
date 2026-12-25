@@ -97,12 +97,12 @@ describe('formatters', () => {
   it('colours a scrape log by status, unknown as running', () => {
     const log = (status: string) => ({ status }) as any
     // The server's own words (#690); 'completed' was never one of them.
-    expect(scraperLogStatusClass(log('success'))).toContain('bg-green-100')
-    expect(scraperLogStatusClass(log('partial'))).toContain('bg-amber-100')
-    expect(scraperLogStatusClass(log('failed'))).toContain('bg-red-100')
-    expect(scraperLogStatusClass(log('interrupted'))).toContain('bg-gray-100')
-    expect(scraperLogStatusClass(log('unavailable'))).toContain('bg-slate-200')
-    expect(scraperLogStatusClass(log('running'))).toContain('bg-blue-100')
+    expect(scraperLogStatusClass(log('success'))).toContain('bg-good/15')
+    expect(scraperLogStatusClass(log('partial'))).toContain('bg-warn/15')
+    expect(scraperLogStatusClass(log('failed'))).toContain('bg-bad/15')
+    expect(scraperLogStatusClass(log('interrupted'))).toContain('bg-muted')
+    expect(scraperLogStatusClass(log('unavailable'))).toContain('bg-muted')
+    expect(scraperLogStatusClass(log('running'))).toContain('bg-water/15')
     expect(scraperLogStatusClass(log('queued'))).toBe(scraperLogStatusClass(log('running')))
   })
 })

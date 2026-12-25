@@ -45,16 +45,16 @@ const emit = defineEmits<{
 <template>
   <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
     <ListStatCard label="Malts" :value="counts.malts" icon="lucide:wheat" interactive
-      tone="bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400"
+      tone="bg-malt/15 text-malt"
       @select="emit('filter-category', PRODUCT_MALT_CATEGORY)" />
     <ListStatCard label="Hops" :value="counts.hops" icon="lucide:hop" interactive
-      tone="bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400"
+      tone="bg-hop/15 text-hop"
       @select="emit('filter-category', 'hop')" />
     <ListStatCard label="Yeasts" :value="counts.yeasts" icon="lucide:circle-dot" interactive
-      tone="bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400"
+      tone="bg-yeast/15 text-yeast"
       @select="emit('filter-category', 'yeast')" />
     <ListStatCard label="Matched" :value="counts.matched" icon="lucide:check-circle" interactive
-      tone="bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400"
+      tone="bg-good/15 text-good"
       @select="emit('filter-match-status', 'matched')" />
     <ListStatCard label="Total Products" :value="counts.total" icon="lucide:database" interactive
       @select="emit('clear-filters')" />

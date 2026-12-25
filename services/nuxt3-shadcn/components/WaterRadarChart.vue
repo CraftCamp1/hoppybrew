@@ -156,7 +156,7 @@ const statusColor = (status: WaterStatus) => waterStatusColor(status, colorMode.
         :key="`ring-${i}`"
         :d="p"
         fill="none"
-        class="stroke-slate-200 dark:stroke-slate-700"
+        class="stroke-border"
         stroke-width="1"
       />
       <!-- spokes -->
@@ -167,26 +167,23 @@ const statusColor = (status: WaterStatus) => waterStatusColor(status, colorMode.
         :y1="s.y1"
         :x2="s.x2"
         :y2="s.y2"
-        class="stroke-slate-200 dark:stroke-slate-700"
+        class="stroke-border"
         stroke-width="1"
       />
       <!-- recommended range band -->
       <path
         v-if="bandPath"
         :d="bandPath"
-        fill="#16a34a"
+        class="fill-good stroke-good"
         fill-opacity="0.14"
         fill-rule="evenodd"
-        stroke="#16a34a"
         stroke-opacity="0.35"
         stroke-width="1"
       />
-      <!-- profile polygon (the "star"). Amber-500 washes out on a light
-           background, so use a darker amber in light mode and the brighter
-           amber in dark mode for contrast in both themes (#66/#135 follow-up). -->
+      <!-- profile polygon (the "star") -->
       <path
         :d="profilePath"
-        class="fill-amber-500/20 stroke-amber-600 dark:fill-amber-400/25 dark:stroke-amber-400"
+        class="fill-water/20 stroke-water"
         stroke-width="2.5"
       />
       <!-- ion vertices coloured by in/under/over -->

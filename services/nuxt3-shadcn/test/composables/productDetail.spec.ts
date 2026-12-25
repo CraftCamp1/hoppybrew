@@ -21,7 +21,7 @@ describe('productDetailCategoryIcon', () => {
   it('picks the icon by category, case-insensitively', () => {
     expect(productDetailCategoryIcon('Malt').icon).toBe('lucide:wheat')
     expect(productDetailCategoryIcon('hops').icon).toBe('lucide:hop')
-    expect(productDetailCategoryIcon('yeast').bg).toBe('bg-purple-100 dark:bg-purple-900/30')
+    expect(productDetailCategoryIcon('yeast').bg).toBe('bg-yeast/15')
   })
 
   it('falls back to the package for none or an unknown one', () => {

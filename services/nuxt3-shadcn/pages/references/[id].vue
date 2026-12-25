@@ -33,7 +33,7 @@
                   type="text"
                   required
                   placeholder="Name"
-                  class="border-2 border-gray-300 rounded-lg p-2 w-full"
+                  class="border-2 border-input rounded-lg p-2 w-full"
                 />
               </div>
               <div>
@@ -44,7 +44,7 @@
                   type="url"
                   required
                   placeholder="https://example.com"
-                  class="border-2 border-gray-300 rounded-lg p-2 w-full"
+                  class="border-2 border-input rounded-lg p-2 w-full"
                 />
               </div>
               <div>
@@ -53,7 +53,7 @@
                   id="description"
                   v-model="reference.description"
                   placeholder="Description"
-                  class="border-2 border-gray-300 rounded-lg p-2 w-full"
+                  class="border-2 border-input rounded-lg p-2 w-full"
                 ></textarea>
               </div>
               <div>
@@ -63,7 +63,7 @@
                   v-model="reference.category"
                   type="text"
                   placeholder="Category"
-                  class="border-2 border-gray-300 rounded-lg p-2 w-full"
+                  class="border-2 border-input rounded-lg p-2 w-full"
                 />
               </div>
             </div>

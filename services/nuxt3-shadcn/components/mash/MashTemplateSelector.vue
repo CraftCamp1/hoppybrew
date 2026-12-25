@@ -163,14 +163,13 @@ const useTemplate = () => {
 const cardClass =
   'cursor-pointer transition-all hover:shadow-md border-2 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2'
 
-// Get badge color for step count. Light pills in light mode; in dark mode a
-// dark fill under pale text, 8:1 or more (#685, found by the #180 audit).
+// The step count's pill: a tint under the text's own colour (#685).
 const getStepCountColor = (count: number) => {
   if (count <= 2)
-    return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100'
+    return 'bg-neutral/15 text-foreground'
   if (count <= 3)
-    return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100'
-  return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-100'
+    return 'bg-stage-brewing/15 text-foreground'
+  return 'bg-temperature/15 text-foreground'
 }
 
 onMounted(() => {

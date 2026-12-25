@@ -30,7 +30,7 @@ defineEmits<{ toggle: [] }>()
       @click="$emit('toggle')"
     >
       <span class="flex items-center gap-2.5">
-        <Icon :name="icon" class="h-5 w-5 text-amber-600" />
+        <Icon :name="icon" class="h-5 w-5 text-stage-brewing" />
         <span class="font-medium">{{ label }}</span>
         <slot name="badge" />
       </span>

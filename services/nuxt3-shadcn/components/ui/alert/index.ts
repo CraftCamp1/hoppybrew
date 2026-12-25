@@ -13,7 +13,7 @@ export const alertVariants = cva(
         destructive:
           'border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive',
         warning:
-          'border-yellow-600/50 text-yellow-900 bg-yellow-50 dark:border-yellow-600 dark:bg-yellow-900/10 [&>svg]:text-yellow-600',
+          'border-warn/50 text-foreground bg-warn/10 [&>svg]:text-warn',
       },
     },
     defaultVariants: {

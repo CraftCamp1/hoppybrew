@@ -30,7 +30,7 @@ const devicesOk = computed(
     data-testid="system-health"
   >
     <span class="inline-flex items-center gap-1">
-      <Icon :name="devicesOk ? 'mdi:check-circle-outline' : 'mdi:alert'" class="h-3.5 w-3.5" :class="devicesOk ? '' : 'text-amber-600 dark:text-[#fbb315]'" />
+      <Icon :name="devicesOk ? 'mdi:check-circle-outline' : 'mdi:alert'" class="h-3.5 w-3.5" :class="devicesOk ? '' : 'text-warn'" />
       <template v-if="system.devices_assigned">
         {{ system.devices_reporting }} of {{ system.devices_assigned }} sensor{{ system.devices_assigned === 1 ? '' : 's' }} reporting
       </template>

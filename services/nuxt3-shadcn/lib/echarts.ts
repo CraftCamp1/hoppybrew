@@ -223,7 +223,7 @@ export function drawChart(el: HTMLElement, options: Record<string, unknown>): Dr
       top: '0',
       display: 'none',
       pointerEvents: 'none',
-      background: 'rgba(51, 92, 173, 0.25)',
+      background: 'hsl(var(--primary) / 0.25)',
       zIndex: '2',
     })
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative'

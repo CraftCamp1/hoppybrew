@@ -40,7 +40,7 @@ defineProps<{
     <h3 class="text-lg font-semibold">Salt Additions Required</h3>
 
     <!-- Salt Additions Table -->
-    <div class="bg-gray-50 p-4 rounded-lg">
+    <div class="bg-muted p-4 rounded-lg">
       <div
         class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
       >
@@ -68,42 +68,42 @@ defineProps<{
       <div
         class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 text-sm"
       >
-        <div class="text-center p-2 bg-blue-50 rounded">
+        <div class="text-center p-2 bg-muted rounded">
           <div class="font-medium">Ca²⁺</div>
           <div class="text-xl font-bold">
             {{ waterAdjustments.finalWater.calcium.toFixed(0) }}
           </div>
           <div class="text-xs text-muted-foreground">ppm</div>
         </div>
-        <div class="text-center p-2 bg-green-50 rounded">
+        <div class="text-center p-2 bg-muted rounded">
           <div class="font-medium">Mg²⁺</div>
           <div class="text-xl font-bold">
             {{ waterAdjustments.finalWater.magnesium.toFixed(0) }}
           </div>
           <div class="text-xs text-muted-foreground">ppm</div>
         </div>
-        <div class="text-center p-2 bg-yellow-50 rounded">
+        <div class="text-center p-2 bg-muted rounded">
           <div class="font-medium">Na⁺</div>
           <div class="text-xl font-bold">
             {{ waterAdjustments.finalWater.sodium.toFixed(0) }}
           </div>
           <div class="text-xs text-muted-foreground">ppm</div>
         </div>
-        <div class="text-center p-2 bg-orange-50 rounded">
+        <div class="text-center p-2 bg-muted rounded">
           <div class="font-medium">Cl⁻</div>
           <div class="text-xl font-bold">
             {{ waterAdjustments.finalWater.chloride.toFixed(0) }}
           </div>
           <div class="text-xs text-muted-foreground">ppm</div>
         </div>
-        <div class="text-center p-2 bg-red-50 rounded">
+        <div class="text-center p-2 bg-muted rounded">
           <div class="font-medium">SO₄²⁻</div>
           <div class="text-xl font-bold">
             {{ waterAdjustments.finalWater.sulfate.toFixed(0) }}
           </div>
           <div class="text-xs text-muted-foreground">ppm</div>
         </div>
-        <div class="text-center p-2 bg-purple-50 rounded">
+        <div class="text-center p-2 bg-muted rounded">
           <div class="font-medium">HCO₃⁻</div>
           <div class="text-xl font-bold">
             {{ waterAdjustments.finalWater.bicarbonate.toFixed(0) }}
@@ -115,10 +115,10 @@ defineProps<{
       <!-- Key Ratios & pH -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
         <div
-          class="text-center p-3 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg"
+          class="text-center p-3 bg-water/10 rounded-lg"
         >
           <div class="font-medium text-sm">SO₄:Cl Ratio</div>
-          <div class="text-2xl font-bold text-blue-700">
+          <div class="text-2xl font-bold text-water">
             {{
               waterAdjustments.finalWater.chloride > 0
                 ? (
@@ -128,7 +128,7 @@ defineProps<{
                 : '∞'
             }}
           </div>
-          <div class="text-xs text-blue-600">
+          <div class="text-xs text-water">
             {{
               waterAdjustments.finalWater.sulfate /
                 waterAdjustments.finalWater.chloride >
@@ -143,11 +143,11 @@ defineProps<{
           </div>
         </div>
         <div
-          class="text-center p-3 bg-gradient-to-br from-green-50 to-green-100 rounded-lg"
+          class="text-center p-3 bg-ph/10 rounded-lg"
         >
           <div class="font-medium text-sm">Estimated Mash pH</div>
           <div
-            class="text-2xl font-bold text-green-700 transition-opacity"
+            class="text-2xl font-bold text-ph transition-opacity"
             :class="{ 'opacity-50': mashPhLoading }"
             data-testid="mash-ph"
           >
@@ -159,15 +159,15 @@ defineProps<{
               ± {{ mashPhResult.uncertainty_ph.toFixed(2) }}</span
             >
           </div>
-          <div class="text-xs text-green-600" data-testid="mash-ph-verdict">
+          <div class="text-xs text-ph" data-testid="mash-ph-verdict">
             {{ mashPhVerdict }}
           </div>
         </div>
         <div
-          class="text-center p-3 bg-gradient-to-br from-amber-50 to-amber-100 rounded-lg"
+          class="text-center p-3 bg-neutral/10 rounded-lg"
         >
           <div class="font-medium text-sm">Total Hardness</div>
-          <div class="text-2xl font-bold text-amber-700">
+          <div class="text-2xl font-bold text-neutral">
             {{
               (
                 waterAdjustments.finalWater.calcium * 2.5 +
@@ -175,7 +175,7 @@ defineProps<{
               ).toFixed(0)
             }}
           </div>
-          <div class="text-xs text-amber-600">ppm CaCO₃</div>
+          <div class="text-xs text-neutral">ppm CaCO₃</div>
         </div>
       </div>
 
