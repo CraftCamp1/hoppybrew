@@ -1,4 +1,4 @@
-"""What the AI chat may look up, and the one thing it may suggest.
+"""What the AI chat may look up, and the two things it may suggest.
 
 Beside the endpoints and not in ``modules/ai_chat``, because these are the same
 reads the pages make: they call the endpoint handlers and the services with a
@@ -9,8 +9,9 @@ e-mail addresses, prices, costs, suppliers and orders, devices and their
 tokens, settings and keys. Every result is built key by key from the fields
 named here, so a column added later is not sent by default.
 
-A tool reads. The exception is ``propose_recipe``, which stores a proposal for
-the user to accept or dismiss and changes no recipe; no tool can accept one.
+A tool reads. The exceptions are ``propose_recipe`` and
+``propose_batch_profiles``, which store a proposal for the user to accept or
+dismiss and change no recipe or batch; no tool can accept one.
 Results hold text that people wrote (notes, shared recipes, names). The model
 is told to treat it as data; that it can do no harm if it does not is because
 of what the tools cannot do, not because of the telling.
@@ -48,7 +49,7 @@ from modules import (
 )
 from modules import shared_recipe_format as fmt
 from modules.make_it_mine import service as make_it_mine
-from modules.ai_chat import proposals
+from modules.ai_chat import batch_profiles, proposals
 from modules.ai_chat.providers import ToolSpec
 
 logger = logging.getLogger(__name__)
@@ -317,6 +318,7 @@ def batch_detail(db: Session, batch: Any, user_id: Optional[int]) -> Dict[str, A
         "recipe_id_of_brewed_copy": batch.recipe_id,
         "recipe_id": batch.recipe.origin_recipe_id if batch.recipe else None,
         "planned_figures": _some({k: _round(v, 4) for k, v in figures.items()}),
+        "profiles": batch_profiles.current(db, batch),
         **{key: getattr(batch, key) for key in _BATCH_FIELDS},
         "as_brewed": [
             _some({"what": f["label"], "value": f["value"], "planned": f["planned"], "unit": f["unit"]})
@@ -701,24 +703,65 @@ def calculate(db: Session, context: Context, data: Calculate) -> Any:
 # --------------------------------------------------------------------------
 
 
+def _store(db: Session, context: Context, row: "models.AIProposal") -> "models.AIProposal":
+    # Within one answer a new proposal for the same thing is a correction.
+    for made_id in context.proposals:
+        earlier = db.get(models.AIProposal, made_id)
+        if earlier and earlier.status == "open" and (
+            (earlier.recipe_id, earlier.batch_id) == (row.recipe_id, row.batch_id)
+        ):
+            earlier.status = "replaced"
+    db.add(row)
+    db.commit()
+    context.proposals.append(row.id)
+    return row
+
+
+class ListProfiles(_Input):
+    kind: Literal["mash", "target_water", "fermentation"]
+    search: Optional[str] = Field(None, max_length=100, description="Words in the name or the content")
+
+
+def list_profiles(db: Session, context: Context, data: ListProfiles) -> Any:
+    rows = batch_profiles.offered(db, data.kind, data.search)
+    if rows:
+        return _page(rows, 60)
+    if data.search:
+        return {"rows": [], "note": "Nothing matches these words. Look without search."}
+    return {"rows": [], "note": "There are none in the app yet. The user can make one under Profiles; "
+                                "describe a suitable one in words."}
+
+
+def propose_batch_profiles(
+    db: Session, context: Context, data: batch_profiles.ProfilesInput
+) -> Any:
+    """Store checked profiles for the user to look at. Changes no batch."""
+    try:
+        built = batch_profiles.build(db, data)
+    except batch_profiles.Refused as exc:
+        raise ToolRefused(str(exc)) from None
+    row = _store(db, context, models.AIProposal(
+        chat_id=context.chat_id, kind="batch", batch_id=built.batch_id,
+        body=built.body, summary=built.summary,
+    ))
+    return {
+        "proposal_id": row.id,
+        "status": "shown to the user, not applied",
+        "changes": built.summary["changes"],
+        "next": "The user sees a card with these profiles and decides there.",
+    }
+
+
 def propose_recipe(db: Session, context: Context, raw: Dict[str, Any]) -> Any:
     """Store a checked proposal for the user to look at. Saves no recipe."""
     try:
         built = proposals.build(db, proposals.parse_input(raw))
     except proposals.ProposalRefused as exc:
         raise ToolRefused(str(exc)) from None
-    # Within one answer a new proposal for the same thing is a correction.
-    for made_id in context.proposals:
-        earlier = db.get(models.AIProposal, made_id)
-        if earlier and earlier.status == "open" and earlier.recipe_id == built.recipe_id:
-            earlier.status = "replaced"
-    row = models.AIProposal(
+    row = _store(db, context, models.AIProposal(
         chat_id=context.chat_id, kind=built.kind, recipe_id=built.recipe_id,
         recipe_fingerprint=built.fingerprint, body=built.body, summary=built.summary,
-    )
-    db.add(row)
-    db.commit()
-    context.proposals.append(row.id)
+    ))
     summary = built.summary
     return {
         "proposal_id": row.id,
@@ -817,6 +860,14 @@ _TOOLS = (
          "only what changes; a list of ingredients that is given replaces that whole list, one that is "
          "left out stays. Nothing is saved unless the user accepts it.",
          proposals.ProposalInput, propose_recipe, raw=True),
+    Tool("list_profiles", "Looking through the profiles",
+         "The mash, target water or fermentation profiles in this app, with what is in them. Water in ppm.",
+         ListProfiles, list_profiles),
+    Tool("propose_batch_profiles", "Preparing a proposal",
+         "Shows the user which mash, target water and fermentation profile would suit a batch, to apply or "
+         "dismiss. Takes ids from list_profiles. Leave out a profile that should stay as it is. Nothing is "
+         "changed unless the user applies it.",
+         batch_profiles.ProfilesInput, propose_batch_profiles),
 )
 TOOLS: Dict[str, Tool] = {tool.name: tool for tool in _TOOLS}
 _SHARED = ("search_shared_recipes", "get_shared_recipe")

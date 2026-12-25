@@ -91,7 +91,9 @@ def _match_line(kind: str, row) -> Optional[equivalents.Match]:
 
 
 def _middle(pair) -> Optional[float]:
-    return round(sum(pair) / 2, 3) if pair else None
+    """The middle of a range; None when the maker does not state one."""
+    known = [value for value in pair or () if value is not None]
+    return round(sum(known) / len(known), 3) if known else None
 
 
 def _describe(kind: str, key: str, name: str) -> shapes.PlanGroup:

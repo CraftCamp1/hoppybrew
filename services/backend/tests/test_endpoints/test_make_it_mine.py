@@ -10,7 +10,7 @@ import Database.Models as models
 from api import ai_tools
 from Database.Models.stock_ledger import StockItem, StockTransaction, WantedItem
 from Database.Models.Suppliers import ScrapingSupplier, SupplierProduct
-from modules.make_it_mine import offers
+from modules.make_it_mine import equivalents, offers, service
 from Services import currency_service
 
 
@@ -342,3 +342,27 @@ def test_the_ai_is_told_why_a_recipe_cannot_be_converted(db_session, world):
     context = ai_tools.Context(user_id=None, chat_id=1)
     text, failed = ai_tools.run(db_session, context, "what_can_be_bought", {"recipe_id": 999999})
     assert failed and "error in the app" not in text
+
+
+@pytest.mark.parametrize("kind", ["fermentable", "hop", "yeast", "misc"])
+def test_every_group_of_the_table_can_be_shown(kind):
+    """Some makers state no attenuation, temperature or alpha acid for a product."""
+    entries = equivalents.table()[f"{kind}s"]
+    assert entries
+    for entry in entries:
+        service._describe(kind, entry["key"], entry["name"])
+        service._options(kind, entry["key"])
+
+
+def test_a_plan_with_a_yeast_whose_attenuation_nobody_states(client, db_session):
+    recipe = models.Recipes(
+        name="Clean Ale", is_batch=False, batch_size=20.0, boil_size=25.0, efficiency=75.0,
+        fermentables=[models.RecipeFermentable(name="Pale Malt", type="Grain", amount=5.0, color=3, yield_=80)],
+        yeasts=[models.RecipeYeast(name="LalBrew London", amount=11, attenuation=70)],
+    )
+    db_session.add(recipe)
+    db_session.commit()
+    answer = client.get(f"/recipes/{recipe.id}/make-it-mine")
+    assert answer.status_code == 200, answer.text
+    group = {g["key"]: g for g in answer.json()["groups"].values()}["lalbrew-london"]
+    assert group["attenuation"] is None and group["temp_low"] is None

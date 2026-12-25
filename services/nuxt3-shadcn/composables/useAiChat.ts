@@ -174,7 +174,9 @@ export function useAiChat() {
         } else if (event.type === 'proposal') {
           // A later proposal in one answer takes the place of the one before.
           answer.proposals = [
-            ...answer.proposals.filter((p) => p.recipe_id !== event.proposal.recipe_id),
+            ...answer.proposals.filter(
+              (p) => p.recipe_id !== event.proposal.recipe_id || p.batch_id !== event.proposal.batch_id
+            ),
             event.proposal,
           ]
         } else if (event.type === 'error') {
@@ -266,11 +268,13 @@ export function useAiChat() {
       )
       put(saved)
       const page = state.page
-      if (mode === 'update' && page?.kind === 'recipe' && page.id === saved.recipe_id) {
+      const changed = saved.kind === 'batch' ? saved.batch_id : saved.recipe_id
+      const kind = saved.kind === 'batch' ? 'batch' : 'recipe'
+      if (mode === 'update' && page?.kind === kind && page.id === changed) {
         await page.reload?.()
       }
     } catch (e) {
-      // It was decided elsewhere, or the recipe has changed: show how it is.
+      // It was decided elsewhere, or what it was for has changed: show how it is.
       if (e instanceof ApiError && e.status === 409 && state.chatId !== null) {
         const chat = await requestApiJson<AiChatDetail>(
           buildUrl(`/ai/chats/${state.chatId}`)

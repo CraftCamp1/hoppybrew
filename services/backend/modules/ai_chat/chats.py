@@ -165,6 +165,16 @@ def ask(
     return Asked(chat.id, chat.title, message.id, _past(earlier))
 
 
+def _what(row: "models.AIProposal") -> Dict[str, Any]:
+    if row.kind == "batch":
+        return {"for": f"the profiles of batch {row.batch_id}", "changes": row.summary.get("changes")}
+    return {
+        "for": f"a change to recipe {row.recipe_id}" if row.kind == "change" else "a new recipe",
+        "figures": row.summary.get("figures", {}).get("after"),
+        "ingredients": row.summary.get("ingredients"),
+    }
+
+
 def proposal_notes(db: Session, chat_id: int, user_id: Optional[int]) -> List[Dict[str, Any]]:
     """What became of the chat's last proposals, for the model."""
     _own(db, chat_id, user_id)
@@ -183,9 +193,7 @@ def proposal_notes(db: Session, chat_id: int, user_id: Optional[int]) -> List[Di
     return [
         {
             "name": row.summary.get("name"),
-            "for": f"a change to recipe {row.recipe_id}" if row.kind == "change" else "a new recipe",
-            "figures": row.summary.get("figures", {}).get("after"),
-            "ingredients": row.summary.get("ingredients"),
+            **_what(row),
             "status": words[row.status],
             **({"saved_as_recipe_id": row.saved_recipe_id} if row.saved_recipe_id else {}),
         }

@@ -11,7 +11,7 @@
     </header>
 
     <!-- Worked out by the app from the ingredients, not by the AI. -->
-    <dl class="grid grid-cols-3 gap-2" data-testid="ai-proposal-figures">
+    <dl v-if="figures.length" class="grid grid-cols-3 gap-2" data-testid="ai-proposal-figures">
       <div v-for="figure in figures" :key="figure.label">
         <dt class="text-xs text-muted-foreground">{{ figure.label }}</dt>
         <dd class="font-medium tabular-nums">{{ figure.after }}</dd>
@@ -65,17 +65,31 @@
 
     <template v-if="proposal.status === 'open'">
       <p v-if="readOnly" class="text-xs text-muted-foreground" data-testid="ai-proposal-viewer">
-        You are signed in as a viewer. Only a brewer or an administrator can save a recipe.
+        You are signed in as a viewer. Only a brewer or an administrator can {{ forBatch ? 'change a batch' : 'save a recipe' }}.
       </p>
       <p v-else-if="proposal.stale" class="text-warn" :role="error ? 'alert' : undefined" data-testid="ai-proposal-stale">
-        The recipe has changed since this proposal was made, so it cannot be updated with it. Save it
-        as a new recipe, or ask again.
+        <template v-if="forBatch">
+          The batch or a profile has changed since this was suggested, so it cannot be applied. Ask again.
+        </template>
+        <template v-else>
+          The recipe has changed since this proposal was made, so it cannot be updated with it. Save it
+          as a new recipe, or ask again.
+        </template>
       </p>
       <p v-else-if="beingEdited" class="text-xs text-muted-foreground">
         You are editing this recipe. Save or cancel that first to update it from here.
       </p>
       <div class="flex flex-wrap gap-2">
-        <template v-if="!readOnly">
+        <Button
+          v-if="forBatch && !readOnly && !proposal.stale"
+          size="sm"
+          :disabled="busy"
+          data-testid="ai-accept-batch"
+          @click="decide('update')"
+        >
+          Apply to this batch
+        </Button>
+        <template v-if="!forBatch && !readOnly">
           <Button
             v-if="proposal.kind === 'change' && !proposal.stale"
             size="sm"
@@ -107,7 +121,15 @@
       </div>
     </template>
     <p v-else-if="proposal.status === 'accepted'" data-testid="ai-proposal-saved">
-      Saved.
+      {{ forBatch ? 'Applied to the batch.' : 'Saved.' }}
+      <NuxtLink
+        v-if="forBatch && proposal.batch_id && !onItsPage"
+        :to="`/batches/${proposal.batch_id}`"
+        class="underline"
+        data-testid="ai-proposal-batch-link"
+      >
+        Open the batch
+      </NuxtLink>
       <NuxtLink
         v-if="proposal.saved_recipe_id"
         :to="`/recipes/${proposal.saved_recipe_id}`"
@@ -125,7 +147,7 @@
 
 <script setup lang="ts">
 /**
- * A recipe the AI suggests, for a person to accept or dismiss. Nothing is
+ * A recipe or a batch's profiles, for a person to accept or dismiss. Nothing is
  * saved before a button here is pressed; the server checks everything again.
  */
 import { computed, ref } from 'vue'
@@ -146,7 +168,12 @@ const error = ref('')
 
 const changeWords = { added: 'added', removed: 'removed', changed: 'changed' }
 const drink = computed(() => (props.proposal.beverage_type === 'cider' ? 'cider' : 'beer'))
+const forBatch = computed(() => props.proposal.kind === 'batch')
+const onItsPage = computed(
+  () => page.value?.kind === 'batch' && page.value.id === props.proposal.batch_id
+)
 const title = computed(() =>
+  forBatch.value ? 'Suggested profiles' :
   props.proposal.kind === 'change' ? 'Suggested change' : `Suggested ${drink.value} recipe`
 )
 const beingEdited = computed(

@@ -359,6 +359,7 @@ useAiPage(() =>
         id: Number(currentBatch.value.id),
         name: currentBatch.value.batch_name,
         beverageType: currentBatch.value.beverage_type,
+        reload: fetchBatch,
       }
     : null
 )

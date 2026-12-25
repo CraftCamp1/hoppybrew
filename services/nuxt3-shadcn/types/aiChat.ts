@@ -37,15 +37,17 @@ export interface AiChange {
 
 export interface AiProposal {
   id: number
-  kind: 'new' | 'change'
+  /** `batch`: the profiles of batch `batch_id`. */
+  kind: 'new' | 'change' | 'batch'
   status: 'open' | 'accepted' | 'dismissed' | 'replaced'
   recipe_id: number | null
   saved_recipe_id: number | null
+  batch_id?: number | null
   stale: boolean
   name: string
   beverage_type: string
   reason: string
-  figures: { before: AiFigures | null; after: AiFigures }
+  figures: { before: AiFigures | null; after: Partial<AiFigures> }
   changes: AiChange[]
   facts: { label: string; text: string }[]
   ingredients: { group: string; label: string; text: string }[]

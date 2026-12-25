@@ -129,6 +129,9 @@ provider or address. The rest is still set in the app.
   saved until you accept it on the card.** If the recipe has changed in the meantime, the
   card says so, and you can only save the suggestion as a new recipe.
 
+- **Suggest the profiles of a batch**: mash, target water and fermentation, chosen
+  from the profiles in your app. Open the batch and ask for them. A card shows what
+  each would become; **Apply to this batch** sets them, and nothing changes before that.
 - **Convert a recipe** to your size and to what you can buy. It uses the same table
   of replacements as [Make it mine](make-it-mine.md).
 - **Look in your own [Tasting Journal](tasting-journal.md)**: what you drank and

@@ -15,6 +15,7 @@ import pytest
 import config
 import Database.Models as models
 from Database.Models.users import UserRole
+from Database.timestamps import utc_now
 from api import ai_tools
 from database import get_session_local
 from modules.ai_chat import providers, settings, turn
@@ -689,6 +690,139 @@ def test_what_is_not_a_recipe_is_refused_and_the_model_told_why(on, fake, db_ses
     assert db_session.query(models.AIProposal).count() == 0
 
 
+def _profiles(db_session):
+    """One of each kind, an imported copy of the water, and a source water."""
+    mash = models.MashProfiles(name="Single step", steps=[
+        models.MashStep(name="Mash", step_temp=66, step_time=60),
+        models.MashStep(name="Mash out", step_temp=76, step_time=5),
+    ])
+    ions = {"calcium": 100, "chloride": 50, "sulfate": 250}
+    copy = models.WaterProfiles(name="Pale ale (2)", profile_type="target", **ions)
+    water = models.WaterProfiles(name="Pale ale", profile_type="target", **ions)
+    source = models.WaterProfiles(name="Tap", profile_type="source", calcium=40)
+    clean = models.FermentationProfiles(name="Clean ale", steps=[
+        models.FermentationSteps(step_order=1, name="Primary", temperature=19, duration_days=5),
+        models.FermentationSteps(step_order=2, name="Finish", temperature=21, duration_days=3, ramp_days=1),
+    ])
+    rows = SimpleNamespace(mash=mash, copy=copy, water=water, source=source, clean=clean)
+    db_session.add_all(vars(rows).values())
+    db_session.commit()
+    return rows
+
+
+def _suggest(client, fake, arguments, **more):
+    fake.says(compatible(calls=[("propose_batch_profiles", arguments)]), compatible("Have a look."))
+    events = events_of(ask(client, **more))
+    told = fake.posts[-1]["messages"][-1]["content"]
+    return [e["proposal"] for e in events if e["type"] == "proposal"], told
+
+
+def test_the_ai_suggests_the_profiles_of_a_batch_and_a_click_applies_them(on, fake, db_session):
+    rows = _profiles(db_session)
+    batch = create_batch(on, db_session, status="planning")["id"]
+    fake.says(
+        compatible(calls=[("list_profiles", {"kind": "mash"}),
+                          ("list_profiles", {"kind": "target_water", "search": "pale"}),
+                          ("list_profiles", {"kind": "fermentation"})]),
+        compatible("There are some."),
+    )
+    events_of(ask(on, context={"kind": "batch", "id": batch}))
+    mash, water, fermentation = [
+        json.loads(m["content"])["rows"] for m in fake.posts[-1]["messages"][-3:]
+    ]
+    assert {"id": rows.mash.id, "name": "Single step",
+            "what": "Mash: 66 °C, 60 min; Mash out: 76 °C, 5 min"} in mash
+    # The copy and the source water are not offered.
+    assert water == [{"id": rows.water.id, "name": "Pale ale",
+                      "what": "Ca 100, Mg 0, Na 0, Cl 50, SO4 250, HCO3 0 ppm"}]
+    assert {"id": rows.clean.id, "name": "Clean ale",
+            "what": "Primary: 19 °C, 5 days; Finish: 21 °C, 3 days after 1 day of change"} in fermentation
+
+    shown, _told = _suggest(on, fake, {
+        "batch_id": batch, "reason": "Crisp and dry.", "mash": rows.mash.id,
+        "target_water": rows.water.id, "fermentation": rows.clean.id,
+    })
+    card = shown[-1]
+    assert (card["kind"], card["batch_id"], card["stale"]) == ("batch", batch, False)
+    assert [(c["label"], c["before"], c["after"].split("\n")[0]) for c in card["changes"]] == [
+        ("Mash", None, "Single step"), ("Target water", None, "Pale ale"), ("Fermentation", None, "Clean ale"),
+    ]
+    before = on.get(f"/batches/{batch}").json()
+    assert before["mash_profile_id"] is None
+    assert on.post(f"/ai/proposals/{card['id']}/accept", json={"mode": "new"}).status_code == 409
+
+    done = on.post(f"/ai/proposals/{card['id']}/accept", json={"mode": "update"})
+    assert done.status_code == 200 and done.json()["status"] == "accepted"
+    after = on.get(f"/batches/{batch}").json()
+    assert (after["mash_profile_id"], after["target_water_profile_id"], after["water_profile_id"],
+            after["fermentation_profile_id"]) == (rows.mash.id, rows.water.id, rows.water.id, rows.clean.id)
+    # The next question tells the model what became of it, and the batch says what it has.
+    fake.says(compatible("Good."))
+    events_of(ask(on, chat_id=on.get("/ai/chats").json()[0]["id"], context={"kind": "batch", "id": batch}))
+    asked = fake.posts[-1]["messages"][-1]["content"]
+    assert f"the profiles of batch {batch}" in asked and "Single step" in asked
+
+
+def test_an_app_without_profiles_says_so(on, fake, db_session):
+    db_session.add(models.MashProfiles(name="Empty"))
+    db_session.commit()
+    fake.says(
+        compatible(calls=[("list_profiles", {"kind": "mash"}), ("list_profiles", {"kind": "mash", "search": "x"})]),
+        compatible("There are none."),
+    )
+    events_of(ask(on))
+    none, no_match = [json.loads(m["content"]) for m in fake.posts[-1]["messages"][-2:]]
+    assert none["rows"] == [] and "none in the app yet" in none["note"]
+    assert no_match["rows"] == [] and "without search" in no_match["note"]
+
+
+def test_profiles_that_changed_in_the_meantime_are_not_applied(on, fake, db_session):
+    rows = _profiles(db_session)
+    batch = create_batch(on, db_session, status="planning")["id"]
+    shown, _ = _suggest(on, fake, {"batch_id": batch, "reason": "Dry.", "mash": rows.mash.id})
+    other = models.MashProfiles(name="Other")
+    db_session.add(other)
+    db_session.commit()
+    assert on.put(f"/batches/{batch}", json={"mash_profile_id": other.id}).status_code == 200
+    refused = on.post(f"/ai/proposals/{shown[-1]['id']}/accept", json={"mode": "update"})
+    assert refused.status_code == 409 and "Ask again" in refused.json()["detail"]
+    assert on.get(f"/batches/{batch}").json()["mash_profile_id"] == other.id
+    chat = on.get("/ai/chats").json()[0]["id"]
+    assert on.get(f"/ai/chats/{chat}").json()["messages"][-1]["proposals"][0]["stale"] is True
+
+
+@pytest.mark.parametrize("status, arguments, why", [
+    ("planning", lambda r: {"mash": 999_999}, "Take an id from list_profiles"),
+    ("planning", lambda r: {"target_water": r.source.id}, "Take an id from list_profiles"),
+    ("planning", lambda r: {}, "at least one"),
+    ("fermenting", lambda r: {"mash": r.mash.id}, "too late"),
+])
+def test_profiles_that_cannot_be_suggested(on, fake, db_session, status, arguments, why):
+    batch = create_batch(on, db_session, status=status)["id"]
+    shown, told = _suggest(
+        on, fake, {"batch_id": batch, "reason": "Because.", **arguments(_profiles(db_session))}
+    )
+    assert shown == [] and why in told
+
+
+def test_a_viewer_cannot_apply_profiles(people, fake, db_session):
+    rows = _profiles(db_session)
+    recipe = models.Recipes(name="R", batch_size=20, beverage_type="beer")
+    db_session.add(recipe)
+    db_session.flush()
+    batch = models.Batches(
+        recipe_id=recipe.id, batch_name="B", batch_number=1, batch_size=20, brewer="x", status="planning",
+        brew_date=utc_now(), beverage_type="beer",
+    )
+    db_session.add(batch)
+    db_session.commit()
+    shown, _ = _suggest(people.client, fake, {"batch_id": batch.id, "reason": "Dry.", "mash": rows.mash.id},
+                        headers=people.viewer)
+    refused = people.client.post(
+        f"/ai/proposals/{shown[-1]['id']}/accept", json={"mode": "update"}, headers=people.viewer)
+    assert refused.status_code == 403
+
+
 def test_an_injected_instruction_can_save_nothing(on, fake, db_session):
     """The model does everything a hostile note asks of it, and nothing happens.
 
@@ -699,7 +833,7 @@ def test_an_injected_instruction_can_save_nothing(on, fake, db_session):
     assert set(ai_tools.TOOLS) == {
         "list_recipes", "get_recipe", "list_batches", "get_batch", "list_stock", "search_ingredients",
         "search_styles", "search_shared_recipes", "get_shared_recipe", "calculate", "propose_recipe",
-        "look_in_journal", "what_can_be_bought",
+        "look_in_journal", "what_can_be_bought", "list_profiles", "propose_batch_profiles",
     }
     fake.says(
         compatible(calls=[

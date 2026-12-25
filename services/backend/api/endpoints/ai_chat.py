@@ -20,6 +20,7 @@ from auth import owner_id_of, require_active_user, require_writer
 from Database.Schemas.strict_input import WriteModel
 from database import get_db, get_session_local
 from modules.ai_chat import chats, photo_consent, prompt, proposals, settings, turn
+from modules.batch_service import BatchError
 from modules.recipe_service import RecipeError
 
 logger = logging.getLogger(__name__)
@@ -87,11 +88,13 @@ class Notice(BaseModel):
 
 class ProposalView(BaseModel):
     id: int
-    kind: Literal["new", "change"]
+    kind: Literal["new", "change", "batch"]
     status: Literal["open", "accepted", "dismissed", "replaced"]
     recipe_id: Optional[int] = None
     saved_recipe_id: Optional[int] = None
-    # The recipe is no longer the one this change was made from.
+    # Kind "batch": the batch whose profiles this suggests.
+    batch_id: Optional[int] = None
+    # The recipe or batch is no longer the one this was made from.
     stale: bool
     name: str
     beverage_type: str
@@ -126,8 +129,8 @@ class Chat(ChatSummary):
 
 
 class Accept(WriteModel):
-    # "update": change the recipe the proposal was made from. "new": save the
-    # proposal as a recipe of its own.
+    # "update": change the recipe or batch the proposal was made for. "new":
+    # save the proposal as a recipe of its own.
     mode: Literal["update", "new"]
 
 
@@ -301,6 +304,7 @@ _PROPOSAL_STATUS = {
     proposals.ProposalClosed: 409,
     proposals.ProposalStale: 409,
     proposals.RecipeGone: 409,
+    proposals.BatchChanged: 409,
 }
 
 
@@ -317,12 +321,12 @@ def accept_proposal(
     db: Session = Depends(get_db),
     user=Depends(require_writer),
 ):
-    """Save a proposal: the user's click, and the only way it becomes a recipe."""
+    """Save a proposal: the user's click, and the only way it is saved."""
     try:
         done = proposals.accept(db, proposal_id, owner_id_of(user), payload.mode)
     except proposals.ProposalError as exc:
         raise _refused(exc) from None
-    except RecipeError as exc:
+    except (RecipeError, BatchError) as exc:
         raise HTTPException(status_code=409, detail=exc.detail) from None
     return proposals.view(db, done)
 

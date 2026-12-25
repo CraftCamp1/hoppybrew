@@ -1,4 +1,4 @@
-"""The one thing the AI may suggest: a recipe, or a change to one.
+"""What the AI may suggest: a recipe, a change to one, or a batch's profiles.
 
 A proposal is checked and worked out here before anybody sees it, and changes
 nothing. What the AI sends is a recipe in the words of the shared recipe format
@@ -15,6 +15,9 @@ as it is, and an unchanged number keeps the exact value it had.
 There is no tool for it. It writes through ``recipe_service``, the same code as
 ``POST`` and ``PUT /recipes``, and refuses when the recipe is no longer the one
 the change was made from.
+
+The profiles of a batch are in ``batch_profiles.py``; reading, accepting and
+dismissing are the same here for both.
 """
 
 from __future__ import annotations
@@ -36,6 +39,8 @@ from modules import shared_recipe_format as fmt
 from modules.colour import srm_to_ebc
 from modules.recipe_estimates import estimate_recipe, ibu_gravity
 from modules.shared_recipes import match_style
+
+from . import batch_profiles
 
 KINDS = ("fermentables", "hops", "miscs", "yeasts")
 TITLES = {
@@ -70,6 +75,14 @@ class ProposalStale(ProposalError):
         super().__init__(
             "The recipe has changed since this proposal was made, so it was not "
             "updated. Save the proposal as a new recipe, or ask again."
+        )
+
+
+class BatchChanged(ProposalError):
+    def __init__(self):
+        super().__init__(
+            "The batch or a profile has changed since this was suggested, so "
+            "nothing was applied. Ask again."
         )
 
 
@@ -664,8 +677,10 @@ def fingerprint(recipe: "models.Recipes") -> str:
 
 
 def is_stale(db: Session, proposal: "models.AIProposal") -> bool:
-    if proposal.kind != "change" or proposal.status != "open":
+    if proposal.status != "open" or proposal.kind == "new":
         return False
+    if proposal.kind == "batch":
+        return batch_profiles.is_stale(db, proposal)
     recipe = recipe_service.fetch_recipe(db, proposal.recipe_id) if proposal.recipe_id else None
     return recipe is None or fingerprint(recipe) != proposal.recipe_fingerprint
 
@@ -678,6 +693,7 @@ def view(db: Session, proposal: "models.AIProposal") -> Dict[str, Any]:
         "status": proposal.status,
         "recipe_id": proposal.recipe_id,
         "saved_recipe_id": proposal.saved_recipe_id,
+        "batch_id": proposal.batch_id,
         "stale": is_stale(db, proposal),
         **proposal.summary,
     }
@@ -723,7 +739,7 @@ def _free_name(db: Session, name: str) -> str:
 def accept(
     db: Session, proposal_id: int, user_id: Optional[int], mode: str
 ) -> "models.AIProposal":
-    """Save the proposal: ``mode`` "update" (a change only) or "new".
+    """Save the proposal: ``mode`` "update" (a change or a batch) or "new".
 
     One transaction with the recipe's own write (``recipe_service`` commits):
     either the recipe is saved and the proposal is marked, or neither. Before
@@ -731,6 +747,8 @@ def accept(
     """
     try:
         proposal = _own(db, proposal_id, user_id)
+        if proposal.kind == "batch":
+            return _apply_to_batch(db, proposal, user_id, mode)
         body = schemas.RecipeBase.model_validate(proposal.body)
         proposal.status, proposal.decided_at = "accepted", utc_now()
         if mode == "update":
@@ -750,6 +768,21 @@ def accept(
         raise
     proposal.saved_recipe_id = saved.id
     db.commit()
+    return proposal
+
+
+def _apply_to_batch(
+    db: Session, proposal: "models.AIProposal", user_id: Optional[int], mode: str
+) -> "models.AIProposal":
+    if mode != "update":
+        raise ProposalClosed("This proposal is for a batch. There is no recipe to save.")
+    # Locked and read again, so a choice made on the page lands before the comparison.
+    db.query(models.Batches).filter(
+        models.Batches.id == proposal.batch_id
+    ).with_for_update(of=models.Batches).populate_existing().first()
+    if batch_profiles.is_stale(db, proposal):
+        raise BatchChanged()
+    batch_profiles.apply(db, proposal, user_id)
     return proposal
 
 

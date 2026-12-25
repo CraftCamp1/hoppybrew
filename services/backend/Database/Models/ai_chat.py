@@ -99,16 +99,18 @@ class AIMessage(Base):
 
 
 class AIProposal(Base):
-    """A recipe, or a change to one, that the AI suggested.
+    """A recipe, a change to one, or the profiles of a batch, that the AI suggested.
 
     ``body`` is the whole ``RecipeBase`` an Accept saves, with its figures, so
     what is saved is what was shown. Nothing here changes a recipe by itself:
     ``modules/ai_chat/proposals.accept`` does, for the person who clicked.
+    For a batch ``body`` holds the ids it had and the ids it would get
+    (``modules/ai_chat/batch_profiles.py``).
     """
 
     __tablename__ = "ai_proposals"
     __table_args__ = (
-        CheckConstraint("kind IN ('new', 'change')", name="ck_ai_proposals_kind"),
+        CheckConstraint("kind IN ('new', 'change', 'batch')", name="ck_ai_proposals_kind"),
         CheckConstraint(
             "status IN ('open', 'accepted', 'dismissed', 'replaced')",
             name="ck_ai_proposals_status",
@@ -129,6 +131,9 @@ class AIProposal(Base):
         Integer, ForeignKey("recipes.id", ondelete="SET NULL"), nullable=True, index=True
     )
     recipe_fingerprint = Column(String(64), nullable=True)
+    batch_id = Column(
+        Integer, ForeignKey("batches.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     body = Column(JSON, nullable=False)
     # What the card shows: name, reason, figures before and after, changes.
     summary = Column(JSON, nullable=False)

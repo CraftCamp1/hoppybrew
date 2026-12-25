@@ -174,6 +174,37 @@ describe('the panel', () => {
   })
 })
 
+describe('profiles for a batch', () => {
+  const batchCard = (more = {}) => proposal({
+    kind: 'batch', batch_id: 5, name: 'House Pale - Batch 1', reason: 'Crisp and dry.',
+    figures: { before: null, after: {} }, facts: [], ingredients: [],
+    changes: [change({ group: 'Mash', label: 'Mash', before: null, after: 'Single step\n66 °C', kind: 'added' })],
+    ...more,
+  })
+  const show = (more = {}) => mount(AiProposalCard, {
+    props: { proposal: batchCard(more) }, global: { stubs: { NuxtLink: { template: '<a><slot /></a>' } } },
+  })
+
+  it('are applied with one click, and offer no recipe to save', async () => {
+    const api = serve({ 'POST /ai/proposals/7/accept': () => reply(batchCard({ status: 'accepted' })) })
+    const w = show()
+    expect(w.text()).toContain('Suggested profiles')
+    expect(w.text()).toContain('Single step')
+    expect(w.find('[data-testid="ai-proposal-figures"]').exists()).toBe(false)
+    expect(w.find('[data-testid="ai-accept-new"]').exists()).toBe(false)
+    await w.get('[data-testid="ai-accept-batch"]').trigger('click')
+    await flushPromises()
+    expect(api.bodies('POST /ai/proposals/7/accept')).toEqual([{ mode: 'update' }])
+  })
+
+  it('say when they were applied, and when they no longer can be', () => {
+    expect(show({ status: 'accepted' }).get('[data-testid="ai-proposal-saved"]').text()).toContain('Applied to the batch.')
+    const stale = show({ stale: true })
+    expect(stale.get('[data-testid="ai-proposal-stale"]').text()).toContain('The batch or a profile has changed')
+    expect(stale.find('[data-testid="ai-accept-batch"]').exists()).toBe(false)
+  })
+})
+
 describe('a proposal', () => {
   const card = (more = {}, page?: AiPage) => {
     if (page) {
