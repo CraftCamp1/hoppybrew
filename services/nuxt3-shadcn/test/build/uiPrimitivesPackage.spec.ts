@@ -13,7 +13,7 @@
  * component brings the second one back.
  */
 import { readdirSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -30,7 +30,7 @@ const frontendRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const sourceFiles = (directory: string): string[] =>
   readdirSync(join(frontendRoot, directory), { withFileTypes: true }).flatMap(
     (entry) => {
-      const path = join(directory, entry.name)
+      const path = posix.join(directory, entry.name)
       if (entry.isDirectory()) return sourceFiles(path)
       return /\.(vue|ts|js)$/.test(entry.name) ? [path] : []
     }
