@@ -83,6 +83,37 @@ def test_a_beer_kit_is_not_an_ingredient_and_a_cherry_ale_is_no_malt():
     assert eq.classify(FERMENTABLE, "Brewferm Cherry Ale 1,7 kg") is None
 
 
+@pytest.mark.parametrize(
+    ("name", "key"),
+    [
+        # Degrees Lovibond, as American recipes write them.
+        ("Caramel 40L", "caramel-100"),
+        ("Crystal 60 L", "caramel-150"),
+        ("Caramel/Crystal Malt - 10L", "cara-light"),
+        ("Caramel/Crystal Malt - 40L", "caramel-100"),
+        ("Caramel/Crystal Malt -120L", "caramel-200"),
+        ("Briess Caramel 40L", "caramel-100"),
+        ("Munich Malt - 10L", "munich-light"),
+        ("Black Malt 500L", "black"),
+        # EBC, as European shops do.
+        ("Caramel malt 100 EBC 500 g", "caramel-100"),
+        ("Karamelový slad 150 EBC", "caramel-150"),
+        # A pack of syrup is still a pack.
+        ("Invert syrup 1 L", "syrup-light"),
+        ("Maltose syrup 1.4L", "extract-liquid"),
+    ],
+)
+def test_the_colour_of_a_malt_is_not_a_pack_size(name, key):
+    found = eq.classify(FERMENTABLE, name)
+    assert found and found.key == key
+    assert found.sure
+
+
+def test_a_caramel_malt_without_a_colour_is_not_guessed():
+    assert eq.classify(FERMENTABLE, "Caramel malt") is None
+    assert eq.classify(FERMENTABLE, "Caramel malt", ebc=100.0).key == "caramel-100"
+
+
 def test_a_page_for_every_caramel_malt_offers_all_of_them():
     keys = [match.key for match in eq.classify_product(FERMENTABLE, "SLADY KARAMELOVÉ")]
     assert {"caramel-100", "caramel-200", "special-b"} <= set(keys)

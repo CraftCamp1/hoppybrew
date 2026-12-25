@@ -24,8 +24,9 @@ from Database.Models.Suppliers import ScrapingSupplier, SupplierProduct
 from Database.Schemas import make_it_mine as shapes
 from Database.Schemas.delivery import Delivery, DeliveryPrice
 from modules import recipe_service
-from modules.colour import ebc_to_srm, stored_malt_colour_in
+from modules.colour import ebc_to_srm
 from modules.make_it_mine import equivalents
+from modules.make_it_mine.bought import match_line
 from modules.make_it_mine.equivalents import FERMENTABLE, HOP, MISC, YEAST
 from modules.make_it_mine.offers import UNIT_OF_KIND, find_offers
 from modules.recipe_estimates import estimate_recipe
@@ -78,16 +79,6 @@ def _ensure_convertible(recipe) -> None:
     if recipe.beverage_type != "beer":
         raise NotForThisRecipe("Make it mine works for beer recipes only, for now.")
     recipe_service.original_batch_size(recipe)
-
-
-def _match_line(kind: str, row) -> Optional[equivalents.Match]:
-    if kind == FERMENTABLE:
-        return equivalents.classify(
-            kind, row.name, maker=row.supplier, ebc=stored_malt_colour_in(row.color, "ebc")
-        )
-    if kind == YEAST:
-        return equivalents.classify(kind, row.name, maker=row.laboratory, code=row.product_id)
-    return equivalents.classify(kind, row.name)
 
 
 def _middle(pair) -> Optional[float]:
@@ -147,7 +138,7 @@ def _needs(recipe) -> List[shapes.PlanNeed]:
     needs: "OrderedDict[str, shapes.PlanNeed]" = OrderedDict()
     for attr, kind in _KIND_OF_LIST.items():
         for row in getattr(recipe, attr):
-            match = _match_line(kind, row)
+            match = match_line(kind, row)
             key = match.key if match else f"~{equivalents.norm(row.name) or row.id}"
             one = group_id(kind, key)
             if one not in needs:
@@ -270,7 +261,7 @@ def _with_yield(row):
     """A malt or sugar without a yield counts for nothing; the table knows most."""
     if row.yield_ or row.potential:
         return row
-    match = _match_line(FERMENTABLE, row)
+    match = match_line(FERMENTABLE, row)
     extract = (equivalents.group(FERMENTABLE, match.key) or {}).get("extract") if match else None
     if not extract:
         return row

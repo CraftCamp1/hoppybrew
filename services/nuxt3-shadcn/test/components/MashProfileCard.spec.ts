@@ -16,7 +16,7 @@ const base = {
   mashSteps,
   totalMashTime: 70,
   loading: false,
-  mashChartSteps: [] as unknown[],
+  mashChartSteps: [],
   selectedProfileId: 1,
 }
 

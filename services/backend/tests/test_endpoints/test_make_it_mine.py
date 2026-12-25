@@ -366,3 +366,43 @@ def test_a_plan_with_a_yeast_whose_attenuation_nobody_states(client, db_session)
     assert answer.status_code == 200, answer.text
     group = {g["key"]: g for g in answer.json()["groups"].values()}["lalbrew-london"]
     assert group["attenuation"] is None and group["temp_low"] is None
+
+
+def test_what_was_bought_for_a_version_is_in_stock_for_its_batch(client, world, db_session):
+    """The shop's name is not the recipe's, and the delivery still counts."""
+    malt = db_session.query(SupplierProduct).filter_by(name="Slad Plzeňský").one()
+    hop = db_session.query(SupplierProduct).filter(SupplierProduct.name.like("Žatecký%")).one()
+    body = _body(world, shopping=[
+        {"name": malt.name, "category": "fermentable", "quantity": 7, "unit": "pkg", "product_id": malt.id,
+         "supplier_id": world.near},
+        {"name": hop.name, "category": "hop", "quantity": 1, "unit": "pkg", "product_id": hop.id,
+         "supplier_id": world.near},
+    ])
+    # The malt of the body is taken from the shelf: that link stays the one that counts.
+    second = {"name": "Pilsner", "type": "Grain", "amount": 1, "color": 1.8, "yield_": 81}
+    body["fermentables"].append(second)
+    mine = client.post(f"/recipes/{world.recipe}/make-it-mine", json=body).json()["recipe"]
+
+    batch = client.post("/batches", json={
+        "recipe_id": mine["id"], "batch_name": "One", "batch_number": 1, "batch_size": 25,
+        "brewer": "Me", "brew_date": "2026-12-25T10:00:00Z",
+    }).json()
+    linked = db_session.get(models.Batches, batch["id"]).ingredient_sourcing
+    assert linked == {"fermentable": {"Pilsner": malt.id}, "hop": {"Saaz": hop.id}}
+
+    for row in db_session.query(WantedItem).filter_by(recipe_id=mine["id"], category="hop"):
+        assert client.post(f"/inventory/wanted/{row.id}/order", json={"supplier_id": world.near}).status_code == 200
+        got = client.post(f"/inventory/wanted/{row.id}/receive", json={
+            "received_quantity": 100, "unit": "g", "unit_cost": 0.023, "create_stock_item": True,
+        })
+        assert got.status_code == 200, got.text
+    stock = {line["name"]: line for line in client.get(f"/batches/{batch['id']}/stock").json()}
+    assert (stock["Saaz"]["on_hand"], stock["Saaz"]["matched_by"]) == (100, "product")
+
+
+def test_a_batch_of_a_recipe_nothing_was_bought_for_has_no_links(client, world, db_session):
+    batch = client.post("/batches", json={
+        "recipe_id": world.recipe, "batch_name": "One", "batch_number": 1, "batch_size": 20,
+        "brewer": "Me", "brew_date": "2026-12-25T10:00:00Z",
+    }).json()
+    assert db_session.get(models.Batches, batch["id"]).ingredient_sourcing is None

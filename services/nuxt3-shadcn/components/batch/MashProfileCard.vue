@@ -13,6 +13,8 @@ import {
   CardTitle,
   CardContent,
 } from '@/components/ui/card'
+import ProfileTemperatureChart from '@/components/batch/ProfileTemperatureChart.vue'
+import type { ProfileStep } from '~/composables/profileTemperatureChart'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -39,7 +41,7 @@ defineProps<{
   mashSteps: MashStep[]
   totalMashTime: number
   loading: boolean
-  mashChartSteps: unknown[]
+  mashChartSteps: ProfileStep[]
   selectedProfileId: number | string | null
   /** A viewer: the profile is shown, not chosen (#628). */
   readOnly?: boolean

@@ -32,6 +32,7 @@ from Database.timestamps import utc_now
 from modules import batch_annotations, batch_steps, must, tasting_service
 from modules.brewing_calculations import calculate_abv
 from modules.colour import COLOUR_SOURCE_COMPUTED
+from modules.make_it_mine.bought import products_for
 from modules.recipe_ownership import detach_library_rows
 
 
@@ -477,8 +478,8 @@ def create_batch(
         # The optional profile fields of ``BatchCreate``. They were not in
         # this list, so a batch created with a fermentation profile came
         # back without one (#538). An explicit source water profile wins
-        # over the default one.
-        equipment_id=batch.equipment_id,
+        # over the default one, an explicit equipment over the recipe's.
+        equipment_id=batch.equipment_id if batch.equipment_id is not None else recipe.equipment_id,
         mash_profile_id=batch.mash_profile_id,
         water_profile_id=batch.water_profile_id,
         source_water_profile_id=(
@@ -489,6 +490,8 @@ def create_batch(
         target_water_profile_id=batch.target_water_profile_id,
         fermentation_profile_id=batch.fermentation_profile_id,
         yeast_calc_settings=batch.yeast_calc_settings,
+        # What was bought for this recipe, so its delivery counts as stock.
+        ingredient_sourcing=products_for(db, recipe),
         owner_id=owner_id,
         created_at=utc_now(),
         updated_at=utc_now(),

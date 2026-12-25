@@ -14,7 +14,7 @@ const fermentationSteps = [
 const base = {
   fermentationProfiles,
   fermentationSteps,
-  fermentationChartSteps: [] as unknown[],
+  fermentationChartSteps: [],
   isPressurized: false,
   totalDays: 16,
   loading: false,

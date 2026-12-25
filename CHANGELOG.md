@@ -12,6 +12,20 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The temperature charts are back on Planning.** The mash and fermentation cards
+  showed an empty box where the chart belongs.
+- **A new batch takes over the equipment of its recipe**, with its losses and water
+  amounts (#127).
+- **What you order for a recipe counts as stock for its batch**, also when the shop
+  calls it something else: "Pale ale malt 1 kg" for "Pale Malt". Planning kept saying
+  it was missing, and brew day did not take it from stock.
+- **Make it mine knows caramel malts by their colour**, such as "Caramel 40L" or
+  "Caramel malt 100 EBC". It did not find them, or chose a much darker one (#126).
+- The time of a hop addition at the start of the boil no longer prints over the
+  scale of the boil schedule.
+
 ## [2.16.0] - 2026-12-25
 
 The AI chat can choose the profiles of a batch.

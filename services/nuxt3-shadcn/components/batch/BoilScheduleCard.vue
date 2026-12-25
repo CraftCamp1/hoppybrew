@@ -80,7 +80,11 @@ defineProps<{
                 </Tooltip>
               </div>
               <div class="w-0.5 h-2 bg-border"></div>
-              <span class="text-[10px] whitespace-nowrap mt-0.5 text-muted-foreground">
+              <!-- The axis already says the time at both ends. -->
+              <span
+                v-if="group.time > 0 && group.time < boilTime"
+                class="text-[10px] whitespace-nowrap mt-0.5 text-muted-foreground"
+              >
                 {{ group.time }}m
               </span>
             </div>

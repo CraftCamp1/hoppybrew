@@ -23,6 +23,12 @@ describe('BatchBoilScheduleCard (BoilScheduleCard.vue)', () => {
     expect(text).toContain('10m')
   })
 
+  it('writes the time of an addition at either end of the line only once', () => {
+    const ends = [60, 15, 0].map((time) => ({ time, items: [{ kind: 'hop' as const, time, tooltip: 'Citra 30g' }] }))
+    const text = mount(BoilScheduleCard, { props: { boilTime: 60, groups: ends } }).text()
+    expect(text.match(/\d+m/g)!.sort()).toEqual(['0m', '15m', '60m'])
+  })
+
   it('renders a marker group per addition time', () => {
     const wrapper = mount(BoilScheduleCard, {
       props: { boilTime: 60, groups },

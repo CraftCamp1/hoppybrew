@@ -16,6 +16,8 @@ import {
   CardTitle,
   CardContent,
 } from '@/components/ui/card'
+import ProfileTemperatureChart from '@/components/batch/ProfileTemperatureChart.vue'
+import type { ProfileStep } from '~/composables/profileTemperatureChart'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -45,7 +47,7 @@ interface FermentationStep {
 defineProps<{
   fermentationProfiles: FermentationProfile[]
   fermentationSteps: FermentationStep[]
-  fermentationChartSteps: unknown[]
+  fermentationChartSteps: ProfileStep[]
   isPressurized: boolean
   totalDays: number
   loading: boolean

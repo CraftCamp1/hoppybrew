@@ -337,3 +337,27 @@ def test_batch_equipment_association(client: TestClient, db_session):
     assert equipment is not None
     assert len(equipment.batches) == 1
     assert equipment.batches[0].id == batch.id
+
+
+def test_a_new_batch_takes_the_equipment_of_its_recipe(client, db_session):
+    """Unless the request names another one."""
+    from Database.Models import Batches, Recipes
+
+    pot, other = (
+        int(client.post("/equipment-profiles", json={"name": name}).json()["id"]) for name in ("Pot", "Other pot")
+    )
+    recipe = Recipes(name="A pale ale", batch_size=20.0, equipment_id=pot)
+    db_session.add(recipe)
+    db_session.commit()
+
+    def start(**more):
+        body = {
+            "recipe_id": recipe.id, "batch_name": "One", "batch_number": 1, "batch_size": 20.0,
+            "brewer": "Me", "brew_date": "2026-12-25T10:00:00Z", **more,
+        }
+        response = client.post("/batches", json=body)
+        assert response.status_code in (200, 201), response.text
+        return db_session.get(Batches, response.json()["id"]).equipment_id
+
+    assert start() == pot
+    assert start(equipment_id=other) == other

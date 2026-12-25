@@ -55,11 +55,20 @@ _NOT_PLAIN = re.compile(
     r"\b(hopped|wheat|weizen|hefeweizen|oat|munich|vienna|amber|dark|dunkel|black|rauch|maris|maibock|octoberbeer|"
     r"medium|tmavy)\b"
 )
+# "1.4 L" of syrup is a pack, "Caramel 40L" is a colour in degrees Lovibond,
+# and "for 20 l" is the size of a kit.
 _PACK = re.compile(r"\b\d+(?:[.,]\d+)?\s?(?:kg|g|gr|ml|l)\b", re.I)
+_LOVIBOND = re.compile(r"\b(\d{2,3})(?:\s?L|l)\b")
+_EBC_PER_LOVIBOND = 2.65
 _EBC = (
     re.compile(r"(\d+(?:[.,]\d+)?)\s?[-\u2013]\s?(\d+(?:[.,]\d+)?)\s*EBC", re.I),
     re.compile(r"(\d+(?:[.,]\d+)?)\s*EBC", re.I),
     re.compile(r"EBC:?\s*(\d+(?:[.,]\d+)?)(?:\s?[-\u2013]\s?(\d+(?:[.,]\d+)?))?(?!\s*k?g)", re.I),
+)
+# Words for a caramel malt of any colour, and the groups they can mean.
+_PLAIN_CARAMEL = {"caramel", "crystal", "karamell", "karamel", "karamelovy"}
+_CARAMELS = (
+    "cara-light", "caramel-50", "caramel-70", "caramel-100", "caramel-120", "caramel-150", "caramel-200", "cara-aroma",
 )
 # A kit is a whole beer, and carries the name of its hop or malt.
 _KIT = re.compile(
@@ -196,6 +205,16 @@ def _match_extract(name: str) -> Optional[Match]:
     return Match("extract-dry" if _DRY.search(plain) else "extract-liquid", sure=not _NOT_PLAIN.search(plain))
 
 
+def _caramel_of(words: Iterable[str], ebc: Optional[float]) -> Optional[Match]:
+    """A malt called only "caramel" or "crystal": the colour says which one."""
+    names = set(words) - {"slad"}
+    if ebc is None or not names or not names <= _PLAIN_CARAMEL:
+        return None
+    groups = _by_key(FERMENTABLE)
+    key = min(_CARAMELS, key=lambda one: abs(sum(groups[one]["ebc"]) / 2 - ebc))
+    return Match(key, sure=_colour_distance(*groups[key]["ebc"], ebc) <= 0.5)
+
+
 def _match_fermentable(name: str, maker: Optional[str], ebc: Optional[float]) -> Optional[Match]:
     extract = _match_extract(name)
     if extract:
@@ -203,12 +222,21 @@ def _match_fermentable(name: str, maker: Optional[str], ebc: Optional[float]) ->
     products, names, _ = _malt_index()
     says_malt = bool(_SAYS_MALT.search(norm(name)))
     known_maker = _maker_in(maker, name)
+    lovibond = _LOVIBOND.search(name)
+    if lovibond:
+        name = _LOVIBOND.sub(" ", name)
+        written = float(lovibond.group(1)) * _EBC_PER_LOVIBOND
     plain = _PACK.sub(" ", re.sub(r"\(?\s*EBC[^)]*\)?|\d[\d,.\s\u2013-]*EBC", " ", name, flags=re.I))
     skip = set(known_maker.split()) | {"best", "slad", "maltings"} if known_maker else set()
     words = [word for word in _malt_words(plain) if word not in skip or word == "slad"]
     if not words:
         return None
     asked, whole = tuple(sorted(words)), frozenset(words)
+    if lovibond:
+        caramel = _caramel_of(whole, written)
+        if caramel:
+            return caramel
+        ebc = written if ebc is None else ebc
     best: Dict[str, Tuple[float, str, float]] = {}
 
     def offer(key: str, points: float, fit: str, near: float) -> None:
@@ -233,7 +261,7 @@ def _match_fermentable(name: str, maker: Optional[str], ebc: Optional[float]) ->
         elif entry.whole <= whole and (says_malt or not entry.needs_malt):
             offer(entry.group, 40 + 5 * len(entry.whole), "same", 999.0)
     if not best:
-        return None
+        return _caramel_of(whole, ebc)
     groups = _by_key(FERMENTABLE)
 
     def score(item) -> Tuple[float, float, float]:
